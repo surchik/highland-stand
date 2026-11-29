@@ -1976,6 +1976,8 @@
        On an iPhone 15 the field goes from 510x287 to 610x343 in Safari and from 566x318 to 624x351 from the Home
        Screen. Before this the tray's 56 px bound the field by the height and the wave column took 114 px of width. */
     #topbar { right: calc(var(--sar) + var(--ph-rcol)); }
+    #topbar .btn.icon, #topbar .btn.plaque { height: 34px; }
+    #topbar .btn.icon { width: 36px; }
     /* Music and Sound keep their switches in Settings; here their room goes to the next wave's chips */
     #musicBtn, #sfxBtn { display: none; }
     .hudPlaque { padding-right: 10px; gap: 4px; }
@@ -1991,15 +1993,22 @@
     .trayCap.left { display: none; }
     .trayPanel { flex: 1 1 auto; min-height: 0; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 3px; }
     .trayPanel { justify-content: center; }
-    .card { flex: 1 1 0; width: auto; height: auto; min-height: 44px; max-height: 52px; border-width: 1px; }
+    .card { flex: 1 1 0; width: auto; height: auto; min-height: 44px; max-height: 50px; border-width: 1px; }
+    /* five tiles or fewer stand taller, so the picture shows over its name */
+    #shop:is([data-n="1"],[data-n="2"],[data-n="3"],[data-n="4"],[data-n="5"]) .card { max-height: 64px; }
+    #shop[data-n="6"] .card { max-height: 56px; }
     .card:hover, .card.selected { transform: none; }
     /* (after review round 8: a picture and a price alone did not say which tower a tile is.) The tile is the
        desktop's in small: its picture, its price in the top corner, its name on a strip along the foot (the short
        name where the whole one does not fit: fitCardNames) */
-    #shop .card .pic { left: 1px; right: 1px; top: 1px; bottom: 14px; width: auto; height: auto; border-radius: 4px 4px 0 0; }
-    #shop .card.noNm .pic { bottom: 1px; border-radius: 4px; }
+    #shop .card .pic, #shop .card.noNm .pic { left: 1px; right: 1px; top: 1px; bottom: 1px; width: auto; height: auto; border-radius: 4px; }
     #shop .card .key { display: none; }
-    #shop .card .nm { left: 1px; right: 1px; bottom: 1px; top: auto; height: 13px; padding: 0 1px; font-size: 11px; line-height: 13px; letter-spacing: 0; border-radius: 0 0 4px 4px; }
+    /* the name lies over the foot of the picture, on one line or two, light on a dark band */
+    #shop .card .nm {
+      left: 1px; right: 1px; bottom: 1px; top: auto; height: auto; max-height: 24px; padding: 0 1px; font-size: 11px; line-height: 12px; letter-spacing: 0;
+      white-space: normal; overflow: hidden; text-overflow: clip; border-radius: 0 0 4px 4px; color: #fff3d6; text-shadow: 0 1px 0 rgba(0,0,0,.8);
+      background: rgba(20,14,8,.8); box-shadow: none;
+    }
     #shop .card.noNm .nm { display: none; }
     #shop .card .pr { top: 2px; right: 2px; left: auto; bottom: auto; height: 15px; padding: 0 4px 0 1px; gap: 2px; font-size: 12px; }
     #shop .card .pr .ic { width: 11px; height: 11px; }
@@ -11245,13 +11254,12 @@ function fitCardNames() {
     if (phone && type && TOWER_DEFS[type]) {
       card.classList.remove("noNm");
       nm.textContent = towerName(type);
-      if (!nm.clientWidth || nm.scrollWidth <= nm.clientWidth) return;
+      // (on the rail the name may take two lines over the picture's foot: it fits when no word is wider than the
+      // tile and no third line is needed. A last word alone, polish 8b, gave "gun", "crew" and "post")
+      const fits = () => !nm.clientWidth || (nm.scrollWidth <= nm.clientWidth + 0.5 && nm.scrollHeight <= nm.clientHeight + 1.5);
+      if (fits()) return;
       const short = towerShort(type);
-      if (short) { nm.textContent = short; if (nm.scrollWidth <= nm.clientWidth) return; }
-      // (the rail's tiles are 70 px wide: a name with no short form gives its last word, the thing itself: "Nakharar
-      // Bowmen" is Bowmen, "Pitch Cauldron" is Cauldron; the whole name stands in the tile's line, a press away)
-      const last = towerName(type).trim().split(/\s+/).pop();
-      if (last && last.length > 2) { nm.textContent = last; if (nm.scrollWidth <= nm.clientWidth) return; }
+      if (short) { nm.textContent = short; if (fits()) return; }
       nm.textContent = towerName(type);
       card.classList.add("noNm");
       return;
