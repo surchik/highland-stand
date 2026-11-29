@@ -1115,3 +1115,15 @@ Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9.
   wave" (was "... at a clear"). The values themselves remain the owner's ruling.
 
 Verified: check-page; selftest suite 2.
+
+## Whole-game round 39 (on Polish 40): 7 / 7
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9.
+
+## Standing after 39 rounds (78 independent reads)
+
+Every overall score: 7 or 7.5. Categories fixed at visual 8, layout 7, clarity 7, mobile 7, polish 7, story 8.5-9
+since round 22, through 18 further cycles. Bar (9 overall, none under 8): NOT MET, and not approached.
+Cycles 37 to 40 tried the items listed as "not yet attempted": per-field mosaics (11 of 17 now), the desktop tower
+panel's placement, Council wording. Each removed its fault from the lists; none moved a category.
+Still untried: a phone battle field wider than 16:9 (a rework of 17 fields' geometry); Council VALUES (owner's).
