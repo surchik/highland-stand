@@ -10668,11 +10668,11 @@ const ERAS = [
     story: "1915 to 1918. In the First World War the Ottoman army brings rifles, machine guns, field and mountain guns against the Armenians of Van, Musa Dagh and the Ararat plain. Hold until relief comes.",
     units: {
       raider:   { name: "Irregular Riflemen",   color: "#7d6448", trim: "#d8c49a" },
-      spearman: { name: "Ottoman Riflemen",     color: "#6b6a4a", trim: "#d6d0b0", variant: "janissary" },
-      shield:   { name: "Machine-Gun Section",  color: "#5a5a42", trim: "#c8c2a0", variant: "janissary" },
-      cavalry:  { name: "Ottoman Cavalry",      color: "#6e5a3a", trim: "#d8be7a" },
+      spearman: { name: "Ottoman Riflemen",     color: "#5f6e52", trim: "#d6d0b0", variant: "janissary" },
+      shield:   { name: "Machine-Gun Section",  color: "#4f5e46", trim: "#c8c2a0", variant: "janissary" },
+      cavalry:  { name: "Ottoman Cavalry",      color: "#5e6a4c", trim: "#d8be7a" },
       ram:      { name: "Field Gun",            color: "#4e5246", trim: "#a8a088", variant: "cannon", spdMult: 0.95 },
-      boss:     { name: "Ottoman Division Commander", color: "#5c4a32", trim: "#e2c47a" },
+      boss:     { name: "Ottoman Division Commander", color: "#4e5a44", trim: "#e2c47a" },
       flyer:    { name: "Cavalry Scouts",       color: "#6a563a", trim: "#d8c494", variant: "flyer" },
     },
   },
@@ -18679,7 +18679,7 @@ function terrInkedRect(c, x, y, w, h, fill, size) {
 }
 // Scenery that is built is drawn under life size: a farmhouse, a stall or a ruined gate must never
 // out-measure the smallest emplacement the player can raise beside it.
-const TERR_BUILT_K = { hut: 0.64, stall: 0.8, arch: 0.85, shepherd: 0.95, tonir: 1.2, cauldron: 1.8, karas: 1.4, fishrack: 1.3, hndzan: 1.35, shrine: 1.3, cart: 1.4, tezek: 1.25, chapel: 1.2 };
+const TERR_BUILT_K = { hut: 0.98, stall: 1.0, arch: 0.85, shepherd: 0.95, tonir: 1.2, cauldron: 1.8, karas: 1.4, fishrack: 1.3, hndzan: 1.35, shrine: 1.3, cart: 1.4, tezek: 1.25, chapel: 1.2 };
 // A house drawn as a building: one ink contour, sunlit front and shaded east wall, roof-beam ends under
 // the parapet, a plank door under its lintel, a shuttered window, and a ladder, jars or an awning.
 // o.w / o.wall are its width and wall height (world units), o.layout 1 adds a lower annex on the west.
@@ -25987,7 +25987,10 @@ function bgBakeMustWait() {
 // pads, the plots and the citadel (terrClear), and draw from a sequence of their own, so no other scenery moves.
 function bgScarps(c) {
   const B = terrBiome(), r = mulberry32((LVLSEED || 1) * 7 + 4129);
-  const lit = B.wall[0], mid = B.wall[1], dark = B.wall[2];
+  // (graphics 4: the face is the field's own earth with rock showing through, not a grey wall; the ground above
+  // the step is lit well back from the lip and the ground below lies in a broad shade, so the two sides are two
+  // heights of land and the step is not a slab laid on a lawn)
+  const lit = terrMix(B.wall[0], B.earth, 0.5), mid = terrMix(B.wall[1], B.earth, 0.5), dark = terrMix(B.wall[2], terrLit(B.earth, -0.45), 0.5);
   const runs = [];
   for (let tries = 0; tries < 90 && runs.length < 5; tries++) {
     let x = 70 + r() * (VW - 140), y = 250 + r() * (VH - 300);
@@ -26016,11 +26019,18 @@ function bgScarps(c) {
     const top = P.map(q => [q.x, q.y]), foot = P.map((q, i) => [q.x + (r() - 0.5) * 2.4 * q.s, q.y + h[i]]);
     const path = (a, b) => { c.beginPath(); c.moveTo(a[0][0], a[0][1]); for (const q of a) c.lineTo(q[0], q[1]); for (let i = b.length - 1; i >= 0; i--) c.lineTo(b[i][0], b[i][1]); c.closePath(); };
     // the terrace above catches the light: a pale band behind the lip, fading up the slope
-    path(top.map((q, i) => [q[0], q[1] - h[i] * 1.5]), top);
-    const up = c.createLinearGradient(0, Math.min(...top.map(q => q[1])) - 26, 0, Math.max(...top.map(q => q[1])));
+    path(top.map((q, i) => [q[0], q[1] - h[i] * 3.4]), top);
+    const up = c.createLinearGradient(0, Math.min(...top.map(q => q[1])) - 60, 0, Math.max(...top.map(q => q[1])));
     up.addColorStop(0, "rgba(255, 248, 214, 0)");
-    up.addColorStop(1, B.snow ? "rgba(255, 255, 255, .22)" : "rgba(255, 244, 196, .2)");
+    up.addColorStop(1, B.snow ? "rgba(255, 255, 255, .3)" : "rgba(255, 244, 196, .32)");
     c.fillStyle = up;
+    c.fill();
+    // the lower ground: a broad shade under the step that thins out down the slope
+    path(foot, foot.map((q, i) => [q[0] + h[i] * 0.5, q[1] + h[i] * 3]));
+    const down = c.createLinearGradient(0, Math.min(...foot.map(q => q[1])), 0, Math.max(...foot.map(q => q[1])) + 52);
+    down.addColorStop(0, B.snow ? "rgba(70, 100, 160, .24)" : "rgba(30, 22, 8, .24)");
+    down.addColorStop(1, B.snow ? "rgba(70, 100, 160, 0)" : "rgba(30, 22, 8, 0)");
+    c.fillStyle = down;
     c.fill();
     // the shadow thrown down and to the right
     path(foot.map(q => [q[0] + 2, q[1]]), foot.map((q, i) => [q[0] + h[i] * 0.7 + 2, q[1] + h[i] * 0.55]));
@@ -55868,7 +55878,7 @@ const UNIT_BOSS_ART = [], UNIT_HORSE_ART = [], UNIT_GUN_ART = [], UNIT_GUN_LOOK 
 const UNIT_FLANK_ART = [], UNIT_FLANK_LOOK = [], UNIT_FALLEN_CAP = [];
 
 const E45 = {
-  khaki: "#a39468", khakiShade: "#76694a", khakiLit: "#c2b48a",
+  khaki: "#8e9368", khakiShade: "#646a48", khakiLit: "#b0b58c",   // (graphics 4: greener, to stand off the defenders' grey and brown)
   kalpak: "#2c2622", kalpakShade: "#171310", papakha: "#3a2f28",
   canvas: "#a69c76", canvasShade: "#7a7052", roll: "#6e5c46",
   belt: "#6a4a2a", beltLit: "#8f6a3e",
@@ -56237,7 +56247,7 @@ E45_KITS.sapper = { helm: "felt", cap: "#6a4a32", capShade: "#4a3220", beard: "f
 E45_KITS.topcu = { helm: "turban", cap: "#8a2a24", beard: "moustache", skin: "#d8aa80", hem: -8.4, hemW: 5.8, slim: 0.92,
   leg: "#3e4c6e", boot: "#2e1e14", weapon: null, steady: true, lean: 0.2, sash: "#c9a24a", top: 30 };
 E45_KITS.infantry = { helm: "kabalak", cap: E45.khaki, capShade: E45.khakiShade, beard: "moustache", skin: "#d8aa80",
-  hem: -8, hemW: 5.6, slim: 0.94, leg: "#7e7252", boot: "#3a2a1c", weapon: "rifle", tilt: 0.04, steady: true,
+  hem: -8, hemW: 5.6, slim: 0.94, leg: "#6c7254", boot: "#3a2a1c", weapon: "rifle", tilt: 0.04, steady: true,
   back: "pack", over: e45Webbing, top: 35 };
 E45_KITS.gendarme = Object.assign({}, E45_KITS.infantry, { helm: "kalpak", tabs: "#8a2a24", skin: "#dcae84", leg: "#5e5a48" });
 E45_KITS.irregular = { helm: "headcloth", cap: "#6a3a2a", capShade: "#4a2618", beard: "full", skin: "#cf9c70", hem: -7.2, hemW: 5.8,
@@ -62564,8 +62574,11 @@ const MAP_HIGHLANDS = {
     { pts: [[527, 72], [537, 52], [553, 34], [570, 12]], w0: 0.7, w1: 1.9 },
   ],
   lakes: [
-    { pts: [[20, 284], [38, 263], [72, 256], [98, 266], [106, 288], [93, 311], [60, 320], [30, 309]], ripples: [[36, 276, 22], [64, 305, 24], [78, 272, 16]] },
-    { pts: [[600, 122], [622, 108], [652, 114], [678, 134], [682, 156], [660, 164], [632, 154], [610, 142]], ripples: [[622, 120, 18], [652, 154, 18]] },
+    // Van with its north-eastern arm; Sevan in its two basins, the lesser to the north-west
+    { pts: [[20, 286], [30, 268], [52, 258], [74, 257], [90, 247], [103, 237], [112, 243], [104, 257], [107, 275], [108, 293], [94, 312], [62, 321], [34, 312]],
+      ripples: [[36, 278, 22], [64, 306, 24], [80, 274, 16]] },
+    { pts: [[598, 121], [610, 109], [626, 106], [636, 115], [640, 126], [656, 128], [676, 138], [685, 152], [675, 165], [654, 167], [636, 159], [626, 146], [610, 141]],
+      ripples: [[614, 120, 14], [656, 156, 18]] },
   ],
   // relief: chains of small inked peaks along the ridge lines
   ridges: [
@@ -62584,11 +62597,19 @@ const MAP_HIGHLANDS = {
     [566, 340], [636, 336], [150, 250], [228, 300], [452, 150], [476, 196], [528, 130], [330, 122], [396, 122], [56, 232], [118, 228]],
   // woods: Lori's forests and the Taurus foothills
   woods: [[574, 34, 636, 98, 22, 0.55], [372, 54, 440, 82, 12, 0.55], [34, 334, 112, 348, 9, 0.2], [208, 328, 236, 346, 4, 0.2]],
+  // the old towns of the plain and the Akhurian, as a chart of the highlands names them
+  towns: [["Ani", 207, 150, [-5, 3]], ["Vagharshapat", 300, 205, [-5, 3]], ["Artashat", 428, 254, [5, 4]]],
   labels: [
     ["Lake Van", 62, 293, 11.5, "#1d4053"],
-    ["Lake Sevan", 643, 140, 11, "#1d4053"],
+    ["Lake Sevan", 652, 151, 9.5, "#1d4053"],
     ["Mt. Ararat", 312, 376, 12, "#3a2612"],
     ["Araxes", 618, 366, 11.5, "#1d4053", 0.2],
+    ["Akhurian", 177, 114, 9, "#1d4053", 1.22],
+    ["Aragats", 262, 190, 9.5, "#3a2612"],
+    // the provinces, in the paler ink of a land's name
+    ["Shirak", 128, 140, 12.5, "rgba(96, 66, 34, .78)"],
+    ["Ayrarat", 296, 245, 12.5, "rgba(96, 66, 34, .78)"],
+    ["Taron", 60, 236, 12, "rgba(96, 66, 34, .78)"],
   ],
   compass: [676, 54, 23],
   cartouche: "tl",

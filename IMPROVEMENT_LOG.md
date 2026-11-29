@@ -337,3 +337,27 @@ reviewers could not know that, which is itself the fault (nothing says "foe" exc
 5. The chronicle's miniature has a foreground: on the twelve fields without an emblem, the defenders drawn up in
    two ranks either side of the road, seen from behind, in the age's dress, one plain banner (none after 1900).
 6. Dusk tones lifted once more (sun 252/226/192, lee 198/182/208).
+7. Campaign chart of the highlands: Van with its north-eastern arm, Sevan in its two basins, the old towns (Ani,
+   Vagharshapat, Artashat), the Akhurian and Aragats named, the provinces (Shirak, Ayrarat, Taron) in paler ink.
+Tests (cycle 3): check-page, selftest 1 (115.9 s) and 2, fixtures, regress live, iphone, plots, waves, doors: PASS.
+Commit d524502.
+
+### Graphics round 3 (after cycle 3): a 8, b 7.5
+a: identity 8.5, terrain 8, figures 8, buildings 8, readability 7.5, finish 8, ui_art 8.
+b: identity 8, terrain 7.5, figures 8, buildings 7.5, readability 7.5, finish 7.5, ui_art 8.
+The first movement in the overall (a from 7.5 to 8); readability and ui_art up half a point for both. Friend and foe
+is no longer high for a except on the 1915 field; b still calls the ring and bar too thin a key. The mosaic fell
+from high to medium for both. New or still high: modern posts (both), prop scale (both: houses smaller than a
+soldier), the cliff steps as "decals" with the same ground on both sides (b), one road-and-pads composition on
+every field (b).
+
+### Graphics cycle 4 (in progress)
+1. Cliff steps: the face is the field's earth with rock in it, not grey wall stone; the ground above is lit well
+   back from the lip, the ground below lies in a broad fading shade. Two heights of land, not a slab.
+2. Prop scale: houses and stalls drawn at life size (TERR_BUILT_K hut 0.64 to 0.98, stall 0.8 to 1.0).
+3. 1915: the Ottoman regulars keyed grey-green (cloth, kabalak, trousers; riflemen, machine-gunners, cavalry,
+   commander) against the defenders' grey and brown.
+Not done, and why: the modern posts. Their low outline is a rule the kit states ("drawn at the scale of the men
+on the road: no towers lift them up", no flags). A third of the remaining gap sits here; closing it means
+redrawing five skins on three sites with taller structures (observation stands, masts, revetments), which is a
+design decision as much as a drawing job.
