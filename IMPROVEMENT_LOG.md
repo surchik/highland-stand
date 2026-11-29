@@ -863,3 +863,29 @@ enemies outlined and taller" as a high fault. A fix for one fault made its neigh
 
 Verified: check-page; selftest 151 (116.9 s) + 57; fixtures 8/8; regress iphone (176 states, 0), probe, padplace,
 plots, live, doors 6/6.
+
+## Whole-game round 24 (on Polish 23): 7 / 7
+
+a: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 8. b: 8, 7, 7, 7, 7, 9.
+Towers are still "small, in the scenery's tones" (a, high) after the eighth; b now says units are hard to tell from
+towers and props. The desktop type is still "undersized" after going up a size.
+
+## Standing after 24 rounds (read this first after a compaction)
+
+Overall: 7 in twenty-one rounds, 7.5 in three (13, 22b, 23a). Categories settle at visual 8, layout 7, clarity 7,
+mobile 7 (at 3x captures; 6 to 7 before), polish 7, story 8 to 9. Bar: 9 overall, none under 8. NOT MET.
+
+What polish cycles 8 to 23 did do: every fault they aimed at left the lists (phone tower panel, defeat page,
+title-page gap, unnamed desktop wave preview, phone chronicle scroll, oversized wing badge, lone Hall tab, Highland
+Storm in 1992, banner over the road on phone). What they did not do: move the overall. Reviewers list 14 to 15
+faults whatever the build; fixing the top ones promotes the next.
+
+What is left is not polish:
+1. **War Council numbers** ("1% more damage", "0.025 s"): named by both reviewers in every round since 17. The
+   values are the owner's ruling (G5 B7 halved the Council; gameplay spec 5.2 bounds). Changing them is a balance
+   decision that is the owner's, and needs the balance bot rerun on all 17 fields.
+2. **One mosaic template** for 17 battlefields; no mosaic on the phone chronicle and phone defeat page.
+3. **Towers vs figures:** towers small and in the terrain's palette; figures enlarged for legibility. A real fix is
+   an art pass (team colour on towers, or a different figure scale), not a multiplier.
+4. **Phone battle:** a 16:9 field inside rails on a 19.5:9 screen; the field is about 606 x 341 points.
+5. **Desktop title page and chronicle composition** (bands, a crowded left column).
