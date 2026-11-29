@@ -453,3 +453,25 @@ posts (b), the 1915 set (b: the Musa Dagh camp's crags read as two bare blocks).
 2. Crags (e5Rock: the Musa Dagh camp and the 1915 rock posts) have a broken crest of three uneven teeth instead
    of a table top.
 3. The foe's ring a little heavier (1.45 px at scale, alpha .74).
+Tests (cycle 8): selftest 1 (120.7 s) and 2, fixtures, regress live, iphone, plots, padplace, probe: PASS.
+Commit 54b7791.
+
+### Graphics round 8 (after cycle 8): a 7.5, b 7.5
+a: identity 8, terrain 7.5, figures 7.5, buildings 7, readability 7.5, finish 7.5, ui_art 8.
+b: identity 8, terrain 7.5, figures 8, buildings 7.5, readability 7, finish 7.5, ui_art 8.
+Down half a point each from round 7 with nothing of cycle 8 named as a fault: the same structural list (modern
+and 1915 posts, one tower set for 782 BC to 1579, the ground recipe, the roads, generic citadels). So a reviewer's
+score moves about half a point either way on the same game. Means by round: 7.5, 7.5, 7.5, 7.75, 7.75, 7.75,
+7.75, 8.0, 7.5. The mean of the last six is 7.75: the measured gain over the baseline is a quarter of a point,
+and single rounds at 8 are within the noise. One new remark (b): a foe's bar, now always red, no longer shows his
+state by colour, only by length.
+
+### Graphics cycle 9 (in progress)
+The modern posts, the one fault both reviewers have put first in every round. Each kind now carries a mark of its
+own, tall and coloured, as the early towers do with a green roof or blue pennants (2023 site, and the roof on all
+three):
+- riflemen: a lean-to of rusted corrugated sheet on two poles over the trench from rank 2 (25 and 31 units high);
+- anti-tank team: stores under a blue tarpaulin growing with rank, a guyed mast at rank 3 and the masteries;
+- mortar: bombs under an ochre tarpaulin growing with rank (with the red and white aiming stakes of cycle 2);
+- sappers: red and white tape on three pickets across the front of the field.
+This sets aside the kit's rule that nothing lifts a post above the men.

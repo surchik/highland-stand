@@ -45149,6 +45149,44 @@ function a6Crate(x, y, w, h, d, hex) {
   if (structSnow) snowCap(-w / 2 + 0.2, -h + 0.2, w - 0.4, 0.8);
   c.restore();
 }
+// (graphics 9) The kinds' own marks, each tall enough and coloured enough to be told at play scale, as the early
+// ages' towers are told by a green roof, blue pennants or a fire: the riflemen's shelter roof of rusted sheet, the
+// anti-tank team's stores under a blue tarpaulin, the mortar's bombs under an ochre one, the sappers' red tape.
+// a lean-to of corrugated sheet on two poles behind a trench, its back edge h over y
+function a6SheetRoof(x0, x1, y, h, hex) {
+  const c = sctx, yb = y - h;
+  a6Pole(x0 + 1.5, y, h - 1); a6Pole(x1 - 1.5, y, h + 0.5);
+  inkPoly([x0 - 2.5, yb, x1 + 2.5, yb - 1.6, x1 + 6.5, yb + 5.4, x0 + 1.5, yb + 7], hex, 0.9);
+  c.strokeStyle = "rgba(40, 22, 12, .4)";
+  c.lineWidth = 0.4;
+  c.beginPath();
+  for (let x = x0; x < x1 + 2; x += 2.3) { c.moveTo(x - 2, yb + 0.4 - (x - x0) / (x1 - x0) * 1.6); c.lineTo(x + 2, yb + 6.6 - (x - x0) / (x1 - x0) * 1.6); }
+  c.stroke();
+  c.strokeStyle = "rgba(255, 236, 210, .4)";
+  c.lineWidth = 0.6;
+  c.beginPath(); c.moveTo(x0 - 2.5, yb + 0.5); c.lineTo(x1 + 2.5, yb - 1.1); c.stroke();
+  structCrown(yb - 3);
+}
+// stores stacked under a tarpaulin lashed down with a cord: w wide, h high
+function a6Tarp(x, y, w, h, hex) {
+  const c = sctx;
+  c.save();
+  c.translate(x, y);
+  box3(w, h, 5, hex, { side: toneHex(hex, -34), top: toneHex(hex, 22) });
+  c.strokeStyle = "rgba(255, 250, 235, .32)";
+  c.lineWidth = 0.5;
+  c.beginPath();
+  c.moveTo(-w / 2 + 1, -h + 0.8); c.quadraticCurveTo(0, -h + 2.2, w / 2 - 1, -h + 0.8);
+  c.stroke();
+  c.strokeStyle = "rgba(30, 20, 10, .5)";
+  c.lineWidth = 0.45;
+  c.beginPath();
+  c.moveTo(-w / 2, -h * 0.45); c.lineTo(w / 2, -h * 0.5);
+  for (const u of [-0.25, 0.25]) { c.moveTo(u * w, -h); c.quadraticCurveTo(u * w + 0.8, -h * 0.5, u * w, 0); }
+  c.stroke();
+  c.restore();
+  structCrown(y - h - 2);
+}
 // a camouflage net slung over poles: a draped outline, a coarse mesh, scrim tufts at its hem
 function a6Net(pts, hex, seed) {
   const c = sctx, rnd = mulberry32(seed || 9), base = hex || A6.net;
@@ -45527,7 +45565,8 @@ function paintRifleSquad(lvl, spec) {
   // the trench cut into the mound
   const tx = rx * (lvl === 0 && !spec ? 0.52 : 0.66), ty = ry * (lvl === 0 && !spec ? 0.52 : 0.62);
   if (lvl > 0 || spec) rsBackdrop(site, lvl, spec, ry, 0);
-  else if (site === 2) {
+  if (lvl > 0 && !spec) a6SheetRoof(-tx - 1, tx + 1, -ry * 0.55 + 1, lvl === 1 ? 25 : 31, site === 1 ? "#5e6c48" : "#a2603c");
+  if (lvl === 0 && !spec && site === 2) {
     for (let i = 0; i < 2; i++) a6Block(-10 + i * 9, -ry * 0.55 + 1, 8.6, 5.6, 4);
     a6BagWall(-9, 5, -ry * 0.55 - 4.6, 1, 57, 5.2);
     structCrown(-ry * 0.55 - 8);
@@ -45831,6 +45870,8 @@ function paintAirDefense(lvl, spec) {
         a6Man(W / 2 - 4, -1, A6_Z * 0.8, d, "carry", -1);
       }
     }
+    a6Tarp(-W / 2 + 9, -9.5, 11, spec ? 11 : [6, 8.5, 11][lvl], "#4f7896");
+    if (lvl === 2 || spec) a6Mast(-W / 2 + 4, -9, 38, true);
     if (spec === "b") {
       adMount("atgm", -9, -1);
       adMount("atgm", 8, 2, 1);
@@ -46212,6 +46253,7 @@ function paintMortarPost(lvl, spec, site) {
   const lx = twin ? 11 : spec === "a" ? 13 : 12, ly = 3.5;
   const hand = a6Man(lx, ly, A6_Z * 0.85, g1, "loadready", -1);
   structFit.loader = { p: structPoint(hand[0], hand[1]), s: A6_Z * 0.85 };
+  a6Tarp(-W / 2 + 8, -6.5, 12, spec ? 10.5 : [6, 8, 10.5][lvl], "#cfa23a");
   // the aiming stakes, banded red and white, that the layer sights on
   rbStake(W / 2 - 1, -3.5, 19); rbStake(W / 2 - 7, -5.5, 15);
   structCrown(-23);
@@ -46600,6 +46642,21 @@ function paintMinefield(lvl, spec) {
   }
   if (spec === "b") mfDetonator(-w / 2 + 4, 13.4, 6, 6.8);
   a6Sign(w / 2 - 2.4, 8.6 + (lvl === 2 || spec ? 2 : 0), 1);
+  {
+    // the sappers' tape: red and white on three pickets across the front of the field
+    const ty = 15.4, xs = [-w / 2 + 2, -1, w / 2 - 8];
+    for (const px of xs) beam(px, ty, px, ty - 6.5, 0.9, "#e8e2d4");
+    for (let i = 0; i < 2; i++) {
+      const x0 = xs[i], x1 = xs[i + 1];
+      c.lineWidth = 1.3;
+      c.strokeStyle = "#f2ece0";
+      c.beginPath(); c.moveTo(x0, ty - 5.6); c.quadraticCurveTo((x0 + x1) / 2, ty - 4.2, x1, ty - 5.6); c.stroke();
+      c.strokeStyle = A6.warn;
+      c.setLineDash([2, 2]);
+      c.beginPath(); c.moveTo(x0, ty - 5.6); c.quadraticCurveTo((x0 + x1) / 2, ty - 4.2, x1, ty - 5.6); c.stroke();
+      c.setLineDash([]);
+    }
+  }
   if (lvl === 0 && !spec) {
     // the sappers' crate of mines still to lay
     a6Crate(-w / 2 + 4, 9, 6, 3, 3.6, "#5a6340");
