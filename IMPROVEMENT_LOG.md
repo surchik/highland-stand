@@ -1025,3 +1025,14 @@ a: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 8. b: 8, 7, 7, 7, 7,
   fifth out of line).
 
 Verified: selftest suite 2 (57, no errors); phone audit ses + i15h: 169 states, 0 fails.
+
+## Whole-game round 32 (on Polish 33): 7 / 7
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9.
+
+## Polish cycle 34
+
+- Phone held sideways: the field's clip runs on into the home indicator's band, so a tower on the last row is not
+  cut at the field's edge (a, high, round 31 and 32).
+
+Verified: check-page; regress iphone, padplace, probe.
