@@ -192,6 +192,7 @@
      that leaves the road, its power (or its speed) at the other shoulder, and its armor as a number on a steel
      shield at the foot (red from 10 up). A click or tap on the chip opens the foe's card */
   .chip { position: relative; cursor: pointer; }
+  .chip .cn { display: none; }
   /* a touch screen keeps :hover on what was last tapped, so only a pointer that hovers brightens a chip */
   @media (hover: hover) { .chip:hover { filter: brightness(1.15); } }
   .chip:focus-visible { outline: 2px solid #ffd77a; outline-offset: 1px; }
@@ -1941,6 +1942,17 @@
     /* a chip answers a finger 36 px tall: its reach runs into the gaps around it */
     #waveInfo .chip::after { content: ""; position: absolute; inset: -5px -4px; }
     .chip .mk.arm { font-size: 11px; height: 13px; line-height: 13px; }
+    /* held sideways the column is a list: "Next wave" over one row a kind, its icon, its count and its name
+       (cycle 1: the chips alone left the column mostly empty, and their numbers unexplained) */
+    #waveInfo { flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: flex-start; gap: 5px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+    #waveInfo .lbl, #waveInfo:has(.chip:nth-child(7)) .lbl { display: block; margin: 0 0 1px; font-size: 10.5px; line-height: 12px; text-align: center; }
+    #waveInfo .lbl i { display: inline; margin-left: 4px; }
+    #waveInfo .chip, #waveInfo:has(.chip:nth-child(8)) .chip { flex: none; display: flex; width: 100%; box-sizing: border-box; height: 34px; padding: 0 6px 0 2px; }
+    #waveInfo .chip .cn { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; flex: 1 1 0; min-width: 0; margin-left: 6px; overflow: hidden;
+      font-size: 11px; line-height: 12.5px; font-weight: 600; letter-spacing: 0; color: rgba(255,243,214,.86); text-align: left; white-space: normal; }
+    #waveInfo .chip:has(.mk.gd) .cn { margin-right: 4px; }
+    #waveInfo .chip::after { inset: -2px -3px; }
+    #waveInfo.more { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 22px), rgba(0,0,0,.2)); mask-image: linear-gradient(180deg, #000 calc(100% - 22px), rgba(0,0,0,.2)); }
     #waveBtn { height: 44px; padding: 0 6px; font-size: 14px; letter-spacing: .2px; gap: 6px; white-space: normal; line-height: 1.1; }
     #waveBtn .ic { display: none; }
     #waveBtn.underway, #waveBtn.done, #waveBtn.auto { height: 34px; margin: 5px 0; font-size: 12.5px; letter-spacing: .2px; }
@@ -4690,6 +4702,7 @@ const goldEl = $("gold"), livesEl = $("lives"), waveNumEl = $("waveNum"),
   autoBtn = $("autoBtn"), toastEl = $("toast"), overlayEl = $("overlay"),
   panelEl = $("panel"), settingsEl = $("settings");
 phoneFold($("ovPage")); phoneFold(document.querySelector("#ovPage .briefLeft")); phoneFold($("ovSub"));
+phoneFold($("waveInfo"));   // (held sideways the next wave is a list in its column, which may scroll on the smallest phones)
 
 function mulberry32(a) {
   return function () {
@@ -60096,7 +60109,8 @@ function waveChipsHtml(w) {
     names.push(title);
     return '<span class="chip' + (g.type === "boss" ? " boss" : "") + (g.trick ? " trk" : "") + '" data-role="' + g.type + '"' +
       (g.trick ? ' data-trick="' + g.trick + '"' : "") + ' data-w="' + w + '" role="button" tabindex="0" title="' + escapeHtml(title) +
-      '" aria-label="' + escapeHtml(title) + '">' + icon(ROLE_ICON[g.type]) + marks + g.n + "</span>";
+      '" aria-label="' + escapeHtml(title) + '">' + icon(ROLE_ICON[g.type]) + marks + g.n +
+      '<span class="cn">' + escapeHtml(g.trick ? (g.name || u.name) : u.name) + "</span></span>";
   });
   if (info.warn.length) {
     const t = warnTitles(info).join(" · ");
@@ -60105,7 +60119,8 @@ function waveChipsHtml(w) {
     if (info.warn.includes("adapt")) ic += icon("adapt") + icon(slotIcon(info.ad[0].guard), "sl");
     const at = info.groups[order[0]] && info.groups[order[0]].type === "boss" ? 1 : 0;
     chips.splice(at, 0, '<span class="chip warn" data-warn="' + info.warn.join(",") + '" data-w="' + w + '" role="button" tabindex="0" title="' +
-      escapeHtml(t) + '" aria-label="' + escapeHtml(t) + '">' + ic + "</span>");
+      escapeHtml(t) + '" aria-label="' + escapeHtml(t) + '">' + ic + '<span class="cn">' +
+      escapeHtml([info.warn.includes("ambush") ? "Ambush road" : "", info.warn.includes("adapt") ? "Adapted" : ""].filter(Boolean).join(" · ")) + "</span></span>");
     names.splice(at, 0, t);
   }
   return '<span class="lbl" title="' + escapeHtml("Next wave: " + names.join(", ")) + '">Next<i>wave</i></span>' + chips.join("");
@@ -60818,6 +60833,8 @@ function placePanelPhone(t, sx, sy) {
     left = onRight ? hi - w : lo;
     top = hud.bottom + m;
     room = H - ins.b - m - top;
+    // as tall as its columns need, not the whole height: an empty lower half hid the field and the tray (cycle 1)
+    fill = false;
   } else {
     w = Math.min(420, W - ins.l - ins.r - 2 * m);
     left = (W - w) / 2;
@@ -60938,8 +60955,14 @@ function renderTowerPortrait(cv, type, level, spec, maxUnitPx, anchorX, sink) {
 const SHOP_PORTRAIT_SINK = { archer: 0.3, ballista: 0.24, catapult: 0.14, fire: 0.2, drums: 0.18, post: 0.16 };
 function renderShopPortraits() {
   document.querySelectorAll("#shop .card").forEach(card => {
+    // the picture is drawn to the tile's own shape: a phone's tile is far wider than tall, and a picture drawn for
+    // the desktop's tile and cropped to it lost every tower's top (cycle 1)
+    const cv = card.querySelector("canvas"), pic = cv.parentElement, pw = pic.clientWidth, ph = pic.clientHeight;
+    const W = pw && ph ? Math.round(Math.min(400, pw * 2)) : 284, H = pw && ph ? Math.round(W * ph / pw) : 116;
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     // centred between the key cap and the price pill, which keep to the tile's top corners
-    renderTowerPortrait(card.querySelector("canvas"), card.dataset.type, 0, null, 3.4, 0.5, SHOP_PORTRAIT_SINK[card.dataset.type] || 0);
+    // (a short tile lets the tower grow past the desktop's cap, so it fills the tile's height with its plinth sunk)
+    renderTowerPortrait(cv, card.dataset.type, 0, null, ph && ph < 45 ? 8 : 3.4, 0.5, SHOP_PORTRAIT_SINK[card.dataset.type] || 0);
   });
 }
 
@@ -88659,6 +88682,11 @@ loadLevel(curLevel);
 resetGame();
 buildMenu();
 renderShopPortraits();
+// the tiles change shape with the window (a phone turned, the tray shown after the map): their pictures follow
+if (window.ResizeObserver) {
+  let q = 0;
+  new ResizeObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; try { renderShopPortraits(); } catch (err) {} }); }).observe($("shop"));
+}
 requestAnimationFrame(frame);
 // The platform starts last, in this same turn of the script (so no tap reaches the map before its gate is up),
 // and hands the page back here. With the platform off it calls back at once: the behavior of before.
