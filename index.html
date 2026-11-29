@@ -2204,7 +2204,12 @@
       padding: calc(4px + var(--sat)) calc(3px + var(--sar)) calc(4px + var(--sab)) 5px;
       box-shadow: -3px 0 12px rgba(0,0,0,.45);
     }
-    #shop::before { right: auto; bottom: 0; width: 3px; height: auto; background: var(--bronze-sh); box-shadow: 1px 0 0 rgba(0,0,0,.55); }
+    /* (polish 43) the rail has no wooden wall behind it: its tiles stand over the land, which runs on under them to the
+       screen's edge (drawFieldBands), as it does under the spells. "Boxed in on all four sides", every round */
+    #shop { background: linear-gradient(90deg, rgba(20,13,8,0), rgba(20,13,8,.5)); box-shadow: none; border: 0; }
+    #shop::before { display: none; }
+    #shop .card { box-shadow: 0 2px 6px rgba(0,0,0,.6); }
+    #spellbar::before { display: none; }
     .trayCap.left { display: none; }
     .trayPanel { flex: 1 1 auto; min-height: 0; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 3px; }
     .trayPanel { justify-content: center; }
@@ -29201,11 +29206,14 @@ function drawFieldBands(w, h) {
       ctx.restore();
     }
     const g = ctx.createLinearGradient(x0, 0, x1, 0);
-    const outer = G ? "rgba(20,13,8,.84)" : "#33261a", inner = G ? "rgba(20,13,8,.5)" : "#120d09";
+    // (polish 43: a phone's bands are lighter: the land there reads as the field's own edge, under floating rails)
+    const ph = isPhone();
+    const outer = G ? (ph ? "rgba(20,13,8,.5)" : "rgba(20,13,8,.84)") : "#33261a", inner = G ? (ph ? "rgba(20,13,8,.12)" : "rgba(20,13,8,.5)") : "#120d09";
     g.addColorStop(0, inward > 0 ? outer : inner); g.addColorStop(1, inward > 0 ? inner : outer);
     ctx.fillStyle = g;
     ctx.fillRect(x0, top, bw, bot - top);
   }
+  if (isPhone() && G) return;   // (and no fillet: nothing says "the field ends here")
   ctx.fillStyle = "rgba(150,110,50,.9)";
   ctx.fillRect(L - 3, top, 2, bot - top);
   ctx.fillRect(R + 1, top, 2, bot - top);

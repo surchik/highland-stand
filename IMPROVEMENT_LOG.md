@@ -1157,3 +1157,12 @@ Round 40's double 7.5 did not hold: back inside the half-point noise. 82 indepen
 Since round 35 the structural items listed as untried were tried: all 17 mosaics (cycles 37, 41), the desktop
 tower panel (39), Council wording (40), desktop HUD type (42). Remaining untried: a phone field wider than 16:9;
 Council values (owner's ruling).
+
+## Polish cycle 43: the phone battle reads edge to edge
+
+A cheaper answer to "a 16:9 field boxed in by rails" than reworking 17 fields' geometry: the phone's rails lose their
+wooden walls (`#shop` background and fillet, the spell rail's plate), the land runs on under them, lightly shaded
+(`drawFieldBands`: lighter on a phone, no bronze fillet). The playable field is the same 16:9; what changed is that
+nothing says where it ends. Seen on Avarayr and Stepanakert 1992. A faint seam shows where the ground is mirrored.
+
+Verified: selftest 151 (108.0 s) + 57; phone audit ses, i15s, i15h, maxh: 348 states, 0 fails; padplace, probe.
