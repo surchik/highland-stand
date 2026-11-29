@@ -917,3 +917,16 @@ the phone tower bar "covers the lower fifth", plot signs under units on phone, t
 - Tower bar 72 px where its columns fit (852 wide), 78 px otherwise (734, 667).
 
 Verified: check-page; selftest suite 2; phone audit ses, i15s, i15h: 264 states, 0 fails.
+
+## Whole-game round 26 (on Polish 25): 7.5 / 7
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. Twenty-six rounds; the reading does not change.
+
+## Polish cycle 26
+
+- Phone chronicle (screens 380 to 400 points tall and 800 wide: an iPhone 15 from the Home Screen): the leaf's
+  miniature, 54 points, beside the hero's line. A first try at 66 points made the left column scroll by 10 to 45 px
+  on eight fields measured; at 54 with tighter roster rows the column's overflow is what it was (0 on five of
+  eight, 23 px on Ani, Mari and Sis, which carry a note of their own and overflowed by 15 before).
+
+Verified: check-page; phone audit i15h + maxh: 171 states, 0 fails.
