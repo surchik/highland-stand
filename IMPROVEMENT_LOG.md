@@ -1178,3 +1178,16 @@ Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. The edge-to-ed
   day; at dusk a colour difference remains, weaker); spell labels have a dark backing.
 
 Verified: selftest suite 1; phone audit ses, i15s, i15h: 258 states, 0 fails.
+
+## Whole-game round 43 (on Polish 44): 7.5 / 7.5
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9; overall 7.5 from both (second time in four rounds).
+
+## Polish cycle 45: the picture inside the phone chronicle's first page
+
+On phones 380 points tall and 800 wide or more, the battlefield's painting (150 points, with its frame) is set into
+the first page of the history, right of the opening lines (`leafArtUrl`, `.leafArt`; the page cutter measures with
+it in place). The 54 point thumbnail is gone there. Smaller phones keep the text-only page (tried: the picture was
+clipped by the short window).
+
+Verified: selftest 151 (110.3 s) + 57; phone audit ses, i15s, i15h, maxh: 349 states, 0 fails; film, doors.

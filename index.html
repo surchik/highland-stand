@@ -1108,6 +1108,8 @@
   }
   #overlay.brief .ovFact b { font-style: normal; font-variant: small-caps; letter-spacing: .5px; color: var(--crimson); margin-right: 6px; }
   #overlay.brief .pgBtn { width: 28px; height: 28px; font-size: 20px; }
+  .leafArt { float: right; height: 150px; width: auto; aspect-ratio: 480 / 470; margin: 3px 0 4px 12px; border-radius: 2px; box-shadow: 0 3px 8px rgba(70,40,10,.5); }
+  #overlay.brief.leafArtOn #briefArt { display: none !important; }
   .pgDots { display: inline-flex; gap: 8px; }
   .pgDots:has(i:nth-child(9)) { gap: 5px; }
   .pgDots i {
@@ -69304,8 +69306,13 @@ addEventListener("resize", () => { try { fitBriefArt(); } catch (err) {} });
 // height of the longest page, so the leaf does not jump as it turns.
 let leafPages = [""], leafPage = 0;
 function leafHtml(k) { return leafHtmlOf(leafPages[k] || "", k === 0); }
+let leafArtUrl = "";
 function leafHtmlOf(text, first) {
   if (!first) return escapeHtml(text);
+  if (leafArtUrl) return '<img class="leafArt" alt="" src="' + leafArtUrl + '">' + leafHtmlOf0(text);
+  return leafHtmlOf0(text);
+}
+function leafHtmlOf0(text) {
   // the versal and the rest of its word are set as one unit, so the name reads unbroken
   const opening = /^(\S)(\S*)([\s\S]*)$/.exec(text) || ["", "", "", text];
   return '<span class="versal">' + escapeHtml(opening[1]) + '</span><span class="incipit">' +
@@ -69444,6 +69451,7 @@ function showChapterIntro(c, then) {
   $("ovHy").textContent = hyName("chapter", C.name);
   $("ovRubric").textContent = "Chapter " + C.num + " · " + chapterSpan(c);
   fitRubric();
+  leafArtUrl = "";
   setLeafPages(C.intro);
   showLeafFact(null);
   $("briefHint").textContent = "";
@@ -69577,6 +69585,20 @@ function briefPage() {
   $("briefHint").textContent = levelNote(L) || (tricksShown ? "" : (matchMedia("(hover: none)").matches ? "Tap" : "Click") + " a foe for its strengths and weaknesses");
   renderBriefArt(curLevel);
   requestAnimationFrame(() => { try { fitBriefArt(); } catch (err) {} });
+  // (polish 45) a phone held sideways sets the battlefield's picture into the first page of its history, 150 points
+  // tall beside the opening lines: as a 54 point stamp in the corner it was "the best art in the game, shrunk to a
+  // postage stamp" in every round. The page cutter measures with it in place
+  leafArtUrl = "";
+  try {
+    // (only where the leaf's window is tall enough for it: 380 points of screen and more)
+    if (isPhone() && phoneWide() && matchMedia("(min-height: 380px) and (min-width: 800px)").matches && briefPainting && briefPaintingLevel === curLevel) {
+      const c = document.createElement("canvas"); c.width = 480; c.height = 470;
+      c.getContext("2d").drawImage(briefPainting, 0, 0, c.width, c.height);
+      leafArtUrl = c.toDataURL("image/jpeg", 0.86);
+    }
+  } catch (err) { leafArtUrl = ""; }
+  overlayEl.classList.toggle("leafArtOn", !!leafArtUrl);
+  if (leafArtUrl) setLeafPages(levelPages(L));
   startBriefMosaic();
   briefKitFit();
   $("startBtn").innerHTML = icon("swords") + (curLevel === 0 && tutorialPending() && !dailyRun ? "Begin the Stand · Tutorial" : "Begin the Stand");
