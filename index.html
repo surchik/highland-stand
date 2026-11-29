@@ -993,8 +993,8 @@
     #overlay.plainMap:not(.brief):not(.victory):not(:has(#ovDebrief.on)) #ovSub { display: none; }
     /* (polish 29) under the title, where a band of 90 px lay empty over the map: what the game is, in a line */
     #overlay.plainMap:not(.brief):not(.victory):not(:has(#ovDebrief.on)) #ovPage::after {
-      content: "A campaign through Armenian history  \00B7  seventeen battlefields  \00B7  782 BC to 2023";
-      display: block; margin-top: 12px; font: italic 17px/1.3 var(--face); letter-spacing: .4px; color: #cdb88f; text-align: center; white-space: pre;
+      content: "A campaign through Armenian history \00B7 seventeen battlefields \00B7 782 BC to 2023";
+      display: block; margin-top: 12px; font: italic 17px/1.3 var(--face); letter-spacing: .4px; word-spacing: 3px; color: #cdb88f; text-align: center;
     }
     /* and the column is two groups with the room between them: the chapters at the top, the chapter's battlefields
        at the foot, directly over the difficulty and the march (the list hung in the middle before, a hole under it) */
@@ -2645,7 +2645,7 @@
     #overlay.brief #briefArt { display: block; width: 54px; flex: none; align-self: center; }
     #overlay.brief .briefHero:not(:empty) { flex: 0 1 auto; min-width: 0; max-width: calc(100% - 66px); justify-content: flex-start; line-height: 1.15; }
     #overlay.brief .briefHost { row-gap: 1px; padding-top: 0; }
-    #overlay.brief .briefHost .foe { gap: 1px; }
+    #overlay.brief .briefHost .foe { gap: 4px; }
   }
 
   /* ---- phone, upright (the owner's fallback after "Play in portrait": everything fits or scrolls) ---- */
@@ -51655,14 +51655,18 @@ function drawPlotSign(plot) {
   // (graphics 8: while a wave runs the boards stand back, half faded; between waves, under the pointer and while a
   // tower is in hand they are whole. The fight is then the loudest thing on the field, and the lots still show)
   const rest = !bright && phase === "wave";
-  if (rest) { ctx.save(); ctx.globalAlpha *= isPhone() ? 0.5 : 0.82; }   // (polish 18: on a phone eight boards crowd the fight)
-  blitStructSprite(ctx, sign, view.spot[0], view.spot[1], kd, m);
+  // (polish 30) on a phone the boards are put away while a wave runs: faded to half they still lay over the men
+  // ("150" on the hero's shield, in every round). The lots keep their timber and stones, the press on a lot still
+  // buys it, and the boards are back the moment the wave ends or a tower is in hand
+  const away = rest && isPhone();
+  if (rest) { ctx.save(); ctx.globalAlpha *= 0.82; }
+  if (!away) blitStructSprite(ctx, sign, view.spot[0], view.spot[1], kd, m);
   if (rest) ctx.restore();
   // where the board stood this frame, in field-screen units, so a click on it buys its plot
   const B = PLOT_SIGN_BOX, kb = view.ks * 1.25;
   plotSignRects.set(plot, [view.spot[0] + B[0] * kb, view.spot[1] + B[1] * kb, view.spot[0] + B[2] * kb, view.spot[1] + B[3] * kb]);
   // the lantern lights its own board: the sign is laid back over the night light-map with the fires
-  if (glow > 0.02) nightLit.push(sign, view.spot[0], view.spot[1], kd, glow * 0.85);
+  if (glow > 0.02 && !away) nightLit.push(sign, view.spot[0], view.spot[1], kd, glow * 0.85);
 }
 
 function stoneGrad(x, w, light, dark) {

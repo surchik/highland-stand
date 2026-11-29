@@ -966,3 +966,16 @@ Open items that are the owner's to decide (asked in the session's report, no ans
 - Phone defeat page (tallest phones): the battlefield's leaf, darkened, 96 points, over the buttons' column.
 
 Verified: selftest 151 (120.6 s) + 57; regress iphone (176, 0), doors, maplife, vic.
+
+## Whole-game round 28 (on Polish 29): 7 / 7
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. Two new faults were mine (the tagline's uneven
+separators; roster badges touching names after cycle 26 tightened the rows).
+
+## Polish cycle 30
+
+- Phone: plot price boards are put away while a wave runs (the lots keep their timber; a press still buys; boards
+  return between waves and with a tower in hand). "150 on the hero's shield" was high from both in round 28.
+- Tagline separators even; phone roster name gap restored to 4 px.
+
+Verified: check-page; regress iphone (176, 0), plots, padplace, probe.
