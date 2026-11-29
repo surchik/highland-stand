@@ -29,7 +29,21 @@ and are not scored here.
 
 ### Cycle 0: baseline (master 8395aa0)
 
-Screens captured: `scratchpad/rv/round-0/pack` (24 images). Reviewer scores: pending.
+Screens captured: `scratchpad/rv/round-0/pack` (24 images).
+
+| reviewer | visual | layout | clarity | mobile | polish | story | overall |
+|---|---|---|---|---|---|---|---|
+| a | 8 | 6 | 6 | 5 | 5 | 8 | **6** |
+| b | 8 | 6 | 7 | 6 | 6 | 8 | **7** |
+
+Both put the same three faults first (high): the phone victory page's "A new road opens" toast over the title; the
+phone defeat page's debrief squeezed under the chapter pager; the phone battle's right column mostly empty. Then
+(medium): the phone tower panel half empty; the phone tray's tower pictures cut at the top; the next-wave chips'
+numbers unexplained; the phone chronicle's foe medallions unnamed and overlapping; the "is the game's" lines; the
+War Council's wording; the commander banner naming no commander; the desktop map column half empty; black bars
+beside the desktop field. Two of their faults were the harness's: the Hall shown is the War Council (with the
+platform off it is the Hall's only tab; the live page has more), and the defeat page showed Chapter I (the
+harness had not opened the road; fixed in the harness, cycle 1).
 
 My own findings before the reviewers' (to be checked against theirs, not assumed):
 - Phone, tower panel (06-tower-panel-phone): the sheet fills the whole height of the screen beside the field, but its
@@ -38,3 +52,28 @@ My own findings before the reviewers' (to be checked against theirs, not assumed
 - Phone, defeat page (10-defeat-phone): the list of foes that broke through runs under the chapter pager (a fade
   hides it; it is a scroll area, but it reads as overlap).
 - Desktop map: a large empty band in the right column between the chapter list and the difficulty buttons.
+
+### Cycle 1: the reviewers' faults, phone first
+
+Changes (branch `s13/improve`):
+1. Victory: when the battle won opens its Next battle's road, the button's kicker reads "A new road opens" and no
+   toast is raised (it covered the title on every phone size). Other toasts on a phone's victory page go to its foot.
+2. Phone defeat page: the chapter pager steps aside while the debrief is the page's (it comes back when another
+   battlefield is chosen), so the tip, everything that got through and the story have the column.
+3. The map page's Begin reads "Try again: <battlefield>" on the defeat page while the lost battlefield is chosen.
+4. No disclaimer lines in what the player reads: trick cards, foe cards, the new towers' cards, the War Council's
+   note, the heroes' card, the Ani toast (`plainLore` filters sentences that only say what the game invented; the
+   data keeps its lore for the history checks). The owner had said these go without saying.
+5. Phone battle, held sideways: the next-wave column is a list under "Next wave", one row a kind (icon, count, name
+   on two lines), fading at its fold where it scrolls.
+6. Phone tower panel: as tall as its content, no longer the whole height (the empty half hid the field and tray).
+7. Tray pictures are drawn to the tile's own shape (a phone's tile is 157x32): no tower's top is cut any more.
+8. War Council: "27 stars to spend" / "20 of 27 stars to spend" (was "27 stars to spend of 27").
+9. Desktop map page: the right column lists the open chapter's battlefields (name, date, stars, a lock), each a
+   button; it compacts, then steps aside, where a debrief leaves less room. Locked chapters are legible.
+10. Desktop battle: the bands beside the field are framed walnut with a bronze fillet, not black.
+11. Harness: the defeat scene opens the road to its battlefield; the banner scene names a commander on his wave.
+12. Phone chronicle: the foe medallions are named and spaced so their marks no longer reach over a neighbour.
+
+Not changed, on purpose: the "1% more damage" Council tier (balance numbers pinned by the rules tests); the phone
+battle field's size (it is bound by the screen's height: 16:9 at 337 px is 599 px wide whatever the columns do).

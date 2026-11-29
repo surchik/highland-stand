@@ -1968,13 +1968,20 @@
     /* held sideways the column is a list: "Next wave" over one row a kind, its icon, its count and its name
        (cycle 1: the chips alone left the column mostly empty, and their numbers unexplained) */
     #waveInfo { flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: flex-start; gap: 5px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-    #waveInfo .lbl, #waveInfo:has(.chip:nth-child(7)) .lbl { display: block; margin: 0 0 1px; font-size: 10.5px; line-height: 12px; text-align: center; }
+    #waveInfo .lbl, #waveInfo:has(.chip:nth-child(7)) .lbl { display: block; margin: 0 0 1px; font-size: 11px; line-height: 12px; text-align: center; }
     #waveInfo .lbl i { display: inline; margin-left: 4px; }
-    #waveInfo .chip, #waveInfo:has(.chip:nth-child(8)) .chip { flex: none; display: flex; width: 100%; box-sizing: border-box; height: 34px; padding: 0 6px 0 2px; }
-    #waveInfo .chip .cn { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; flex: 1 1 0; min-width: 0; margin-left: 6px; overflow: hidden;
+    #waveInfo .chip, #waveInfo:has(.chip:nth-child(8)) .chip { flex: none; display: flex; width: 100%; box-sizing: border-box; height: auto; min-height: 38px; padding: 2px 6px 2px 2px; }
+    #waveInfo .chip .cn { display: block; flex: 1 1 0; min-width: 0; margin-left: 6px;
       font-size: 11px; line-height: 12.5px; font-weight: 600; letter-spacing: 0; color: rgba(255,243,214,.86); text-align: left; white-space: normal; }
     #waveInfo .chip:has(.mk.gd) .cn { margin-right: 4px; }
     #waveInfo .chip::after { inset: -2px -3px; }
+    /* five kinds or more: no list would fit, so the chips stand in rows as before, unnamed (their card names them) */
+    #waveInfo:has(.chip:nth-child(6)) { flex-direction: row; flex-wrap: wrap; align-items: center; align-content: flex-start; justify-content: center; gap: 8px 6px; overflow: visible; }
+    #waveInfo:has(.chip:nth-child(6)) .lbl { flex: 0 0 100%; }
+    #waveInfo:has(.chip:nth-child(6)) .chip { display: inline-flex; width: auto; min-height: 0; height: 28px; padding: 0 5px 0 2px; }
+    #waveInfo:has(.chip:nth-child(6)) .chip:has(.mk.gd) { padding-right: 17px; }
+    #waveInfo:has(.chip:nth-child(6)) .chip .cn { display: none; }
+    #waveInfo:has(.chip:nth-child(6)) .chip::after { inset: -5px -4px; }
     #waveInfo.more { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 22px), rgba(0,0,0,.2)); mask-image: linear-gradient(180deg, #000 calc(100% - 22px), rgba(0,0,0,.2)); }
     #waveBtn { height: 44px; padding: 0 6px; font-size: 14px; letter-spacing: .2px; gap: 6px; white-space: normal; line-height: 1.1; }
     #waveBtn .ic { display: none; }
@@ -2274,12 +2281,15 @@
     #overlay.brief #briefArt { width: 56px; align-self: center; }
     #overlay.brief .briefHero:not(:empty) { flex: 1 1 0; min-width: 0; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; margin: 0; line-height: 1.2; }
     #overlay.brief #ovPage .briefLeft > .briefHost, #overlay.brief #ovPage .briefLeft > .briefHint, #overlay.brief #ovPage .briefLeft > .briefTricks { flex: 0 0 100%; }
-    /* the host as a row of medallions 40 px across, their names left to the foe card a tap opens */
-    #overlay.brief .briefHost { gap: 9px 19px; padding: 4px 0 0 6px; }
-    #overlay.brief .briefHost .foe { flex: none; }
-    #overlay.brief .briefHost .nm { display: none; }
+    /* the host as rows of medallions 40 px across, each named under it (cycle 1: without names, and with each
+       medallion's marks reaching over its neighbour, the host read as a jumble) */
+    #overlay.brief .briefHost { gap: 8px 4px; padding: 6px 0 0; }
+    #overlay.brief .briefHost .foe { flex: none; width: 74px; gap: 3px; }
+    #overlay.brief .briefHost .nm { display: block; font-size: 11px; line-height: 1.12; letter-spacing: -.2px; }
     #overlay.brief .briefHost .disc { width: 40px; height: 40px; }
     #overlay.brief .briefHost .disc .ic { width: 28px; height: 28px; }
+    #overlay.brief .briefHost .disc .ic.act { left: -4px; top: -4px; width: 16px; height: 16px; padding: 2.5px; }
+    #overlay.brief .briefHost .disc .mk.arm { right: -5px; }
   }
   /* and the shortest (the SE in Safari): no miniature at all, the hero's name on its own line */
   @media (max-height: 330px) {
@@ -28277,6 +28287,26 @@ function bgMountain(c, x, baseY, w, h, peak) {
 
 // ---------- drawing ----------
 let drawStamp = 0;
+// the bands beside a field narrower than the window (a desktop wider than 16:9 + tray): carved walnut that darkens
+// toward the field, and a bronze fillet along its edge, so the field sits in a frame rather than on black (cycle 1)
+function drawFieldBands(w, h) {
+  if (photo && photo.zoom) return;
+  const L = offX, R = offX + VW * scale, top = Math.max(0, offY), bot = Math.min(h, offY + VH * scale);
+  if (L < 6 || bot <= top) return;
+  for (const [x0, x1, inward] of [[0, L, 1], [R, w, -1]]) {
+    const g = ctx.createLinearGradient(x0, 0, x1, 0);
+    const outer = "#33261a", inner = "#120d09";
+    g.addColorStop(0, inward > 0 ? outer : inner); g.addColorStop(1, inward > 0 ? inner : outer);
+    ctx.fillStyle = g;
+    ctx.fillRect(x0, top, x1 - x0, bot - top);
+  }
+  ctx.fillStyle = "rgba(150,110,50,.9)";
+  ctx.fillRect(L - 3, top, 2, bot - top);
+  ctx.fillRect(R + 1, top, 2, bot - top);
+  ctx.fillStyle = "rgba(255,226,160,.35)";
+  ctx.fillRect(L - 4, top, 1, bot - top);
+  ctx.fillRect(R + 3, top, 1, bot - top);
+}
 function draw(time) {
   drawStamp++;
   // the bake follows the window and the zoom, once the size has stopped changing; a denser bake than the
@@ -28288,6 +28318,7 @@ function draw(time) {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.fillStyle = "#191410";
   ctx.fillRect(0, 0, w, h);
+  drawFieldBands(w, h);
   if (photo && photo.zoom) {
     const z = scale * photo.zoom;
     ctx.setTransform(DPR * z, 0, 0, DPR * z, DPR * (w / 2 - photo.cx * z), DPR * (h / 2 - photo.cy * z));
