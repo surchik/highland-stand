@@ -16485,6 +16485,15 @@ function syncCampaignTally() {
 function briefKitInline() { return !isPhone() && innerHeight > innerWidth; }
 // what a Standard battle is, in the chronicle's row and on the Leaderboards tab's door
 const STANDARD_WORDS = "No Council, hero at level 1, no Call · for the Standard boards. The battle clock runs between waves too. Pause to plan.";
+// a phone held sideways: where the chronicle's left column cannot hold the Council's button whole, the button steps
+// aside (it stood half under the fold, cycle 6); the Council stays a tap away on the map's star tally
+function briefKitFit() {
+  if (!phoneWide()) return;
+  const col = document.querySelector("#ovPage .briefLeft"), chip = $("bkCouncil");
+  if (!col || !chip) return;
+  chip.style.display = "";
+  if (col.scrollHeight > col.clientHeight + 2) chip.style.display = "none";
+}
 function briefKitRow(squeeze) {
   const el = $("briefKit");
   if (!el) return;
@@ -33580,7 +33589,7 @@ function drawFort(time) {
   if (sp.fit.banner) {
     const bx = fx + sp.fit.banner[0] * fs, by = fp.y + sp.fit.banner[1] * fs;
     const wv = Math.sin(time * 0.004) * 4 * fs;
-    ctx.fillStyle = "#b3542e";
+    ctx.fillStyle = sp.fit.bannerHex || "#b3542e";
     ctx.beginPath();
     ctx.moveTo(bx, by);
     ctx.quadraticCurveTo(bx + 16 * fs, by + 2 * fs + wv, bx + 30 * fs, by + 6 * fs + wv);
@@ -47719,6 +47728,7 @@ function fortStyle() {
   const site = hfFortSite();
   if (site) return "hf_" + site;
   if (THEME.backdrop === "gyumri") return "black";
+  if (SITE_FORTS[THEME.backdrop]) return "site_" + THEME.backdrop;
   return LEVELS[curLevel] && LEVELS[curLevel].era === 0 ? "urartu" : "tuff";
 }
 
@@ -48295,8 +48305,170 @@ function paintFortTuff(black) {
   if (structSnow) snowCap(kx - 3.3, ky - 14.8, 6.6, 1.4);
   c.restore();
 }
+// ---- the citadels of 451 to 921, each its own (stage 13: one castle had stood for four battlefields) ----
+// Built of the same pieces as the tuff citadel (box3, the parapets, the round tower, the gate, the church), in the
+// same footprint (FORT_BOX) on the same plinth, so the road's end, the shadow and the damage marks need no change.
+//  ararat (Avarayr, 451): no castle stood on the plain: Vardan's camp, an earth bank under a palisade, the
+//    sparapet's pavilion, two tents and the cross carried before the army.
+//  dvin (640): the capital's mud-brick wall on a stone footing, two square towers, the cathedral's dome over it.
+//  lori (Tashir, 914): a gate fortress of grey basalt between two round towers, timber hoardings over the gate.
+//  sevan (921): the island monastery: two small churches of dark stone behind a low precinct wall, khachkars.
+// (Ani, Mari and Sis have had their own since Chapter III: hfFortSite.)
+const SITE_FORTS = {
+  ararat: { camp: true, banner: "#8a2a3a" },
+  dvin: { wall: "#cdaa78", side: "#93744a", socle: "#7a6a58", church: "#d8bc90", chSide: "#9c8058", roof: "#a0603c", surround: "#f0dcb4", banner: "#b3542e", tunic: "#a8322a" },
+  lori: { wall: "#86827e", side: "#56524f", socle: "#4a4644", church: "#8f8a85", chSide: "#5e5a57", roof: "#5e4a3a", surround: "#c9c2b6", banner: "#2f5a8a", tunic: "#2f5a8a" },
+  sevan: { wall: "#5f5855", side: "#3a3432", socle: "#44403e", church: "#6a625e", chSide: "#403a38", roof: "#9a4e38", surround: "#b98a70", banner: "#b3542e", tunic: "#5a3a2a" },
+};
+function paintFortSite(site) {
+  const S = SITE_FORTS[site], c = sctx;
+  structFit.bannerHex = S.banner;
+  if (S.camp) { paintFortCamp(S); return; }
+  const WALL = S.wall, SIDE = S.side, SOCLE = S.socle;
+  const wall = { masonry: true, side: SIDE, course: 6.2, block: 11, basaltColor: SOCLE, basaltCourse: 6 };
+  const sentry = (sx, sy) => garrisonFigure(sx, sy, 1.15, { tunic: S.tunic, cap: "#c9ccd2", pose: "spear", face: sx < 0 ? 1 : -1 });
+  const church = (x, y, k, banded) => { c.save(); c.translate(x, y); c.scale(k, k); paintFortChurch(S.church, S.chSide, S.roof, banded); c.restore(); };
+  const sq = (x, w, h, d, seed, pole) => {
+    c.save();
+    c.translate(x, 0);
+    box3(w, h, d, WALL, Object.assign({ basalt: 8, seed }, wall));
+    stringCourse(w, d, -h + 24);
+    slitWindow(0, -h + 8, 2.4, 6.4);
+    slitWindow(-w / 5, -h / 2 + 3, 2.4, 6.4);
+    slitWindow(w / 5, -h / 2 + 3, 2.4, 6.4);
+    parapetBack(w, h, d, WALL);
+    if (pole === "banner") fortBannerPole(d * OBQ.dx / 2, -h + d * OBQ.dy / 2, 27);
+    else if (pole) pennantPole(d * OBQ.dx / 2, -h + d * OBQ.dy / 2, 15, 12, 5.2, pole);
+    parapetFront(w, h, d, WALL);
+    c.restore();
+  };
+  const gate = (w, h, d, gw, gh) => {
+    box3(w, h, d, toneHex(WALL, 6), Object.assign({ basalt: 8, seed: 94 }, wall));
+    fortGate(gw, gh, { surround: S.surround, portcullis: true });
+  };
+  const khachkar = (kx, ky, k) => {
+    const KH = toneHex(S.church, -14), h = 14 * (k || 1);
+    inkRect(kx - 4.4, ky - 2.6, 8.8, 2.6, toneHex(KH, -30), 0.9);
+    c.beginPath();
+    c.moveTo(kx - 3.3, ky - 2.6); c.lineTo(kx - 3.3, ky - h);
+    c.quadraticCurveTo(kx, ky - h - 2.4, kx + 3.3, ky - h);
+    c.lineTo(kx + 3.3, ky - 2.6); c.closePath();
+    const kg = c.createLinearGradient(kx - 3.3, 0, kx + 3.3, 0);
+    kg.addColorStop(0, toneHex(KH, 28)); kg.addColorStop(1, toneHex(KH, -22));
+    c.fillStyle = kg; c.fill();
+    inkStroke(1);
+    c.strokeStyle = "rgba(40, 20, 10, .75)"; c.lineWidth = 0.7;
+    c.beginPath(); c.moveTo(kx, ky - h + 1); c.lineTo(kx, ky - 5.4); c.moveTo(kx - 2, ky - h + 4); c.lineTo(kx + 2, ky - h + 4); c.stroke();
+  };
+  paintFortPlinth(toneHex(SOCLE, 26));
+  c.save();
+  c.translate(0, -11);
+  if (site === "dvin") {
+    // a long low wall of mud brick, the cathedral rising well over it
+    box3(116, 30, 24, WALL, Object.assign({ basalt: 10, seed: 91 }, wall));
+    parapetBack(116, 30, 24, WALL);
+    church(9 * OBQ.dx + 2, -30 + 9 * OBQ.dy, 1.34, true);
+    sentry(-22, -30 + 24 * OBQ.dy * 0.2); sentry(26, -30 + 24 * OBQ.dy * 0.2);
+    parapetFront(116, 30, 24, WALL);
+    sq(-46, 24, 46, 15, 92, "banner");
+    sq(47, 24, 44, 15, 93, "#c9912e");
+    gate(34, 40, 7, 16, 24);
+    parapetBack(34, 40, 7, toneHex(WALL, 6)); parapetFront(34, 40, 7, toneHex(WALL, 6));
+    cresset(-14, 3, 11); cresset(14.4, 3, 11);
+  } else if (site === "lori") {
+    // the gate between two drum towers, a timber hoarding hung over it
+    box3(108, 36, 24, WALL, Object.assign({ basalt: 8, seed: 91 }, wall));
+    parapetBack(108, 36, 24, WALL);
+    sentry(-20, -36 + 24 * OBQ.dy * 0.2); sentry(22, -36 + 24 * OBQ.dy * 0.2);
+    parapetFront(108, 36, 24, WALL);
+    fortBannerPole(-45 + 4, -56, 26);
+    fortRoundTower(-45, 12.5, 57, WALL, SOCLE, 92);
+    pennantPole(47, -66, 16, 13, 5.6, S.banner);
+    fortRoundTower(47, 13.5, 63, WALL, SOCLE, 93);
+    gate(32, 46, 7, 15, 23);
+    // the hoarding: a planked gallery on brackets, a shingled pent roof
+    const HB = "#7a5632", hy = -46;
+    for (const bx of [-15, -5, 5, 15]) beam(bx, hy + 1, bx, hy + 7, 2, "#4e3620");
+    inkRect(-19, hy - 10, 38, 11, HB, 1);
+    c.strokeStyle = "rgba(40, 24, 10, .55)"; c.lineWidth = 0.6;
+    c.beginPath(); for (let bx = -15; bx <= 15; bx += 5) { c.moveTo(bx, hy - 10); c.lineTo(bx, hy + 1); } c.stroke();
+    for (const bx of [-11, 0, 11]) inkRect(bx - 1.6, hy - 7, 3.2, 3.6, "#1e140c", 0.5);
+    inkPoly([-22, hy - 10, 22, hy - 10, 17, hy - 18, -17, hy - 18], structSnow ? "#f0f4f8" : "#5a4630", 1);
+    cresset(-13, 3, 11); cresset(13.4, 3, 11);
+    khachkar(29, 14.5);
+  } else if (site === "sevan") {
+    // no castle: a precinct wall, and over it the two churches of the island
+    box3(112, 17, 24, WALL, Object.assign({ basalt: 6, seed: 91 }, wall));
+    church(-26 + 9 * OBQ.dx, -17 + 9 * OBQ.dy, 1.02, false);
+    church(20 + 9 * OBQ.dx, -17 + 11 * OBQ.dy, 1.3, false);
+    fortBannerPole(-52, -17, 34);
+    sentry(-4, -17 + 24 * OBQ.dy * 0.15);
+    // a low coping in place of battlements
+    inkRect(-56, -19.2, 112, 2.6, toneHex(WALL, 26), 0.9);
+    gate(26, 27, 6, 13, 19);
+    inkPoly([-15, -27, 15, -27, 0, -37], toneHex(S.roof, -6), 1);
+    c.strokeStyle = GOLD; c.lineWidth = 1; c.beginPath(); c.moveTo(0, -37); c.lineTo(0, -43); c.moveTo(-2, -41); c.lineTo(2, -41); c.stroke();
+    khachkar(-34, 14, 1.15); khachkar(-24, 15.5); khachkar(30, 14.5, 1.1);
+    cresset(-11.5, 3, 10); cresset(12, 3, 10);
+  }
+  c.restore();
+}
+// Avarayr: the army's camp on the plain, the night before the battle
+function paintFortCamp(S) {
+  const c = sctx, EARTH = "#a08a5c", TIMBER = "#7a5632", CLOTH = "#efe2c0", RED = "#a8322a";
+  paintFortPlinth("#8c7c68");
+  c.save();
+  c.translate(0, -11);
+  // the bank and the stakes behind it
+  const stakes = (x0, x1, y, hgt, seed) => {
+    const rnd = mulberry32(seed);
+    for (let x = x0; x <= x1; x += 4.2) {
+      const h = hgt + rnd() * 3;
+      inkPoly([x - 1.7, y, x + 1.7, y, x + 1.7, y - h, x, y - h - 3.2, x - 1.7, y - h], toneHex(TIMBER, Math.round(rnd() * 16 - 8)), 0.7);
+    }
+  };
+  stakes(-56 + 24 * OBQ.dx, 56 + 24 * OBQ.dx, -14 + 24 * OBQ.dy, 14, 5);
+  box3(112, 14, 24, EARTH, { side: toneHex(EARTH, -34), seed: 91 });
+  const tent = (x, y, w, h, stripe) => {
+    const hw = w / 2, ox = w * 0.34 * OBQ.dx, oy = w * 0.34 * OBQ.dy;
+    inkPoly([x + hw, y, x + hw + ox, y + oy, x + ox * 0.5, y - h + oy * 0.5, x, y - h], toneHex(CLOTH, -40), 1);
+    inkPoly([x - hw, y, x + hw, y, x, y - h], CLOTH, 1.1);
+    if (stripe) {
+      c.save(); polyPath([x - hw, y, x + hw, y, x, y - h]); c.clip();
+      c.fillStyle = RED;
+      for (const k of [-0.62, -0.2, 0.2, 0.62]) { c.beginPath(); c.moveTo(x, y - h); c.lineTo(x + hw * k - 2.2, y); c.lineTo(x + hw * k + 2.2, y); c.closePath(); c.fill(); }
+      c.restore();
+      polyPath([x - hw, y, x + hw, y, x, y - h]); inkStroke(1.1);
+    }
+    inkPoly([x - w * 0.11, y, x + w * 0.11, y, x, y - h * 0.46], "#2a1c10", 0.7);
+    inkDisc(x, y - h - 1.4, 1.6, 1.6, GOLD, 0.7);
+  };
+  const by = -14 + 24 * OBQ.dy * 0.45;
+  tent(-36, by, 30, 30, false);
+  tent(38, by + 1, 28, 27, false);
+  tent(2, by - 1, 50, 54, true);
+  fortBannerPole(-17, by - 2, 66);
+  // the cross borne before the army
+  beam(25, by, 25, by - 56, 2, TIMBER);
+  c.strokeStyle = INK; c.lineWidth = 3; c.lineCap = "round";
+  c.beginPath(); c.moveTo(25, by - 56); c.lineTo(25, by - 70); c.moveTo(20, by - 64); c.lineTo(30, by - 64); c.stroke();
+  c.strokeStyle = GOLD; c.lineWidth = 1.6; c.stroke();
+  garrisonFigure(-22, -14 + 24 * OBQ.dy * 0.2, 1.15, { tunic: RED, cap: "#c9ccd2", pose: "spear", face: 1 });
+  garrisonFigure(46, -14 + 24 * OBQ.dy * 0.2, 1.15, { tunic: RED, cap: "#c9ccd2", pose: "spear", face: -1 });
+  // the front stakes and a timber gate
+  stakes(-56, -17, -14, 11, 7);
+  stakes(17, 56, -14, 11, 9);
+  inkRect(-17, -27, 4, 27, toneHex(TIMBER, -18), 1);
+  inkRect(13, -27, 4, 27, toneHex(TIMBER, -18), 1);
+  inkRect(-19, -30, 38, 4.4, TIMBER, 1);
+  inkRect(-13, -22, 26, 22, "#2a1c10", 0.8);
+  pennantPole(-17 + 2, -30, 13, 11, 5, "#c9912e");
+  cresset(-23, 3, 11); cresset(23.4, 3, 11);
+  c.restore();
+}
 function paintFort(style) {
   if (style.startsWith("hf_")) hfPaintFort(style.slice(3));
+  else if (style.startsWith("site_")) paintFortSite(style.slice(5));
   else if (style === "urartu") paintFortUrartu();
   else paintFortTuff(style === "black");
 }
@@ -67492,6 +67664,7 @@ function briefPage() {
   $("briefHint").textContent = levelNote(L) || (tricksShown ? "" : (matchMedia("(hover: none)").matches ? "Tap" : "Click") + " a foe for its strengths and weaknesses");
   renderBriefArt(curLevel);
   startBriefMosaic();
+  briefKitFit();
   $("startBtn").innerHTML = icon("swords") + (curLevel === 0 && tutorialPending() && !dailyRun ? "Begin the Stand · Tutorial" : "Begin the Stand");
   // (its film, where it has one, opens in the text's place and the horn keeps quiet under its voice: Film, below)
   if (!Film.brief()) Snd.play("horn", { era: LEVELS[curLevel].era });

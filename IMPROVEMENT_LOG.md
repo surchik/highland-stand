@@ -184,3 +184,36 @@ it's 9.5/10." Next phase, after the 9/10 goal: reviewers and art work run on the
 the bar is 9.5 for graphics. The art faults already named by reviewers are the starting list: one European keep as
 the citadel of five ages; friend and foe alike in the modern battles; the mosaics' one composition; no hero or
 commander portraits; the War Council's 25 identical discs.
+
+Round 5 review (after cycle 5, commit 66259bb):
+
+| reviewer | visual | layout | clarity | mobile | polish | story | overall |
+|---|---|---|---|---|---|---|---|
+| a | 8 | 7 | 7 | 6 | 6 | 9 | **7** |
+| b | 8 | 7 | 7 | 6 | 7 | 8 | **7** |
+
+Three rounds at 7 from both: interface polish has stopped moving the score. Honest reading: the baseline was 6 and 7;
+it is now 7 and 7, with layout, clarity and polish each up about a point. The bar (9 overall from both, no category
+under 8) is not met, and will not be met by more polish of this kind.
+
+**The phone field's size, measured.** It is the first fault in every round. Held sideways the field is bound by the
+screen's height (393 - 56 px of tray = 337 px, so 599 px wide at 16:9); the side bands are what is left over, not
+what squeezes it. Cropping sky to scale it up would bring the top row of pads (world y 170) and their towers' heads
+under the header's plaques: the largest crop that keeps them clear is 14 of 720 world units, a gain of 2%. So it
+stays; a real gain needs a different phone battle layout (a slimmer header, or the tray's tiles moved), which is a
+redesign with ten sizes of phone audit behind it, not a polish item.
+
+### Cycle 6 (art begins)
+
+1. Phone chronicle: where the left column cannot hold the Council's button whole, the button steps aside (it stood
+   half under the fold in rounds 3 to 5).
+2. **Four citadels of their own** (reviewers, rounds 2 to 4: "one European keep for five ages"). Avarayr, Dvin,
+   Tashir and Sevan all drew the tuff castle. Now, built from the same masonry pieces in the same footprint:
+   Avarayr: Vardan's camp (an earth bank under a palisade, the striped pavilion, two tents, the cross borne before
+   the army); Dvin: a long mud-brick wall, two square towers, the cathedral's dome over it; Tashir: a grey basalt
+   gate between two drum towers under a timber hoarding; Sevan: the island monastery, two dark churches behind a
+   precinct wall, khachkars. Each flies its own colour. (Erebuni and Tushpa had the Urartian citadel, Ani, Mari and
+   Sis their own since Chapter III, Gyumri the black one.) The fires of a citadel near its fall draw on all four.
+
+Self-test timing, checked: suite 1 on unchanged master takes 124.4 s on this machine today (budget 125), this branch
+119.4 s in the same minute; the over-budget runs seen under load are the machine's, not a regression.
