@@ -217,3 +217,41 @@ redesign with ten sizes of phone audit behind it, not a polish item.
 
 Self-test timing, checked: suite 1 on unchanged master takes 124.4 s on this machine today (budget 125), this branch
 119.4 s in the same minute; the over-budget runs seen under load are the machine's, not a regression.
+
+Round 6 review (after cycle 6, commit 13204b2):
+
+| reviewer | visual | layout | clarity | mobile | polish | story | overall |
+|---|---|---|---|---|---|---|---|
+| a | 8 | 7 | 7 | 6 | 7 | 9 | **7** |
+| b | 8 | 7 | 6 | 6 | 7 | 9 | **7** |
+
+Story 9 from both (the citadels are no longer named as a fault). Overall 7 for the fourth round.
+
+### Cycle 7
+
+1. War Council: every disc shows its branch's emblem (bow, blast, crown, horn, coin) over its tier's numeral; owned
+   tiers in gold; the cost and lock badges sit on the rim. (Selftest "the panel fits its box" caught the badges
+   1 px outside the smallest phone box; fixed.)
+
+## Where this stands (after 7 cycles, 6 scored rounds)
+
+| | baseline | now |
+|---|---|---|
+| overall (a / b) | 6 / 7 | 7 / 7 |
+| visual | 8 / 8 | 8 / 8 |
+| layout | 6 / 6 | 7 / 7 |
+| clarity | 6 / 7 | 7 / 6-7 |
+| mobile | 5 / 6 | 6 / 6 |
+| polish | 5 / 6 | 7 / 7 |
+| story | 8 / 8 | 9 / 9 |
+
+**The 9/10 bar is not met**, and the last four rounds show it will not be met by more work of this kind. What holds
+each category under 8, by how often both reviewers name it:
+- mobile (6): the phone battle's field, bound by the screen's height (measured above). Needs a different phone
+  battle (pinch zoom and pan, or a new HUD), a redesign with the ten-size phone audit behind it.
+- clarity (7): the next-wave marks (armor shield, speed chevrons) carry no legend on screen; the plot boards' "150"
+  explains itself only in the tutorial; friend and foe alike in a still (the bars now differ; the figures do not).
+- layout (7): the desktop battle's side bands; the defeat page (the map with the debrief above it); the map
+  page's label collisions in Chapter III.
+- visual (8): three idioms side by side (mosaic, cartoon field, ink map); the mosaics' one composition; no
+  portraits of heroes or commanders. This is the graphics phase the owner has queued.
