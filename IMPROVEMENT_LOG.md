@@ -361,3 +361,26 @@ Not done, and why: the modern posts. Their low outline is a rule the kit states 
 on the road: no towers lift them up", no flags). A third of the remaining gap sits here; closing it means
 redrawing five skins on three sites with taller structures (observation stands, masts, revetments), which is a
 design decision as much as a drawing job.
+Tests (cycle 4): selftest 1 (114.5 s) and 2, fixtures, regress live, iphone, maplife, waves: PASS. Commit 4586db5.
+
+### Graphics round 4 (after cycle 4): a 7.5, b 8
+a: identity 8, terrain 7.5, figures 8, buildings 7.5, readability 7, finish 7, ui_art 7.5.
+b: identity 8.5, terrain 8, figures 8, buildings 8, readability 7.5, finish 7.5, ui_art 8.
+The two reviewers swapped places (round 3: a 8, b 7.5). The mean is 7.75 for the second round running; it was 7.5
+for rounds 0 to 2. Honest reading: about a quarter point gained, and the bar of 9.5 is not in sight.
+Two faults of my own making, both named high by both reviewers:
+- the lit band above each cliff step was a filled quadrilateral and showed as a pale hard-edged box on the ground
+  (a "rendering bug"). I had looked at two shots with it in and not seen it.
+- the 1915 recolour went the wrong way: the tower crews of 1915 are grey-green, so the grey-green foe matched them.
+Still high: modern posts (both), the mosaic as one template (a), "one European keep recoloured" for the citadels
+(both; Erebuni's is in fact an Urartian mudbrick citadel with buttresses, stepped merlons and a susi temple, but at
+play scale it reads to them as a castle).
+
+### Graphics cycle 5 (in progress)
+1. Cliff steps: the light above and the shade below are soft bands laid along the step's own line, dying at its
+   ends. No boxes.
+2. 1915: the Ottoman regulars in a warm sand khaki (cloth #b59a5a) against the defenders' grey-green.
+3. Modern posts: the anti-tank position and the mortar pit stand on earth thrown up higher with each rank
+   (3 / 5.5 / 8 units), for mass.
+4. Miniatures: the host masses left, right or on both sides by the field; the banner takes the field's own colour
+   and stands with the mass; the sun stands left or right, higher or lower.

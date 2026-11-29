@@ -10668,11 +10668,11 @@ const ERAS = [
     story: "1915 to 1918. In the First World War the Ottoman army brings rifles, machine guns, field and mountain guns against the Armenians of Van, Musa Dagh and the Ararat plain. Hold until relief comes.",
     units: {
       raider:   { name: "Irregular Riflemen",   color: "#7d6448", trim: "#d8c49a" },
-      spearman: { name: "Ottoman Riflemen",     color: "#5f6e52", trim: "#d6d0b0", variant: "janissary" },
-      shield:   { name: "Machine-Gun Section",  color: "#4f5e46", trim: "#c8c2a0", variant: "janissary" },
-      cavalry:  { name: "Ottoman Cavalry",      color: "#5e6a4c", trim: "#d8be7a" },
+      spearman: { name: "Ottoman Riflemen",     color: "#7c6a40", trim: "#d6d0b0", variant: "janissary" },
+      shield:   { name: "Machine-Gun Section",  color: "#685636", trim: "#c8c2a0", variant: "janissary" },
+      cavalry:  { name: "Ottoman Cavalry",      color: "#7a6034", trim: "#d8be7a" },
       ram:      { name: "Field Gun",            color: "#4e5246", trim: "#a8a088", variant: "cannon", spdMult: 0.95 },
-      boss:     { name: "Ottoman Division Commander", color: "#4e5a44", trim: "#e2c47a" },
+      boss:     { name: "Ottoman Division Commander", color: "#5c4a32", trim: "#e2c47a" },
       flyer:    { name: "Cavalry Scouts",       color: "#6a563a", trim: "#d8c494", variant: "flyer" },
     },
   },
@@ -26019,19 +26019,24 @@ function bgScarps(c) {
     const top = P.map(q => [q.x, q.y]), foot = P.map((q, i) => [q.x + (r() - 0.5) * 2.4 * q.s, q.y + h[i]]);
     const path = (a, b) => { c.beginPath(); c.moveTo(a[0][0], a[0][1]); for (const q of a) c.lineTo(q[0], q[1]); for (let i = b.length - 1; i >= 0; i--) c.lineTo(b[i][0], b[i][1]); c.closePath(); };
     // the terrace above catches the light: a pale band behind the lip, fading up the slope
-    path(top.map((q, i) => [q[0], q[1] - h[i] * 3.4]), top);
-    const up = c.createLinearGradient(0, Math.min(...top.map(q => q[1])) - 60, 0, Math.max(...top.map(q => q[1])));
-    up.addColorStop(0, "rgba(255, 248, 214, 0)");
-    up.addColorStop(1, B.snow ? "rgba(255, 255, 255, .3)" : "rgba(255, 244, 196, .32)");
-    c.fillStyle = up;
-    c.fill();
-    // the lower ground: a broad shade under the step that thins out down the slope
-    path(foot, foot.map((q, i) => [q[0] + h[i] * 0.5, q[1] + h[i] * 3]));
-    const down = c.createLinearGradient(0, Math.min(...foot.map(q => q[1])), 0, Math.max(...foot.map(q => q[1])) + 52);
-    down.addColorStop(0, B.snow ? "rgba(70, 100, 160, .24)" : "rgba(30, 22, 8, .24)");
-    down.addColorStop(1, B.snow ? "rgba(70, 100, 160, 0)" : "rgba(30, 22, 8, 0)");
-    c.fillStyle = down;
-    c.fill();
+    // (graphics 5: both are laid as soft bands along the step's own line, fading away from it and dying at its
+    // ends. The filled quadrilaterals of graphics 4 showed their straight edges as pale boxes on the ground.)
+    const band = (line, dy, css, alpha) => {
+      c.lineCap = "round"; c.lineJoin = "round";
+      for (let k = 0; k < 7; k++) {
+        c.strokeStyle = "rgba(" + css + ", " + (alpha * (1 - k / 7)).toFixed(3) + ")";
+        c.beginPath();
+        for (let i = 1; i < n - 1; i++) {
+          const w = Math.sin(Math.PI * (i + 0.5) / n), y = line[i][1] + dy * h[i] * (0.35 + k * 0.42) * w;
+          if (i === 1) c.moveTo(line[i][0], y); else c.lineTo(line[i][0], y);
+        }
+        c.lineWidth = Math.max(2, (P[Math.floor(n / 2)].s || 1) * (7 + k * 2.2));
+        c.stroke();
+      }
+      c.lineCap = "butt";
+    };
+    band(top, -1, B.snow ? "255, 255, 255" : "255, 244, 196", 0.075);
+    band(foot, 1, B.snow ? "70, 100, 160" : "30, 22, 8", 0.06);
     // the shadow thrown down and to the right
     path(foot.map(q => [q[0] + 2, q[1]]), foot.map((q, i) => [q[0] + h[i] * 0.7 + 2, q[1] + h[i] * 0.55]));
     c.fillStyle = B.snow ? "rgba(70, 100, 160, .2)" : "rgba(26, 18, 8, .2)";
@@ -45627,7 +45632,9 @@ function adMount(kind, x, y, z) {
 
 function paintAirDefense(lvl, spec) {
   const c = sctx, site = a6Site(), base = towerBase("ballista", lvl, spec);
-  const W = base.w + (lvl === 2 || spec ? 4 : 0), D = base.d + 2, h = 3;
+  // (graphics 5: the earth is thrown up higher with every rank, so a post gains mass as it grows and a third-rank
+  // position stands on a bank a man's knee high)
+  const W = base.w + (lvl === 2 || spec ? 4 : 0), D = base.d + 2, h = spec ? 8 : [3, 5.5, 8][lvl];
   rankMarks(0, 2.6, lvl, spec, false);
   if (site === 0) {
     a6Pad(W, D, h, 101 + lvl);
@@ -46123,10 +46130,11 @@ function rbStake(x, y, h) {
 }
 function paintMortarPost(lvl, spec, site) {
   const c = sctx, base = towerBase("catapult", lvl, spec), W = base.w + 2, D = base.d + 3;
-  a6Pad(W, D, 2.6, 201 + lvl);
+  const hM = spec ? 7.5 : [2.6, 5, 7.5][lvl];
+  a6Pad(W, D, hM, 201 + lvl);
   rankMarks(0, 2.4, lvl, spec, false);
   c.save();
-  c.translate(0, -2.6);
+  c.translate(0, -hM);
   if (lvl > 0 || spec) {
     rbWall(-W / 2 + 1 + 6 * OBQ.dx, -1 + 7 * OBQ.dy, W - 6, lvl === 1 && !spec ? 12 : 18, 3, site, 211);
     if (lvl === 2 || spec) {
@@ -55878,7 +55886,7 @@ const UNIT_BOSS_ART = [], UNIT_HORSE_ART = [], UNIT_GUN_ART = [], UNIT_GUN_LOOK 
 const UNIT_FLANK_ART = [], UNIT_FLANK_LOOK = [], UNIT_FALLEN_CAP = [];
 
 const E45 = {
-  khaki: "#8e9368", khakiShade: "#646a48", khakiLit: "#b0b58c",   // (graphics 4: greener, to stand off the defenders' grey and brown)
+  khaki: "#b59a5a", khakiShade: "#836a3c", khakiLit: "#d2ba86",   // (graphics 5: a warm sand khaki, to stand off the defenders' grey-green; graphics 4 had gone greener, the wrong way)
   kalpak: "#2c2622", kalpakShade: "#171310", papakha: "#3a2f28",
   canvas: "#a69c76", canvasShade: "#7a7052", roll: "#6e5c46",
   belt: "#6a4a2a", beltLit: "#8f6a3e",
@@ -56247,7 +56255,7 @@ E45_KITS.sapper = { helm: "felt", cap: "#6a4a32", capShade: "#4a3220", beard: "f
 E45_KITS.topcu = { helm: "turban", cap: "#8a2a24", beard: "moustache", skin: "#d8aa80", hem: -8.4, hemW: 5.8, slim: 0.92,
   leg: "#3e4c6e", boot: "#2e1e14", weapon: null, steady: true, lean: 0.2, sash: "#c9a24a", top: 30 };
 E45_KITS.infantry = { helm: "kabalak", cap: E45.khaki, capShade: E45.khakiShade, beard: "moustache", skin: "#d8aa80",
-  hem: -8, hemW: 5.6, slim: 0.94, leg: "#6c7254", boot: "#3a2a1c", weapon: "rifle", tilt: 0.04, steady: true,
+  hem: -8, hemW: 5.6, slim: 0.94, leg: "#86744a", boot: "#3a2a1c", weapon: "rifle", tilt: 0.04, steady: true,
   back: "pack", over: e45Webbing, top: 35 };
 E45_KITS.gendarme = Object.assign({}, E45_KITS.infantry, { helm: "kalpak", tabs: "#8a2a24", skin: "#dcae84", leg: "#5e5a48" });
 E45_KITS.irregular = { helm: "headcloth", cap: "#6a3a2a", capShade: "#4a2618", beard: "full", skin: "#cf9c70", hem: -7.2, hemW: 5.8,
@@ -67059,12 +67067,17 @@ BRIEF_MOTIFS.host = function (s, w, h, hy, roadX, roadY, roadHalf, rand) {
   };
   // the far rank first, a little smaller and higher; each rank opens for the road
   const ranks = [{ y: h - G * 0.2, H: G * 0.4 }, { y: h + G * 0.03, H: G * 0.52 }];
+  // no two fields draw up alike: the host stands on both sides of the road, or masses on one with a thin line
+  // across from it, and the banner goes with the mass; its cloth is the colour of the field's own banner
+  const v = Math.floor(rand() * 3), side = v === 1 ? -1 : 1, SF = SITE_FORTS[THEME.backdrop];
+  const flagHex = K.flag && SF && SF.banner ? SF.banner : K.flag;
   let n = 0, flagAt = null;
   for (const R of ranks) {
     const t = tAt(Math.min(h, R.y)), cx = roadX(t), half = roadHalf(t) + R.H * 0.34;
     for (let x = -R.H * 0.1 + rand() * R.H * 0.3; x < w + R.H * 0.3; x += R.H * (0.5 + rand() * 0.12)) {
       if (Math.abs(x - cx) < half) continue;
-      if (R === ranks[0] && !flagAt && x > cx + half + R.H * 0.5) flagAt = [x - R.H * 0.26, R.y, R.H];
+      if (v && R === ranks[1] && (x - cx) * side < 0) continue;
+      if (R === ranks[0] && (x - cx) * side > half + R.H * 0.5 && (side > 0 ? !flagAt : true)) flagAt = [x - R.H * 0.26, R.y, R.H];
       man(x, R.y + (rand() - 0.5) * R.H * 0.05, R.H * (0.95 + rand() * 0.1), n++);
     }
     if (R === ranks[0] && K.flag && flagAt) {
@@ -67081,7 +67094,7 @@ BRIEF_MOTIFS.host = function (s, w, h, hy, roadX, roadY, roadHalf, rand) {
       s.quadraticCurveTo(fx - H * 0.3, top + H * 0.36, fx, top + H * 0.46);
       s.closePath();
       const fg = s.createLinearGradient(fx - H * 0.66, 0, fx, 0);
-      fg.addColorStop(0, toneHex(K.flag, -26)); fg.addColorStop(0.6, toneHex(K.flag, 18)); fg.addColorStop(1, K.flag);
+      fg.addColorStop(0, toneHex(flagHex, -26)); fg.addColorStop(0.6, toneHex(flagHex, 18)); fg.addColorStop(1, flagHex);
       s.fillStyle = fg; s.fill();
       s.strokeStyle = ink; s.lineWidth = Math.max(1.6, H * 0.03); s.stroke();
       s.beginPath(); s.arc(fx, top - H * 0.03, H * 0.045, 0, Math.PI * 2);
@@ -67199,6 +67212,8 @@ function briefScene(crop, w, h, seed) {
   scene.width = w; scene.height = h;
   const s = scene.getContext("2d");
   const B = terrBiome(), rand = mulberry32(seed);
+  // the sun stands left or right and higher or lower, by the field
+  const sunX = w * (seed % 2 ? 0.2 : 0.8);
   const hy = Math.round(h * 0.62), q = w / crop.w;
   s.fillStyle = THEME.sky[0];
   s.fillRect(0, 0, w, hy);
@@ -67208,9 +67223,9 @@ function briefScene(crop, w, h, seed) {
   bgSky(s, rand);
   // the one sun, upper left, and two of the field's own clouds, all behind the skyline
   s.setTransform(1, 0, 0, 1, 0, 0);
-  drawGlow(s, glowSprite("255, 244, 204"), w * 0.2, 128, 120, 120, 0.7);
+  drawGlow(s, glowSprite("255, 244, 204"), sunX, 128 + (seed % 3) * 14, 120, 120, 0.7);
   s.fillStyle = "#fff7d6";
-  s.beginPath(); s.arc(w * 0.2, 128, 27, 0, Math.PI * 2); s.fill();
+  s.beginPath(); s.arc(sunX, 128 + (seed % 3) * 14, 27, 0, Math.PI * 2); s.fill();
   const wintry = backdropSnowy();
   const lit = wintry ? [250, 252, 255] : [255, 253, 246];
   const under = skyMix(wintry ? [176, 186, 204] : [198, 184, 174], skyRgb(THEME.sky[1]), 0.3);
