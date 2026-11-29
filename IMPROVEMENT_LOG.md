@@ -422,3 +422,18 @@ built round:
 4. The mosaic cut with andamento: courses that follow the outlines of the forms, which means a new tessellation,
    not a change of numbers.
 5. A second and third body and face for the figures.
+Tests (cycle 6): selftest 1 (119.5 s) and 2, fixtures, regress live, iphone, waves, vic, nag: PASS. Commit da493b8.
+
+### Graphics round 6 (after cycle 6): a 8, b 7.5
+a: identity 8.5, terrain 8, figures 7.5, buildings 7.5, readability 7.5, finish 8, ui_art 8.5.
+b: identity 8, terrain 7, figures 8, buildings 8, readability 7.5, finish 7.5, ui_art 8.
+Mean 7.75 for the fourth round. ui_art is the one category that rose this round (a 8.5): the banner, the stars.
+The banner, the stream and the village houses left the fault lists. High for both: the modern posts, the roads'
+geometry, the ground's two stamps (blobs and one crackle). b: the dusk values, one flat plain under a frieze.
+a: one body and face for every foot soldier, friend and foe told by ring and bar alone.
+
+### Graphics cycle 7 (in progress)
+1. The crackle is no longer one tiling: close on half the dry patches are smooth; each of the rest cracks at its
+   own size (0.6 to 2.1 of the old cell).
+2. Modern platforms are pale cast slabs with shuttering joints, a crack and stains. Tamped earth (cycle 3) answered
+   "an antique drum under a mortar" but made the posts sink into brown ground; the slab answers both.

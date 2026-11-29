@@ -23346,8 +23346,8 @@ function terrPaintFootpaths(G) {
 // highlight lying up-left of it. The cells are a honeycomb with every corner knocked out of true.
 function terrPaintCracks(G) {
   const { r, plan } = G, DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, -1], [-1, 1]];
-  const net = (x, y) => {
-    const P = G.paint(2, y), R = (4.6 + r() * 5.8) * (0.72 + 0.3 * G.near(y)), lw = 0.8 + 0.3 * G.near(y);
+  const net = (x, y, k) => {
+    const P = G.paint(2, y), R = (4.6 + r() * 5.8) * (0.72 + 0.3 * G.near(y)) * k, lw = (0.8 + 0.3 * G.near(y)) * Math.min(1.25, Math.max(0.85, k));
     const cells = [[0, 0]], want = 5 + Math.floor(r() * 5), corners = new Map(), edges = new Map();
     for (let guard = 0; cells.length < want && guard < 60; guard++) {
       const from = G.pick(cells), d = G.pick(DIRS), q = [from[0] + d[0], from[1] + d[1]];
@@ -23376,11 +23376,15 @@ function terrPaintCracks(G) {
       lit.moveTo(a[0] - 0.8, a[1] - 0.9); lit.lineTo(mx - 0.8, my - 0.9); lit.lineTo(b[0] - 0.8, b[1] - 0.9);
     }
   };
+  // (graphics 7: not one tiling from corner to corner. Close on half the dry patches are left smooth, hard-baked
+  // or dusty; each of the rest cracks at its own size, from fine crazing to plates three times as wide)
   for (const p of G.dry) {
+    const k = r() < 0.46 ? 0 : 0.6 + r() * r() * 1.5;
+    if (!k) continue;
     for (const l of p.lobes) {
-      for (let i = 0, nets = Math.max(l.rx > 14 ? 1 : 0, Math.round(l.rx * l.ry / 400 * (0.5 + r() * 0.8))); i < nets; i++) {
+      for (let i = 0, nets = Math.max(l.rx > 14 ? 1 : 0, Math.round(l.rx * l.ry / 400 / (k * k) * (0.5 + r() * 0.8))); i < nets; i++) {
         const a = r() * Math.PI * 2, d = Math.sqrt(r()) * 0.84, x = l.x + Math.cos(a) * l.rx * d, y = l.y + Math.sin(a) * l.ry * d;
-        if (G.open(x, y, 6) && plan.kindAt(x, y) === 2) net(x, y);
+        if (G.open(x, y, 6) && plan.kindAt(x, y) === 2) net(x, y, k);
       }
     }
   }
@@ -50288,7 +50292,9 @@ function paintPad(biome, variant, empty) {
   // hold it, so a trench or a mortar pit does not sit on an antique drum of flagstones.
   const modern = biome === "stepanakert92" || biome === "shushi" || biome === "stepanakert23";
   const hex3 = rgb => "#" + rgb.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
-  const S = modern ? [hex3(terrLit(B.earth, 0.16)), hex3(terrLit(B.earth, -0.3))] : FOOT_STONE[biome] || FOOT_STONE.erebuni;
+  // (graphics 7: the platform is a cast slab, pale against the brown ground. As tamped earth, graphics 3, the posts
+  // sank into the field; as flagstones before that they stood on an antique drum)
+  const S = modern ? ["#cfcabc", "#8d887d"] : FOOT_STONE[biome] || FOOT_STONE.erebuni;
   const snow = backdropSnowy(biome), shape = PAD_OPEN;
   const ragged = (grow, jitter, n) => {
     const p = padOutline(shape, grow, n);
@@ -50379,24 +50385,32 @@ function paintPad(biome, variant, empty) {
   c.save();
   c.clip();
   if (modern) {
-    // tamped earth: gravel trodden in, boot-worn paler toward the middle, a spade's turned clods at the rim
-    for (let i = 0; i < 46; i++) {
-      const a = rnd() * Math.PI * 2, d = Math.sqrt(rnd()) * R * 0.96, lit = rnd() < 0.5;
-      c.fillStyle = lit ? "rgba(255, 246, 226, .3)" : "rgba(40, 26, 12, .26)";
+    // cast concrete: the shuttering's joints as straight lines, a crack, rust and oil stains, grit at the rim
+    c.strokeStyle = "rgba(60, 56, 50, .34)";
+    c.lineWidth = 0.9;
+    c.beginPath();
+    for (const u of [-0.36, 0.3]) { c.moveTo(-R, u * R); c.lineTo(R, u * R + 3); c.moveTo(u * R - 2, -R); c.lineTo(u * R + 3, R); }
+    c.stroke();
+    c.strokeStyle = "rgba(255, 252, 240, .3)";
+    c.lineWidth = 0.6;
+    c.beginPath();
+    for (const u of [-0.36, 0.3]) { c.moveTo(-R, u * R + 1.1); c.lineTo(R, u * R + 4.1); }
+    c.stroke();
+    for (let i = 0; i < 5; i++) {
+      const a = rnd() * Math.PI * 2, d = Math.sqrt(rnd()) * R * 0.8;
+      c.fillStyle = rnd() < 0.5 ? "rgba(120, 78, 44, .16)" : "rgba(40, 40, 44, .14)";
       c.beginPath();
-      c.ellipse(Math.cos(a) * d, Math.sin(a) * d, 0.5 + rnd() * 0.9, 0.4 + rnd() * 0.6, rnd() * 3, 0, Math.PI * 2);
+      c.ellipse(Math.cos(a) * d, Math.sin(a) * d, 2 + rnd() * 4, 1.4 + rnd() * 2.6, rnd() * 3, 0, Math.PI * 2);
       c.fill();
     }
-    c.strokeStyle = "rgba(40, 26, 12, .22)";
-    c.lineWidth = 1.1;
-    for (let i = 0; i < 7; i++) {
-      const a = rnd() * Math.PI * 2;
-      c.beginPath();
-      c.arc(0, 0, R * (0.86 + rnd() * 0.08), a, a + 0.25 + rnd() * 0.3);
-      c.stroke();
-    }
+    c.strokeStyle = "rgba(40, 36, 30, .5)";
+    c.lineWidth = 0.5;
+    c.beginPath();
+    let kx = -R * 0.5 + rnd() * R * 0.3, ky = R * 0.1;
+    c.moveTo(kx, ky);
+    for (let i = 0; i < 5; i++) { kx += 3 + rnd() * 4; ky += (rnd() - 0.4) * 5; c.lineTo(kx, ky); }
+    c.stroke();
   }
-  // fourteen to eighteen flags, each its own shape and tone, paler where feet have worn the middle
   const cells = modern ? [] : padFlags(R, 14 + Math.floor(rnd() * 5), rnd);
   // two or three of them have cracked
   const cracked = [Math.floor(rnd() * cells.length), Math.floor(rnd() * cells.length), rnd() < 0.5 ? Math.floor(rnd() * cells.length) : -1];
