@@ -1103,3 +1103,15 @@ a: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. b: 8, 7, 7, 7, 7,
 - Phone figures 1.4x (1.55 "taller than towers", 1.25 "too small to read": the middle).
 
 Verified: selftest 151 (116.2 s) + 57; regress iphone (176, 0), probe, padplace, plots, live, doors.
+
+## Whole-game round 38 (on Polish 39): 7 / 7.5
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9.
+
+## Polish cycle 40
+
+- War Council wording only (no value changed): "Foes slowed 1% more" (was "slows 1 point more"), "Towers in its
+  reach hit 0.5% harder" (was "half a point more might"), "Towers 2.5% sturdier; they mend 1% more after each
+  wave" (was "... at a clear"). The values themselves remain the owner's ruling.
+
+Verified: check-page; selftest suite 2.
