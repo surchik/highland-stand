@@ -847,3 +847,19 @@ With sharp phone images the reviewers turned on desktop text sizes ("undersized 
 
 Verified: check-page; selftest suite 2 (57); regress plots, padplace, probe, doors; phone audit ses, i15s, i15h:
 258 states, 0 fails. Suite 1 NOT rerun this cycle (no change touches what it checks beyond draw order).
+
+## Whole-game round 23 (on Polish 22): 7.5 / 7
+
+a: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 8.5. b: 8, 7, 7, 7, 7, 9.
+The crimson rim had a cost: both reviewers now rank "towers are the smallest and quietest things on the field,
+enemies outlined and taller" as a high fault. A fix for one fault made its neighbour louder.
+
+## Polish cycle 23
+
+- **Towers an eighth larger** (`TOWER_SCALE` 0.85/0.87/0.77/0.78/0.71 to 0.96/0.98/0.87/0.88/0.8); the foes' rim
+  thinner and lighter (1.1 px, alpha .78).
+- **Desktop HUD type up a size:** wave-rail names 12.5 px (were 11) and counts 17.5, "Next wave" 12, spell names
+  13.5 (were 12), wave counter 13. No automatic hyphenation in rail names ("OMON po-lice").
+
+Verified: check-page; selftest 151 (116.9 s) + 57; fixtures 8/8; regress iphone (176 states, 0), probe, padplace,
+plots, live, doors 6/6.
