@@ -889,3 +889,17 @@ What is left is not polish:
    an art pass (team colour on towers, or a different figure scale), not a multiplier.
 4. **Phone battle:** a 16:9 field inside rails on a 19.5:9 screen; the field is about 606 x 341 points.
 5. **Desktop title page and chronicle composition** (bands, a crowded left column).
+
+## Polish cycle 24: the mosaics are no longer one composition
+
+Three battlefields get a foreground of their own in place of "two blocks of spearmen and a red flag"
+(`BRIEF_MOTIFS.boats`, `.breastwork`, `.camp`; set on `BRIEF_CROPS`):
+- **Sevan 921:** a reach of the lake and two boats of bowmen (what the victory text tells: "Ashot put seventy of his
+  best archers into boats").
+- **Mari 1266:** a breastwork of stones across the pass, spears, helms and a banner behind it.
+- **Gyumri 1579:** the pasha's camp: three tents, a fire and its smoke, stacked muskets.
+With Ani, Sis, Sardarapat, Stepanakert 1992 and 2023 that makes 8 of 17 with their own foreground; 9 still use the
+host (Erebuni, Tushpa, Avarayr, Dvin, Tashir, Halidzor, Van, Musa Dagh, Shushi). Dvin is in the review pack and
+still shows the host.
+
+Verified: check-page; selftest 151 (123.2 s: the margin is 1.8 s) + 57; regress iphone (176, 0), vic, doors.

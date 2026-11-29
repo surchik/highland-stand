@@ -67573,11 +67573,11 @@ const BRIEF_CROPS = [
   { x: 792, w: 400, gate: 0.5 },    // Araxes: Masis over the orchards
   { x: 296, w: 264, gate: 0.6 },    // Dvin: the cathedral and the city gate
   { x: 528, w: 290, gate: 0.36 },   // Lori: the monastery on the gorge rim
-  { x: 642, w: 256, gate: 0.5 },    // Sevan: the island monastery
+  { x: 642, w: 256, gate: 0.5, motif: "boats" },    // Sevan: the island monastery, and Ashot's boats on the lake
   { x: 470, w: 340, gate: 0.5, air: 0.3, mist: 0.4, ink: [1.15, 1.35, 1.3], motif: "testament" },   // Ani: the cathedral within Smbat's walls
-  { x: 760, w: 360, gate: 0.56, air: 0.3, mist: 0.5, ink: [1.1, 1.3, 1.25] },   // Mari: the pass road climbing to its saddle in the Amanus crest
+  { x: 760, w: 360, gate: 0.56, air: 0.3, mist: 0.5, ink: [1.1, 1.3, 1.25], motif: "breastwork" },   // Mari: the pass road climbing to its saddle in the Amanus crest
   { x: 545, w: 310, gate: 0.6, air: 0.3, mist: 0.45, ink: [1.15, 1.4, 1.35], motif: "standard" },   // Sis: the inner ward on the summit of the spur, the plain and the Taurus beyond
-  { x: 384, w: 300, gate: 0.5 },    // Gyumri: the black-tuff city under Aragats
+  { x: 384, w: 300, gate: 0.5, motif: "camp" },    // Gyumri: the black-tuff city under Aragats, the pasha's camp before it
   { x: 596, w: 270, gate: 0.52, air: 0.3, mist: 0.5, ink: [1.15, 1.35, 1.25] },   // Halidzor: the fortress on its crag over the Voghji gorge
   { x: 680, w: 350, gate: 0.39, air: 0.3, mist: 0.5, ink: [1.2, 1.5, 1.45] },   // Van 1915: the Rock of Van over the walled old city, Lake Van beyond
   { x: 236, w: 420, gate: 0.6, air: 0.3, mist: 0.5, ink: [1.1, 1.15, 1.1] },    // Musa Dagh: the banners on the seaward point, the cruiser offshore
@@ -67956,6 +67956,161 @@ BRIEF_MOTIFS.host = function (s, w, h, hy, roadX, roadY, roadHalf, rand) {
       s.strokeStyle = ink; s.lineWidth = Math.max(1.6, H * 0.03); s.stroke();
       s.beginPath(); s.arc(fx, top - H * 0.03, H * 0.045, 0, Math.PI * 2);
       s.fillStyle = "#d8b24a"; s.fill(); s.stroke();
+    }
+  }
+  s.restore();
+};
+// (polish 24) Three more foregrounds, so that the leaves are not one composition seventeen times ("one template
+// reskinned", every round of review): a field's own, drawn from what its chronicle tells.
+// Sevan, 921: Ashot's archers put out from the island in boats at dawn. A reach of the lake in the foreground and
+// two boats on it, their bowmen standing.
+BRIEF_MOTIFS.boats = function (s, w, h, hy, roadX, roadY, roadHalf, rand) {
+  const ink = "#2c1e10", G = h - hy;
+  s.save();
+  s.lineJoin = "round"; s.lineCap = "round";
+  // the lake comes in from the left and lower edge, its shore a soft curve short of the road
+  const shore = roadX(0.8) - roadHalf(0.8) - 46;
+  s.beginPath();
+  s.moveTo(0, hy + G * 0.2);
+  s.bezierCurveTo(w * 0.2, hy + G * 0.16, shore * 0.95, hy + G * 0.36, shore, hy + G * 0.74);
+  s.quadraticCurveTo(shore + 10, h - 20, shore - 30, h);
+  s.lineTo(0, h); s.closePath();
+  const wg = s.createLinearGradient(0, hy + G * 0.3, 0, h);
+  wg.addColorStop(0, "#7fb0c4"); wg.addColorStop(0.5, "#3f7f9c"); wg.addColorStop(1, "#245a78");
+  s.fillStyle = wg; s.fill();
+  s.strokeStyle = "rgba(246, 236, 204, .85)"; s.lineWidth = 5; s.stroke();
+  s.strokeStyle = "rgba(255, 255, 255, .4)"; s.lineWidth = 2.2;
+  for (let i = 0; i < 16; i++) {
+    const y = hy + G * (0.34 + 0.62 * rand()), x = rand() * shore * 0.7, len = 26 + rand() * 50;
+    s.beginPath(); s.moveTo(x, y); s.quadraticCurveTo(x + len / 2, y - 3, x + len, y); s.stroke();
+  }
+  const boat = (cx, by, L, men) => {
+    // hull: a shallow crescent, high at stem and stern
+    s.beginPath();
+    s.moveTo(cx - L / 2, by - L * 0.16);
+    s.quadraticCurveTo(cx - L * 0.36, by + L * 0.11, cx, by + L * 0.11);
+    s.quadraticCurveTo(cx + L * 0.36, by + L * 0.11, cx + L / 2, by - L * 0.2);
+    s.quadraticCurveTo(cx + L * 0.3, by - L * 0.02, cx, by - L * 0.02);
+    s.quadraticCurveTo(cx - L * 0.3, by - L * 0.02, cx - L / 2, by - L * 0.16);
+    s.closePath();
+    const hg = s.createLinearGradient(0, by - L * 0.1, 0, by + L * 0.11);
+    hg.addColorStop(0, "#8a5a34"); hg.addColorStop(1, "#4a2e18");
+    s.fillStyle = hg; s.fill();
+    s.strokeStyle = ink; s.lineWidth = Math.max(2, L * 0.016); s.stroke();
+    s.strokeStyle = "rgba(255, 255, 255, .55)"; s.lineWidth = 2;
+    s.beginPath(); s.moveTo(cx - L * 0.42, by + L * 0.13); s.quadraticCurveTo(cx, by + L * 0.17, cx + L * 0.42, by + L * 0.13); s.stroke();
+    for (let i = 0; i < men; i++) {
+      const x = cx + (i - (men - 1) / 2) * L * 0.2, H = L * 0.34, y = by - L * 0.01;
+      const cloak = ["#2f5d8c", "#8c2f2a", "#c9b384"][i % 3];
+      // the bow, held upright before him, then the body and the helmed head
+      s.strokeStyle = ink; s.lineWidth = Math.max(2.4, H * 0.07);
+      s.beginPath(); s.moveTo(x + H * 0.3, y - H * 0.15); s.quadraticCurveTo(x + H * 0.62, y - H * 0.62, x + H * 0.3, y - H * 1.1); s.stroke();
+      s.strokeStyle = "#b08a52"; s.lineWidth = Math.max(1.2, H * 0.035); s.stroke();
+      s.strokeStyle = "rgba(60, 40, 20, .7)"; s.lineWidth = 1;
+      s.beginPath(); s.moveTo(x + H * 0.3, y - H * 0.15); s.lineTo(x + H * 0.3, y - H * 1.1); s.stroke();
+      s.beginPath();
+      s.moveTo(x - H * 0.2, y); s.lineTo(x - H * 0.17, y - H * 0.72); s.quadraticCurveTo(x, y - H * 0.8, x + H * 0.17, y - H * 0.72); s.lineTo(x + H * 0.2, y); s.closePath();
+      s.fillStyle = cloak; s.fill(); s.strokeStyle = ink; s.lineWidth = Math.max(1.6, H * 0.04); s.stroke();
+      s.beginPath(); s.arc(x, y - H * 0.88, H * 0.13, 0, Math.PI * 2); s.fillStyle = "#aeb6be"; s.fill(); s.stroke();
+    }
+  };
+  boat(shore * 0.34, hy + G * 0.52, shore * 0.56, 3);
+  boat(shore * 0.5, hy + G * 0.9, shore * 0.8, 4);
+  s.restore();
+};
+// Gyumri, 1579: Lala Mustafa Pasha's host encamped on the Shirak plain. Tents either side of the road, a fire,
+// and stacked muskets.
+BRIEF_MOTIFS.camp = function (s, w, h, hy, roadX, roadY, roadHalf, rand) {
+  const ink = "#2c1e10", G = h - hy;
+  s.save();
+  s.lineJoin = "round"; s.lineCap = "round";
+  const tent = (cx, by, W, cloth, band) => {
+    const H = W * 0.86;
+    s.beginPath(); s.ellipse(cx + W * 0.1, by + 4, W * 0.62, W * 0.1, 0, 0, Math.PI * 2);
+    s.fillStyle = "rgba(40, 24, 10, .22)"; s.fill();
+    // the round wall and the cone over it
+    s.beginPath();
+    s.moveTo(cx - W / 2, by); s.lineTo(cx - W / 2, by - H * 0.34);
+    s.quadraticCurveTo(cx - W * 0.2, by - H * 0.5, cx, by - H);
+    s.quadraticCurveTo(cx + W * 0.2, by - H * 0.5, cx + W / 2, by - H * 0.34);
+    s.lineTo(cx + W / 2, by); s.quadraticCurveTo(cx, by + W * 0.07, cx - W / 2, by); s.closePath();
+    const tg = s.createLinearGradient(cx - W / 2, 0, cx + W / 2, 0);
+    tg.addColorStop(0, toneHex(cloth, 22)); tg.addColorStop(0.55, cloth); tg.addColorStop(1, toneHex(cloth, -34));
+    s.fillStyle = tg; s.fill(); s.strokeStyle = ink; s.lineWidth = Math.max(2.2, W * 0.018); s.stroke();
+    // the band at the eave, the door, the finial
+    s.beginPath(); s.moveTo(cx - W / 2, by - H * 0.34); s.quadraticCurveTo(cx, by - H * 0.24, cx + W / 2, by - H * 0.34);
+    s.strokeStyle = band; s.lineWidth = Math.max(4, W * 0.05); s.stroke();
+    s.strokeStyle = ink; s.lineWidth = 1.4; s.stroke();
+    s.beginPath(); s.moveTo(cx - W * 0.09, by + 2); s.lineTo(cx - W * 0.06, by - H * 0.27); s.lineTo(cx + W * 0.08, by - H * 0.27); s.lineTo(cx + W * 0.11, by + 3); s.closePath();
+    s.fillStyle = "#2a1c12"; s.fill();
+    s.beginPath(); s.arc(cx, by - H - 5, Math.max(4, W * 0.035), 0, Math.PI * 2); s.fillStyle = "#d8b24a"; s.fill(); s.strokeStyle = ink; s.lineWidth = 1.6; s.stroke();
+  };
+  const cx = roadX(0.85), half = roadHalf(0.85);
+  tent(cx - half - w * 0.27, hy + G * 0.52, w * 0.17, "#d9cdaa", "#8c2f2a");
+  tent(cx + half + w * 0.3, hy + G * 0.58, w * 0.2, "#c9bf9c", "#2f5d5c");
+  tent(cx - half - w * 0.13, hy + G * 0.93, w * 0.3, "#e6dcbb", "#8c2f2a");
+  // the fire, right of the road, and the smoke of it going up
+  const fx = cx + half + w * 0.13, fy = hy + G * 0.9;
+  for (let i = 0; i < 7; i++) {
+    const a = i / 7;
+    drawGlow(s, glowSprite("120, 110, 100"), fx + 16 * a * a * 6 + Math.sin(i * 1.7) * 8, fy - 40 - a * G * 0.75, 20 + a * 46, 16 + a * 34, 0.34 * (1 - a * 0.7));
+  }
+  s.globalAlpha = 1;
+  s.strokeStyle = ink; s.lineWidth = 6;
+  s.beginPath(); s.moveTo(fx - 30, fy); s.lineTo(fx + 30, fy - 12); s.moveTo(fx + 30, fy); s.lineTo(fx - 30, fy - 12); s.stroke();
+  s.strokeStyle = "#6a4426"; s.lineWidth = 3; s.stroke();
+  for (const [dx, hh, col] of [[-10, 46, "#e8552a"], [8, 58, "#f08a2a"], [0, 36, "#ffd25a"]]) {
+    s.beginPath(); s.moveTo(fx + dx - 13, fy - 6); s.quadraticCurveTo(fx + dx - 6, fy - hh * 0.6, fx + dx, fy - hh);
+    s.quadraticCurveTo(fx + dx + 8, fy - hh * 0.5, fx + dx + 13, fy - 6); s.closePath();
+    s.fillStyle = col; s.fill();
+  }
+  // three muskets stacked by their muzzles
+  const mx = cx + half + w * 0.3, my = hy + G * 0.98;
+  for (const lean of [-0.34, 0, 0.34]) {
+    s.strokeStyle = ink; s.lineWidth = 7;
+    s.beginPath(); s.moveTo(mx + lean * 120, my); s.lineTo(mx, my - 130); s.stroke();
+    s.strokeStyle = "#6a4426"; s.lineWidth = 3.4; s.stroke();
+  }
+  s.restore();
+};
+// Mari, 1266: the pass held behind a breastwork of stones. A rough wall across the foreground, open only where
+// the road goes through, spears and a banner behind it.
+BRIEF_MOTIFS.breastwork = function (s, w, h, hy, roadX, roadY, roadHalf, rand) {
+  const ink = "#2c1e10", G = h - hy, y0 = hy + G * 0.74, cx = roadX(0.8), half = roadHalf(0.8) + 16;
+  s.save();
+  s.lineJoin = "round"; s.lineCap = "round";
+  // the spears of the men behind the wall, and their banner
+  for (let x = 20; x < w; x += 34 + rand() * 30) {
+    if (Math.abs(x - cx) < half + 10) continue;
+    const top = y0 - 150 - rand() * 60;
+    s.strokeStyle = ink; s.lineWidth = 5; s.beginPath(); s.moveTo(x, y0); s.lineTo(x + 4, top); s.stroke();
+    s.strokeStyle = "#b08a52"; s.lineWidth = 2.4; s.stroke();
+    s.beginPath(); s.moveTo(x + 4, top - 16); s.lineTo(x + 10, top + 4); s.lineTo(x - 2, top + 4); s.closePath();
+    s.fillStyle = "#d6dbe0"; s.fill(); s.strokeStyle = ink; s.lineWidth = 1.6; s.stroke();
+    // a helm showing over the stones
+    s.beginPath(); s.arc(x - 16, y0 - 34, 15, Math.PI, 0); s.closePath();
+    s.fillStyle = "#b8bec4"; s.fill(); s.strokeStyle = ink; s.lineWidth = 2; s.stroke();
+  }
+  const fx = cx - half - 70, ft = y0 - 300;
+  s.strokeStyle = ink; s.lineWidth = 6; s.beginPath(); s.moveTo(fx, y0); s.lineTo(fx, ft); s.stroke();
+  s.strokeStyle = "#9a7444"; s.lineWidth = 3; s.stroke();
+  s.beginPath(); s.moveTo(fx, ft + 6); s.quadraticCurveTo(fx - 50, ft - 4, fx - 104, ft + 14); s.lineTo(fx - 84, ft + 40); s.lineTo(fx - 108, ft + 70);
+  s.quadraticCurveTo(fx - 50, ft + 60, fx, ft + 76); s.closePath();
+  s.fillStyle = "#8a2a2a"; s.fill(); s.strokeStyle = ink; s.lineWidth = 2.4; s.stroke();
+  // the wall: courses of rough stones, each its own grey, lit from the upper left
+  for (let row = 0; row < 4; row++) {
+    const y = y0 + row * 30 - 30;
+    for (let x = -20 + (row % 2) * 22; x < w + 20;) {
+      const sw = 40 + rand() * 34, sh = 28 + rand() * 8;
+      if (Math.abs(x + sw / 2 - cx) < half + (3 - row) * 7) { x += sw; continue; }
+      const g = 150 + Math.floor(rand() * 50);
+      s.beginPath();
+      s.moveTo(x + 5, y); s.lineTo(x + sw - 6, y - 3 + rand() * 5); s.lineTo(x + sw, y + sh * 0.6); s.lineTo(x + sw - 7, y + sh); s.lineTo(x + 4, y + sh - 2); s.lineTo(x, y + sh * 0.4); s.closePath();
+      s.fillStyle = "rgb(" + g + "," + (g - 8) + "," + (g - 22) + ")"; s.fill();
+      s.strokeStyle = ink; s.lineWidth = 2.2; s.stroke();
+      s.strokeStyle = "rgba(255, 250, 230, .55)"; s.lineWidth = 2;
+      s.beginPath(); s.moveTo(x + 8, y + 5); s.lineTo(x + sw * 0.55, y + 3); s.stroke();
+      x += sw - 3;
     }
   }
   s.restore();
