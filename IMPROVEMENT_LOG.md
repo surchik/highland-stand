@@ -957,3 +957,12 @@ Open items that are the owner's to decide (asked in the session's report, no ans
 2. Deploying `s13/improve` (20 polish cycles ahead of the live master). Not authorized; nothing was deployed.
 3. Whether to spend on the structural work: a phone battle layout that is not a 16:9 field in rails, per-battlefield
    mosaics for the remaining nine, a desktop HUD scaled for 1600 px.
+
+## Polish cycle 29
+
+- Desktop title page: a line under the title ("A campaign through Armenian history · seventeen battlefields ·
+  782 BC to 2023") in the band that lay empty over the map.
+- War Council (wide): gilt corners on the card, the heading in the pages' gold capitals with a star, a rule under it.
+- Phone defeat page (tallest phones): the battlefield's leaf, darkened, 96 points, over the buttons' column.
+
+Verified: selftest 151 (120.6 s) + 57; regress iphone (176, 0), doors, maplife, vic.

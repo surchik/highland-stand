@@ -777,6 +777,14 @@
     }
     #overlay.fallArt:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) { padding-left: calc(5vw + min(54vh, 520px) * .96 + 24px); }
   }
+  @media (min-width: 800px) and (min-height: 380px) and (max-height: 500px) {
+    #overlay.fallArt:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) #vicArt {
+      display: block; position: absolute; top: calc(58px + var(--sat)); right: calc(10px + var(--sar) + (clamp(190px, 30vw, 250px) - 98px) / 2);
+      height: 96px; width: auto; aspect-ratio: 960 / 940; border-radius: 2px; box-shadow: 0 5px 14px rgba(0,0,0,.7);
+      filter: grayscale(.7) sepia(.35) brightness(.6) contrast(1.15); pointer-events: none;
+    }
+    #overlay.fallArt:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) .ovFoot { align-self: end; margin-bottom: 26px; }
+  }
   /* (polish 16) a phone held sideways shows it too, beside the words: sixteen rounds of review called the phone's
      victory "the plainest page in the game" */
   @media (max-height: 500px) and (min-width: 800px) {
@@ -983,6 +991,11 @@
     /* the page's own summary line is the chosen row's now: without it the map stands higher (a defeat's story,
        which the same line carries, stays) */
     #overlay.plainMap:not(.brief):not(.victory):not(:has(#ovDebrief.on)) #ovSub { display: none; }
+    /* (polish 29) under the title, where a band of 90 px lay empty over the map: what the game is, in a line */
+    #overlay.plainMap:not(.brief):not(.victory):not(:has(#ovDebrief.on)) #ovPage::after {
+      content: "A campaign through Armenian history  \00B7  seventeen battlefields  \00B7  782 BC to 2023";
+      display: block; margin-top: 12px; font: italic 17px/1.3 var(--face); letter-spacing: .4px; color: #cdb88f; text-align: center; white-space: pre;
+    }
     /* and the column is two groups with the room between them: the chapters at the top, the chapter's battlefields
        at the foot, directly over the difficulty and the march (the list hung in the middle before, a hole under it) */
     #overlay.plainMap:not(.brief):not(.victory):not(:has(#ovDebrief.on)) #ovPage { min-height: 104px; justify-content: flex-start; }
@@ -2805,6 +2818,15 @@
   .wc .wcMed.s-branch, .wc .wcMed.s-chapter, .wc .wcMed.s-later { opacity: .55; }
   .wc .wcMed.sel { box-shadow: inset 0 0 0 3px #fff3c6, 0 0 12px rgba(255,243,198,.5); opacity: 1; }
   #hall .hlCard:has(.wc-wide) { width: min(1080px, 100%); }
+  /* (polish 29) the Council's card wears the pages' gilt corners and a crest over its name ("a plain panel") */
+  #hall .hlCard:has(.wc-wide)::before, #hall .hlCard:has(.wc-wide)::after {
+    content: ""; position: absolute; width: 46px; height: 46px; pointer-events: none; border: 2px solid var(--bronze-hi); opacity: .85;
+  }
+  #hall .hlCard:has(.wc-wide)::before { left: 7px; top: 7px; border-right: 0; border-bottom: 0; border-radius: 9px 0 0 0; box-shadow: inset 3px 3px 0 -1px rgba(240,207,133,.35); }
+  #hall .hlCard:has(.wc-wide)::after { right: 7px; bottom: 7px; border-left: 0; border-top: 0; border-radius: 0 0 9px 0; box-shadow: inset -3px -3px 0 -1px rgba(240,207,133,.35); }
+  .wc-wide .wcHead { padding: 4px 0 10px; border-bottom: 1px solid rgba(185,138,62,.4); }
+  .wc-wide .wcHead h2 { font-size: 26px; letter-spacing: 1.5px; text-transform: uppercase; background: linear-gradient(180deg, #ffe7a8, #c9972f); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+  .wc-wide .wcHead h2::before { content: "\2605"; margin-right: 10px; color: #f0cf85; -webkit-text-fill-color: #f0cf85; }
   .wc-wide .wcTree { gap: 0 10px; }
   .wc-wide .wcCol { align-items: stretch; gap: 7px; }
   .wc-wide .wcRow { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 2px 4px 2px 2px; border-radius: 30px 8px 8px 30px; background: rgba(20,13,7,.3); }
@@ -68644,7 +68666,10 @@ function victoryArt() {
 function defeatArt(lv) {
   const v = $("vicArt");
   overlayEl.classList.remove("fallArt");
-  if (!v || lv < 0 || lv !== curLevel || dailyRun || isPhone() || HARNESS.has("selftest") || !matchMedia("(min-width: 1400px) and (min-height: 760px)").matches) return;
+  // (polish 29: and on the tallest phones held sideways, small, over the buttons' column)
+  const okWide = !isPhone() && matchMedia("(min-width: 1400px) and (min-height: 760px)").matches;
+  const okPhone = isPhone() && matchMedia("(min-width: 800px) and (min-height: 380px) and (max-height: 500px)").matches;
+  if (!v || lv < 0 || lv !== curLevel || dailyRun || HARNESS.has("selftest") || !(okWide || okPhone)) return;
   try {
     renderBriefArt(lv);
     mosaicInstant = true;
