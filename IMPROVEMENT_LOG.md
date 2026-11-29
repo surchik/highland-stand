@@ -384,3 +384,41 @@ play scale it reads to them as a castle).
    (3 / 5.5 / 8 units), for mass.
 4. Miniatures: the host masses left, right or on both sides by the field; the banner takes the field's own colour
    and stands with the mass; the sun stands left or right, higher or lower.
+Tests (cycle 5): selftest 1 (151 checks pass; 128.6 s in the serial run, 108.8 s alone) and 2, fixtures, regress
+live, iphone, waves, vic: PASS. Commit 7011a8d.
+
+### Graphics round 5 (after cycle 5): a 8, b 7.5
+a: identity 8.5, terrain 8, figures 8, buildings 8, readability 7.5, finish 8, ui_art 7.5.
+b: identity 8, terrain 7.5, figures 8, buildings 7.5, readability 7.5, finish 7.5, ui_art 8.
+Means by round: 7.5, 7.5, 7.5, 7.75, 7.75, 7.75. A plateau a quarter point above the start. The box bug is gone
+from the fault lists. What is now high is structural, named by both:
+- the roads: one constant-looking ribbon bent in rounded right angles on every field ("pipework", "a circuit
+  board"). The bed already breathes between 14 and 23 units and has bites and bulges; what they see is the route
+  geometry, which is the levels' gameplay data.
+- the modern posts (every round since round 0).
+- one mudbrick house and one set of props (haystack, sheep, stork pole, ledges) from 782 BC to 2023.
+- the ground's one vocabulary (b), dusk flattening values (b).
+Medium for both: the mosaic's straight courses, the campaign map, the build-site signs, the banner over the road,
+the stream, one face and body for every figure.
+
+### Graphics cycle 6 (in progress)
+1. The commander's banner hangs in the sky over the skyline on a wide screen (y 86, was 190): it covers no road,
+   tower or man. A phone keeps the old place, its top bar being where the sky is.
+2. The stream narrows over riffles and spreads into pools (width x 0.5 to 1.4 along its run) with a pale margin of
+   silt on the sunny bank.
+3. The villages of 1915 and after have pitched roofs (fired tile in 1915, grey sheet in the Artsakh wars) and
+   chimneys.
+4. Victory page, roomy screens: the three stars at 54/68 px with a gilt glow (were 34/42).
+5. Chart: "Sevan" set inside its lake.
+
+### What 9.5 would take (an honest estimate, not a plan I have carried out)
+Each of these is a piece of design work of days, not an evening's pass, and each changes something the game was
+built round:
+1. New route geometry for the seventeen fields (diagonals, a ford, a climb, a choke), then rebalancing every level
+   against it. The fixtures and the balance tables pin today's routes.
+2. The modern posts redrawn taller (observation stands, masts, revetted bunkers) against the kit's own rule, on
+   three sites, five skins, five ranks each.
+3. A prop set per age (house, fence, field furniture) in place of one set recoloured by biome.
+4. The mosaic cut with andamento: courses that follow the outlines of the forms, which means a new tessellation,
+   not a change of numbers.
+5. A second and third body and face for the figures.
