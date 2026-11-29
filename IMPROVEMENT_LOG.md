@@ -1091,3 +1091,15 @@ Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9.
   seen and reverted for that width).
 
 Verified: check-page; phone audit i15s, i15h, maxh: 260 states, 0 fails.
+
+## Whole-game round 37 (on Polish 38): 7 / 7.5
+
+a: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. b: 8, 7, 7, 7, 7, 8.5.
+
+## Polish cycle 39
+
+- Desktop tower panel stands clear of the tower's range ring (beside it, at the side with room; the field's edge
+  where neither side has it; no pointer when it stands off). Both reviewers, round 37: "covers half its range ring".
+- Phone figures 1.4x (1.55 "taller than towers", 1.25 "too small to read": the middle).
+
+Verified: selftest 151 (116.2 s) + 57; regress iphone (176, 0), probe, padplace, plots, live, doors.

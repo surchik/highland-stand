@@ -590,6 +590,7 @@
   /* the head and stats keep the panel's one column; on a phone they are a column of their own (#panel.sheet) */
   #panel .pInfo { display: contents; }
   #panel .pMast { display: none; }
+  #panel.far .ptr { display: none; }   /* (it stands off from its tower: no pointer reaches that far) */
   #panel.tight { padding-top: 12px; padding-bottom: 13px; }
   #panel.tight .pport { width: 46px; height: 46px; }
   #panel.tight .stats { margin: 6px 0 7px; padding: 6px 8px; }
@@ -52637,7 +52638,7 @@ function drawEnemy(e, p) {
 let PHONE_UNIT_K = 1;
 // (polish 36: 1.25, was 1.55. The larger figure answered reviews made from phone captures at a third of the phone's
 // own pixels; seen at its real density the men stood taller than the towers, high from both reviewers in round 34)
-function syncPhoneUnitK() { PHONE_UNIT_K = isPhone() ? 1.25 : 1; }
+function syncPhoneUnitK() { PHONE_UNIT_K = isPhone() ? 1.4 : 1; }   // (polish 39: 1.4; at 1.25 round 37 found them "too small to read", at 1.55 "taller than the towers")
 syncPhoneUnitK();   // (resize() ran before this line was reached: the first size is taken here)
 function unitDrawnSize(e, look) {
   const rel = e.r / 11;
@@ -62235,9 +62236,23 @@ function placePanel(t) {
   }
   const w = panelEl.offsetWidth, h = panelEl.offsetHeight;
   const gap = 44 * scale;
-  const onRight = sx + gap + w + 10 <= window.innerWidth;
+  // (polish 39) the panel stands clear of the tower's own reach where the field has the room: beside the ring, not
+  // over it ("covers the right half of its range ring and the road the tower guards", both reviewers, round 37).
+  // Where neither side has that room it takes the side with more, at the field's edge
+  let R = 0;
+  try { R = TOWER_DEFS[t.type] && !t.wreck ? (getStats(t).range || 0) * pp.s * scale : 0; } catch (err) { R = 0; }
+  const lo = Math.max(10, offX + 6, document.body.classList.contains("wRail") || offX > 60 ? 84 : 10);
+  const hi = window.innerWidth - (document.body.classList.contains("wRail") ? rootPx("--wrail-w") + 8 : 10);
+  const clear = Math.max(gap, R + 16), roomR = hi - (sx + clear + w), roomL = (sx - clear - w) - lo;
+  let onRight, left;
+  if (roomR >= 0 || roomL >= 0) { onRight = roomR >= 0 && (roomL < 0 || roomR >= roomL || sx < window.innerWidth / 2); left = onRight ? sx + clear : sx - clear - w; }
+  else { onRight = hi - sx >= sx - lo; left = onRight ? hi - w : lo; }
+  // (never over the tower itself)
+  if (onRight) left = Math.max(left, sx + gap); else left = Math.min(left, sx - gap - w);
+  left = Math.max(10, Math.min(window.innerWidth - w - 10, left));
   const top = Math.max(60, Math.min(floor - h, sy - h * 0.36));
-  panelEl.style.left = (onRight ? sx + gap : Math.max(10, sx - gap - w)) + "px";
+  panelEl.style.left = left + "px";
+  panelEl.classList.toggle("far", Math.abs((onRight ? left : left + w) - sx) > gap + 8);
   panelEl.style.top = top + "px";
   panelEl.classList.toggle("ptr-right", !onRight);
   $("pPtr").style.top = Math.max(12, Math.min(h - 30, sy - top - 9)) + "px";
