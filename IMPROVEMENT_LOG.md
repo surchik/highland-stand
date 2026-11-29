@@ -766,3 +766,24 @@ boards, the phone wave strip, unnamed phone spell buttons, the phone chronicle.
 
 Verified: check-page; selftest 151 (112.8 s) + 57; fixtures 8/8; regress doors, vic, probe, padplace, film (after
 two fixes to the page cutter that the film test caught on the smallest phone), iphone i15s + i15h 176 states 0 fails.
+
+## Whole-game round 19 (on Polish 18): 7 / 7
+
+a: visual 8, layout 7, clarity 7, mobile 6, polish 7, story 9. b: 8, 7, 7, 7, 7, 9.
+Nineteen rounds. Overall has been 7 in seventeen of them and 7.5 in two. Each cycle removes the faults it aims at
+(the phone tower panel, the defeat page, the title gap, the lone Hall tab left the lists) and the reviewers fill the
+list of 14 with the next ones. Honest reading: the game is a solid 7 by this instrument; 9 would need what a list of
+faults cannot give: a redrawn phone battle scale, distinct art per mosaic, a Council whose numbers matter.
+
+## Polish cycle 19
+
+- **Phone wave strip:** always ends in a list button (or "+N"); opened, the wave is a named list under "Next wave":
+  icon, count, name a row. The guard's mark stands after the count, not on it ("×2 with a badge on top").
+- **Phone roster: the wing badge was 28 px** (a phone rule for all medallion icons outranked the badge's own size).
+  Now 15 px. Flagged by both reviewers for four rounds.
+- **Phone War Council:** the strip lists the chosen branch's five tiers in words; the tree keeps 286 px.
+  Selftest's "strip is 170 px" assertion updated to "170 px at the least"; it also caught a 2 px overflow, fixed.
+- **Last stand:** with defenders under a third the field's edges redden and pulse slowly (still under reduced motion).
+
+Verified: check-page; selftest 151 (119.1 s) + 57 (after the fix); fixtures 8/8; regress iphone (172 states, 0),
+doors, probe, padplace, live, nag 6/6.

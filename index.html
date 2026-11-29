@@ -160,6 +160,15 @@
     box-shadow: inset 0 0 0 1px rgba(255, 140, 110, .55), inset 0 3px 6px rgba(0,0,0,.75), 0 0 9px rgba(220, 50, 30, .6);
   }
   .stat.lives.low .medal { border-color: #d8483a; }
+  /* (polish 19) the last stand: with the defenders under a third the field's edges redden, so the danger shows where
+     the eyes are ("the most urgent state is a red outline on a pill") */
+  body.lastStand:not(.onMenu)::after {
+    content: ""; position: fixed; inset: 0; z-index: 4; pointer-events: none;
+    background: radial-gradient(ellipse 66% 64% at 50% 50%, rgba(160,18,10,0) 55%, rgba(160,18,10,.3) 84%, rgba(130,8,4,.55));
+    animation: lastStand 2.6s ease-in-out infinite;
+  }
+  @keyframes lastStand { 0%, 100% { opacity: .72; } 50% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { body.lastStand:not(.onMenu)::after { animation: none; } }
   .stat.lives.low #lives { color: #ffb4a2; }
   .livesFloat {
     position: fixed; z-index: 12; pointer-events: none; transform: translate(-50%, 0); opacity: 0;
@@ -2201,6 +2210,7 @@
       overflow-x: auto; overflow-y: hidden; overscroll-behavior: contain; scrollbar-width: none; pointer-events: auto;
       border: 1px solid var(--bronze-sh); border-radius: 18px; background: linear-gradient(180deg, rgba(23,16,10,.9), rgba(42,31,21,.9));
     }
+    #waveInfo .chip.moreChip .ic { width: 16px; height: 16px; color: #ffe9a8; }
     #waveInfo .chip.moreChip, #waveInfo:has(.chip:nth-child(8)) .chip.moreChip {
       min-width: 38px; height: 36px; justify-content: center; padding: 0 6px; border: 1px solid var(--bronze); border-radius: 18px; cursor: pointer; box-sizing: border-box;
       font: 700 12.5px/1 var(--face); color: #ffe9a8; background: linear-gradient(180deg, #4a3826, #1f1710);
@@ -2210,15 +2220,28 @@
       position: fixed; z-index: 13; top: calc(42px + var(--sat)); left: var(--capL, 262px); width: max-content; max-width: min(330px, calc(100vw - var(--capL, 262px) - var(--ph-rcol) - var(--sar) - 8px));
       height: auto; flex-wrap: wrap; overflow: visible; padding: 8px 9px; gap: 12px 8px; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,.6);
     }
+    /* (polish 19) opened, the wave is a list: each foe's picture, its count and its NAME, under the words "Next wave" */
+    #waveInfo.open { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 5px; padding: 8px 10px 10px; min-width: 210px; }
+    #waveInfo.open .lbl { display: block; margin: 0 0 2px; font-size: 11px; line-height: 13px; letter-spacing: 1.3px; text-align: center; }
+    #waveInfo.open .lbl i { display: inline; margin-left: .45em; }
+    #waveInfo.open .chip, #waveInfo.open:has(.chip:nth-child(8)) .chip { height: 30px; padding: 0 10px 0 3px; gap: 6px; }
+    #waveInfo.open .chip .cc { min-width: 30px; }
+    #waveInfo.open .chip .cc s { display: inline; }
+    #waveInfo.open .chip .cn { display: inline; font: 700 12.5px/1 var(--face); color: #f3e3bd; white-space: nowrap; }
+    #waveInfo.open .chip .mk.gd { position: static; order: 5; margin-left: auto; }
+    #waveInfo.open .chip:has(.mk.gd) { padding-right: 6px; }
     #waveInfo:empty { display: none; }
     #waveInfo::-webkit-scrollbar { display: none; }
-    #waveInfo::before, #waveInfo .lbl, #waveInfo:has(.chip:nth-child(7)) .lbl { display: none; }
+    #waveInfo::before, #waveInfo:not(.open) .lbl, #waveInfo:not(.open):has(.chip:nth-child(7)) .lbl { display: none; }
     #waveInfo .chip, #waveInfo:has(.chip:nth-child(8)) .chip { flex: none; height: 24px; padding: 0 4px 0 1px; }
     #waveInfo .chip:has(.mk.gd), #waveInfo:has(.chip:nth-child(8)) .chip:has(.mk.gd) { padding-right: 16px; }
     #waveInfo .chip .cn { display: none; }
     /* (polish 16) the wing keeps to its icon: over the gap it read as a stroke before the count ("/4") */
     #waveInfo:not(.open) .chip .ic.fly { left: 9px; }
     #waveInfo:not(.open) .chip { gap: 3px; }
+    /* (polish 19) the guard's mark stands after the count, in the row: laid over the chip's corner it sat on the number */
+    #waveInfo:not(.open) .chip .mk.gd { position: static; flex: none; margin-left: 1px; order: 5; }
+    #waveInfo:not(.open) .chip:has(.mk.gd), #waveInfo:not(.open):has(.chip:nth-child(8)) .chip:has(.mk.gd) { padding-right: 3px; }
     /* a chip answers a finger 36 px tall: its reach runs into the gaps around it */
     #waveInfo .chip::after { content: ""; position: absolute; inset: -6px -3px; }
     .chip .mk.arm { font-size: 11px; height: 13px; line-height: 13px; }
@@ -2586,6 +2609,8 @@
     #overlay.brief .briefHost .disc { width: 40px; height: 40px; }
     #overlay.brief .briefHost .disc .ic { width: 28px; height: 28px; }
     #overlay.brief .briefHost .disc .ic.act { left: -4px; top: -4px; width: 16px; height: 16px; padding: 2.5px; }
+    /* (polish 19: the wing took the 28 px of the rule above, a third of the medallion, for nineteen rounds) */
+    #overlay.brief .briefHost .disc .ic.fly { right: -5px; top: -5px; width: 15px; height: 15px; padding: 2px; }
     #overlay.brief .briefHost .disc .mk.arm { right: -5px; }
     /* the battlefield's warnings side by side, each on two lines if it must, in one row of the column */
     #overlay.brief .briefTricks { flex-wrap: nowrap; gap: 6px; }
@@ -2804,6 +2829,16 @@
   .wc-side .wcStrip { flex: 0 0 170px; box-sizing: border-box; margin: 0; padding: 8px 8px 6px; display: flex; flex-direction: column; gap: 4px;
     border-width: 0 0 0 1px; border-radius: 0; background: rgba(20,13,7,.35); overflow: hidden; }
   .wc-side .wcWho { font-size: 11px; letter-spacing: .6px; }
+  .wc-side .wcMain:not(:has(.wcCapts)) { flex: 0 0 286px; }
+  .wc-side .wcStrip { flex: 1 1 170px !important; min-width: 0; }
+  .wc-side .wcList { display: flex; flex-direction: column; gap: 1px; margin: 0 0 1px; align-self: stretch; }
+  .wc-side .wcLi { display: flex; align-items: baseline; gap: 6px; padding: 1px 7px; border-radius: 4px; font-size: 12.5px; line-height: 1.25; color: #d9c9a4; }
+  .wc-side .wcLi b { flex: 0 0 16px; text-align: center; font-size: 11px; color: var(--bronze-hi); }
+  .wc-side .wcLi i { font-style: normal; flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wc-side .wcLi.s-own { color: #ffe7a8; }
+  .wc-side .wcLi.s-chapter, .wc-side .wcLi.s-later { color: #a8966f; }
+  .wc-side .wcLi.sel { background: rgba(240,207,133,.16); color: #fff3d6; box-shadow: inset 0 0 0 1px rgba(240,207,133,.45); }
+  .wc-side .wcList + .wcLine { display: none; }
   .wc-side .wcLine { font-size: 12.5px; line-height: 1.3; }
   .wc-side .wcWhy { font-size: 12px; line-height: 1.3; }
   .wc-side .wcTake { margin-top: 4px; min-height: 44px; padding: 0 6px; font-size: 13px; white-space: normal; }
@@ -2824,7 +2859,8 @@
   .wc-side .wcCapBar { grid-column: 1 / -1; height: 5px; }
   .wc-side .wcCapNote { font-size: 11px; }
   .wc-side .wcFoot { gap: 4px; }
-  .wc-side .wcFoot .btn { flex: 1 1 0; min-width: 0; white-space: normal; line-height: 1.1; }
+  .wc-side .wcFoot .btn { flex: 1 1 0; min-width: 0; white-space: normal; line-height: 1.1; padding-left: 12px; padding-right: 12px; }
+  .wc-side .wcFoot { align-self: stretch; }
   .wc-side .wcCapBtn { margin: 0; min-height: 44px; font-size: 12.5px; padding: 0 10px; }
   .wc-tall .wcCap { grid-template-columns: 1fr auto; }
   .wc-tall .wcCapBar { grid-column: 1 / -1; }
@@ -3829,6 +3865,10 @@
     <path d="M1.400 13.600 16 10.300l5.400-.5c1.500 0 1.900 1.300.6 2.100l-5.600 2.600-13.600 1.500z" fill="none" stroke="#1c140d" stroke-width="1.100" stroke-linejoin="round"/>
     <path d="M15.600 10.400l3.300-.3-1.200 1.600h-3z" fill="#96a4ab" stroke="#1c140d" stroke-width=".700" stroke-linejoin="round"/>
     <path d="M8.600 12.200 6.900 6.400h2.300l3.800 5z" fill="#c33a2e" stroke="#1c140d" stroke-width="1.100" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-list" viewBox="0 0 24 24">
+    <path d="M9 6h11M9 12h11M9 18h11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="4.500" cy="6" r="1.700" fill="currentColor"/><circle cx="4.500" cy="12" r="1.700" fill="currentColor"/><circle cx="4.500" cy="18" r="1.700" fill="currentColor"/>
   </symbol>
   <symbol id="i-r-raider" viewBox="0 0 24 24">
     <path d="M17.600 15.800c3-3.800 3.800-8.400 2.700-13.600 3.300 4.800 3.200 10.200-.5 15z" fill="#e3e8ea" stroke="#1c140d" stroke-width="1.100" stroke-linejoin="round"/>
@@ -15538,7 +15578,7 @@ function syncHud() {
   // last of them falls (resetGame clears the beat and refills the lives, so the next stand starts unlit)
   // (polish 8: the counter reddens under a third, not a quarter: at 6 of 20 it was still calm)
   const low = (lives > 0 || !!fallen) && livesShare() < 0.34;
-  if (hudCache.livesLow !== low) { livesEl.parentElement.classList.toggle("low", low); hudCache.livesLow = low; }
+  if (hudCache.livesLow !== low) { livesEl.parentElement.classList.toggle("low", low); document.body.classList.toggle("lastStand", low); hudCache.livesLow = low; }
   setHudText(waveNumEl, "wave", endless ? "Wave " + waveIdx + " ∞" : "Wave " + waveIdx + "/" + totalWaves());
   const chips = waveIdx >= totalWaves() && !endless ? "" : waveChipsHtml(waveIdx + 1);
   if (chips !== hudCache.chips) { waveInfoEl.innerHTML = chips; hudCache.chips = chips; refreshFoeCardChip(); fitWaveChips(); }
@@ -15566,10 +15606,13 @@ function fitWaveChips() {
   el.classList.remove("tight");
   if (document.body.classList.contains("wRail")) { if (el.scrollHeight > el.clientHeight + 1) el.classList.add("tight"); return; }
   if (!phoneWide() || el.classList.contains("open") || !chips.length) return;
-  if (el.scrollWidth <= el.clientWidth + 1) return;
+  // (polish 19) the strip always ends in the door to the named list: "+N" where kinds are out of sight, else a
+  // list mark. The strip's own chips have no room for names; the list has
   const more = document.createElement("button");
   more.type = "button";
   more.className = "chip moreChip";
+  more.innerHTML = icon("list");
+  more.setAttribute("aria-label", "Show the next wave with names");
   el.appendChild(more);
   let hid = 0;
   for (let i = chips.length - 1; i >= 1 && el.scrollWidth > el.clientWidth + 1; i--) {
@@ -15578,7 +15621,6 @@ function fitWaveChips() {
     more.textContent = "+" + hid;
     more.setAttribute("aria-label", hid + " more kinds: show the whole wave");
   }
-  if (!hid) more.remove();
 }
 document.addEventListener("click", e => {
   const el = waveInfoEl;
@@ -16859,12 +16901,16 @@ function renderCouncil(el, layAs) {
   };
   // (polish 18) on the wide card each tier says what it gives beside its disc, and a closed one what opens it: five
   // discs alike a column, told apart by a numeral, read as "a spreadsheet" and "unfinished" in review
-  const cap = (B, t) => {
-    const st = tierState(c.own, B.id, t, unspent), line = tierLine(B.tiers[t - 1]), at = line.indexOf(": ");
+  const shortLine = (B, t) => {
+    const line = tierLine(B.tiers[t - 1]), at = line.indexOf(": ");
     // (a tier of two gifts names the first here; the strip under the tree gives the whole line)
     const all = at >= 0 ? line.slice(at + 2) : line, semi = all.indexOf(";"), txt = semi > 0 ? all.slice(0, semi) + " …" : all;
+    return txt.charAt(0).toUpperCase() + txt.slice(1);
+  };
+  const cap = (B, t) => {
+    const st = tierState(c.own, B.id, t, unspent), txt = shortLine(B, t);
     const why = st === "chapter" || st === "later" ? tierWhy(c.own, B.id, t, unspent).replace(/^Opens with Chapter (\w+)\.?$/, "From Chapter $1") : "";
-    return '<span class="wcCap2 s-' + st + '" aria-hidden="true">' + escapeHtml(txt.charAt(0).toUpperCase() + txt.slice(1)) + (why ? "<em>" + escapeHtml(why) + "</em>" : "") + "</span>";
+    return '<span class="wcCap2 s-' + st + '" aria-hidden="true">' + escapeHtml(txt) + (why ? "<em>" + escapeHtml(why) + "</em>" : "") + "</span>";
   };
   const tree = '<div class="wcTree" role="group" aria-label="The five branches">' + COUNCIL.map(B =>
     '<div class="wcCol" role="group" aria-label="' + escapeHtml(B.name + ": " + B.about) + '">' +
@@ -16885,7 +16931,13 @@ function renderCouncil(el, layAs) {
       (100 * heroBarShare(xp)).toFixed(1) + '%"></i></span></div>';
   }).join("") + '<p class="wcCapNote">The captains of a chapter learn from each other\'s stands: they share one level.</p></div>';
   const capOn = lay === "side" && councilCapts;
-  const strip = '<div class="wcStrip" aria-live="polite"><p class="wcWho">' + escapeHtml(SB.name + " " + ROMAN[sel.t - 1]) + "</p>" +
+  // (polish 19) a phone held sideways has no room for words beside 25 discs: the strip lists the chosen branch's five
+  // tiers, so a press on any disc of a column shows what the whole column gives ("a player must tap all 25")
+  const list = lay !== "side" ? "" : '<div class="wcList" aria-hidden="true">' + [1, 2, 3, 4, 5].map(t => {
+    const st = tierState(c.own, SB.id, t, unspent);
+    return '<span class="wcLi s-' + st + (t === sel.t ? " sel" : "") + '"><b>' + ROMAN[t - 1] + "</b><i>" + escapeHtml(tierLine(SB.tiers[t - 1])) + "</i></span>";
+  }).join("") + "</div>";
+  const strip = '<div class="wcStrip" aria-live="polite"><p class="wcWho">' + escapeHtml(lay === "side" ? SB.name + " · " + SB.about : SB.name + " " + ROMAN[sel.t - 1]) + "</p>" + list +
     '<p class="wcLine">' + escapeHtml(tierLine(ST) + ".") + "</p>" + '<p class="wcWhy">' + escapeHtml(tierWhy(c.own, sel.b, sel.t, unspent)) + "</p>" + take +
     (lay === "side" ? '<span class="wcFoot"><button type="button" class="btn wcCapBtn" id="wcCapBtn" aria-pressed="' + capOn + '">' + (capOn ? "Council" : "Captains") + "</button>" + reset + "</span>" : "") + "</div>";
   const head = '<div class="wcHead"><h2>War Council</h2><span class="wcCount"><b>' + unspent + "</b> " + (unspent === earned ? starsWord(unspent) + " to spend" : "of " + earned + " stars to spend") + "</span>" +
@@ -94047,8 +94099,9 @@ function runSelftestPlay() {
         // (since G5 every tier is in the game: none is shown closed for "Comes with ...")
         if (el.querySelectorAll(".wcMed").length !== 25 || el.querySelector(".wcMed.s-later") || !el.querySelector(".wcMed.s-chapter") || !el.querySelector(".wcMed.s-own")) out.push(lay + ": the tree's states");
         if (lay === "side" && el.scrollHeight > el.clientHeight + 1) out.push("side " + w + "x" + h + ": the panel scrolls (" + el.scrollHeight + ")");
-        // held sideways the strip is the 170 px column of 4.6 and the tree has the rest
-        if (lay === "side") { const sw = el.querySelector(".wcStrip").getBoundingClientRect().width; if (Math.abs(sw - 170) > 0.5) out.push("side " + w + "x" + h + ": the strip is " + sw + " px, not 170"); }
+        // held sideways the tree keeps its 286 px and the strip, which lists the chosen branch, has the rest: 170 px
+        // at the least (polish 19; it was the fixed 170 px column of 4.6)
+        if (lay === "side") { const sw = el.querySelector(".wcStrip").getBoundingClientRect().width; if (sw < 169.5) out.push("side " + w + "x" + h + ": the strip is " + sw + " px, under 170"); }
       } finally { el.remove(); councilSel = null; }
     }
     if (out.length) fail(out.slice(0, 6).join(" | "));
