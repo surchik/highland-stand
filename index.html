@@ -279,12 +279,26 @@
   #waveTrack .wtL { font: 700 13px/1 var(--face); letter-spacing: 1.1px; text-transform: uppercase; color: var(--bronze-hi); white-space: nowrap; }
   #waveTrack .wtL b { color: #fff3d6; }
   #waveTrack .wtP { display: flex; align-items: center; gap: 4px; }
-  #waveTrack .wtP i { width: 8px; height: 8px; transform: rotate(45deg); background: #2a1f15; box-shadow: 0 0 0 1px rgba(185,138,62,.7); }
+  #waveTrack .wtP { gap: 6px; }
+  #waveTrack .wtP i { width: 9px; height: 9px; transform: rotate(45deg); background: #2a1f15; box-shadow: 0 0 0 1px rgba(185,138,62,.7); }
   #waveTrack .wtP i.c { box-shadow: 0 0 0 1px #d0563f; }
   #waveTrack .wtP i.d { background: #c9972f; }
   #waveTrack .wtP i.d.c { background: #b23a2c; }
   #waveTrack .wtP i.n { background: #fff3c6; box-shadow: 0 0 0 1px #ffe08a, 0 0 6px rgba(255,214,110,.9); }
   /* the tray's corner keeps the one thing left in it, at its full height */
+  /* (polish 42) a full desktop window (1500 x 820 and more) sets the battle's HUD type a size up: both reviewers of
+     forty rounds found it "undersized for 1600 x 900" */
+  @media (min-width: 1500px) and (min-height: 820px) {
+    .stat { font-size: 18.5px; }
+    .btn.plaque { font-size: 16px; }
+    .card .nm { height: 21px; font-size: 15px; line-height: 21px; letter-spacing: 0; }
+    .card .pr { height: 23px; font-size: 16px; }
+    .capTitle .ctName { font-size: 21px; }
+    body.wRail #waveInfo .chip .cn { font-size: 13.5px; line-height: 14.5px; }
+    body.wRail #waveInfo .chip, body.wRail #waveInfo:has(.chip:nth-child(8)) .chip { font-size: 19px; }
+    body.wRail .trayCap.right #waveBtn.underway, body.wRail .trayCap.right #waveBtn.done, body.wRail .trayCap.right #waveBtn.auto { font-size: 16px; }
+    .spell[data-spell]::after, .spell .spn { font-size: 14.5px; line-height: 15px; }
+  }
   body.wRail .trayCap.right { gap: 7px; }
   body.wRail .trayCap.right #waveBtn { height: 40px; font-size: 17px; }
   body.wRail .trayCap.right #waveBtn.underway, body.wRail .trayCap.right #waveBtn.done, body.wRail .trayCap.right #waveBtn.auto { height: 34px; margin: 0; border-radius: 17px; font-size: 14.5px; }
@@ -15731,7 +15745,8 @@ function syncWaveTrack() {
   waveTrackKey = key;
   if (!on) { el.innerHTML = ""; return; }
   const cur = Math.min(waveIdx, N);
-  let h = '<span class="wtL">Wave <b>' + Math.max(1, cur) + "</b> of " + N + '</span><span class="wtP">';
+  // (polish 42: the studs alone. "Wave 3 of 14" beside them said again what the header's counter says)
+  let h = '<span class="wtP" title="Wave ' + Math.max(1, cur) + " of " + N + '">';
   for (let w = 1; w <= N; w++) h += '<i class="' + (w < cur || (w === cur && phase !== "wave") ? "d" : w === cur ? "n" : "") + (isCommanderWave(w) ? " c" : "") + '"></i>';
   el.innerHTML = h + "</span>";
 }

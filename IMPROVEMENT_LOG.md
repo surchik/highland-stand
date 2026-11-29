@@ -1142,3 +1142,10 @@ Verified: check-page; selftest 151 (118.2 s) + 57; regress iphone (176, 0), vic,
 a: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. b: 8, 7, 7.5, 7.5, 7, 9.
 The first round with both at 7.5 since round 13, and the first 7.5s in clarity and mobile. One round; reviewer
 variance is about half a point, so not yet a trend.
+
+## Polish cycle 42
+
+- Full desktop windows (1500 x 820 and more): the battle HUD's type a size up (counters 18.5, card names 15, prices
+  16, rail names 13.5, spell names 14.5). The wave track is studs alone (its "Wave 3 of 14" repeated the header).
+
+Verified: selftest 151 (120.8 s) + 57; regress plots, padplace, probe, doors, live.
