@@ -33202,11 +33202,13 @@ function drawSkyLife(time) {
   const p = dayFactor();
   const sunAlpha = 1 - Math.max(0, Math.min(1, (p - 0.62) / 0.10));
   if (sunAlpha > 0.01) {
-    const key = THEME.backdrop + "|" + p;
+    const key = THEME.backdrop + "|" + curLevel + "|" + p;
     if (skySunKey !== key || !skySun) {
       const set = Math.max(0, Math.min(1, (p - 0.45) / 0.17));
       const cool = backdropSnowy();
-      const sx = 235, sy = 60 + set * 7 + (1 - sunAlpha) * 12;
+      // each battlefield has its own hour: the sun stands somewhere in the sky's left half (the light and every
+      // shadow come from the upper left), higher or lower (stage 13: it stood at one spot on all seventeen)
+      const sx = 150 + ((curLevel * 97 + 3) % 7) * 44, sy = 46 + ((curLevel * 53 + 1) % 4) * 7 + set * 7 + (1 - sunAlpha) * 12;
       const reach = 62 + set * 48;
       const glow = skyMix(cool ? [240, 246, 254] : [255, 244, 212], [255, 116, 62], set);
       const halo = ctx.createRadialGradient(sx, sy, 3, sx, sy, reach);
@@ -55485,10 +55487,39 @@ function unitPaintBossChampion(pal, walk) {
 const UNIT_HERO_LOOK = { back: 17, front: 15, up: 38, down: 3, top: 35, shadow: 9, feet: 0 };
 
 // tint, when given, is laid over the whole cape afterwards (the victory dance uses it for night shade)
+// The commanders of 782 BC to 1579 share Vardan's figure (the later ones have their own: HF_HEROES); each wears his
+// own colours and metal (stage 13: one red-crested figure stood for ten battlefields). cloth: the cloak and the
+// shield's field; metal: the armour and helm (bronze for the kings of Urartu); plume: the helm's crest. No device
+// is invented for any of them: the shield keeps the game's plain gold rosette.
+const HERO_CLASSIC = {
+  erebuni: { cloth: "#2f5a8a", metal: "bronze", plume: "#f0cf85" },     // Argishti I
+  urartu:  { cloth: "#7a2a5a", metal: "bronze", plume: "#f6f1e3" },     // Tushpa: Sarduri II
+  dvin:    { cloth: "#2f6b45", metal: "steel", plume: "#f6f1e3" },      // Theodoros Rshtuni
+  lori:    { cloth: "#4a3a7a", metal: "steel", plume: "#c9912e" },      // Tashir: Ashot II, the Iron King
+  sevan:   { cloth: "#4a3a7a", metal: "steel", plume: "#c9912e" },
+  ani:     { cloth: "#8a5a1e", metal: "steel", plume: "#2a2622", helm: "round" },   // Vahram Pahlavuni
+  mari:    { cloth: "#e2d6b8", metal: "steel", plume: "#a8322a", helm: "round" },   // Prince Leo
+  sis:     { cloth: "#2a4a8a", metal: "steel", plume: "#f0cf85", helm: "round" },   // Leo V
+  gyumri:  { cloth: "#5e4630", metal: "steel", plume: "#3a2f28" },      // the Captain of Shirak
+};
+const HERO_NONE = {};
+function heroClassic() { return (THEME && HERO_CLASSIC[THEME.id]) || HERO_NONE; }
+const heroColorsOf = {};
+function heroColors() {
+  const k = heroClassic();
+  if (k === HERO_NONE) return UNIT_COLORS;
+  const id = THEME.id;
+  if (!heroColorsOf[id]) {
+    const U = UNIT_COLORS, m = k.metal || "steel";
+    heroColorsOf[id] = Object.assign({}, U, { crimson: k.cloth, crimsonLit: toneHex(k.cloth, 34), crimsonShade: toneHex(k.cloth, -44),
+      steel: U[m], steelLit: U[m + "Lit"], steelShade: U[m + "Shade"] });
+  }
+  return heroColorsOf[id];
+}
 function unitPaintHeroCape(sway, tint) {
   const hl = heroLook();
   if (hl) { hfBack(hl, sway, tint); return; }
-  const C = UNIT_COLORS, L = unitLit;
+  const C = heroColors(), L = unitLit;
   const outline = () => {
     uc.beginPath();
     uc.moveTo(-4.6, -17.2);
@@ -55514,7 +55545,7 @@ function unitPaintHeroCape(sway, tint) {
 function unitPaintHeroLeg(hipX, hipY, kneeX, kneeY, footX, footY, far) {
   const hl = heroLook();
   if (hl) { hfLeg(hl, hipX, hipY, kneeX, kneeY, footX, footY, far); return; }
-  const C = UNIT_COLORS;
+  const C = heroColors();
   uLine([hipX, hipY, kneeX, kneeY, footX, footY - 2], far ? C.steelShade : C.steel, 3.3);
   if (!far) uFlatLine([kneeX - 0.9, kneeY + 0.6, footX - 0.8, footY - 2.8], C.steelLit, 0.8);
   uDisc(kneeX + 0.4, kneeY, 1.45, far ? C.steelShade : C.steelLit);
@@ -55544,7 +55575,7 @@ function unitPaintHeroLegs(walk, lift, reach) {
 function unitPaintHeroTorso(sway) {
   const hl = heroLook();
   if (hl) { hfTorso(hl, sway); return; }
-  const C = UNIT_COLORS, L = unitLit;
+  const C = heroColors(), L = unitLit;
   uPoly([-6.2, -10.2, 6.2, -10.2, 6.7, -5.4, -6.7, -5.4], C.leather);
   uFlatPoly([L * 2.6, -10, L * 6.1, -10, L * 6.6, -5.6, L * 3, -5.6], C.leatherShade);
   uc.lineWidth = 0.5;
@@ -55580,14 +55611,14 @@ function unitPaintHeroTorso(sway) {
   uc.closePath();
   uInk(C.crimson);
   uFlatLine([-1.2, -12.2, -5.4, -11.4, -8 - sway, -7.4], C.crimsonLit, 0.7);
-  unitPaintHead({ helm: "cone", metal: "steel", beard: "hero", aventail: true }, unitPalette("#c22a20", "#f5c64e"));
+  unitPaintHead({ helm: heroClassic().helm || "cone", metal: heroClassic().metal || "steel", beard: "hero", aventail: true }, unitPalette(heroClassic().plume || "#c22a20", "#f5c64e"));
   uPoly([-5, -4.2, 5.2, -4.2, 5.2, -2.2, -5, -2.2], C.gold);
   uc.restore();
 }
 
 // shield arm and the round crimson shield with its gold emblem
 function unitPaintHeroShield() {
-  const C = UNIT_COLORS, L = unitLit;
+  const C = heroColors(), L = unitLit;
   uLine([-3.4, -15.4, -2.6, -11, 3.4, -10.6], C.crimson, 2.7);
   uDisc(5.6, -10.6, 6, C.crimson);
   uCrescent(5.6, -10.6, 6, -L, C.crimsonLit);
@@ -55628,7 +55659,7 @@ const UNIT_HERO_LEAN = 0.07;
 function unitPaintHeroSwordArm() {
   const hl = heroLook();
   if (hl) { hfArm(hl, 0); return; }
-  const C = UNIT_COLORS;
+  const C = heroColors();
   uPoly([7.2, -1.3, 17.8, -1.05, 20.2, 0, 17.8, 1.05, 7.2, 1.3], C.steelLit);
   uFlatLine([7.6, -0.5, 18.4, -0.35], "#ffffff", 0.7);
   uFlatLine([7.6, 0.55, 17.6, 0.5], C.steel, 0.55);
@@ -59549,7 +59580,7 @@ function drawHero(time) {
   const frame = Math.floor(((phase % turn + turn) % turn) / turn * UNIT_FRAMES) % UNIT_FRAMES;
   const face = hero.face >= 0 ? 1 : -1;
   const look = heroLook();
-  const key = "hero|" + (look ? look.id : "") + (walking ? "w" : "i") + face + "|" + frame + "|" + step;
+  const key = "hero|" + (look ? look.id : heroClassic() !== HERO_NONE ? "c_" + THEME.id : "") + (walking ? "w" : "i") + face + "|" + frame + "|" + step;
   let sprite = UNIT_SPRITES.get(key);
   if (!sprite) {
     sprite = unitSprite(key, q, UNIT_HERO_LOOK, face < 0, () => {

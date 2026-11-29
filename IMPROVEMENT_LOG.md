@@ -285,3 +285,18 @@ Faults both name, most damaging first:
 12. Harness: the "late" unit sheet showed the early ages.
 To keep (both): the early tower families, the units' line and colour language, the Armenian props (khachkars,
 vishap stones, stork nests, tonirs), the skylines by age, the page frame and typography.
+
+### Graphics cycle 1
+
+1. Modern friend and foe (fault 2): the foe of the Artsakh wars is keyed cold, slate blue-grey (foot kits, vehicle
+   paint, the roster's colours), against the defenders' warm olive. A colour key for the eye, not a claim about any
+   army's cloth.
+2. Dusk grade (fault 4): the dusk tones lifted and warmed (sprite 255/238/214, sun side 250/218/178, lee
+   184/164/196; were 255/226/196, 232/196/170, 150/140/186). The sunset now lights the ground amber and what stands
+   on it keeps its colour.
+3. The sun (fault 9): each battlefield has its own place for it in the sky's left half, higher or lower.
+4. The hero (fault 5): the ten commanders of 782 BC to 1579 each wear their own cloak and shield colour, plume and
+   metal: bronze for Argishti I and Sarduri II, steel after; round helms for Vahram Pahlavuni, Prince Leo and Leo V.
+   Vardan keeps his crimson. (HERO_CLASSIC; the later seven already had their own figures.)
+5. The art pack's late unit sheet now shows the late ages (`era0=5`).
+Tests: check-page, selftest 1 and 2 PASS, live and dance10 PASS.
