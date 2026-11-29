@@ -131,3 +131,29 @@ five ages; art, not attempted here).
 4. "150" plot boards a size quieter at rest (0.9), full size under the pointer or while a tower is being placed; the
    press still lands on the whole board.
 5. Chronicle (desktop): the row of tower medallions is captioned "Your towers".
+
+Round 3 review (after cycle 3, commit 3486136):
+
+| reviewer | visual | layout | clarity | mobile | polish | story | overall |
+|---|---|---|---|---|---|---|---|
+| a | 8 | 7 | 7 | 6 | 7 | 9 | **7** |
+| b | 8 | 7 | 7 | 6 | 6 | 8 | **7** |
+
+Overall still 7 from both: a plateau. The faults now named are mostly ones these screens cannot fix cheaply: the
+phone field's size (bound by the screen's height), friend and foe alike in the modern battles (art), one European
+keep as every early citadel (art), the mosaics' one composition (art), the "150" boards' meaning (the game teaches it
+in its tutorial; a still cannot show that). Fixable ones: the phone chronicle's Council button half under the fold,
+the next-wave strip's numbers, the upgrade line's 10 px type, the "Battle underway" pill that says nothing.
+
+### Cycle 4
+
+1. The in-battle pill under the next wave says how many of the wave are still to come ("6 foes still to come")
+   instead of "Battle underway".
+2. The next-wave chips write their count as "×9", apart from the armor's number on its steel shield (with five
+   kinds or more the "×" gives way, so every chip keeps its place in the row).
+3. The upgrade button's before-and-after line is 12.5 px (was 11.5).
+4. Friend and foe: a foe's health bar sits on a crimson-rimmed plate; a Garrison Post man's bar is steel blue on a
+   pale rim. (In the modern battles both sides wear the same green.)
+
+Tests for cycle 4: check-page; selftest suite 1 PASS (alone; once 0.3 s over its 125 s budget under load) and 2 PASS;
+iphone, waves, live, nag PASS; cam PASS 3 of 3 alone after one known flake.

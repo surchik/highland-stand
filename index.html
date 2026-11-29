@@ -193,6 +193,9 @@
      shield at the foot (red from 10 up). A click or tap on the chip opens the foe's card */
   .chip { position: relative; cursor: pointer; }
   .chip .cn { display: none; }
+  /* the count reads as a count ("×9"), apart from the armor's number on its steel shield (cycle 4) */
+  .chip .cc s { text-decoration: none; font-size: .78em; margin: 0 1px 0 2px; opacity: .75; }
+  #waveInfo:has(.chip:nth-child(6)) .chip .cc s { display: none; }
   /* a touch screen keeps :hover on what was last tapped, so only a pointer that hovers brightens a chip */
   @media (hover: hover) { .chip:hover { filter: brightness(1.15); } }
   .chip:focus-visible { outline: 2px solid #ffd77a; outline-offset: 1px; }
@@ -499,7 +502,7 @@
   }
   /* what the next step buys, under an Upgrade or Mastery button: damage a second first, then each number that
      changes, before and after, the new value green where it gains and red where it gives */
-  #panel .btn .dl { flex-basis: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 9px; font-size: 11.5px; font-weight: 700; }
+  #panel .btn .dl { flex-basis: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 9px; font-size: 12.5px; font-weight: 700; }
   #panel .btn .dl i { display: inline-flex; align-items: center; gap: 2px; font-style: normal; white-space: nowrap; color: rgba(255,243,214,.86); }
   #panel .btn .dl .ic { width: 12px; height: 12px; color: var(--bronze-hi); }
   #panel .btn .dl b { color: #c6ef98; }
@@ -15126,7 +15129,8 @@ function updateWaveBtn() {
     setWaveBtnText("Call early +" + earlyPay());
   } else {
     if (!waveBtn.disabled) waveBtn.disabled = true;
-    setWaveBtnText("Wave " + waveIdx + " underway");
+    // the pill says how many of the wave are still to come onto the field (cycle 4: "Battle underway" said nothing)
+    setWaveBtnText("Wave " + waveIdx + " underway: " + spawnQueue.length);
   }
 }
 
@@ -47016,9 +47020,12 @@ function drawPostBars() {
     for (const m of t.men) {
       if (m.down || !(m.markS > 0) || m.hp >= m.max) continue;
       const bw = 13, frac = Math.max(0, Math.min(1, m.hp / m.max)), bx = m.markX - bw / 2, by = m.markY;
+      // (the garrison's own: a steel-blue bar on a pale rim, never a foe's crimson one)
+      ctx.fillStyle = "rgba(200, 225, 245, .9)";
+      ctx.fillRect(bx - 2, by - 2, bw + 4, 6);
       ctx.fillStyle = "rgba(22, 13, 6, .9)";
       ctx.fillRect(bx - 1, by - 1, bw + 2, 4);
-      ctx.fillStyle = frac > 0.5 ? "#8fd45e" : frac > 0.25 ? "#f0c040" : "#e8553a";
+      ctx.fillStyle = frac > 0.5 ? "#6fb8ec" : frac > 0.25 ? "#f0c040" : "#e8553a";
       ctx.fillRect(bx, by, bw * frac, 2);
     }
   }
@@ -51482,6 +51489,10 @@ function drawEnemyMarks(e) {
   const bx = e.markX - bw / 2, by = headY - 5;
   const barred = (frac < 0.999 || e.type === "boss") && !foeUnseen(e);
   if (barred) {
+    // a foe's bar sits on a crimson-rimmed plate, a defender's on a plain one (cycle 4: in the modern battles both
+    // sides wear the same green, and the bars were the same too)
+    ctx.fillStyle = "rgba(196, 52, 38, .95)";
+    unitBarPlate(bx - 2.5, by - 2.5, bw + 5, 8, 2.6);
     ctx.fillStyle = "rgba(22, 13, 6, .92)";
     unitBarPlate(bx - 1.5, by - 1.5, bw + 3, 6, 2);
     ctx.fillStyle = "#4a3626";
@@ -60214,7 +60225,7 @@ function waveChipsHtml(w) {
     names.push(title);
     return '<span class="chip' + (g.type === "boss" ? " boss" : "") + (g.trick ? " trk" : "") + '" data-role="' + g.type + '"' +
       (g.trick ? ' data-trick="' + g.trick + '"' : "") + ' data-w="' + w + '" role="button" tabindex="0" title="' + escapeHtml(title) +
-      '" aria-label="' + escapeHtml(title) + '">' + icon(ROLE_ICON[g.type]) + marks + g.n +
+      '" aria-label="' + escapeHtml(title) + '">' + icon(ROLE_ICON[g.type]) + marks + '<span class="cc"><s>×</s>' + g.n + "</span>" +
       '<span class="cn">' + escapeHtml(g.trick ? (g.name || u.name) : u.name) + "</span></span>";
   });
   if (info.warn.length) {
@@ -60849,7 +60860,8 @@ function waveBtnView(txt) {
   if (txt.startsWith("Send")) return { state: "ready", html: icon("horn") + escapeHtml(txt) };
   if (txt.startsWith("Final")) return { state: "done", html: icon("flag") + escapeHtml(txt) };
   if (txt.startsWith("Next in")) return { state: "auto", html: icon("rate") + escapeHtml(txt.replace("…", "")) };
-  return { state: "underway", html: icon("swords") + '<span class="wl">Battle underway</span>' };
+  const left = /underway: (\d+)/.exec(txt), n = left ? Number(left[1]) : 0;
+  return { state: "underway", html: icon("swords") + '<span class="wl">' + (n ? n + (n === 1 ? " foe" : " foes") + " still to come" : "Battle underway") + "</span>" };
 }
 
 // the pause buttons follow `paused`: Settings' Pause/Resume (its icon drawn by CSS from the class, so a
