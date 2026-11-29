@@ -1127,3 +1127,12 @@ since round 22, through 18 further cycles. Bar (9 overall, none under 8): NOT ME
 Cycles 37 to 40 tried the items listed as "not yet attempted": per-field mosaics (11 of 17 now), the desktop tower
 panel's placement, Council wording. Each removed its fault from the lists; none moved a category.
 Still untried: a phone battle field wider than 16:9 (a rework of 17 fields' geometry); Council VALUES (owner's).
+
+## Polish cycle 41: every battlefield has its own mosaic
+
+The last six: `canal` (Tushpa), `firs` (Tashir), `gun` (Halidzor), `sacks` (Van 1915), `signal` (Musa Dagh: the
+sheet with the red cross, the signal fire), `khachkar` (Shushi). 17 of 17 leaves now have a foreground of their own;
+`BRIEF_MOTIFS.host` is the fallback only. Drawing quality is plain (flat shapes under the mosaic cut): the firs,
+the signal sheet and the khachkar read best; the canal is thin and the gun small.
+
+Verified: check-page; selftest 151 (118.2 s) + 57; regress iphone (176, 0), vic, doors. All six viewed.

@@ -67688,21 +67688,21 @@ Object.assign(FAR_ROAD_TO, { halidzor: 698, van: 790 });
 // virtual skyline (left edge and width) and says where along it the road reaches the horizon.
 const BRIEF_CROPS = [
   { x: 283, w: 264, gate: 0.5, motif: "stele" },    // Erebuni: the citadel on Arin Berd, the king's stone before it
-  { x: 318, w: 384, gate: 0.62 },   // Tushpa: the rock of Van under its snow peak
+  { x: 318, w: 384, gate: 0.62, motif: "canal" },   // Tushpa: the rock of Van under its snow peak
   { x: 792, w: 400, gate: 0.5, motif: "elephants" },    // Araxes: Masis over the orchards, the Sasanian elephants
   { x: 296, w: 264, gate: 0.6, motif: "caravan" },    // Dvin: the cathedral and the city gate, a caravan on the road
-  { x: 528, w: 290, gate: 0.36 },   // Lori: the monastery on the gorge rim
+  { x: 528, w: 290, gate: 0.36, motif: "firs" },   // Lori: the monastery on the gorge rim
   { x: 642, w: 256, gate: 0.5, motif: "boats" },    // Sevan: the island monastery, and Ashot's boats on the lake
   { x: 470, w: 340, gate: 0.5, air: 0.3, mist: 0.4, ink: [1.15, 1.35, 1.3], motif: "testament" },   // Ani: the cathedral within Smbat's walls
   { x: 760, w: 360, gate: 0.56, air: 0.3, mist: 0.5, ink: [1.1, 1.3, 1.25], motif: "breastwork" },   // Mari: the pass road climbing to its saddle in the Amanus crest
   { x: 545, w: 310, gate: 0.6, air: 0.3, mist: 0.45, ink: [1.15, 1.4, 1.35], motif: "standard" },   // Sis: the inner ward on the summit of the spur, the plain and the Taurus beyond
   { x: 384, w: 300, gate: 0.5, motif: "camp" },    // Gyumri: the black-tuff city under Aragats, the pasha's camp before it
-  { x: 596, w: 270, gate: 0.52, air: 0.3, mist: 0.5, ink: [1.15, 1.35, 1.25] },   // Halidzor: the fortress on its crag over the Voghji gorge
-  { x: 680, w: 350, gate: 0.39, air: 0.3, mist: 0.5, ink: [1.2, 1.5, 1.45] },   // Van 1915: the Rock of Van over the walled old city, Lake Van beyond
-  { x: 236, w: 420, gate: 0.6, air: 0.3, mist: 0.5, ink: [1.1, 1.15, 1.1] },    // Musa Dagh: the banners on the seaward point, the cruiser offshore
+  { x: 596, w: 270, gate: 0.52, air: 0.3, mist: 0.5, ink: [1.15, 1.35, 1.25], motif: "gun" },   // Halidzor: the fortress on its crag over the Voghji gorge
+  { x: 680, w: 350, gate: 0.39, air: 0.3, mist: 0.5, ink: [1.2, 1.5, 1.45], motif: "sacks" },   // Van 1915: the Rock of Van over the walled old city, Lake Van beyond
+  { x: 236, w: 420, gate: 0.6, air: 0.3, mist: 0.5, ink: [1.1, 1.15, 1.1], motif: "signal" },    // Musa Dagh: the banners on the seaward point, the cruiser offshore
   { x: 380, w: 510, gate: 0.5, air: 0.3, mist: 0.5, ink: [1.15, 1.5, 1.35], motif: "bells" },   // Sardarapat: Sis and Masis over the plain, the bells of Etchmiadzin
   { x: 740, w: 280, gate: 0.3, air: 0.3, mist: 0.5, ink: [1.15, 1.4, 1.45], motif: "grad" },    // Stepanakert 1992: the cliffs of Shushi over the city under Grad fire
-  { x: 490, w: 250, gate: 0.42, air: 0.3, mist: 0.5, ink: [1.15, 1.6, 1.5] },   // Shushi: Ghazanchetsots and its belfry
+  { x: 490, w: 250, gate: 0.42, air: 0.3, mist: 0.5, ink: [1.15, 1.6, 1.5], motif: "khachkar" },   // Shushi: Ghazanchetsots and its belfry
   { x: 430, w: 320, gate: 0.36, air: 0.3, mist: 0.5, ink: [1.15, 1.35, 1.5], motif: "exodus" },   // Stepanakert 2023: We Are Our Mountains over the city, the exodus on the road
 ];
 const BRIEF_FRAME = 38;   // width of the miniature's border, in canvas pixels
@@ -68362,6 +68362,142 @@ BRIEF_MOTIFS.elephants = function (s, w, h, hy, roadX, roadY, roadHalf, rand) {
   const t1 = 0.6, t2 = 0.92;
   beast(roadX(t1) + roadHalf(t1) + w * 0.2, roadY(t1), G * 0.3, -1);
   beast(roadX(t2) - roadHalf(t2) - w * 0.22, hy + G * 0.98, G * 0.5, 1);
+  s.restore();
+};
+// (polish 41) the last six foregrounds of their own: no leaf shows the common host any more.
+// Tushpa: the Urartian kings' canal, stone-lined, crossing before the rock, reeds at its edge.
+BRIEF_MOTIFS.canal = function (s, w, h, hy, roadX, roadY, roadHalf, rand) {
+  const ink = "#2c1e10", G = h - hy, y0 = hy + G * 0.62, y1 = hy + G * 0.84, cx = roadX(0.75), half = roadHalf(0.75) + 10;
+  s.save(); s.lineJoin = "round"; s.lineCap = "round";
+  for (const [a, b] of [[-10, cx - half], [cx + half, w + 10]]) {
+    s.beginPath(); s.moveTo(a, y0); s.lineTo(b, y0 + 6); s.lineTo(b, y1 + 8); s.lineTo(a, y1); s.closePath();
+    const g = s.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, "#6fa6bc"); g.addColorStop(1, "#2f6a88");
+    s.fillStyle = g; s.fill();
+    for (const yy of [y0, y1]) for (let x = a; x < b - 8; x += 34 + rand() * 12) {
+      s.beginPath(); s.rect(x, yy - 9 + (yy === y1 ? 6 : 0), 30 + rand() * 8, 16);
+      s.fillStyle = "rgb(" + (170 + Math.floor(rand() * 40)) + ",160,140)"; s.fill(); s.strokeStyle = ink; s.lineWidth = 2.2; s.stroke();
+    }
+    s.strokeStyle = "rgba(255,255,255,.45)"; s.lineWidth = 2.2;
+    for (let i = 0; i < 6; i++) { const x = a + rand() * (b - a - 60), y = y0 + 16 + rand() * (y1 - y0 - 26); s.beginPath(); s.moveTo(x, y); s.quadraticCurveTo(x + 22, y - 3, x + 46, y); s.stroke(); }
+  }
+  // the plank bridge that carries the road, and reeds
+  s.fillStyle = "#8a6a44"; s.strokeStyle = ink; s.lineWidth = 2.5;
+  s.beginPath(); s.rect(cx - half - 6, y0 - 4, half * 2 + 12, y1 - y0 + 16); s.fill(); s.stroke();
+  for (let x = cx - half; x < cx + half; x += 16) { s.beginPath(); s.moveTo(x, y0 - 4); s.lineTo(x, y1 + 12); s.stroke(); }
+  for (let i = 0; i < 16; i++) {
+    const x = rand() * w, y = y1 + 14 + rand() * 10; if (Math.abs(x - cx) < half + 20) continue;
+    s.strokeStyle = "#4a5a2a"; s.lineWidth = 3; s.beginPath(); s.moveTo(x, y); s.quadraticCurveTo(x + 4, y - 40, x + 9, y - 70 - rand() * 30); s.stroke();
+    s.fillStyle = "#6a4a2a"; s.beginPath(); s.ellipse(x + 9, y - 78, 4, 11, 0.1, 0, Math.PI * 2); s.fill();
+  }
+  s.restore();
+};
+// Tashir: the forest gorges. Tall dark firs close in on the road from both sides.
+BRIEF_MOTIFS.firs = function (s, w, h, hy, roadX, roadY, roadHalf, rand) {
+  const ink = "#2c1e10", G = h - hy;
+  s.save(); s.lineJoin = "round";
+  const fir = (x, by, H) => {
+    s.fillStyle = "#5a3d22"; s.fillRect(x - H * 0.03, by - H * 0.16, H * 0.06, H * 0.16);
+    for (let i = 0; i < 5; i++) {
+      const y = by - H * 0.12 - i * H * 0.17, r = H * (0.26 - i * 0.04);
+      s.beginPath(); s.moveTo(x - r, y); s.lineTo(x, y - H * 0.3); s.lineTo(x + r, y); s.closePath();
+      const g = s.createLinearGradient(x - r, 0, x + r, 0); g.addColorStop(0, "#3f6a3c"); g.addColorStop(1, "#1f3f28");
+      s.fillStyle = g; s.fill(); s.strokeStyle = ink; s.lineWidth = Math.max(1.6, H * 0.012); s.stroke();
+    }
+  };
+  const list = [];
+  for (let i = 0; i < 13; i++) { const t = 0.3 + 0.7 * rand(), side = i % 2 ? 1 : -1; list.push([t, roadX(t) + side * (roadHalf(t) + 30 + rand() * w * 0.3 * t + 20)]); }
+  list.sort((a, b) => a[0] - b[0]);
+  for (const [t, x] of list) fir(x, roadY(t) + 6, G * (0.3 + 0.75 * t * t));
+  s.restore();
+};
+// Halidzor, 1727: Davit Bek's gun on the crag road, its shot piled by the wheel.
+BRIEF_MOTIFS.gun = function (s, w, h, hy, roadX, roadY, roadHalf, rand) {
+  const ink = "#2c1e10", G = h - hy, cx = roadX(0.9) - roadHalf(0.9) - w * 0.2, by = hy + G * 0.95, R = G * 0.17;
+  s.save(); s.lineJoin = "round"; s.lineCap = "round";
+  s.beginPath(); s.ellipse(cx, by + 3, R * 2.4, R * 0.3, 0, 0, Math.PI * 2); s.fillStyle = "rgba(40,24,10,.25)"; s.fill();
+  // the trail, the barrel pointing up the road, the wheel
+  s.strokeStyle = ink; s.lineWidth = R * 0.34; s.beginPath(); s.moveTo(cx, by - R); s.lineTo(cx - R * 2.2, by - R * 0.1); s.stroke();
+  s.strokeStyle = "#7a5a34"; s.lineWidth = R * 0.2; s.stroke();
+  s.beginPath(); s.moveTo(cx - R * 0.5, by - R * 1.25); s.lineTo(cx + R * 2.3, by - R * 2.2); s.lineTo(cx + R * 2.4, by - R * 1.85); s.lineTo(cx - R * 0.4, by - R * 0.8); s.closePath();
+  const g = s.createLinearGradient(0, by - R * 2.2, 0, by - R * 0.8); g.addColorStop(0, "#d8b05a"); g.addColorStop(1, "#8a6a2a");
+  s.fillStyle = g; s.fill(); s.strokeStyle = ink; s.lineWidth = 3; s.stroke();
+  s.beginPath(); s.arc(cx, by - R, R, 0, Math.PI * 2); s.fillStyle = "#6a4a2a"; s.fill(); s.stroke();
+  s.beginPath(); s.arc(cx, by - R, R * 0.72, 0, Math.PI * 2); s.fillStyle = "#c9b384"; s.fill(); s.stroke();
+  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; s.beginPath(); s.moveTo(cx, by - R); s.lineTo(cx + Math.cos(a) * R * 0.72, by - R + Math.sin(a) * R * 0.72); s.stroke(); }
+  s.beginPath(); s.arc(cx, by - R, R * 0.16, 0, Math.PI * 2); s.fillStyle = ink; s.fill();
+  for (const [dx, dy] of [[0, 0], [1, 0], [2, 0], [0.5, -0.85], [1.5, -0.85], [1, -1.7]]) {
+    s.beginPath(); s.arc(cx + R * 1.5 + dx * R * 0.42, by - R * 0.2 + dy * R * 0.42, R * 0.21, 0, Math.PI * 2);
+    s.fillStyle = "#3a3c40"; s.fill(); s.strokeStyle = ink; s.lineWidth = 2; s.stroke();
+  }
+  s.restore();
+};
+// Van, 1915: the barricade across the lane: sacks of earth, an overturned cart, rifles laid over it.
+BRIEF_MOTIFS.sacks = function (s, w, h, hy, roadX, roadY, roadHalf, rand) {
+  const ink = "#2c1e10", G = h - hy, y0 = hy + G * 0.6;
+  s.save(); s.lineJoin = "round"; s.lineCap = "round";
+  for (let x = 30; x < w; x += 70 + rand() * 50) {
+    s.strokeStyle = ink; s.lineWidth = 6; s.beginPath(); s.moveTo(x, y0 - 6); s.lineTo(x + 70, y0 - 34); s.stroke();
+    s.strokeStyle = "#6a4426"; s.lineWidth = 3; s.stroke();
+    s.beginPath(); s.arc(x - 10, y0 - 22, 15, Math.PI, 0); s.closePath(); s.fillStyle = "#3a3028"; s.fill(); s.strokeStyle = ink; s.lineWidth = 2; s.stroke();
+  }
+  const rx = roadX(0.7), rh = roadHalf(0.7) + 8;
+  for (let row = 0; row < 5; row++) for (let x = -30 + (row % 2) * 34; x < w + 20; x += 66) {
+    if (Math.abs(x + 33 - rx) < rh) continue;   // (the lane stays open through it)
+    const y = y0 + row * 26 - 20;
+    s.beginPath(); s.ellipse(x + 33, y + 14, 35, 15, 0, 0, Math.PI * 2);
+    const t = 118 + Math.floor(rand() * 34); s.fillStyle = "rgb(" + (t + 30) + "," + (t + 6) + "," + (t - 40) + ")"; s.fill();
+    s.strokeStyle = ink; s.lineWidth = 2.2; s.stroke();
+    s.strokeStyle = "rgba(60,40,20,.5)"; s.lineWidth = 1.4; s.beginPath(); s.moveTo(x + 56, y + 6); s.lineTo(x + 62, y + 20); s.stroke();
+  }
+  // the cart on its side at the right
+  const cx = w * 0.8, cy = y0 - 30;
+  s.beginPath(); s.rect(cx - 70, cy - 46, 140, 52); s.fillStyle = "#7a5a34"; s.fill(); s.strokeStyle = ink; s.lineWidth = 3; s.stroke();
+  for (let x = cx - 50; x < cx + 60; x += 24) { s.beginPath(); s.moveTo(x, cy - 46); s.lineTo(x, cy + 6); s.stroke(); }
+  s.beginPath(); s.arc(cx + 30, cy - 62, 34, 0, Math.PI * 2); s.strokeStyle = ink; s.lineWidth = 8; s.stroke(); s.strokeStyle = "#8a6a44"; s.lineWidth = 4; s.stroke();
+  s.strokeStyle = ink; s.lineWidth = 2; for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; s.beginPath(); s.moveTo(cx + 30, cy - 62); s.lineTo(cx + 30 + Math.cos(a) * 32, cy - 62 + Math.sin(a) * 32); s.stroke(); }
+  s.restore();
+};
+// Musa Dagh, 1915: the sheet the defenders hung for the ships to see, a red cross sewn on it, and their signal fire.
+BRIEF_MOTIFS.signal = function (s, w, h, hy, roadX, roadY, roadHalf, rand) {
+  const ink = "#2c1e10", G = h - hy, cx = roadX(0.85) - roadHalf(0.85) - w * 0.22, by = hy + G * 0.95, W = w * 0.27, H = G * 0.62;
+  s.save(); s.lineJoin = "round"; s.lineCap = "round";
+  for (const x of [cx - W / 2, cx + W / 2]) { s.strokeStyle = ink; s.lineWidth = 8; s.beginPath(); s.moveTo(x, by); s.lineTo(x, by - H - 30); s.stroke(); s.strokeStyle = "#8a6a44"; s.lineWidth = 4; s.stroke(); }
+  s.beginPath(); s.moveTo(cx - W / 2, by - H - 16); s.quadraticCurveTo(cx, by - H - 4, cx + W / 2, by - H - 16);
+  s.lineTo(cx + W / 2, by - H * 0.3); s.quadraticCurveTo(cx, by - H * 0.22, cx - W / 2, by - H * 0.3); s.closePath();
+  s.fillStyle = "#f3ecd8"; s.fill(); s.strokeStyle = ink; s.lineWidth = 3; s.stroke();
+  s.fillStyle = "#b02a22"; const m = by - H * 0.64, a = W * 0.07;
+  s.fillRect(cx - a, m - a * 3.2, a * 2, a * 6.4); s.fillRect(cx - a * 3.2, m - a, a * 6.4, a * 2);
+  const fx = roadX(0.9) + roadHalf(0.9) + w * 0.16, fy = hy + G * 0.92;
+  for (let i = 0; i < 8; i++) { const k = i / 8; drawGlow(s, glowSprite("90, 84, 80"), fx - 30 * k * k * 6 + Math.sin(i * 1.9) * 8, fy - 40 - k * G * 1.3, 22 + k * 60, 18 + k * 40, 0.4 * (1 - k * 0.6)); }
+  s.globalAlpha = 1;
+  for (const [dx, hh, col] of [[-12, 60, "#e8552a"], [10, 76, "#f08a2a"], [0, 46, "#ffd25a"]]) {
+    s.beginPath(); s.moveTo(fx + dx - 16, fy); s.quadraticCurveTo(fx + dx - 7, fy - hh * 0.6, fx + dx, fy - hh); s.quadraticCurveTo(fx + dx + 9, fy - hh * 0.5, fx + dx + 16, fy); s.closePath();
+    s.fillStyle = col; s.fill();
+  }
+  s.strokeStyle = ink; s.lineWidth = 7; s.beginPath(); s.moveTo(fx - 36, fy + 4); s.lineTo(fx + 36, fy - 8); s.moveTo(fx + 36, fy + 4); s.lineTo(fx - 36, fy - 8); s.stroke();
+  s.restore();
+};
+// Shushi, 2020: a khachkar by the road, candles lit at its foot.
+BRIEF_MOTIFS.khachkar = function (s, w, h, hy, roadX, roadY, roadHalf, rand) {
+  const ink = "#2c1e10", G = h - hy, cx = roadX(0.85) - roadHalf(0.85) - w * 0.2, by = hy + G * 0.95, W = w * 0.17, H = G * 0.86;
+  s.save(); s.lineJoin = "round"; s.lineCap = "round";
+  s.beginPath(); s.ellipse(cx + W * 0.2, by + 4, W * 0.9, W * 0.13, 0, 0, Math.PI * 2); s.fillStyle = "rgba(40,24,10,.25)"; s.fill();
+  s.beginPath(); s.rect(cx - W * 0.62, by - H * 0.1, W * 1.24, H * 0.1); s.fillStyle = "#8a7460"; s.fill(); s.strokeStyle = ink; s.lineWidth = 3; s.stroke();
+  s.beginPath(); s.moveTo(cx - W / 2, by - H * 0.1); s.lineTo(cx - W * 0.46, by - H); s.lineTo(cx + W * 0.46, by - H); s.lineTo(cx + W / 2, by - H * 0.1); s.closePath();
+  const g = s.createLinearGradient(cx - W / 2, 0, cx + W / 2, 0); g.addColorStop(0, "#c98a66"); g.addColorStop(1, "#8a543c");
+  s.fillStyle = g; s.fill(); s.strokeStyle = ink; s.lineWidth = 4; s.stroke();
+  s.strokeStyle = "rgba(60,30,16,.7)"; s.lineWidth = 2.4; s.strokeRect(cx - W * 0.36, by - H * 0.92, W * 0.72, H * 0.74);
+  // the cross, its arms flared, a rosette under it
+  s.strokeStyle = "#3a1f12"; s.lineWidth = W * 0.09;
+  s.beginPath(); s.moveTo(cx, by - H * 0.84); s.lineTo(cx, by - H * 0.38); s.moveTo(cx - W * 0.24, by - H * 0.66); s.lineTo(cx + W * 0.24, by - H * 0.66); s.stroke();
+  s.strokeStyle = "#f0d8b8"; s.lineWidth = W * 0.035; s.stroke();
+  s.beginPath(); s.arc(cx, by - H * 0.27, W * 0.13, 0, Math.PI * 2); s.strokeStyle = "#3a1f12"; s.lineWidth = 3; s.stroke();
+  for (let i = 0; i < 5; i++) {
+    const x = cx - W * 0.5 + i * W * 0.25, y = by + 2;
+    s.fillStyle = "#f3ecd8"; s.fillRect(x - 3, y - 22, 6, 22);
+    drawGlow(s, glowSprite("255, 214, 120"), x, y - 30, 16, 18, 0.8); s.globalAlpha = 1;
+    s.beginPath(); s.ellipse(x, y - 29, 3.5, 7, 0, 0, Math.PI * 2); s.fillStyle = "#ffd25a"; s.fill();
+  }
   s.restore();
 };
 // Sis: the royal banner furled on its pole, plain cloth (no arms are put on it), stood in a socket of the
