@@ -930,3 +930,11 @@ Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. Twenty-six rou
   eight, 23 px on Ani, Mari and Sis, which carry a note of their own and overflowed by 15 before).
 
 Verified: check-page; phone audit i15h + maxh: 171 states, 0 fails.
+
+## Polish cycle 27: blue is ours, red is theirs
+
+A built tower stands on a blue ring about its pad (in `drawTower`, drawn each frame under the sprite): the mark the
+garrison's men already wear, as the foe wears crimson. Aimed at "towers are the quietest things on the field"
+(high from both reviewers in rounds 23 to 26).
+
+Verified: selftest 151 (118.1 s) + 57; regress iphone (176, 0), probe, padplace, plots, live.
