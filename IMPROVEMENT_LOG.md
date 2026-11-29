@@ -437,3 +437,19 @@ a: one body and face for every foot soldier, friend and foe told by ring and bar
    own size (0.6 to 2.1 of the old cell).
 2. Modern platforms are pale cast slabs with shuttering joints, a crack and stains. Tamped earth (cycle 3) answered
    "an antique drum under a mortar" but made the posts sink into brown ground; the slab answers both.
+Tests (cycle 7): selftest 1 (118.8 s) and 2, fixtures, regress live, iphone, padplace, plots: PASS. Commit cf63b6f.
+
+### Graphics round 7 (after cycle 7): a 8, b 8
+a: identity 8.5, terrain 8, figures 8.5, buildings 8, readability 7.5, finish 8, ui_art 8.
+b: identity 8.5, terrain 7.5, figures 8, buildings 8.5, readability 7.5, finish 8, ui_art 8.5.
+The first round with both at 8. Means by round: 7.5, 7.5, 7.5, 7.75, 7.75, 7.75, 7.75, 8.0. Lowest category for
+both is readability at 7.5 (it began at 6.5 and 7). The modern posts fell to medium for a. High now: dusk values
+(a), two languages for a build site (a), "the same toy castle in every age" (a), road geometry and the modern
+posts (b), the 1915 set (b: the Musa Dagh camp's crags read as two bare blocks).
+
+### Graphics cycle 8 (in progress)
+1. Build-site boards stand back at half strength while a wave runs; whole between waves, under the pointer and
+   with a tower in hand.
+2. Crags (e5Rock: the Musa Dagh camp and the 1915 rock posts) have a broken crest of three uneven teeth instead
+   of a table top.
+3. The foe's ring a little heavier (1.45 px at scale, alpha .74).
