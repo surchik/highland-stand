@@ -979,3 +979,17 @@ separators; roster badges touching names after cycle 26 tightened the rows).
 - Tagline separators even; phone roster name gap restored to 4 px.
 
 Verified: check-page; regress iphone (176, 0), plots, padplace, probe.
+
+## Whole-game round 29 (on Polish 30): 7 / 7.5
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. Putting the phone's price boards away made "plots
+close to invisible on the phone" a high fault from both: the same trade as before, seen from the other side.
+
+## Polish cycle 31
+
+- Phone: a board put away leaves a gold coin stud on its lot.
+- Desktop chronicle on a full window (1400 x 820 and more): leaf 1150 px wide, roster names 13 px, medallions 48 px,
+  lines and chips 13 px, body 18 px. Begin stays in view at 1400x820, 1440x900, 1600x900, 1920x1080 (measured).
+- Tagline separators set with em spaces.
+
+Verified: check-page; selftest suite 2; regress iphone (176, 0), plots, doors, film.

@@ -993,8 +993,8 @@
     #overlay.plainMap:not(.brief):not(.victory):not(:has(#ovDebrief.on)) #ovSub { display: none; }
     /* (polish 29) under the title, where a band of 90 px lay empty over the map: what the game is, in a line */
     #overlay.plainMap:not(.brief):not(.victory):not(:has(#ovDebrief.on)) #ovPage::after {
-      content: "A campaign through Armenian history \00B7 seventeen battlefields \00B7 782 BC to 2023";
-      display: block; margin-top: 12px; font: italic 17px/1.3 var(--face); letter-spacing: .4px; word-spacing: 3px; color: #cdb88f; text-align: center;
+      content: "A campaign through Armenian history\2003\00B7\2003seventeen battlefields\2003\00B7\2003782 BC to 2023";
+      display: block; margin-top: 12px; font: italic 17px/1.3 var(--face); letter-spacing: .4px; color: #cdb88f; text-align: center;
     }
     /* and the column is two groups with the room between them: the chapters at the top, the chapter's battlefields
        at the foot, directly over the difficulty and the march (the list hung in the middle before, a hole under it) */
@@ -1430,6 +1430,18 @@
     #overlay.brief #briefArt { width: min(100%, calc(100vh - 426px)); align-self: center; }
     #overlay.brief .sub { font-size: 16px; line-height: 1.5; }
     #overlay.brief #ovPage .headpiece { margin-bottom: 4px; }
+  }
+  /* (polish 31) a full desktop window sets the leaf's left column a size up: its names, lines and chips were 11 px
+     on a 1600 px screen ("far too small", round 29) */
+  @media (min-width: 1400px) and (min-height: 820px) {
+    #overlay.brief #ovPage { width: min(94vw, 1150px); }
+    #overlay.brief .briefHost .nm { font-size: 13px; }
+    #overlay.brief .briefHost .disc { width: 48px; height: 48px; }
+    #overlay.brief .briefHost .disc > .ic:first-child { width: 34px; height: 34px; }
+    #overlay.brief .briefHint, #overlay.brief .briefLen { font-size: 13.5px; line-height: 16px; }
+    #overlay.brief .briefTricks .tbg { font-size: 13px; }
+    #overlay.brief .briefKit .bkLbl { font-size: 12.5px; }
+    #overlay.brief .sub { font-size: 18px; }
   }
   /* a narrow window stacks the spread: miniature and host first, then the text */
   @media (max-width: 860px) {
@@ -51661,6 +51673,15 @@ function drawPlotSign(plot) {
   const away = rest && isPhone();
   if (rest) { ctx.save(); ctx.globalAlpha *= 0.82; }
   if (!away) blitStructSprite(ctx, sign, view.spot[0], view.spot[1], kd, m);
+  else {
+    // (polish 31) put away, a board leaves its coin on the lot: a gold stud that says "for sale" and covers no one
+    const r = 5.2 * kd, cx = view.spot[0], cy = view.spot[1] - 4 * kd;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = "#e8b83a"; ctx.fill();
+    ctx.strokeStyle = "rgba(40, 24, 8, .95)"; ctx.lineWidth = 1.3 * kd; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx - r * 0.25, cy - r * 0.25, r * 0.45, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255, 244, 200, .8)"; ctx.fill();
+  }
   if (rest) ctx.restore();
   // where the board stood this frame, in field-screen units, so a click on it buys its plot
   const B = PLOT_SIGN_BOX, kb = view.ks * 1.25;
