@@ -690,3 +690,32 @@ Verified: check-page; selftest suite 1 (151 checks, 120.4 s alone; 125.8 s under
 the known load sensitivity, not a failed check), suite 2 (57); fixtures 8/8; regress quick plots, padplace, probe,
 iphone (159 states, 0 fails), live, waves, doors, vic, nag: 9/9.
 Not verified: the rail on a real ultrawide monitor (band capped at 104 px by code, seen only at 80 px in shots).
+
+## Whole-game round 16 (on Polish 15): 7 / 7
+
+a: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 8. b: 8, 7, 7, 6, 7, 8. No movement in the overall.
+The desktop wave rail removed "next-wave preview unnamed" from the desktop faults; it was replaced by "the bottom
+bar's two 330 px boxes are nearly empty" and (b) "the rail is squeezed to 70 px". Phone remains the low category:
+field too small to read, tower panel, no mosaic on phone pages.
+Note on the instrument: the review build has no Supabase, so the Hall showed one tab. Reviewers see the offline game.
+
+## Polish cycle 16
+
+- **Title page (wide desktop):** the open chapter's span and closing sentence ("This chapter follows ...") stand in
+  the former 160 px gap between the chapter list and the battle list (`#chBlurb`, dropped first when the column is
+  short: `.noBlurb`). Town joins the Nardi/Settings row from 1280 px wide.
+- **Phone victory page carries the battlefield mosaic** (176 px, left of the words; 800 px wide and more, laid out
+  at once and cut 80 ms after the page is up; about 0.5 s of cutting in Chromium on this machine, NOT measured on a
+  real phone). Three plain buttons close ranks to fit between the notch bands.
+- **Period icons from 1915 on** (`roleIcon`): rifleman, capped irregular, field gun, armoured car, tank, aircraft,
+  in the next-wave list, the chronicle's roster and the foe card. Round 16 (b): "a horse head for BRDM scout car,
+  a spearman for Motor rifle infantry".
+- **No sheep on the Artsakh fields** (1988 on).
+- **Phone:** plot boards at rest drop the "PLOT" tab (5 px noise), the wing mark keeps to its icon in the strip,
+  the tower panel's record line reads "9 kills · 720 damage" on one line.
+
+Verified: check-page; selftest 151 (117.8 s) + 57; fixtures 8/8; regress plots, padplace, probe, live, doors, vic,
+maplife pass (maplife failed once under load on a frame-timing check, passed alone); phone audit 0 fails at
+i15s, i15h, i15c, maxh, maxc, ses (239 states per three sizes).
+Not done: "Highland Storm" in the gun ages (needs a new effect and sound, not a rename); phone chronicle still has
+no mosaic; defeat page has no art.
