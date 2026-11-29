@@ -18,7 +18,7 @@ scenes=(
   "09-closeup-sevan|shot=battle&lv=sevan&wave=4&nohud&zoom=2.3&cx=640&cy=420"
   "10-closeup-stepanakert|shot=battle&lv=stepanakert23&wave=6&open&nohud&zoom=2.3&cx=640&cy=400"
   "11-units-early|shot=units&lv=avarayr"
-  "12-units-late|shot=units&lv=stepanakert23"
+  "12-units-late|shot=units&era0=5"
   "13-towers-early|shot=towers&lv=avarayr"
   "14-towers-late|shot=towers&lv=stepanakert23"
   "15-mosaic-chronicle|shot=brief&lv=ani"

@@ -10680,14 +10680,17 @@ const ERAS = [
     name: "The Artsakh Wars", period: "1991-2023", icon: "🛩", hpMult: 2.0, bounty: 1.56, foe: "Azerbaijani", power: "guns",
     story: "1991 to 2023. Three wars over the mountains of Artsakh: rifles and Grad rockets in the 1990s, armor and drones in 2020, a blockade and a final assault in 2023. Hold the high ground.",
     units: {
-      raider:   { name: "Rifle Infantry",       color: "#5e6248", trim: "#c8c6a4" },
-      spearman: { name: "Motor-Rifle Squad",    color: "#4e5a40", trim: "#bfc4a2", variant: "janissary" },
-      shield:   { name: "Assault Infantry",     color: "#454c3c", trim: "#b6b89a", variant: "janissary" },
-      cavalry:  { name: "BMP Column",           color: "#55603f", trim: "#a8ae8a", armorAdd: 9, spdMult: 0.9, hpMult: 1.2 },
+      // (stage 13, the art directors' first fault: the attackers wore the defenders' olive. The foe of these wars is
+      // keyed cold, slate blue-grey, against the defenders' warm olive and khaki: a colour key for the eye, not a
+      // claim about any army's cloth)
+      raider:   { name: "Rifle Infantry",       color: "#566676", trim: "#c4ced6" },
+      spearman: { name: "Motor-Rifle Squad",    color: "#4a5a6a", trim: "#bcc8d2", variant: "janissary" },
+      shield:   { name: "Assault Infantry",     color: "#3e4c5c", trim: "#b2bec8", variant: "janissary" },
+      cavalry:  { name: "BMP Column",           color: "#4e5e6c", trim: "#a4b2bc", armorAdd: 9, spdMult: 0.9, hpMult: 1.2 },
       // rifle fire rings off a tank: it takes the rocket battery, the anti-tank ditch or a piercing shot
-      ram:      { name: "T-72 Tank",            color: "#4a5040", trim: "#9aa086", variant: "cannon", hpMult: 1.2, armorAdd: 16 },
-      boss:     { name: "Brigade Commander",    color: "#3e4636", trim: "#d8c47a" },
-      flyer:    { name: "Strike Drones",        color: "#6a6e64", trim: "#d0d2c6", variant: "flyer" },
+      ram:      { name: "T-72 Tank",            color: "#44525e", trim: "#96a4ae", variant: "cannon", hpMult: 1.2, armorAdd: 16 },
+      boss:     { name: "Brigade Commander",    color: "#36424e", trim: "#d8c47a" },
+      flyer:    { name: "Strike Drones",        color: "#687480", trim: "#ccd4da", variant: "flyer" },
     },
   },
   // ---- eras 7-8, appended for Chapter III (see eraAge: they stand between eras 2 and 3). Each battlefield of these
@@ -28587,9 +28590,12 @@ function timeOfDay() {
   // cooler, most of all on the side turned from the sun
   const blend = (dayTone, duskTone, nightTone) => [0, 1, 2].map(i => mix(mix(dayTone[i], duskTone[i], dusk), nightTone[i], dark));
   const css = tone => tone.map(v => Math.round(Math.max(0, Math.min(255, v)))).join(", ");
-  const sprite = blend([255, 255, 255], [255, 226, 196], [190, 200, 235]);
-  const sun = blend([255, 250, 238], [232, 196, 170], [122, 136, 192]);
-  const lee = blend([226, 232, 240], [150, 140, 186], [112, 128, 188]);
+  // (stage 13: the dusk tones lifted and warmed. At 232/196/170 and 150/140/186 the field at sunset went one muddy
+  // purple-brown, the art directors' fourth fault; the sun's side now takes the sunset's amber and the lee stays
+  // violet without swallowing what stands in it)
+  const sprite = blend([255, 255, 255], [255, 238, 214], [190, 200, 235]);
+  const sun = blend([255, 250, 238], [250, 218, 178], [122, 136, 192]);
+  const lee = blend([226, 232, 240], [184, 164, 196], [112, 128, 188]);
   // the terrain pass is multiplied again by the sprite tone, so it carries only the difference
   const under = tone => tone.map((v, i) => v / sprite[i] * 255);
   TOD.sprite = css(sprite);
@@ -57231,7 +57237,8 @@ const E6_PAINTS = {};
 function e6Paint(hex) {
   return E6_PAINTS[hex] || (E6_PAINTS[hex] = { base: hex, lit: shade(hex, 34), shade: shade(hex, -30), deep: shade(hex, -58), line: shade(hex, -70) });
 }
-const E6_OLIVE = "#5d693b", E6_OLIVE20 = "#56633a", E6_SAND = "#857c55", E6_PATROL = "#6b7048";
+// (stage 13: the foe's paint is keyed cold, slate blue-grey, against the defenders' warm olive: see ERAS[6].units)
+const E6_OLIVE = "#55636f", E6_OLIVE20 = "#4e5c69", E6_SAND = "#7b828a", E6_PATROL = "#667079";
 
 // which machine or man a unit is, read off the name its battlefield gives it
 function e6KindOf(type, name, fly) {
@@ -57280,17 +57287,17 @@ const E6_LOOKS = {
 // the era-indexed rows the shared code reads: foot kits (their top places the health bar),
 // the outflanker (an aircraft: air treatment) and the commander (a weapon system or formation)
 UNIT_KITS[6] = {
-  raider:   { helm: "e6", hat: "ops", helmCol: "#4e5638", beard: "none", skin: "#d8a983", hem: -7.6, hemW: 5.4, slim: 0.9,
-              lean: 0.26, hunch: true, leg: "#4b513a", boot: "#2a2420", weapon: "level", vest: "#454c32", back: "pack", top: 30 },
-  spearman: { helm: "e6", hat: "ssh", helmCol: "#56603c", beard: "none", skin: "#e0b48c", hem: -7.4, hemW: 5.6, slim: 0.92,
-              leg: "#4a5238", boot: "#26201c", weapon: "port", vest: "#434b33", back: "pack", top: 32 },
-  shield:   { helm: "e6", hat: "ssh", helmCol: "#4a5436", beard: "moustache", brow: true, skin: "#cfa07a", hem: -7.4, hemW: 5.8,
-              leg: "#41483a", boot: "#26201c", weapon: "rpg", vest: "#3c4430", back: "rockets", top: 32 },
+  raider:   { helm: "e6", hat: "ops", helmCol: "#4a5866", beard: "none", skin: "#d8a983", hem: -7.6, hemW: 5.4, slim: 0.9,
+              lean: 0.26, hunch: true, leg: "#465462", boot: "#2a2420", weapon: "level", vest: "#3e4a58", back: "pack", top: 30 },
+  spearman: { helm: "e6", hat: "ssh", helmCol: "#52606e", beard: "none", skin: "#e0b48c", hem: -7.4, hemW: 5.6, slim: 0.92,
+              leg: "#465260", boot: "#26201c", weapon: "port", vest: "#3c4856", back: "pack", top: 32 },
+  shield:   { helm: "e6", hat: "ssh", helmCol: "#44525f", beard: "moustache", brow: true, skin: "#cfa07a", hem: -7.4, hemW: 5.8,
+              leg: "#3e4a56", boot: "#26201c", weapon: "rpg", vest: "#364250", back: "rockets", top: 32 },
 };
 // per-name variations of the raider: the 1991-92 OMON police and the 2020 special forces
 const E6_KIT_MODS = {
   omon:     { hat: "ssh", helmCol: "#4b525c", leg: "#454c58", vest: "#3c424c", weapon: "aksu", back: null, uniform: "#56606c", trim: "#b8c0c8" },
-  spetsnaz: { hat: "ops", helmCol: "#8a7c56", leg: "#6e6648", vest: "#5e5840", beard: "short", weapon: "level", optic: true, uniform: "#7f7656", trim: "#cfc6a0" },
+  spetsnaz: { hat: "ops", helmCol: "#7a8088", leg: "#646a72", vest: "#565c64", beard: "short", weapon: "level", optic: true, uniform: "#727880", trim: "#c6ccd2" },
   assault:  {},
 };
 const E6_KITS = {};

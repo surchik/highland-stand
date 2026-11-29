@@ -255,3 +255,33 @@ each category under 8, by how often both reviewers name it:
   page's label collisions in Chapter III.
 - visual (8): three idioms side by side (mosaic, cartoon field, ink map); the mosaics' one composition; no
   portraits of heroes or commanders. This is the graphics phase the owner has queued.
+
+## Graphics phase (the owner's second request; bar 9.5, reviewers on the Fable model)
+
+Harness: `tools/review/gfx-review.sh <round dir> [model]` captures 18 art screens (`gfx-capture.sh`: seven
+battlefields without HUD, three close-ups, unit and tower sheets, a mosaic, the map, the victory page, one battle
+with HUD) and asks two fresh art-director reviewers (`gfx-brief.md`, model `claude-fable-5-2`) for seven scores.
+
+### Graphics round 0: baseline (commit 9d285c3 + harness)
+
+| reviewer | identity | terrain | figures | buildings | readability | finish | ui art | overall |
+|---|---|---|---|---|---|---|---|---|
+| a | 8 | 7 | 7.5 | 7.5 | 6.5 | 7.5 | 8 | **7.5** |
+| b | 8 | 7 | 8 | 8 | 7 | 7.5 | 7.5 | **7.5** |
+
+Faults both name, most damaging first:
+1. Every field is one flat tilted plain with one ground recipe (blobs and crackle), recoloured by age; no height
+   inside the play area, even on Musa Dagh. Roads are one constant-width ribbon everywhere.
+2. Modern ages: friend and foe are the same olive helmeted soldier; enemy armour and the defenders' gun the same.
+3. Modern towers have no silhouette (two soldiers behind a low block, rank after rank).
+4. The dusk grade is one purple-brown multiply over ground, units and towers alike.
+5. The hero is one red-crested figure from 782 BC to 1579.
+6. "150" boards and the dashed ambush line clutter the field; buildable ground is said twice (pad and board).
+7. The mosaics are a filter (straight brick rows over a soft picture), their lower half empty.
+8. The campaign map is thin: stamp mountains, empty parchment.
+9. One sky kit: the sun at the same spot on every field, sticker clouds.
+10. Props have no agreed scale (houses smaller than a man, a sheep as big as a house, a tank the size of a rifleman).
+11. The fifth tower (the banner/priest platform) has no mass.
+12. Harness: the "late" unit sheet showed the early ages.
+To keep (both): the early tower families, the units' line and colour language, the Armenian props (khachkars,
+vishap stones, stork nests, tonirs), the skylines by age, the page frame and typography.
