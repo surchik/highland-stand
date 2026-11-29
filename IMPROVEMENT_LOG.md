@@ -638,3 +638,18 @@ A first form hid the armor number with CSS; the phone audit read it as clipped t
 is left out of the chip's markup instead (its title and the foe's card keep it).
 Tests: selftest 1 (120.1 s) and 2; the full phone audit, ten sizes, 797 states, 0 failures; regress live, probe,
 padplace, vic, waves: PASS.
+
+### Whole-game review, round 14 (after cycle 12): a 7, b 7.5
+a: visual 8, layout 7, clarity 7, mobile 6, polish 7, story 9. b: visual 8, layout 7, clarity 7, mobile 6.5,
+polish 7, story 8.5. Rounds 13 and 14 together: 7.5, 7.5, 7, 7.5 (mean 7.4; rounds 1 to 12 were 7 from both every
+time). A real gain of about a third of a point; a reviewer's score moves half a point on the same build.
+One claim checked against the photo: both say a phone's units are "about 20 px tall". In 03-battle-early-phone
+they stand about 40 px. The fault as written is not in the picture; I have not acted on it further.
+Named by both, and true: the chronicle roster's names touching each other (my own 12 px bump); the Council's
+"Captains" button with no padding on a phone; the plot boards never explained; the title page's empty bands.
+
+### Polish cycle 13
+- The chronicle's roster takes the column's whole width with a gutter between names (a first try broke words:
+  "Spearme/n"; taken out before it was committed).
+- The Council's Captains button has padding on a phone.
+Tests: selftest 1 (120.9 s) and 2; regress iphone (quick), live: PASS.
