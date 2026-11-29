@@ -475,3 +475,32 @@ three):
 - mortar: bombs under an ochre tarpaulin growing with rank (with the red and white aiming stakes of cycle 2);
 - sappers: red and white tape on three pickets across the front of the field.
 This sets aside the kit's rule that nothing lifts a post above the men.
+Tests (cycle 9): selftest 1 (118.0 s) and 2, fixtures, regress live, iphone, padplace, probe: PASS. Commit 1f7687f.
+
+### Graphics round 9 (after cycle 9): a 7.5, b 8
+a: identity 8, terrain 7.5, figures 8, buildings 7.5, readability 8, finish 7.5, ui_art 8.
+b: identity 8.5, terrain 7.5, figures 8, buildings 7.5, readability 7.5, finish 8, ui_art 8.
+Mean 7.75. The modern posts are still named, in new words: the kinds now differ, but L3 and the two masteries of a
+kind are near twins. b names the always-red bar high ("a full bar in red reads as nearly dead").
+
+### Graphics cycle 10
+The foe's bar tells his state again (green, amber, red); the crimson ring alone says foe.
+Tests: check-page, selftest 1 (115.8 s) and 2, regress live, iphone: PASS.
+
+### Where the graphics stand (ten rounds, nine cycles)
+Scores by round (a, b): 7.5/7.5, 7.5/7.5, 7.5/7.5, 8/7.5, 7.5/8, 8/7.5, 8/7.5, 8/8, 7.5/7.5, 7.5/8.
+Mean of rounds 0 to 2: 7.5. Mean of rounds 3 to 9: 7.75. Best single round: 8.0. The bar is 9.5.
+By category, first round to last (mean of the two): identity 8 to 8.25, terrain 7 to 7.5, figures 7.75 to 8,
+buildings 7.75 to 7.5, readability 6.75 to 7.75, finish 7.5 to 7.75, ui_art 7.75 to 8.
+Verified gains: readability (+1), terrain (+0.5). Not gained: buildings.
+Faults that left the lists and stayed out: the ambush line, the banner over the road, the pale boxes, the modern
+friend/foe palette, the stream, the house props, the lake label, the mosaic's empty foreground.
+Faults named by both reviewers in every one of the last four rounds, none of which a pass of drawing removes:
+1. the roads' geometry (axis-aligned loops with one corner radius): the levels' route data;
+2. one flat ground plane under a side-view horizon, with relief only as props: the projection;
+3. ranks and masteries of a post that differ by a detail too small for play scale;
+4. one tower set and one citadel language for 782 BC to 1579 (Erebuni's is in fact Urartian; at 45 px it reads
+   as a castle);
+5. one body and one face for every foot soldier.
+The loop has stopped producing measurable gain: the last five cycles moved the mean by nothing. Going on needs a
+decision on redesign (see "What 9.5 would take"), not another pass.
