@@ -1342,8 +1342,8 @@
     #spellbar { gap: 34px; padding-bottom: 42px; }
     .spell .spn { display: block; }
     .spell[data-spell]::after, .spell .spn {
-      content: attr(data-name); position: absolute; top: calc(100% + 3px); left: 50%; transform: translateX(-50%); width: 74px; pointer-events: none;
-      font: 700 11px/11.5px var(--face); letter-spacing: 0; text-align: center; white-space: normal; color: var(--parch-dk); text-shadow: 0 1px 0 rgba(0,0,0,.8);
+      content: attr(data-name); position: absolute; top: calc(100% + 3px); left: 50%; transform: translateX(-50%); width: 60px; pointer-events: none;
+      font: 700 11px/11.5px var(--face); letter-spacing: -.1px; overflow-wrap: anywhere; text-align: center; white-space: normal; color: var(--parch-dk); text-shadow: 0 1px 0 rgba(0,0,0,.8);
     }
   }
   .spell .cdn {
@@ -2210,8 +2210,8 @@
     #settings .setX .ic { width: 16px; height: 16px; color: var(--parch); }
   }
   .foldCue {
-    display: none; position: fixed; z-index: 4; width: 22px; height: 15px; box-sizing: border-box; border-radius: 8px; pointer-events: none;
-    font: 700 12px/15px var(--face); letter-spacing: .3px; text-align: center; color: #2a1c0e; background: rgba(240,207,133,.94); box-shadow: 0 1px 3px rgba(0,0,0,.55);
+    display: none; position: fixed; z-index: 4; width: 3px; height: 18px; border-radius: 2px; pointer-events: none;
+    background: rgba(168,120,44,.9); box-shadow: 0 0 0 1px rgba(40,24,10,.35);
   }
   /* a trick card's text that runs past its fold fades there (phoneFold) */
   @media (max-height: 500px), (max-width: 500px) {
@@ -2352,6 +2352,17 @@
     #overlay:not(.brief):not(.victory) #startBtn { min-width: 0; }
     #overlay:not(.brief):not(.victory) .big .ic { width: 18px; height: 18px; }
     #overlay:not(.brief):not(.victory) .ovRule { display: none; }
+    /* (polish 11) defeat, its own page here too, as on a wide desktop: the report in a column at the left (what
+       happened, the tip, who came through), the difficulty, Try again and Campaign Map at the right. The map waits
+       behind Campaign Map */
+    #overlay:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) { grid-template-columns: minmax(0, 1fr) clamp(190px, 30vw, 250px); }
+    #overlay:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) :is(#worldMap, #dailyBtn, #chStory, #nardiBtn, #townBtn, .homeTip) { display: none !important; }
+    #overlay:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) #ovPage { grid-column: 1; grid-row: 1 / -1; padding: 6px 8px 6px 2px; }
+    #overlay:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) .sub { order: 1; }
+    #overlay:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) .ovDebrief.on > .dbTip { order: 2; }
+    #overlay:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) .ovFoot { grid-column: 2; grid-row: 2 / -1; align-self: center; }
+    #overlay:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) .bigRow.hasDaily { display: flex; flex-direction: column; }
+    #overlay:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) #dbMapBtn { display: flex !important; order: 2; }
     body.onMenu #settings { top: calc(58px + var(--sat));
       max-height: calc(100vh - 64px - var(--sat) - var(--sab)); max-height: calc(100dvh - 64px - var(--sat) - var(--sab)); }
 
@@ -4502,26 +4513,29 @@ function phoneFold(el, brief) {
   let q = 0, cue = null;
   // (polish 9) a fade alone read as text cut off: while more lies below, a small "more" mark stands at the fold's
   // right end (a picture of a cue, not a control: the column scrolls under a finger as before)
-  const mark = on => {
-    if (!on) { if (cue) cue.style.display = "none"; return; }
-    const r = el.getBoundingClientRect();
-    if (r.width < 40 || r.height < 30) { if (cue) cue.style.display = "none"; return; }
+  // (polish 11: a thumb at the column's right edge, as long as the share of the text in view and moving with it.
+  // The "more" chip of polish 9 lay over the last line; a thumb lies over nothing and says the same)
+  const mark = () => {
+    const can = isPhone() && el.scrollHeight - el.clientHeight > 4, r = can ? el.getBoundingClientRect() : null;
+    if (!can || r.width < 40 || r.height < 30) { if (cue) cue.style.display = "none"; return; }
     if (!cue) {
       cue = document.createElement("span");
       cue.className = "foldCue";
       cue.setAttribute("aria-hidden", "true");
-      cue.textContent = "\u25BE";
       (el.closest("#overlay, #trickCard, #shop") || document.body).appendChild(cue);
     }
+    const share = el.clientHeight / el.scrollHeight, len = Math.max(18, r.height * share);
+    const at = el.scrollTop / Math.max(1, el.scrollHeight - el.clientHeight);
     cue.style.display = "block";
-    cue.style.left = Math.round(r.left + r.width / 2 - 11) + "px";
-    cue.style.top = Math.round(r.bottom - 9) + "px";
+    cue.style.left = Math.round(r.right - 3) + "px";
+    cue.style.top = Math.round(r.top + (r.height - len) * at) + "px";
+    cue.style.height = Math.round(len) + "px";
   };
   const upd = () => {
     q = 0;
     const on = isPhone() && el.scrollHeight - el.clientHeight - el.scrollTop > 4;
     el.classList.toggle("more", on);
-    mark(on);
+    mark();
   };
   const soon = () => { if (!q) q = requestAnimationFrame(upd); };
   el.addEventListener("scroll", upd, { passive: true });
@@ -11325,7 +11339,8 @@ function syncHeroTitle() {
     // (the commander's medallion keeps ::after for its ring, so his name stands in a span of its own)
     let sp = hb.querySelector(".spn");
     if (!sp) { sp = document.createElement("span"); sp.className = "spn"; sp.setAttribute("aria-hidden", "true"); hb.appendChild(sp); }
-    const nm = heroName();
+    // (his first name: "Arkady Ter-Tadevosyan" ran out of the band on three lines)
+    const nm = heroName().split(/\s+/)[0];
     if (sp.textContent !== nm) sp.textContent = nm;
   }
 }

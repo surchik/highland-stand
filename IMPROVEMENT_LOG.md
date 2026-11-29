@@ -619,3 +619,18 @@ back; the boards larger, then smaller. The overall has been 7 from both in every
 - Desktop: each spell medallion is named under it (the age's own name), the commander's with his.
 Tests: selftest 1 (119.5 s) and 2; the full phone audit, ten sizes, 797 states, 0 failures; regress live, padplace,
 probe, doors, vic, maplife, nag: PASS.
+
+### Whole-game review, round 12 (after cycle 10): a 7, b 7
+a: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. b: visual 8, layout 7, clarity 7, mobile 6, polish 7,
+story 8. a names two high faults (it named three or four in every round before): the wave row's badges, and no
+visible control that calls the next wave. b's highs: the phone's text fading under the chevron chip; the phone's
+defeat page not the desktop's new one; friend and foe; phone text sizes on the map. Two of mine again: the spell
+labels wider than their band, the chevron over the last line.
+
+### Polish cycle 11
+- The phone's defeat page is its own too: the report in a column at the left, the difficulty, Try again and
+  Campaign Map at the right; nothing of it is cut.
+- The fold's mark is a scroll thumb at the column's right edge (it lies over no text).
+- Spell labels 60 px wide inside their band; the commander's medallion carries his first name.
+Tests: selftest 1 (113.5 s) and 2; the full phone audit, ten sizes, 797 states, 0 failures; regress live, doors,
+vic, maplife, nag: PASS.
