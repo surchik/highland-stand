@@ -2209,6 +2209,7 @@
     #shop { background: linear-gradient(90deg, rgba(20,13,8,0), rgba(20,13,8,.5)); box-shadow: none; border: 0; }
     #shop::before { display: none; }
     #shop .card { box-shadow: 0 2px 6px rgba(0,0,0,.6); }
+    .spell[data-spell]::after, .spell .spn { padding: 1px 5px 2px; border-radius: 7px; background: rgba(20,13,8,.72); width: auto !important; }
     #spellbar::before { display: none; }
     .trayCap.left { display: none; }
     .trayPanel { flex: 1 1 auto; min-height: 0; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 3px; }
@@ -29182,7 +29183,9 @@ function bgMountain(c, x, baseY, w, h, peak) {
 let drawStamp = 0;
 // the bands beside a field narrower than the window (a desktop wider than 16:9 + tray): carved walnut that darkens
 // toward the field, and a bronze fillet along its edge, so the field sits in a frame rather than on black (cycle 1)
+let phoneEdgeShade = [];   // (laid over the field's edges at the end of the frame: drawFieldBands queues it)
 function drawFieldBands(w, h) {
+  phoneEdgeShade = [];
   if (photo && photo.zoom) return;
   const L = offX, R = offX + VW * scale, top = Math.max(0, offY), bot = Math.min(h, offY + VH * scale);
   if (L < 6 || bot <= top) return;
@@ -29205,15 +29208,25 @@ function drawFieldBands(w, h) {
       else ctx.drawImage(G, G.width - sw, sy, sw, sh, -bw, top, bw, bot - top);
       ctx.restore();
     }
+    // (the hour's shade, as the open pads take it: the ground out here was not under the field's light-map)
+    try { const tod = timeOfDay(); if (G && tod.lit && tod.padShade) { ctx.fillStyle = tod.padShade; ctx.fillRect(x0, top, bw, bot - top); ctx.fillRect(x0, top, bw, bot - top); } } catch (err) {}
     const g = ctx.createLinearGradient(x0, 0, x1, 0);
     // (polish 43: a phone's bands are lighter: the land there reads as the field's own edge, under floating rails)
     const ph = isPhone();
-    const outer = G ? (ph ? "rgba(20,13,8,.5)" : "rgba(20,13,8,.84)") : "#33261a", inner = G ? (ph ? "rgba(20,13,8,.12)" : "rgba(20,13,8,.5)") : "#120d09";
+    const outer = G ? (ph ? "rgba(20,13,8,.5)" : "rgba(20,13,8,.84)") : "#33261a", inner = G ? (ph ? "rgba(20,13,8,.34)" : "rgba(20,13,8,.5)") : "#120d09";
     g.addColorStop(0, inward > 0 ? outer : inner); g.addColorStop(1, inward > 0 ? inner : outer);
     ctx.fillStyle = g;
     ctx.fillRect(x0, top, bw, bot - top);
   }
-  if (isPhone() && G) return;   // (and no fillet: nothing says "the field ends here")
+  if (isPhone() && G) {
+    // (and no fillet; the field's own edge is shaded to meet the bands, so no seam shows where the land is mirrored)
+    for (const [x, dir] of [[L, 1], [R, -1]]) {
+      const g = ctx.createLinearGradient(x, 0, x + dir * 70, 0);
+      g.addColorStop(0, "rgba(20,13,8,.34)"); g.addColorStop(1, "rgba(20,13,8,0)");
+      phoneEdgeShade.push([g, Math.min(x, x + dir * 70), top, 70, bot - top]);
+    }
+    return;
+  }
   ctx.fillStyle = "rgba(150,110,50,.9)";
   ctx.fillRect(L - 3, top, 2, bot - top);
   ctx.fillRect(R + 1, top, 2, bot - top);
@@ -29314,6 +29327,13 @@ function draw(time) {
   drawParticles();
   drawAtmosphere(time);
   drawDayNight(time);
+  if (phoneEdgeShade.length) {
+    // (queued in screen px by drawFieldBands; drawn here in screen space, under the bars and marks)
+    const m = ctx.getTransform();
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    for (const [g, x, y, w2, h2] of phoneEdgeShade) { ctx.fillStyle = g; ctx.fillRect(x, y, w2, h2); }
+    ctx.setTransform(m);
+  }
   for (const e of enemies) drawEnemyMarks(e);
   drawHuntLines(time);
   if (hero && hero.alive && !celebration) drawHeroBar();

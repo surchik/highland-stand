@@ -1170,3 +1170,11 @@ Verified: selftest 151 (108.0 s) + 57; phone audit ses, i15s, i15h, maxh: 348 st
 ## Whole-game round 42 (on Polish 43): 7 / 7
 
 Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. The edge-to-edge phone battle did not move mobile.
+
+## Polish cycle 44
+
+- Round 42 found two faults in cycle 43: a hard seam where the land is mirrored (b, high) and spell labels on bare
+  terrain (a, high). The bands take the hour's shade and both sides of the seam are shaded to meet (soft shadow by
+  day; at dusk a colour difference remains, weaker); spell labels have a dark backing.
+
+Verified: selftest suite 1; phone audit ses, i15s, i15h: 258 states, 0 fails.
