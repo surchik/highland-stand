@@ -266,9 +266,19 @@
   body.wRail #waveInfo .chip.warn > .ic { width: 20px; height: 20px; }
   /* a muster too tall for the band (eight kinds in a short window) drops the names before it drops a foe */
   body.wRail #waveInfo.tight .chip:not(.boss):not(.warn) .cn { display: none; }
+  body.wRail #waveTrack:not(:empty) { display: flex; align-items: center; justify-content: center; gap: 10px; height: 16px; }
+  #waveTrack .wtL { font: 700 11px/1 var(--face); letter-spacing: 1.1px; text-transform: uppercase; color: var(--bronze-hi); white-space: nowrap; }
+  #waveTrack .wtL b { color: #fff3d6; }
+  #waveTrack .wtP { display: flex; align-items: center; gap: 4px; }
+  #waveTrack .wtP i { width: 7px; height: 7px; transform: rotate(45deg); background: #2a1f15; box-shadow: 0 0 0 1px rgba(185,138,62,.7); }
+  #waveTrack .wtP i.c { box-shadow: 0 0 0 1px #d0563f; }
+  #waveTrack .wtP i.d { background: #c9972f; }
+  #waveTrack .wtP i.d.c { background: #b23a2c; }
+  #waveTrack .wtP i.n { background: #fff3c6; box-shadow: 0 0 0 1px #ffe08a, 0 0 6px rgba(255,214,110,.9); }
   /* the tray's corner keeps the one thing left in it, at its full height */
-  body.wRail .trayCap.right #waveBtn { height: 46px; font-size: 17px; }
-  body.wRail .trayCap.right #waveBtn.underway, body.wRail .trayCap.right #waveBtn.done, body.wRail .trayCap.right #waveBtn.auto { height: 38px; margin: 0; border-radius: 19px; font-size: 14.5px; }
+  body.wRail .trayCap.right { gap: 7px; }
+  body.wRail .trayCap.right #waveBtn { height: 40px; font-size: 17px; }
+  body.wRail .trayCap.right #waveBtn.underway, body.wRail .trayCap.right #waveBtn.done, body.wRail .trayCap.right #waveBtn.auto { height: 34px; margin: 0; border-radius: 17px; font-size: 14.5px; }
   .chip.warn { border-color: #d0563f; color: #ffcf9a; background: linear-gradient(180deg, #5a3a20, #32200f); padding: 0 4px; gap: 1px; }
   .chip.warn .ic { width: 20px; height: 20px; color: #ffb37a; }
   .chip.warn .ic.sl { width: 16px; height: 16px; color: #fff0c8; }
@@ -330,6 +340,7 @@
     text-shadow: 0 1px 0 rgba(70,12,6,.85);
   }
   #waveBtn:disabled { filter: none; }
+  #waveTrack { display: none; }
   #waveBtn .ic { width: 20px; height: 20px; vertical-align: 0; }
   /* nothing to press: the plate keeps its place in the cap but steps down to a slim status pill */
   #waveBtn.underway, #waveBtn.done, #waveBtn.auto {
@@ -2262,6 +2273,22 @@
     /* the sheet a finger opened takes no press until that finger is up (settlePanel): the tap's own click never
        lands on a button that came up under it */
     #panel.sheet.settling { pointer-events: none; }
+    /* (polish 17) the bar: placePanelBar */
+    #panel.sheet.bar .pInfo { display: flex; align-items: center; gap: 9px; left: 9px; top: 6px; bottom: 6px; width: max-content; max-width: 62%; overflow: hidden; }
+    #panel.sheet.bar .phead { flex: none; max-width: 172px; }
+    #panel.sheet.bar .stats { flex: none; margin: 0; padding: 5px 8px; display: grid; grid-template-columns: none; grid-auto-flow: column; grid-template-rows: repeat(2, auto); gap: 3px 12px; }
+    #panel.sheet.bar .st { white-space: nowrap; flex-wrap: nowrap; }
+    #panel.sheet.bar .st.wide, #panel.sheet.bar .st:not(:has(b)) { display: none; }
+    #panel.sheet.bar .actions { left: 50%; right: 8px; top: 6px; bottom: 6px; width: auto; flex-direction: row; align-items: stretch; gap: 5px; }
+    #panel.sheet.bar .actions .btn { flex: 1 1 0; min-width: 0; min-height: 44px; }
+    #panel.sheet.bar .actions .btn.up { flex: 2.1 1 0; }
+    #panel.sheet.bar .actions .btn.sell { flex: .9 1 0; }
+    #panel.sheet.bar .actions .btn .dl { justify-content: center; }
+    #panel.sheet.bar.barS .st span { display: none; }
+    #panel.sheet.bar.barS .phead { max-width: 150px; }
+    #panel.sheet.bar.barT .btn .dl { display: none; }
+    #panel.sheet.bar.barT .phead { max-width: 128px; }
+    #panel.sheet.bar .actions .btn .small { display: none; }
     #panel.sheet.squeeze .pMast { display: block; margin-top: 7px; font-size: 11.5px; line-height: 1.3; color: var(--parch); }
     #panel.sheet .pMast p + p { margin-top: 5px; }
     #panel.sheet .pMast b { color: #ffcf9a; }
@@ -4255,6 +4282,7 @@
   <div class="trayCap right">
     <div id="waveInfo"></div>
     <button class="btn primary" id="waveBtn" title="Space">Send Wave</button>
+    <div id="waveTrack" aria-hidden="true"></div>
   </div>
 </div>
 
@@ -15529,7 +15557,24 @@ function setWaveBtnText(txt) {
   }
 }
 
+// (polish 17) the battle's waves as a row of studs under Send Wave, where the tray's corner has the room (the wave
+// rail has taken the chips): those fought are gold, the one on the field bright, a commander's wave crimson
+let waveTrackKey = "";
+function syncWaveTrack() {
+  const el = $("waveTrack");
+  if (!el) return;
+  const N = totalWaves(), on = document.body.classList.contains("wRail") && !endless && N > 0 && N <= 24;
+  const key = on ? [curLevel, N, waveIdx, phase].join("|") : "";
+  if (key === waveTrackKey) return;
+  waveTrackKey = key;
+  if (!on) { el.innerHTML = ""; return; }
+  const cur = Math.min(waveIdx, N);
+  let h = '<span class="wtL">Wave <b>' + Math.max(1, cur) + "</b> of " + N + '</span><span class="wtP">';
+  for (let w = 1; w <= N; w++) h += '<i class="' + (w < cur || (w === cur && phase !== "wave") ? "d" : w === cur ? "n" : "") + (isCommanderWave(w) ? " c" : "") + '"></i>';
+  el.innerHTML = h + "</span>";
+}
 function updateWaveBtn() {
+  try { syncWaveTrack(); } catch (err) {}
   if (gameOver) return;
   if (waveIdx >= totalWaves() && !endless) {
     waveBtn.disabled = true;
@@ -47663,9 +47708,11 @@ function drawPostMan(m, time) {
   shadow(sp.x, sp.y + 1.2 * k, 7 * k, 2.6 * k);
   // the garrison's ground ring, the steel blue of its bars: in every age a man on a blue ring is one of ours,
   // as the commander is the man on the gold one
-  ctx.strokeStyle = "rgba(126, 196, 244, .8)";
-  ctx.lineWidth = 1.25 * k;
-  ctx.beginPath(); ctx.ellipse(sp.x, sp.y + 1.2 * k, 8.6 * k, 3.3 * k, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(sp.x, sp.y + 1.2 * k, 9.2 * k, 3.6 * k, 0, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(70, 150, 235, .36)"; ctx.fill();
+  ctx.strokeStyle = "rgba(126, 196, 244, .95)";
+  ctx.lineWidth = Math.max(1.4, 1.5 * k);
+  ctx.stroke();
   const plk = modern ? postLook() : null, era = curEra;
   const key = "post|" + (plk ? plk.id : "e" + era) + (walking ? "w" : "i") + face + "|" + frame + "|" + sw + "|" + step;
   const sprite = unitSprite(key, q, look, face < 0, () => {
@@ -52251,9 +52298,13 @@ function drawEnemy(e, p) {
     // the side's key, the same in every age: a foe treads a thin crimson ring, the garrison a blue one, the
     // commander his gold. Costume changes with the century; the ring does not.
     if (!foeUnseen(e)) {
-      ctx.strokeStyle = "rgba(206, 44, 34, .74)";
-      ctx.lineWidth = Math.max(1.3, 1.45 * k);
-      ctx.beginPath(); ctx.ellipse(sp.x, sp.y + 1.2 * k, shW * 1.06, (2.4 + look.shadow * 0.12) * k * 1.12, 0, 0, Math.PI * 2); ctx.stroke();
+      // (polish 17: the ring is a filled disc now. Seventeen rounds of review still read "a faint red ring" as
+      // the only cue between the sides)
+      ctx.beginPath(); ctx.ellipse(sp.x, sp.y + 1.2 * k, shW * 1.12, (2.4 + look.shadow * 0.12) * k * 1.2, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(214, 40, 30, .34)"; ctx.fill();
+      ctx.strokeStyle = "rgba(214, 40, 30, .9)";
+      ctx.lineWidth = Math.max(1.4, 1.6 * k);
+      ctx.stroke();
     }
   }
 
@@ -52418,9 +52469,9 @@ function drawEnemyMarks(e) {
   if (barred) {
     // a foe's bar sits on a crimson-rimmed plate, a defender's on a plain one (cycle 4: in the modern battles both
     // sides wear the same green, and the bars were the same too)
-    ctx.fillStyle = "rgba(22, 13, 6, .92)";
+    ctx.fillStyle = "rgba(168, 30, 22, .96)";   // (polish 17: the rim is crimson in fact, as the comment above always said)
     unitBarPlate(bx - 1.5, by - 1.5, bw + 3, 6, 2);
-    ctx.fillStyle = "#4a3626";
+    ctx.fillStyle = "#2a1410";
     ctx.fillRect(bx, by, bw, 3);
     // (graphics 10: the bar tells his state again, green to amber to red. Always red, graphics 3, read as "nearly
     // dead" on a whole man; the crimson ring under his feet is what says foe)
@@ -61920,8 +61971,9 @@ function placePanel(t) {
 function placePanelPhone(t, sx, sy) {
   const ins = safeInsets(), W = innerWidth, H = innerHeight, m = 4;
   const acts = $("pActions"), hud = $("topbar").getBoundingClientRect(), info = panelEl.querySelector(".pInfo");
-  panelEl.classList.remove("tight", "squeeze", "squeeze2", "ptr-right");
-  acts.style.maxHeight = acts.style.overflowY = "";
+  panelEl.classList.remove("tight", "squeeze", "squeeze2", "ptr-right", "bar", "barS", "barT");
+  acts.style.maxHeight = acts.style.overflowY = acts.style.left = "";
+  if (phoneWide() && placePanelBar(t, sx, sy, ins, m)) return;
   let left, top, w, room, fill = true, overCap = false;
   // the columns' own heights: measured with the sheet at no height, so neither column is stretched to it
   const need = () => { panelEl.style.height = "0px"; const n = Math.max(acts.scrollHeight, info.scrollHeight) + 20; return n; };
@@ -61964,6 +62016,41 @@ function placePanelPhone(t, sx, sy) {
   if (!fits()) { panelEl.classList.add("squeeze2"); need(); }
   panelEl.style.height = Math.round(fill ? room : Math.min(room, need())) + "px";
   fitPanelActs();
+}
+// (polish 17) A phone held sideways: the panel is a bar along the field's foot (along its head, under the header, for
+// a tower that stands at the foot), 78 px tall: the tower's name and numbers at its left, its buttons in a row. The
+// two-column sheet took 40% of the field and the citadel with it, "the fight hidden while you decide" in seventeen
+// rounds of review. A choice between two masteries keeps the sheet (their words need its room), and so does any
+// panel whose buttons do not fit the row.
+function placePanelBar(t, sx, sy, ins, m) {
+  const acts = $("pActions"), info = panelEl.querySelector(".pInfo");
+  if (acts.querySelector(".btn.spec")) return false;
+  const W = innerWidth, H = innerHeight, lo = ins.l + m + rootPx("--ph-lcol"), hi = W - ins.r - m - rootPx("--ph-rcol");
+  const hgt = 78, w = Math.min(hi - lo, 720);
+  if (w < 430) return false;
+  panelEl.classList.add("bar");
+  panelEl.style.width = Math.round(w) + "px";
+  panelEl.style.height = hgt + "px";
+  panelEl.style.display = "block";
+  const lay = () => { acts.style.left = Math.round(info.offsetWidth + 18) + "px"; };
+  const fits = () => acts.scrollWidth <= acts.clientWidth + 1 && acts.scrollHeight <= acts.clientHeight + 1 && info.scrollHeight <= info.clientHeight + 1 &&
+    acts.clientWidth >= 84 * acts.children.length;
+  lay();
+  // a narrower screen drops the numbers' captions (their icons stay) before it gives the bar up
+  if (!fits()) { panelEl.classList.add("barS"); lay(); }
+  // and then the step's figures on the Upgrade plate (the price stays; the panel's numbers are beside it)
+  if (!fits()) { panelEl.classList.add("barT"); lay(); }
+  if (!fits()) { panelEl.classList.remove("bar", "barS", "barT"); panelEl.style.height = ""; acts.style.left = ""; return false; }
+  const hud = $("topbar").getBoundingClientRect(), foot = H - ins.b - m - hgt, head = hud.bottom + m;
+  const z = towerTapAxes(t, true), zBot = (z.y + z.ay) * scale + offY;
+  const top = zBot + 10 > foot ? head : foot;
+  panelEl.style.left = Math.round(lo + (hi - lo - w) / 2) + "px";
+  panelEl.style.top = Math.round(top) + "px";
+  panelEl.hsRoom = 0;
+  // at the field's head it lies over the next wave's strip: the strip steps aside while it is up
+  const strip = document.querySelector(".trayCap.right").getBoundingClientRect();
+  document.body.classList.toggle("panelUp", top < strip.bottom);
+  return true;
 }
 // the sheet's buttons scroll in their column only where even a squeezed sheet cannot hold them (and when a button
 // grows in place, as "Tap again to sell" does): never past the sheet's foot

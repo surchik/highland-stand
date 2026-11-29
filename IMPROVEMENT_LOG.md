@@ -719,3 +719,23 @@ maplife pass (maplife failed once under load on a frame-timing check, passed alo
 i15s, i15h, i15c, maxh, maxc, ses (239 states per three sizes).
 Not done: "Highland Storm" in the gun ages (needs a new effect and sound, not a rename); phone chronicle still has
 no mosaic; defeat page has no art.
+
+## Whole-game round 17 (on Polish 16): 7 / 7
+
+a: visual 8, layout 7, clarity 7, mobile 6, polish 7, story 9. b: the same six numbers. Story reached 9 from both.
+Seventeen rounds, overall 7 to 7.5 throughout. The faults both reviewers now rank high: friend vs foe at play scale,
+the phone tower panel (40% of the field), the phone wave strip (no names), the War Council (b: "unfinished").
+
+## Polish cycle 17
+
+- **Friend and foe.** A foe stands on a filled crimson disc (was a thin ring) and its health bar has a crimson frame;
+  the garrison stands on a filled blue disc. Bars keep their state colours.
+- **Phone tower panel is a bar** (`placePanelBar`): 78 px along the field's foot (its head for a tower at the foot),
+  name and numbers at the left, buttons in a row. Three fit steps (captions off `barS`, upgrade figures off `barT`),
+  then the old two-column sheet as the fallback; a mastery choice always uses the sheet. Seen at 852, 734 and 667 wide.
+- **Wave track (desktop, with the rail):** under Send Wave a row of studs, one a wave: fought, current, commander's.
+  Fills the corner box the rail emptied ("a 330 px box holding one line").
+
+Verified: check-page; selftest 151 (119.6 s) + 57; fixtures 8/8; regress plots, padplace, probe, live, doors,
+waves 6/6; phone audit ses, i15s, i15h: 239 states, 0 fails.
+Not verified: the bar on a real phone (touch reach of three buttons in a row is by the audit's 44 px rule only).
