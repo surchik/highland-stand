@@ -157,3 +157,30 @@ the next-wave strip's numbers, the upgrade line's 10 px type, the "Battle underw
 
 Tests for cycle 4: check-page; selftest suite 1 PASS (alone; once 0.3 s over its 125 s budget under load) and 2 PASS;
 iphone, waves, live, nag PASS; cam PASS 3 of 3 alone after one known flake.
+
+Round 4 review (after cycle 4, commit e1107c9):
+
+| reviewer | visual | layout | clarity | mobile | polish | story | overall |
+|---|---|---|---|---|---|---|---|
+| a | 8 | 7 | 7 | 6 | 7 | 8 | **7** |
+| b | 8 | 6 | 6 | 6 | 6 | 8 | **6.5** |
+
+No gain: the plateau holds at 7 (reviewer b lower by half a point; the spread between rounds on the same screens is
+about one point). New and fixable: the phone tray's towers still read as small strips (32 px tall pictures); the
+defeat page's bare "×3" chips.
+
+### Cycle 5
+
+1. Phone tray, five tiles or fewer: each tile's picture is a square at its left, the tower whole in it at about twice
+   its former size, the name on two lines beside it. Six tiles or more keep the strip above the name (the square
+   left no room for the names; tried and undone).
+2. Defeat page: every chip of "Through the gates" names its foe where the window has room (a phone and a window
+   under 760 px tall keep three named); the defenders a foe cost show on the HUD's own shield ("🛡 −3").
+
+## Queued by the owner (2026-11-29, while cycle 5 ran)
+
+"After this goal is done, then review the game's graphics on the Fable 5.2 model and significantly improve it until
+it's 9.5/10." Next phase, after the 9/10 goal: reviewers and art work run on the model `fable` (claude-fable-5-2);
+the bar is 9.5 for graphics. The art faults already named by reviewers are the starting list: one European keep as
+the citadel of five ages; friend and foe alike in the modern battles; the mosaics' one composition; no hero or
+commander portraits; the War Council's 25 identical discs.

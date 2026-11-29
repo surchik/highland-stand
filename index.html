@@ -783,7 +783,8 @@
   .ovDebrief .dbChip .ic { width: 20px; height: 20px; color: var(--bronze-hi); vertical-align: 0; filter: drop-shadow(0 1px 0 rgba(0,0,0,.55)); }
   .ovDebrief .dbChip .ic.fly { position: absolute; left: 14px; top: 0; width: 12px; height: 12px; color: #f6dc9a; }
   .ovDebrief .dbChip .nm { font-weight: 600; }
-  .ovDebrief .dbChip i { font-style: normal; color: #ff9a86; }
+  .ovDebrief .dbChip i { font-style: normal; color: #ff9a86; display: inline-flex; align-items: center; gap: 1px; }
+  .ovDebrief .dbChip i .ic.lost { width: 13px; height: 13px; }
   .ovDebrief .dbRoads { color: var(--parch-dk); }
   .ovDebrief .dbRoads b { color: #ff9a86; font-variant-numeric: tabular-nums lining-nums; }
   .ovDebrief .dbTip { max-width: 840px; }
@@ -1968,8 +1969,14 @@
     .trayCap.left { display: none; }
     .trayPanel { flex: 1 1 auto; gap: 6px; }
     .card { flex: 1 1 0; width: auto; height: calc(52px - var(--sab) + var(--sabT)); }
+    /* (cycle 5) the tile is far wider than tall: its picture a square at the left, the tower whole in it at about
+       twice the size a strip across the top allowed; the name and the price beside it */
     .card .pic { height: calc(32px - var(--sab) + var(--sabT)); }
     .card .nm { height: 18px; font-size: 11.5px; line-height: 18px; letter-spacing: 0; }
+    #shop:is([data-n="1"],[data-n="2"],[data-n="3"],[data-n="4"],[data-n="5"]) .card .pic { right: auto; bottom: 1px; height: auto; width: calc(52px - var(--sab) + var(--sabT) - 2px); border-radius: 4px 2px 2px 4px; }
+    #shop:is([data-n="1"],[data-n="2"],[data-n="3"],[data-n="4"],[data-n="5"]) .card .nm { left: calc(52px - var(--sab) + var(--sabT)); top: auto; bottom: 3px; height: auto; min-height: 18px; padding: 0 3px; font-size: 11.5px; line-height: 1.15;
+      letter-spacing: 0; white-space: normal; text-align: left; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+      background: none; box-shadow: none; color: #fff3d6; text-shadow: 0 1px 0 rgba(0,0,0,.8); }
     .card .key { top: 2px; left: 2px; min-width: 17px; height: 17px; font-size: 11px; line-height: 15px; }
     .card .pr { top: 2px; right: 2px; height: 17px; padding: 0 5px 0 1px; font-size: 12px; }
     .card .pr .ic { width: 13px; height: 13px; }
@@ -16987,13 +16994,16 @@ function debriefHtml() {
   const roads = {};
   for (const k of roles) for (const rd in leaks[k].roads) roads[rd] = (roads[rd] || 0) + leaks[k].roads[rd];
   const roadKeys = Object.keys(roads).filter(k => roads[k] > 0).sort((a, b) => roads[b] - roads[a]);
-  const named = roles.length >= 6 ? 2 : 3;
+  // every chip names its foe on a screen with room for it (cycle 5: bare "×3" chips said nothing); a phone's column
+  // and a short window keep the first three named
+  const named = isPhone() || innerHeight < 760 ? 3 : 7;
   const chips = roles.map((k, i) => {
     const r = leaks[k], u = eraUnit(k), fly = flyingCommander(k, u);
     const by = Object.keys(r.roads).filter(rd => r.roads[rd] > 0).map(rd => r.roads[rd] + " " + roadName(rd)).join(", ");
     return '<span class="dbChip" title="' + escapeHtml(u.name + " \u00d7" + r.n + ": " + r.lost + (r.lost === 1 ? " defender" : " defenders") + " lost" + (by ? " (" + by + ")" : "")) + '">' +
       icon(ROLE_ICON[k]) + (fly ? icon("wing", "fly") : "") + (i < named ? '<span class="nm">' + escapeHtml(u.name) + "</span>" : "") + "<b>\u00d7" + r.n + "</b>" +
-      (r.lost !== r.n ? "<i>\u2212" + r.lost + "</i>" : "") + "</span>";
+      // the defenders it cost, on the HUD's own shield, where they differ from how many got through
+      (r.lost !== r.n ? "<i>" + icon("shield", "lost") + "\u2212" + r.lost + "</i>" : "") + "</span>";
   });
   // the first battlefield on Normal, never yet won on any difficulty: a word on Easy, where a new commander learns
   const learn = curLevel === 0 && curDiff === 1 && !levelRecord(0).stars.some(x => x > 0) ? "Easy gives you more defenders and gold while you learn." : "";
@@ -61081,7 +61091,7 @@ function renderShopPortraits() {
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     // centred between the key cap and the price pill, which keep to the tile's top corners
     // (a short tile lets the tower grow past the desktop's cap, so it fills the tile's height with its plinth sunk)
-    renderTowerPortrait(cv, card.dataset.type, 0, null, ph && ph < 45 ? 8 : 3.4, 0.5, SHOP_PORTRAIT_SINK[card.dataset.type] || 0);
+    renderTowerPortrait(cv, card.dataset.type, 0, null, ph && ph < 60 ? 8 : 3.4, 0.5, ph && ph < 60 && pw < ph * 1.4 ? 0 : SHOP_PORTRAIT_SINK[card.dataset.type] || 0);
   });
 }
 
@@ -67032,7 +67042,8 @@ let mosaicInstant = false;   // (victoryArt: the finished leaf at once, never th
 function victoryArt() {
   const v = $("vicArt");
   overlayEl.classList.remove("hasArt");
-  if (!v || dailyRun || isPhone() || !matchMedia("(min-width: 1400px) and (min-height: 760px)").matches) return;
+  // (not under the self-test: its victories on every battlefield would each cut a mosaic, seconds of its budget)
+  if (!v || dailyRun || isPhone() || HARNESS.has("selftest") || !matchMedia("(min-width: 1400px) and (min-height: 760px)").matches) return;
   try {
     renderBriefArt(curLevel);
     mosaicInstant = true;
