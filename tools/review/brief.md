@@ -11,7 +11,7 @@ Open every image (Read each PNG). The names say what each is:
 01 title/campaign map, 02 a battlefield's chronicle (the briefing before a battle), 03 a battle at its first wave,
 04 a battle mid-way, 05 a late battle with the citadel damaged, 06 a tower's panel open, 07 an enemy commander's
 banner, 08 a "trick" explainer card (a new enemy tactic), 09 victory page, 10 defeat page, 11 the War Council
-(upgrades bought with stars), 12 the Hall (accounts, boards, daily challenge).
+(upgrades bought with stars), 12 the daily challenge's chronicle (one battle a day, the same for everyone).
 
 Stills cannot show motion, sound or balance: do not guess about them and do not score them. Judge only what the
 pictures show.

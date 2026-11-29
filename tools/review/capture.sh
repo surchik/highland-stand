@@ -17,13 +17,14 @@ scenes=(
   "09-victory|shot=victory&lv=sevan"
   "10-defeat|shot=defeat&lv=mari"
   "11-council|shot=council"
-  "12-hall|shot=hall"
+  "12-daily|shot=daily"
 )
 for s in "${scenes[@]}"; do
   n=${s%%|*}; q=${s#*|}
   for sz in "desk 1600 900" "phone 852 393"; do
     set -- $sz
-    node "$root/tools/shot.js" "$q" "$out/$n-$1.png" $2 $3 > "$out/.$n-$1.log" 2>&1 || echo "capture failed: $n $1 ($(tail -1 "$out/.$n-$1.log"))"
+    t=0; [ "$1" = phone ] && t=1
+    SHOT_TOUCH=$t node "$root/tools/shot.js" "$q" "$out/$n-$1.png" $2 $3 > "$out/.$n-$1.log" 2>&1 || echo "capture failed: $n $1 ($(tail -1 "$out/.$n-$1.log"))"
   done
 done
 ls "$out"/*.png | wc -l

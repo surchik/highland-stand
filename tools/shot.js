@@ -6,7 +6,9 @@ const { chromium } = require(process.env.PW_PATH || "playwright");
 (async () => {
   const [query, out, w, h] = process.argv.slice(2);
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: +(w || 1600), height: +(h || 900) } });
+  // SHOT_TOUCH=1: a phone's touch screen (pointer: coarse, no hover), as the review pack's phone screens are taken
+  const touch = process.env.SHOT_TOUCH === "1" ? { hasTouch: true, isMobile: true } : {};
+  const page = await browser.newPage(Object.assign({ viewport: { width: +(w || 1600), height: +(h || 900) } }, touch));
   const errs = [];
   page.on("pageerror", e => errs.push(e.message));
   await page.goto("file://" + path.resolve(__dirname, "..", "index.html") + "?" + query);

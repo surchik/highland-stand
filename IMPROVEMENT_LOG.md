@@ -77,3 +77,32 @@ Changes (branch `s13/improve`):
 
 Not changed, on purpose: the "1% more damage" Council tier (balance numbers pinned by the rules tests); the phone
 battle field's size (it is bound by the screen's height: 16:9 at 337 px is 599 px wide whatever the columns do).
+
+Round 1 review (after cycle 1, commit db4676d):
+
+| reviewer | visual | layout | clarity | mobile | polish | story | overall |
+|---|---|---|---|---|---|---|---|
+| a | 8 | 6 | 6 | 6 | 6 | 8 | **7** |
+| b | 8 | 7 | 7 | 6 | 6 | 9 | **7** |
+
+Up by one overall for reviewer a; the phone victory toast is gone from both lists. Still high on both: the Hall
+screen (a harness artefact, see cycle 2), the phone battle's small field. Regression after cycle 1: run-all --quick
+14/15 (iphone.js caught my new phone layouts: 9.5 px names, 33 px rows, a hidden sixth chip); fixed, then the full
+iphone.js passes at all ten sizes (797 states).
+
+### Cycle 2
+
+1. Review pack: screen 12 is now the daily challenge's chronicle. With the platform off the Hall's only tab is the
+   War Council, which the reviewers took for a missing Hall; the harness's test tabs are placeholders, so neither
+   showed the real Hall. The phone screens are now taken with touch emulation (`SHOT_TOUCH=1` in tools/shot.js), as
+   a phone is.
+2. Phone tower panel: when it opens over the next-wave column, the column steps aside under it (a row showed below
+   the panel's foot).
+3. The next level's reach ring is named "Level 3 reach" (it read as a contradiction of the panel's "Level 2"), at
+   11 px on the screen at least (it was about 5 px on a phone).
+4. Touch screens without hover hide the keyboard badges (1-7 on the tiles, Q W E R on the spells).
+5. Desktop tray: the left cap names the battlefield (crest, name, Armenian name, date and age) instead of ornament.
+6. Phone defeat page: the tip, then the story of the fall, then what got through (the story had been last, below
+   the fold; iphone.js holds that the tip is in sight unscrolled).
+7. Victory: the hero's line is larger, "level up!" in place of "new", the gain reads "+300 XP".
+8. Chronicle: the foe names are 11 px on the desktop (were 10).

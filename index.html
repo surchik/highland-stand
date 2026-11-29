@@ -332,7 +332,16 @@
     box-shadow: inset 0 0 0 1px rgba(240,207,133,.6), inset 0 5px 10px rgba(0,0,0,.85), 0 1px 0 rgba(255,235,190,.14);
   }
   .trayCap.right { display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 0 10px; }
-  .trayCap.left svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 1px 0 rgba(0,0,0,.7)); }
+  .trayCap.left > svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 1px 0 rgba(0,0,0,.7)); }
+  /* the battlefield's name in the left cap, the crest beside it (cycle 2: the cap was ornament alone) */
+  .capTitle { display: none; }
+  .trayCap.left.titled > svg { display: none; }
+  .trayCap.left.titled .capTitle { display: flex; align-items: center; gap: 12px; height: 100%; padding: 0 14px 0 12px; box-sizing: border-box; }
+  .capTitle .ic { flex: none; width: 46px; height: 46px; filter: drop-shadow(0 1px 0 rgba(0,0,0,.7)); }
+  .capTitle .tt { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .capTitle b { font-family: var(--face); font-size: 17px; line-height: 1.1; color: #fff3d6; letter-spacing: .3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 0 rgba(0,0,0,.8); }
+  .capTitle i { font-style: normal; font-size: 14px; line-height: 1.15; color: #e6c27a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .capTitle span { font-size: 12px; line-height: 1.2; font-style: italic; color: #c9b07a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .card {
     position: relative; flex: 0 1 148px; width: 148px; min-width: 0; height: 82px; border-radius: 7px; cursor: pointer;
     background: linear-gradient(180deg, #5a462e, #2d2217);
@@ -558,6 +567,8 @@
   #foeCard .hcXp { margin-top: 4px; font-size: 12px; color: rgba(255,243,214,.86); }
   .briefHero[role="button"] { cursor: pointer; touch-action: manipulation; }
   /* to a finger the hero's line is a button 36 px tall at the least (it opens his card) */
+  /* a touch screen with no keyboard: the keys' badges on the tray's tiles and the spells say nothing (cycle 2) */
+  @media (pointer: coarse) and (hover: none) { .card .key, .spell .cdl { display: none; } }
   @media (pointer: coarse) { #overlay.brief .briefHero[role="button"]:not(:empty) { min-height: 36px; box-sizing: border-box; align-content: center; margin-top: 0; margin-bottom: 0; } }
   /* (with its level the line can be wider than a phone's column: it wraps inside it) */
   #overlay.brief .briefHero:not(:empty) { max-width: 100%; box-sizing: border-box; }
@@ -1118,7 +1129,7 @@
     color: #ffc27a; background: #33271a; box-shadow: 0 0 0 1.5px var(--bronze);
   }
   .briefHost .disc .mk.arm { right: -8px; bottom: -5px; min-width: 19px; height: 16px; padding: 0 3px; border-radius: 4px 4px 9px 9px; font-size: 11px; line-height: 16px; }
-  .briefHost .nm { font-size: 10px; line-height: 1.12; font-weight: 700; letter-spacing: -.2px; text-align: center; color: #4a3318; }
+  .briefHost .nm { font-size: 11px; line-height: 1.12; font-weight: 700; letter-spacing: -.2px; text-align: center; color: #4a3318; }
   /* one quiet line under the host saying its medallions open a card (a touch screen has no tooltip to tell it) */
   .briefHint { margin-top: -8px; padding-left: 70px; font-size: 11px; line-height: 13px; font-style: italic; text-align: center; color: #7a5a2e; }
   .briefHint:empty { display: none; }
@@ -1208,7 +1219,7 @@
     #overlay.brief #ovPage { width: min(94vw, 1030px); grid-template-columns: 42% minmax(0, 1fr) 22px; column-gap: 26px; padding: 22px 24px 20px 26px; margin-bottom: 4px; }
     .briefHost { gap: 0; padding-left: 64px; }
     .briefHint, .briefTricks { padding-left: 64px; }
-    .briefHost .nm { font-size: 10px; letter-spacing: -.3px; }
+    .briefHost .nm { font-size: 10.5px; letter-spacing: -.3px; }
     /* the medallions stand closer here: their marks sit tighter on them */
     .briefHost .disc .ic.act { left: -4px; top: -5px; width: 17px; height: 17px; padding: 2.5px; }
     .briefHost .disc .mk.arm { right: -5px; min-width: 17px; height: 15px; font-size: 10.5px; line-height: 15px; }
@@ -1982,6 +1993,9 @@
     #waveInfo:has(.chip:nth-child(6)) .chip:has(.mk.gd) { padding-right: 17px; }
     #waveInfo:has(.chip:nth-child(6)) .chip .cn { display: none; }
     #waveInfo:has(.chip:nth-child(6)) .chip::after { inset: -5px -4px; }
+    /* an open tower panel (as tall as its content) may stand over the column: the column steps aside under it, so
+       no row shows below the panel's foot (cycle 2) */
+    body.panelUp .trayCap.right { visibility: hidden; }
     #waveInfo.more { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 22px), rgba(0,0,0,.2)); mask-image: linear-gradient(180deg, #000 calc(100% - 22px), rgba(0,0,0,.2)); }
     #waveBtn { height: 44px; padding: 0 6px; font-size: 14px; letter-spacing: .2px; gap: 6px; white-space: normal; line-height: 1.1; }
     #waveBtn .ic { display: none; }
@@ -2182,8 +2196,13 @@
     }
     #overlay:not(.brief):not(.victory) .sub, #overlay:not(.brief):not(.victory) .ovDebrief.on { width: 100%; height: auto; max-width: none; }
     #overlay:not(.brief):not(.victory) .ovDebrief.on, #overlay.victory.dailyEnd .ovDebrief.on { padding: 4px 4px 5px; font-size: 12.5px; line-height: 1.3; }
-    /* the defeat page: what got through and the tip come first, under the title; the history follows them */
-    #overlay:not(.brief):not(.victory):has(.ovDebrief.on) .sub { order: 1; }
+    /* the defeat page: the tip first under the title (what to do next), then the story of the fall, then what got
+       through and the roads; the debrief's parts stand in the column itself so the story can come between them
+       (cycle 2: with the story last, below the fold, a phone's reader never met it) */
+    #overlay:not(.brief):not(.victory) .ovDebrief.on { display: contents; }
+    #overlay:not(.brief):not(.victory) .ovDebrief.on > * { order: 3; width: 100%; box-sizing: border-box; }
+    #overlay:not(.brief):not(.victory) .ovDebrief.on > .dbTip { order: 1; }
+    #overlay:not(.brief):not(.victory):has(.ovDebrief.on) .sub { order: 2; }
     #overlay:not(.brief):not(.victory):has(.ovDebrief.on) h1 { font-size: 18px; letter-spacing: 1px; }
     /* and in the debrief the tip leads (what to do next), then what got through and the roads */
     #overlay:not(.brief):not(.victory) .ovDebrief .dbTip, #overlay.victory.dailyEnd .ovDebrief .dbTip { order: -1; padding-bottom: 3px; }
@@ -2561,13 +2580,13 @@
   #ovGrowth .ogCouncil { min-height: 40px; padding: 0 16px; font-size: 15px; display: inline-flex; align-items: center; gap: 6px; }
   #ovGrowth .ogCouncil .ic { width: 16px; height: 16px; color: #ffe7a8; }
   #ovGrowth { gap: 8px 14px; flex-wrap: wrap; align-items: center; }
-  #ovGrowth .ogHero { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; font-size: 14px; color: #fff3d6; white-space: nowrap; }
+  #ovGrowth .ogHero { display: inline-flex; align-items: center; gap: 9px; min-height: 40px; font-size: 16px; color: #fff3d6; white-space: nowrap; }
   #ovGrowth .ogName { font-weight: 700; }
   #ovGrowth .ogLv { color: #ffcf9a; font-variant-numeric: tabular-nums; }
-  #ovGrowth .ogBar { position: relative; display: inline-block; width: 120px; height: 8px; border-radius: 4px; overflow: hidden;
+  #ovGrowth .ogBar { position: relative; display: inline-block; width: 150px; height: 10px; border-radius: 5px; overflow: hidden;
     background: rgba(20,13,7,.6); box-shadow: inset 0 0 0 1px rgba(240,207,133,.45); }
   #ovGrowth .ogBar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg, #c9913a, #ffd96a); transition: width 1.2s ease-out; }
-  #ovGrowth .ogXp { font-size: 12.5px; color: var(--parch-dk); }
+  #ovGrowth .ogXp { font-size: 14px; font-weight: 700; color: #ffd96a; }
   #ovGrowth.line { display: block; margin: 0; text-align: center; font-size: 13px; line-height: 1.3; color: #ffcf9a; }
   @media (max-width: 500px) and (min-height: 500.02px) { #ovGrowth .ogCouncil { min-height: 44px; } }
   /* a phone's top row has no room for the seals' count beside the tally's (its words still give all 68) */
@@ -3844,6 +3863,7 @@
 
 <div id="shop">
   <div class="trayCap left" aria-hidden="true">
+    <div class="capTitle" id="capTitle"></div>
     <svg viewBox="0 0 320 73" preserveAspectRatio="xMidYMid meet">
       <defs>
         <path id="capArm" d="M0 0C4.800-1.200 9-6.400 7.600-14.600 4.400-11 1.500-6.300 0 0z"/>
@@ -6201,6 +6221,15 @@ const HY_NAMES = {
   },
 };
 // a name in Armenian letters ("" for one that stays English-only): kind is "field", "chapter" or "hero"
+// the tray's left cap: the battlefield being fought, its Armenian name, its date and its age
+function syncCapTitle() {
+  const el = $("capTitle"), L = LEVELS[curLevel];
+  if (!el || !L) return;
+  const hy = hyName("field", L.name);
+  el.innerHTML = icon("crest") + '<div class="tt"><b>' + escapeHtml(L.name) + "</b>" + (hy ? "<i>" + escapeHtml(hy) + "</i>" : "") +
+    "<span>" + escapeHtml(L.date + " · " + ERAS[L.era].name) + "</span></div>";
+  el.parentElement.classList.add("titled");
+}
 function hyName(kind, en) {
   const r = HY_NAMES[kind][en];
   return r && !r.pending ? r.hy : "";
@@ -11063,6 +11092,7 @@ function syncTray() {
 }
 function applyEraLabels() {
   syncTray();
+  syncCapTitle();
   document.querySelectorAll("#shop .card").forEach(card => {
     const type = card.dataset.type;
     if (!TOWER_DEFS[type]) return;
@@ -16589,8 +16619,8 @@ function heroStripHtml(g) {
   const lv = heroLevelOf(g.to), up = lv > heroLevelOf(g.from), next = heroNextXp(lv);
   const tip = (next == null ? "Level 5, the highest." : (next - g.to) + " more to level " + (lv + 1) + ".") + " The captains of a chapter learn from each other's stands.";
   return '<span class="ogHero" title="' + escapeHtml(tip) + '"><span class="ogName">' + escapeHtml(heroName()) + '</span><span class="ogLv">Level ' + lv +
-    (up ? " · new" : "") + '</span><span class="ogBar" role="img" aria-label="' + escapeHtml("Level " + lv + ". " + tip) + '"><i data-a="' + (up ? 0 : heroBarShare(g.from)).toFixed(3) +
-    '" data-b="' + heroBarShare(g.to).toFixed(3) + '"></i></span>' + (g.xp ? '<span class="ogXp">+' + g.xp + "</span>" : "") + "</span>";
+    (up ? " · level up!" : "") + '</span><span class="ogBar" role="img" aria-label="' + escapeHtml("Level " + lv + ". " + tip) + '"><i data-a="' + (up ? 0 : heroBarShare(g.from)).toFixed(3) +
+    '" data-b="' + heroBarShare(g.to).toFixed(3) + '"></i></span>' + (g.xp ? '<span class="ogXp">+' + g.xp + " XP</span>" : "") + "</span>";
 }
 // drawn again whenever the stars to spend change (syncCouncilDoors), so the button never names stars already spent
 function renderGrowth(fill) {
@@ -50751,7 +50781,7 @@ function rangeGhosts(t) {
   if (t.spec) return [];
   if (t.level < def.levels.length - 1) {
     const r = kitStatsOf(t.type, t.level + 1, null).range;
-    return r !== now ? [{ r, tag: "Level " + (t.level + 2) }] : [];
+    return r !== now ? [{ r, tag: "Level " + (t.level + 2) + " reach" }] : [];
   }
   const out = [];
   for (const k of rangePreview ? [rangePreview] : ["a", "b"]) {
@@ -50788,8 +50818,10 @@ function drawRangeGhosts(t, x, y) {
   ctx.setLineDash([]);
   gs.forEach((g, j) => {
     const pts = rings[j];
-    ctx.font = "700 12px " + UI_FONT;
-    const w = ctx.measureText(g.tag).width + 12, h = 17;
+    // (at least 11 px on the screen: on a phone's small field 12 world px came out at about 5)
+    const fs = Math.max(12, 11 / Math.max(0.1, scale));
+    ctx.font = "700 " + fs.toFixed(1) + "px " + UI_FONT;
+    const w = ctx.measureText(g.tag).width + fs, h = fs * 1.42;
     const dirs = gs.length > 1 ? [j ? -up : up] : [up, -up], seen = q => q.x >= w / 2 + 4 && q.x <= VW - w / 2 - 4;
     let p = pts[start[j]];
     for (let k = 0; k <= 12 && !seen(p); k++) {
@@ -50799,7 +50831,7 @@ function drawRangeGhosts(t, x, y) {
     const lx = Math.max(4, Math.min(VW - w - 4, p.x - w / 2)), ly = Math.max(4, p.y - h / 2);
     ctx.fillStyle = "rgba(28, 18, 8, .82)";
     ctx.beginPath();
-    ctx.roundRect ? ctx.roundRect(lx, ly, w, h, 8) : ctx.rect(lx, ly, w, h);
+    ctx.roundRect ? ctx.roundRect(lx, ly, w, h, h / 2) : ctx.rect(lx, ly, w, h);
     ctx.fill();
     ctx.strokeStyle = "rgba(240, 207, 133, .7)";
     ctx.lineWidth = 1;
@@ -60879,7 +60911,7 @@ function placePanelPhone(t, sx, sy) {
   const acts = $("pActions"), hud = $("topbar").getBoundingClientRect(), info = panelEl.querySelector(".pInfo");
   panelEl.classList.remove("tight", "squeeze", "squeeze2", "ptr-right");
   acts.style.maxHeight = acts.style.overflowY = "";
-  let left, top, w, room, fill = true;
+  let left, top, w, room, fill = true, overCap = false;
   // the columns' own heights: measured with the sheet at no height, so neither column is stretched to it
   const need = () => { panelEl.style.height = "0px"; const n = Math.max(acts.scrollHeight, info.scrollHeight) + 20; return n; };
   if (phoneWide()) {
@@ -60887,6 +60919,7 @@ function placePanelPhone(t, sx, sy) {
     const rightRoom = hi - (sx + gap), leftRoom = (sx - gap) - lo, onRight = rightRoom >= leftRoom;
     w = Math.min(400, Math.max(rightRoom, leftRoom));
     left = onRight ? hi - w : lo;
+    overCap = onRight;
     top = hud.bottom + m;
     room = H - ins.b - m - top;
     // as tall as its columns need, not the whole height: an empty lower half hid the field and the tray (cycle 1)
@@ -60908,6 +60941,7 @@ function placePanelPhone(t, sx, sy) {
   panelEl.style.top = Math.round(top) + "px";
   panelEl.style.display = "block";
   panelEl.hsRoom = room;
+  document.body.classList.toggle("panelUp", overCap);
   const fits = () => acts.scrollHeight + 20 <= room + 0.5;
   need();
   if (!fits()) { panelEl.classList.add("squeeze"); need(); }
@@ -61492,6 +61526,7 @@ let panelHurt = "";
 let sellAskT = 0;
 function hidePanel() {
   panelEl.style.display = "none";
+  document.body.classList.remove("panelUp");
   panelEl.classList.remove("settling");
   if (rallyBubble) closeRallyBubble();
   selected = null;
