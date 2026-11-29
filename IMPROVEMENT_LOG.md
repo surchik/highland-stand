@@ -1059,3 +1059,15 @@ Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9.
 - A lot whose board is put away shows its coin AND its price ("150"), no board.
 
 Verified: check-page; selftest suite 2; regress iphone (176, 0), padplace, probe, plots.
+
+## Whole-game round 35 (on Polish 36): 7 / 7
+
+a: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 8. b: 8, 7, 7, 7, 7, 9.
+
+## Standing after 35 rounds
+
+Seventy independent reads, every one 7 or 7.5 overall. Category scores have not moved since round 22 (visual 8,
+layout 7, clarity 7, mobile 7, polish 7, story 8 to 9), through fourteen cycles that each removed the faults they
+aimed at. One cycle (31) cost a point of polish for a round through an unviewed string; fixed in 32.
+Next candidates, none tried yet: a real phone battle layout (field wider than 16:9), per-field mosaics for the nine
+that still show the host, the War Council's values (owner's ruling), the desktop tower panel's placement.
