@@ -1012,3 +1012,16 @@ The audit and suite 2 caught three slips on the way (a lock 1 px out of its box,
 key clipped by the fold); all fixed before the commit.
 
 Verified: check-page; selftest suite 2; phone audit i15h, i15c: 167 states, 0 fails (i15s, maxh passed the run before).
+
+## Whole-game round 31 (on Polish 32): 7 / 7.5
+
+a: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 8. b: 8, 7, 7, 7, 7, 9. Polish is back at 7.
+
+## Polish cycle 33
+
+- Phone Council: cost and lock badges at the medallion's shoulder (at the foot they sat on the numeral: high from
+  both in round 31, caused by cycle 32's move).
+- Desktop Council: one row height a tier across the five branches (the Captains' fourth line no longer pushes its
+  fifth out of line).
+
+Verified: selftest suite 2 (57, no errors); phone audit ses + i15h: 169 states, 0 fails.

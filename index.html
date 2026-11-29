@@ -2880,7 +2880,7 @@
   .wc-side .wcName b { font-size: 11px; line-height: 16px; letter-spacing: 0; }
   .wc-side .wcMed { width: 44px; height: 44px; }
   .wc-side .wcRn { font-size: 11px; }
-  .wc-side .wcMed .wcCost, .wc-side .wcMed .wcOwn, .wc-side .wcMed .wcLock { right: -3px; bottom: -1px; height: 16px; min-width: 16px; padding: 0 2px; }   /* (polish 32: at -8 px they crossed into the next column) */
+  .wc-side .wcMed .wcCost, .wc-side .wcMed .wcOwn, .wc-side .wcMed .wcLock { right: -5px; top: -3px; bottom: auto; height: 16px; min-width: 16px; padding: 0 2px; }   /* (polish 33: at the shoulder; at the foot they crossed into the next column, or sat on the numeral) */
   .wc-side .wcStrip { flex: 0 0 170px; box-sizing: border-box; margin: 0; padding: 8px 8px 6px; display: flex; flex-direction: column; gap: 4px;
     border-width: 0 0 0 1px; border-radius: 0; background: rgba(20,13,7,.35); overflow: hidden; }
   .wc-side .wcWho { font-size: 11px; letter-spacing: .6px; }
@@ -17013,6 +17013,15 @@ function renderCouncil(el, layAs) {
   box.innerHTML = lay === "side" ? '<div class="wcMain">' + head + (capOn ? capts : tree) + "</div>" + strip : head + tree + strip + capts +
     '<p class="wcNote">Stars come from victories: one to three for the defenders you never lost, and one more for a victory on Hard. Reset is free, at any time outside a battle.</p>';
   el.appendChild(box);
+  // (polish 33) the wide card's rows keep one height a tier across the five branches: a long line in one column
+  // (the Captains' fourth) pushed its fifth below the others'
+  if (lay === "wide") {
+    const cols = [...box.querySelectorAll(".wcCol")].map(c => [...c.querySelectorAll(".wcRow")]);
+    for (let t = 0; t < 5; t++) {
+      const hgt = Math.max(0, ...cols.map(c => c[t] ? c[t].offsetHeight : 0));
+      if (hgt) for (const c of cols) if (c[t]) c[t].style.minHeight = hgt + "px";
+    }
+  }
   box.addEventListener("pointerdown", (e) => { const b = e.target.closest && e.target.closest("button"); if (b) b.dataset.ptr = e.pointerType || ""; });
   box.addEventListener("click", (e) => {
     const b = e.target.closest && e.target.closest("button");
