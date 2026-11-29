@@ -25967,6 +25967,88 @@ function bgBakeIsCurrent(q) {
 function bgBakeMustWait() {
   return !photo && !paused && overlayEl.classList.contains("hidden") && ((phase === "wave" && !gameOver) || !!celebration || !!fallen || !!parley);
 }
+// Landform inside the play area (stage 13, the art directors' first fault: every field one flat plain). A few
+// scarps a field: a natural step in the ground, its lip lit, its rock face in shade, a shadow at its foot, running
+// mostly across the field so the plain reads as terraces rising away from the eye. They keep off the roads, the
+// pads, the plots and the citadel (terrClear), and draw from a sequence of their own, so no other scenery moves.
+function bgScarps(c) {
+  const B = terrBiome(), r = mulberry32((LVLSEED || 1) * 7 + 4129);
+  const lit = B.wall[0], mid = B.wall[1], dark = B.wall[2];
+  const runs = [];
+  for (let tries = 0; tries < 90 && runs.length < 5; tries++) {
+    let x = 70 + r() * (VW - 140), y = 250 + r() * (VH - 300);
+    if (!terrClear(x, y, 20, true)) continue;
+    if (runs.some(R => R.some(q => Math.hypot(q[0] - x, (q[1] - y) * 2.2) < 150))) continue;
+    // grow both ways from the seed, bending a little, until the ground is taken
+    const grow = (dir) => {
+      const out = []; let px = x, py = y, ang = (r() - 0.5) * 0.5;
+      for (let i = 0; i < 12; i++) {
+        ang = Math.max(-0.45, Math.min(0.45, ang + (r() - 0.5) * 0.5));
+        px += dir * Math.cos(ang) * 13; py += Math.sin(ang) * 13;
+        if (px < 20 || px > VW - 20 || py < 236 || py > VH - 30 || !terrClear(px, py, 16, true)) break;
+        out.push([px, py]);
+      }
+      return out;
+    };
+    const left = grow(-1).reverse(), right = grow(1), run = left.concat([[x, y]], right);
+    if (run.length < 6) continue;
+    runs.push(run);
+  }
+  runs.sort((a, b) => a[0][1] - b[0][1]);
+  for (const run of runs) {
+    const P = run.map(q => proj(q[0], q[1])), n = P.length;
+    // the step is tallest in its middle and dies into the ground at both ends
+    const h = P.map((q, i) => (9 + 15 * Math.sin(Math.PI * (i + 0.5) / n)) * q.s * (0.85 + r() * 0.3));
+    const top = P.map(q => [q.x, q.y]), foot = P.map((q, i) => [q.x + (r() - 0.5) * 2.4 * q.s, q.y + h[i]]);
+    const path = (a, b) => { c.beginPath(); c.moveTo(a[0][0], a[0][1]); for (const q of a) c.lineTo(q[0], q[1]); for (let i = b.length - 1; i >= 0; i--) c.lineTo(b[i][0], b[i][1]); c.closePath(); };
+    // the terrace above catches the light: a pale band behind the lip, fading up the slope
+    path(top.map((q, i) => [q[0], q[1] - h[i] * 1.5]), top);
+    const up = c.createLinearGradient(0, Math.min(...top.map(q => q[1])) - 26, 0, Math.max(...top.map(q => q[1])));
+    up.addColorStop(0, "rgba(255, 248, 214, 0)");
+    up.addColorStop(1, B.snow ? "rgba(255, 255, 255, .22)" : "rgba(255, 244, 196, .2)");
+    c.fillStyle = up;
+    c.fill();
+    // the shadow thrown down and to the right
+    path(foot.map(q => [q[0] + 2, q[1]]), foot.map((q, i) => [q[0] + h[i] * 0.7 + 2, q[1] + h[i] * 0.55]));
+    c.fillStyle = B.snow ? "rgba(70, 100, 160, .2)" : "rgba(26, 18, 8, .2)";
+    c.fill();
+    // the face
+    path(top, foot);
+    const g = c.createLinearGradient(0, Math.min(...top.map(q => q[1])), 0, Math.max(...foot.map(q => q[1])));
+    g.addColorStop(0, terrCss(terrMix(lit, mid, 0.45)));
+    g.addColorStop(1, terrCss(terrMix(mid, dark, 0.85)));
+    c.fillStyle = g;
+    c.fill();
+    c.strokeStyle = terrInkCss(0.6); c.lineWidth = 1.1; c.lineJoin = "round";
+    c.stroke();
+    // facets: joints running down the face, a lit plane beside some of them
+    for (let i = 0; i < n - 1; i++) {
+      const steps = 1 + Math.floor(r() * 2);
+      for (let k = 0; k < steps; k++) {
+        const t = (k + 0.3 + r() * 0.5) / steps, tx = top[i][0] + (top[i + 1][0] - top[i][0]) * t, ty = top[i][1] + (top[i + 1][1] - top[i][1]) * t;
+        const hh = (h[i] + (h[i + 1] - h[i]) * t) * (0.55 + r() * 0.4), lean = (r() - 0.3) * 2.2;
+        c.strokeStyle = terrCss(dark, 0.55); c.lineWidth = 0.8;
+        c.beginPath(); c.moveTo(tx, ty + 0.8); c.lineTo(tx + lean, ty + hh); c.stroke();
+        if (r() < 0.45) { c.fillStyle = terrCss(terrLit(lit, 0.12), 0.5); c.beginPath(); c.moveTo(tx - 4.4, ty + 1); c.lineTo(tx - 0.6, ty + 1); c.lineTo(tx - 0.6 + lean, ty + hh * 0.8); c.lineTo(tx - 3.6, ty + hh * 0.6); c.closePath(); c.fill(); }
+      }
+    }
+    // the lip: the turf (or the snow) breaking over the edge
+    c.lineCap = "round";
+    c.strokeStyle = B.snow ? terrCss(B.snow) : terrCss(terrLit(terrGroundAt(top[0][1]), 0.16));
+    c.lineWidth = 2.2;
+    c.beginPath(); c.moveTo(top[0][0], top[0][1]); for (const q of top) c.lineTo(q[0], q[1] - 0.4); c.stroke();
+    c.strokeStyle = "rgba(255, 246, 220, .38)"; c.lineWidth = 0.8;
+    c.beginPath(); c.moveTo(top[0][0], top[0][1] - 1.1); for (const q of top) c.lineTo(q[0], q[1] - 1.5); c.stroke();
+    // a few fallen stones at the foot
+    for (let k = 0; k < 3; k++) {
+      const i = 1 + Math.floor(r() * (n - 2)), rr = (1.3 + r() * 1.6) * P[i].s;
+      c.fillStyle = terrCss(terrMix(mid, dark, r() * 0.6));
+      c.beginPath(); c.ellipse(foot[i][0] + (r() - 0.3) * 9, foot[i][1] + 2 + r() * 3, rr, rr * 0.7, 0, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = terrInkCss(0.45); c.lineWidth = 0.7; c.stroke();
+    }
+    c.lineCap = "butt";
+  }
+}
 function buildBackground() {
   const q = bgBakeDensity();
   if (bgBakeIsCurrent(q)) return;
@@ -25984,6 +26066,7 @@ function buildBackground() {
   bgBackdrop(c, rand);
   bgGroundBase(c, rand);
   bgGroundDetail(c, rand);
+  bgScarps(c);
   bgBiomeFeatures(c, rand);
   bgLake(c, rand);
   bgRoad(c, rand);
@@ -45363,6 +45446,11 @@ function paintRifleSquad(lvl, spec) {
   // the trench cut into the mound
   const tx = rx * (lvl === 0 && !spec ? 0.52 : 0.66), ty = ry * (lvl === 0 && !spec ? 0.52 : 0.62);
   if (lvl > 0 || spec) rsBackdrop(site, lvl, spec, ry, 0);
+  else if (site === 2) {
+    for (let i = 0; i < 2; i++) a6Block(-10 + i * 9, -ry * 0.55 + 1, 8.6, 5.6, 4);
+    a6BagWall(-9, 5, -ry * 0.55 - 4.6, 1, 57, 5.2);
+    structCrown(-ry * 0.55 - 8);
+  }
   inkDisc(0, 0, tx + 1.4, ty + 0.8, toneHex(a6Earth(), -48), 0.8);
   inkDisc(0, 0.6, tx, ty, "#3b3026", 0);
   const rows = spec ? 3 : 2, rrx = tx + 1.6, rry = ty + 1;
@@ -45624,9 +45712,14 @@ function paintAirDefense(lvl, spec) {
       a6Pole(-W / 2 + 3, -7, 27); a6Pole(W / 2 + 1, -9, 29);
       a6Net([-W / 2 - 1, -29, W / 2 + 5, -34, W / 2 + 6, -19, W / 2 - 4, -16, -W / 2 + 8, -15, -W / 2 - 2, -20], A6.netDry, 133);
       structCrown(-34);
+    } else if (lvl === 1) {
+      // the second rank's smaller net, on shorter poles
+      a6Pole(-W / 2 + 4, -7, 21); a6Pole(W / 2, -9, 23);
+      a6Net([-W / 2, -23, W / 2 + 4, -28, W / 2 + 5, -16, W / 2 - 4, -13, -W / 2 + 8, -12, -W / 2 - 1, -16], A6.netDry, 135);
+      structCrown(-28);
     }
-    if (lvl > 0 || spec) {
-      const sh = lvl === 1 && !spec ? 5 : 8;
+    {
+      const sh = lvl === 0 && !spec ? 5 : 8;
       c.save();
       c.translate(-W / 2 + 2 + 6 * OBQ.dx, -1 + 9 * OBQ.dy);
       box3(W - 2, sh, 3.4, SW.mid, towerWall(SW, 139, { course: 2.8, block: 4.6, rough: true, band: 0, side: SW.side }));
@@ -45996,6 +46089,12 @@ function rbWall(x, y, w, h, d, site, seed) {
   c.restore();
 }
 
+function rbStake(x, y, h) {
+  const c = sctx;
+  beam(x, y, x, y - h, 1.1, "#ece6da");
+  c.fillStyle = A6.warn;
+  for (let i = 0; i < 3; i++) c.fillRect(x - 0.42, y - h + 1 + i * (h / 3), 0.84, h / 6);
+}
 function paintMortarPost(lvl, spec, site) {
   const c = sctx, base = towerBase("catapult", lvl, spec), W = base.w + 2, D = base.d + 3;
   a6Pad(W, D, 2.6, 201 + lvl);
@@ -46029,6 +46128,9 @@ function paintMortarPost(lvl, spec, site) {
   const lx = twin ? 11 : spec === "a" ? 13 : 12, ly = 3.5;
   const hand = a6Man(lx, ly, A6_Z * 0.85, g1, "loadready", -1);
   structFit.loader = { p: structPoint(hand[0], hand[1]), s: A6_Z * 0.85 };
+  // the aiming stakes, banded red and white, that the layer sights on
+  rbStake(W / 2 - 1, -3.5, 19); rbStake(W / 2 - 7, -5.5, 15);
+  structCrown(-23);
   if (lvl > 0 || spec) rbAmmo(W / 2 - 4, 7.4, twin);
   if (lvl === 2 || spec) rbAmmo(W / 2 - 9, 9, twin);
   if (spec === "a") rbAmmo(-W / 2 + 6, 9.5, false);
@@ -46394,6 +46496,11 @@ function paintMinefield(lvl, spec) {
       mfHedgehog(-9, -1.2, 0.9);
       mfHedgehog(8, -2, 0.9);
     }
+  }
+  // steel hedgehogs stand at the back from the first rank, so the field has an outline of its own
+  if (lvl < 2 && !spec) {
+    mfHedgehog(-w / 2 + 7, -2.4, 1.05);
+    if (lvl === 1) mfHedgehog(w / 2 - 9, -3, 1.05);
   }
   if (lvl > 0 || spec) mfCrater(w / 2 - 6, 1.6, 0.8);
   // the mines in staggered rows
@@ -50707,7 +50814,7 @@ function drawPlotSign(plot) {
   const hot = touchArmedPlot === plot || plotUnderPointer(pointerClient) === plots.indexOf(plot), bright = hot || !!placing;
   // at rest a size quieter than the towers' crews (cycle 3: the boards were the loudest thing on the field); the
   // press still lands on the whole board's box below
-  const kd = hot ? view.ks * 1.25 : bright ? view.ks : view.ks * 0.9, sxu = structPxu(m, kd);
+  const kd = hot ? view.ks * 1.25 : bright ? view.ks : view.ks * 0.8, sxu = structPxu(m, kd);
   const glow = structClamp((dayFactor() - 0.5) / 0.2, 0, 1), lit = glow > 0.4;
   const sign = structSprite("plotsign" + price + (affordable ? "y" : "n") + (bright ? "h" : "") + (lit ? "l" : "") + "|" + Math.round(sxu * 256), sxu, PLOT_SIGN_BOX,
     () => paintPlotSign(price, affordable, bright, lit));
@@ -51213,7 +51320,9 @@ function drawFlankLines(time) {
   if (!P || !P.length) return;
   ctx.save();
   ctx.lineCap = "round";
-  const a = (phase === "idle" ? 0.95 : 0.6) * (0.85 + 0.15 * Math.sin(time * 0.004));
+  // (stage 13: bright while the field is quiet and the player plans; faint and thin once a wave is fought, when it
+  // lay as heavy across the grass as the road itself)
+  const quiet = phase === "idle", a = (quiet ? 0.9 : 0.34) * (0.85 + 0.15 * Math.sin(time * 0.004)), lw = quiet ? 1 : 0.62;
   for (const pts of P) {
     ctx.beginPath();
     let first = true, tail = null;
@@ -51228,10 +51337,10 @@ function drawFlankLines(time) {
     ctx.setLineDash([8, 9]);
     ctx.lineDashOffset = -time * 0.02;
     ctx.strokeStyle = "rgba(24, 14, 6, " + (0.6 * a).toFixed(3) + ")";
-    ctx.lineWidth = 7;
+    ctx.lineWidth = 7 * lw;
     ctx.stroke();
     ctx.strokeStyle = "rgba(255, 236, 190, " + a.toFixed(3) + ")";
-    ctx.lineWidth = 3.5;
+    ctx.lineWidth = 3.5 * lw;
     ctx.stroke();
     if (tail) {
       const [u, v] = tail, ang = Math.atan2(v.y - u.y, v.x - u.x), r = 14 * v.s;
@@ -51240,8 +51349,8 @@ function drawFlankLines(time) {
       ctx.moveTo(v.x - Math.cos(ang - 0.6) * r, v.y - Math.sin(ang - 0.6) * r);
       ctx.lineTo(v.x, v.y);
       ctx.lineTo(v.x - Math.cos(ang + 0.6) * r, v.y - Math.sin(ang + 0.6) * r);
-      ctx.strokeStyle = "rgba(24, 14, 6, " + (0.6 * a).toFixed(3) + ")"; ctx.lineWidth = 7; ctx.stroke();
-      ctx.strokeStyle = "rgba(255, 236, 190, " + a.toFixed(3) + ")"; ctx.lineWidth = 3.5; ctx.stroke();
+      ctx.strokeStyle = "rgba(24, 14, 6, " + (0.6 * a).toFixed(3) + ")"; ctx.lineWidth = 7 * lw; ctx.stroke();
+      ctx.strokeStyle = "rgba(255, 236, 190, " + a.toFixed(3) + ")"; ctx.lineWidth = 3.5 * lw; ctx.stroke();
     }
   }
   ctx.restore();
@@ -51687,8 +51796,8 @@ function drawEnemyMarks(e) {
   if (barred) {
     // a foe's bar sits on a crimson-rimmed plate, a defender's on a plain one (cycle 4: in the modern battles both
     // sides wear the same green, and the bars were the same too)
-    ctx.fillStyle = "rgba(196, 52, 38, .95)";
-    unitBarPlate(bx - 2.5, by - 2.5, bw + 5, 8, 2.6);
+    ctx.fillStyle = "rgba(168, 44, 34, .9)";
+    unitBarPlate(bx - 2.1, by - 2.1, bw + 4.2, 7.2, 2.4);
     ctx.fillStyle = "rgba(22, 13, 6, .92)";
     unitBarPlate(bx - 1.5, by - 1.5, bw + 3, 6, 2);
     ctx.fillStyle = "#4a3626";
