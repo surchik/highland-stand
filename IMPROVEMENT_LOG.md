@@ -549,3 +549,19 @@ Tests (polish cycle 8): check-page; selftest 1 (122.8 s) and 2; fixtures; the fu
 Field sizes the audit measured after the change: SE 667x375: 557x313; iPhone 15 Safari 734x343: 610x343; Pro Max
 Safari 814x380: 676x380; iPhone 15 Home Screen 852x393: 624x351; Pro Max Home Screen 932x430: 704x396; iPhone 15
 Safari full width 852x343: 583x328. Upright unchanged (393x221).
+
+### Whole-game review, round 8 (after the phone redesign): a 7, b 7
+a: visual 8, layout 7, clarity 7, mobile 6, polish 7, story 9. b: visual 8, layout 7, clarity 7, mobile 7, polish 7,
+story 9. Mobile rose for one reviewer (6 to 7); the overall did not move. The fault "the field gets 55% of the
+screen" is gone. In its place: the rail's tiles had no names; "1 more" on the plate was cryptic; seven tiles ran
+flush to the screen's edges; units are small on a phone whatever the field's share.
+
+### Polish cycle 8b
+- The rail is 74 px (was 56) and each tile carries its name on a strip at its foot: the whole name, its short form,
+  or its last word ("Bowmen", "Cauldron"). iPhone 15 Home Screen field 606x341 (was 624x351 at 56 px; 566x318
+  before the redesign).
+- The plate while a wave comes on: the count large, "to come" under it.
+- The reach ring's tag reads "Reach at level 3" (was "Level 3 reach", taken for a mislabel on a level 2 tower).
+- The defenders' counter reddens under a third (was a quarter).
+Tests: selftest 1 (114.5 s) and 2; the full phone audit, ten sizes, 797 states, 0 failures; regress live, probe,
+padplace: PASS.

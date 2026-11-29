@@ -1951,7 +1951,7 @@
     /* --sabT: what the tray adds to --tray-h for the bottom inset: the inset less 6 px. Over the home indicator's band
        the tiles are 6 px shorter (46 px), so the field, bound by the height on a notched iPhone, keeps that much more;
        the tiles stay clear of the safe area (resizePhone reads the same) */
-    :root { --tray-h: 0px; --ph-lcol: 54px; --ph-rcol: 56px; --sabT: max(0px, calc(var(--sab) - 6px)); }
+    :root { --tray-h: 0px; --ph-lcol: 54px; --ph-rcol: 74px; --sabT: max(0px, calc(var(--sab) - 6px)); }
     /* the header: two plaques 40 px tall in the top corners; only the plaques take a finger, the sky between
        them is the field's */
     #topbar { height: 40px; gap: 6px; pointer-events: none; }
@@ -1990,14 +1990,18 @@
     #shop::before { right: auto; bottom: 0; width: 3px; height: auto; background: var(--bronze-sh); box-shadow: 1px 0 0 rgba(0,0,0,.55); }
     .trayCap.left { display: none; }
     .trayPanel { flex: 1 1 auto; min-height: 0; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 3px; }
-    .card { flex: 1 1 0; width: auto; height: auto; min-height: 44px; max-height: 56px; border-width: 1px; }
+    .trayPanel { justify-content: center; }
+    .card { flex: 1 1 0; width: auto; height: auto; min-height: 44px; max-height: 52px; border-width: 1px; }
     .card:hover, .card.selected { transform: none; }
-    #shop .card .pic { left: 1px; right: 1px; top: 1px; bottom: 1px; width: auto; height: auto; border-radius: 4px; }
-    #shop .card .nm, #shop .card .key { display: none; }
-    #shop .card .pr {
-      top: auto; bottom: 1px; left: 1px; right: 1px; height: 15px; padding: 0 2px; justify-content: center; gap: 2px;
-      border: 0; border-radius: 0 0 4px 4px; font-size: 12px; background: rgba(20,14,8,.84); box-shadow: none;
-    }
+    /* (after review round 8: a picture and a price alone did not say which tower a tile is.) The tile is the
+       desktop's in small: its picture, its price in the top corner, its name on a strip along the foot (the short
+       name where the whole one does not fit: fitCardNames) */
+    #shop .card .pic { left: 1px; right: 1px; top: 1px; bottom: 14px; width: auto; height: auto; border-radius: 4px 4px 0 0; }
+    #shop .card.noNm .pic { bottom: 1px; border-radius: 4px; }
+    #shop .card .key { display: none; }
+    #shop .card .nm { left: 1px; right: 1px; bottom: 1px; top: auto; height: 13px; padding: 0 1px; font-size: 11px; line-height: 13px; letter-spacing: 0; border-radius: 0 0 4px 4px; }
+    #shop .card.noNm .nm { display: none; }
+    #shop .card .pr { top: 2px; right: 2px; left: auto; bottom: auto; height: 15px; padding: 0 4px 0 1px; gap: 2px; font-size: 12px; }
     #shop .card .pr .ic { width: 11px; height: 11px; }
     /* seven tiles on the shortest screens (320 px, or 343 less the home bar): the gaps close up so each keeps 44 px */
     #shop[data-n="7"] { padding-top: calc(2px + var(--sat)); padding-bottom: var(--sab); }
@@ -2047,6 +2051,9 @@
     #waveBtn .wLong, #waveBtn .wl, #waveBtn .coinBadge { display: none; }
     #waveBtn::after { content: attr(data-short); display: block; text-align: center; }
     #waveBtn.underway, #waveBtn.done, #waveBtn.auto { height: 48px; margin: 0; border-radius: 9px; font-size: 11px; letter-spacing: 0; }
+    /* while a wave comes on, the plate counts those still to come: the number large, "to come" under it */
+    #waveBtn.underway[data-num] .ic { display: none; }
+    #waveBtn.underway[data-num]::before { content: attr(data-num); display: block; font: 700 19px/19px var(--face); color: var(--parch); font-variant-numeric: tabular-nums lining-nums; }
     /* the spells: four medallions in the band left of the field, between the header and the tray */
     #spellbar {
       top: calc((40px + var(--sat) + 100vh - 54px - var(--sabT)) / 2);
@@ -11241,6 +11248,10 @@ function fitCardNames() {
       if (!nm.clientWidth || nm.scrollWidth <= nm.clientWidth) return;
       const short = towerShort(type);
       if (short) { nm.textContent = short; if (nm.scrollWidth <= nm.clientWidth) return; }
+      // (the rail's tiles are 70 px wide: a name with no short form gives its last word, the thing itself: "Nakharar
+      // Bowmen" is Bowmen, "Pitch Cauldron" is Cauldron; the whole name stands in the tile's line, a press away)
+      const last = towerName(type).trim().split(/\s+/).pop();
+      if (last && last.length > 2) { nm.textContent = last; if (nm.scrollWidth <= nm.clientWidth) return; }
       nm.textContent = towerName(type);
       card.classList.add("noNm");
       return;
@@ -15150,7 +15161,8 @@ function syncHud() {
   setHudText(livesEl, "lives", String(lives));
   // under a quarter of the defenders the counter stays red, as the citadel burns, and through the beat after the
   // last of them falls (resetGame clears the beat and refills the lives, so the next stand starts unlit)
-  const low = (lives > 0 || !!fallen) && livesShare() < 0.25;
+  // (polish 8: the counter reddens under a third, not a quarter: at 6 of 20 it was still calm)
+  const low = (lives > 0 || !!fallen) && livesShare() < 0.34;
   if (hudCache.livesLow !== low) { livesEl.parentElement.classList.toggle("low", low); hudCache.livesLow = low; }
   setHudText(waveNumEl, "wave", endless ? "Wave " + waveIdx + " ∞" : "Wave " + waveIdx + "/" + totalWaves());
   const chips = waveIdx >= totalWaves() && !endless ? "" : waveChipsHtml(waveIdx + 1);
@@ -15210,6 +15222,7 @@ function setWaveBtnText(txt) {
     waveBtn.className = "btn primary " + view.state;
     waveBtn.innerHTML = view.html;
     waveBtn.dataset.short = view.short || "";
+    if (view.num) waveBtn.dataset.num = view.num; else delete waveBtn.dataset.num;
     lastWaveBtnText = txt;
   }
 }
@@ -51377,7 +51390,8 @@ function rangeGhosts(t) {
   if (t.spec) return [];
   if (t.level < def.levels.length - 1) {
     const r = kitStatsOf(t.type, t.level + 1, null).range;
-    return r !== now ? [{ r, tag: "Level " + (t.level + 2) + " reach" }] : [];
+    // ("Level 3 reach" on a level 2 tower read as a mislabel: the ring is what the next rank would reach)
+    return r !== now ? [{ r, tag: "Reach at level " + (t.level + 2) }] : [];
   }
   const out = [];
   for (const k of rangePreview ? [rangePreview] : ["a", "b"]) {
@@ -61477,7 +61491,7 @@ function waveBtnView(txt) {
   if (txt.startsWith("Final")) return { state: "done", short: "Final", html: icon("flag") + long(txt) };
   if (txt.startsWith("Next in")) return { state: "auto", short: "in " + (/\d+/.exec(txt) || [""])[0], html: icon("rate") + long(txt.replace("…", "")) };
   const left = /underway: (\d+)/.exec(txt), n = left ? Number(left[1]) : 0;
-  return { state: "underway", short: n ? n + " more" : "Battle", html: icon("swords") + '<span class="wl">' + (n ? n + (n === 1 ? " foe" : " foes") + " still to come" : "Battle underway") + "</span>" };
+  return { state: "underway", short: n ? "to come" : "Battle", num: n || "", html: icon("swords") + '<span class="wl">' + (n ? n + (n === 1 ? " foe" : " foes") + " still to come" : "Battle underway") + "</span>" };
 }
 
 // the pause buttons follow `paused`: Settings' Pause/Resume (its icon drawn by CSS from the class, so a
