@@ -1028,6 +1028,7 @@
     animation: nextGlow 1.8s ease-in-out infinite alternate;
   }
   #overlay #nextBtn .nbKick { font-size: 13px; letter-spacing: 2.4px; text-transform: uppercase; color: #ffe2b0; opacity: .92; }
+  #overlay #nextBtn.newRoad .nbKick { color: #fff0a8; opacity: 1; text-shadow: 0 0 8px rgba(255,214,110,.75); }
   #overlay #nextBtn .nbName { font-size: 21px; letter-spacing: .4px; }
   #overlay #nextBtn .nbName::after { content: " \2192"; }
   #overlay #nextBtn > .ic { position: absolute; left: 16px; top: 50%; margin-top: -11px; opacity: .85; }
@@ -2080,6 +2081,9 @@
     #toast { top: calc(46px + var(--sat)); left: calc(var(--fl, 50vw) + var(--fw, 0px) / 2); max-width: calc(var(--fw, 100vw) - 24px);
       padding: 6px 14px; font-size: 13.5px; }
     body.hasNote:not(.onMenu) #toast { top: max(calc(46px + var(--sat)), var(--noteBottom, 0px)); }
+    /* the victory page fills the height held sideways: its title is where the toast would stand, so the toast ("A new
+       road opens" is told in the Next battle button instead) goes to the foot of the screen, under the buttons */
+    body.onMenu:has(#overlay.victory) #toast { top: auto; bottom: calc(10px + var(--sab)); left: 50%; transform: translateX(-50%); }
   }
 
   /* ---- phone, sideways: the menu pages ---- */
@@ -2148,6 +2152,11 @@
       mask-image: linear-gradient(180deg, #000 calc(100% - 26px), rgba(0,0,0,.15));
     }
     #overlay:not(.brief):not(.victory) .chapterBar { grid-column: 2; grid-row: 3; margin: 0; padding: 0; gap: 6px; flex-wrap: nowrap; }
+    /* the defeat page, until another battlefield is chosen: its column keeps the chapter pager's row for what went
+       wrong and the story (cycle 1: the pager stood over the list of what got through); the map's forts and Begin
+       stay in reach, and the pager comes back as soon as another battlefield is chosen (.past) */
+    #overlay:not(.brief):not(.victory):has(.ovDebrief.on:not(.past)) .chapterBar { display: none; }
+    #overlay:not(.brief):not(.victory):has(.ovDebrief.on:not(.past)) #ovPage { grid-row: 2 / 4; }
     #overlay:not(.brief):not(.victory) .chTabs { flex: 1 1 auto; min-width: 0; }
     #overlay:not(.brief):not(.victory) .chTab:not(.selected) { display: none; }
     #overlay:not(.brief):not(.victory) .chTab.selected { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 3px 8px 3px 4px; font-size: 12.5px; line-height: 1.15; white-space: normal; text-align: left; }
@@ -4193,8 +4202,8 @@ if (HS_CHANNEL === "next") {
 // hs_ functions; what it opens of OTHER projects in the same Supabase is section 9.1). Empty: the platform is
 // off and the game is the game of before. NEVER put a service key, a JWT secret or a provider's secret in
 // this file.
-const HS_SUPABASE_URL = "https://hs-db.avunjian.com";        // e.g. "https://supabase.avunjian.com" (no slash at the end)
-const HS_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk0ODc0MDIxLCJleHAiOjIxMTAyMzQwMjF9.usZBYGwXXM30pml8fqHPif4U5jNcn7F0bIjTu1vhwik";
+const HS_SUPABASE_URL = "";        // e.g. "https://supabase.avunjian.com" (no slash at the end)
+const HS_SUPABASE_ANON_KEY = "";
 const HS_GATE = "required";        // "required" | "optional" | "off" (docs/specs/platform.final.md, section 3)
 const HS_ANON_ID = "device";      // "device" | "visit": where the anonymous id lives before a sign-in (section 7.1)
 // Gameplay's one door to analytics, and the platform's one way to hear of a battle. It never throws and never
@@ -5258,7 +5267,7 @@ const LEVELS = [
       1:  { main: "The Imperial Claim", sub: "Imperial troops come to take possession of Ani" },
       8:  { main: "The Claim Renewed", sub: "Constantine IX's armies come again" },
       15: { main: "Another Attempt", sub: "The emperor also draws the emir of Dvin into the war against Gagik",
-            toast: "The emir's raiders ride in. The sources say he seized fortresses of Gagik's kingdom; his riders at Ani's walls are the game's." },
+            toast: "The emir's raiders ride in. The sources say he seized fortresses of Gagik's kingdom." },
     },
     // {wNN}: the played wave that reaches script wave NN (levelNote)
     briefNote: "Three assaults come against the walls, and the emir's raiders ride in with the third, from wave {w15}.",
@@ -15632,6 +15641,15 @@ function closeEndingCard() {
 // horn) or tell the road under the card; they come as the card is put away. A card put away by anything else (a
 // new stand) drops them. chimesHeld: [[sound, toast]] while held, null when they ring at once
 let chimesHeld = null;
+// the victory page's Next battle, when the battle won opened its road (checkNewUnlocks): "A new road opens"
+let newRoadAt = -1, victoryBuilding = false;
+function nextKick() {
+  const k = document.querySelector("#nextBtn .nbKick");
+  if (!k) return;
+  const fresh = menuMode === "victory" && newRoadAt >= 0 && newRoadAt === victoryNext;
+  k.textContent = fresh ? "A new road opens" : "Next battle";
+  $("nextBtn").classList.toggle("newRoad", fresh);
+}
 function chime(name, msg) {
   if (chimesHeld) { chimesHeld.push([name, msg]); return; }
   Snd.play(name);
@@ -16031,6 +16049,8 @@ function endCelebration() {
   // (a daily's victory has no ending card: the campaign's story is told by the campaign)
   const card = L.endingCard && !last && !dailyRun;
   chimesHeld = card ? [] : null;   // the road's and the record's chimes wait for the card (chime)
+  // (checkNewUnlocks, run inside showMenu below, sets it when this victory opened its Next battle's road)
+  newRoadAt = -1; victoryBuilding = !dailyRun;
   // a stand that ends in terms is crowned with no trophy: the page wears the game's own crest
   showMenu(L.ending === "terms" && !last ? "🛡" : "🏆", last ? "The Chronicle Is Complete" : L.endTitle || L.name + " Stands!",
     (L.victory ? L.victory + " " : foeName() + " forces break against your towers like water against the highland rocks. " +
@@ -16039,6 +16059,7 @@ function endCelebration() {
     (last ? " Every battlefield of the campaign, from the founding of Erebuni, usually dated 782 BC, to Stepanakert in 2023, has now been held. " +
       "Return to any of them on a harder difficulty, or hold forever here." : L.noEndless || dailyRun ? "" : " " + ENDLESS_INVITE),
     "Defend Again", !L.noEndless && !dailyRun);
+  victoryBuilding = false;
   // showMenu's buildMenu moves a battlefield the campaign has not opened (a test-mode run resumed after a reload,
   // when every road is shut again) to the furthest open one; the victory page stays this battlefield's
   curLevel = lv; curEra = L.era;
@@ -16113,6 +16134,7 @@ function showVictoryScreen() {
   if (victoryNext >= 0) {
     const N = LEVELS[victoryNext];
     nb.innerHTML = '<span class="nbKick">Next battle</span><span class="nbName">' + escapeHtml(N.name + ", " + N.date) + "</span>" + icon("swords");
+    nextKick();
     nb.title = "Next battle: " + N.name + ", " + N.date;
     nb.style.display = "";
   } else nb.style.display = "none";
@@ -16257,7 +16279,7 @@ function renderCouncil(el, layAs) {
   const box = document.createElement("div");
   box.className = "wc wc-" + lay + (names ? "" : " noNames");
   box.innerHTML = lay === "side" ? '<div class="wcMain">' + head + (capOn ? capts : tree) + "</div>" + strip : head + tree + strip + capts +
-    '<p class="wcNote">Stars come from victories: one to three for the defenders you never lost, and one more for a victory on Hard. Reset is free, at any time outside a battle. The Council and the heroes\' levels are game systems, not a record of history.</p>';
+    '<p class="wcNote">Stars come from victories: one to three for the defenders you never lost, and one more for a victory on Hard. Reset is free, at any time outside a battle.</p>';
   el.appendChild(box);
   box.addEventListener("pointerdown", (e) => { const b = e.target.closest && e.target.closest("button"); if (b) b.dataset.ptr = e.pointerType || ""; });
   box.addEventListener("click", (e) => {
@@ -16596,7 +16618,7 @@ function showUnlockCard(what) {
     lines: ["Every victory earns stars: one to three for the defenders you never lost, and one more for a victory on Hard.",
       "Spend them at the War Council. Each tier is a small gain that lasts. Reset it whenever you like, for free.",
       // a finger taps and a mouse clicks; the tally stands in a corner of the map or of the page, by the layout
-      (matchMedia("(pointer: coarse)").matches ? "Tap" : "Click") + " the star tally to open it. The Council is a game system, not a record of history."] },
+      (matchMedia("(pointer: coarse)").matches ? "Tap" : "Click") + " the star tally to open it."] },
     post: { title: "A new tower: the Garrison Post", icon: "post", btn: "Got it",
       lines: ["Its men stand on the road and hold foes so your towers can shoot. Set where they stand with Rally point.",
         "Outflankers go round them, and siege engines walk past. A commander is held a few seconds only."] },
@@ -16634,7 +16656,6 @@ function showUnlockCard(what) {
 function storesHistory() {
   const id = levelId(curLevel), out = [];
   if (id === "dvin") out.push("Procopius wrote of many merchants in the land of Dvin. They traded goods from India, Iberia, Persia and some Roman lands.");
-  out.push("Stores as a tower are the game's invention.");
   return out;
 }
 // the Powder Mine card's last line (3.4): Gyumri Road's own fact on the powder of the age (Chaldiran, in its facts), then
@@ -16643,7 +16664,6 @@ function storesHistory() {
 function mineHistory() {
   const out = [];
   if (levelId(curLevel) === "gyumri") out.push("At Chaldiran in 1514, Ottoman cannon and Janissary muskets fought behind a barrier of carts.");
-  out.push("A powder mine laid by the defenders here is the game's invention.");
   return out;
 }
 // the Aid Post card's last line (3.5): Van's own sentence on Dr Ussher's hospital (its facts), told as history and not as
@@ -16651,7 +16671,7 @@ function mineHistory() {
 // then what is the game's. Musa Dagh and Sardarapat make no claim (G7d)
 function aidHistory() {
   // the invention line first, so a phone's card shows it above the fold (G7d review 6); Van's own fact after it
-  const out = ["The aid post as a tower is the game's invention."];
+  const out = [];
   if (levelId(curLevel) === "van") out.push("Dr Clarence Ussher's American hospital lay inside the Armenian lines and was shelled during the siege.");
   return out;
 }
@@ -16893,7 +16913,15 @@ function showDebrief(html, lv) {
   el.classList.toggle("on", !!html);
   debriefLevel = html ? lv : -1;
   el.classList.toggle("past", !!html && curLevel !== lv);
+  startLabel();
   fitCampaignStars();   // the page's text grows or shrinks with it
+}
+// the map page's Begin: "March on <battlefield>", and "Try again: <battlefield>" on the defeat page while the
+// battlefield chosen is the one just lost (cycle 1: a lost stand offered no word of trying again)
+function startLabel() {
+  if (menuMode !== "map") return;
+  const again = debriefLevel >= 0 && debriefLevel === curLevel;
+  $("startBtn").innerHTML = icon("swords") + escapeHtml((again ? "Try again: " : "March on ") + LEVELS[curLevel].name);
 }
 function clearDebrief() { showDebrief("", -1); }
 
@@ -59671,10 +59699,18 @@ function trickText(key) {
 }
 // the card's history line on this battlefield: the sentence the trick stands on, then what is the game's
 function trickLore(key) {
-  if (key === "adapt") return "This is a game mechanic, not a record of this battle.";
+  if (key === "adapt") return "";
   const T = levelTricks(), c = T && (key === "guards" ? (T.guards || [])[0] : T[key]);
   if (!c) return "";
-  return [loreSentence(c.lorePhrase), c.lore].filter(Boolean).join(" ");
+  return plainLore([loreSentence(c.lorePhrase), c.lore].filter(Boolean).join(" "));
+}
+// What the player reads keeps the history and drops the sentences that only say what the game made up ("... is the
+// game's", "a game system, not a record of history"): the owner's word (stage 13): a game's inventions go without
+// saying. The data keeps its lore lines (their history checks read them); the cards, the foe card and the new
+// towers' cards show them through this
+const DISCLAIM = /\b(is|are) the game's\b|\bthe game's (invention|way)\b|\bgame (mechanic|system)s?\b|\bnot a record of\b/i;
+function plainLore(text) {
+  return String(text || "").split(/(?<=[.!?])\s+/).filter(x => x && !DISCLAIM.test(x)).join(" ");
 }
 // one section of the card: the disc, the title, What / Watch for / Your answer and the lore line; `extra` is a line
 // of what this wave holds (the warning chip's read mode)
@@ -60123,7 +60159,7 @@ function foeTrickBits(role, w, from, trick) {
     out.badges.push({ k: "hunt", ic: "hammer", label: "Hunts towers" });
     out.lines.push({ ic: "hammer", text: huntLine(H) });
     // a trick no sentence of the battlefield's grounds (Sevan's torch-bearers) says only what is the game's
-    out.lore = loreSentence(H.lorePhrase) || H.lore || "";
+    out.lore = plainLore(loreSentence(H.lorePhrase) || H.lore || "");
     return out;
   }
   if (H && H.add === false && H.role === role) {
@@ -60146,7 +60182,7 @@ function foeTrickBits(role, w, from, trick) {
       out.badges.push({ k: "adapt", ic: "adapt", label: "Adapted" });
       out.lines.push({ ic: "adapt", text: (ad.length === 1 ? "1 of them carries " : ad.length + " of them carry ") + ad[0].gname + " against your " + towerName(ad[0].guard) + ": " +
         towerVerb(ad[0].guard, "it does ", "they do ") + pct(byDiff(TRICK_RULES.adapt.mult)) + " damage to " + (ad.length === 1 ? "that one" : "those") +
-        ". A game mechanic: the enemy answers the tower that hurt it most over the last three waves." });
+        ". The enemy answers the tower that hurt it most over the last three waves." });
     }
   } else {
     for (const g of trickCfg("guards") || []) {
@@ -60511,7 +60547,7 @@ function foeCardHtml(role, w, from, trick) {
   const list = (cls, head, arr) => arr.length ? '<div class="fcList ' + cls + '"><b>' + head + "</b>" +
     arr.map(x => "<p><i>" + escapeHtml(towerName(x.type)) + ":</i> " + escapeHtml(x.why) + "</p>").join("") + "</div>" : "";
   h += list("good", "Strong against it", c.good.slice(0, 3)) + list("poor", "Weak against it", c.poor.slice(0, 3));
-  const lore = tb.lore || foeLore(role);
+  const lore = plainLore(tb.lore || foeLore(role));
   if (lore) h += '<p class="fcLore">' + escapeHtml(lore) + "</p>";
   return h;
 }
@@ -60653,7 +60689,7 @@ function heroCardHtml() {
     : "The Call opens with Dvin, in Chapter II. The Call is a game ability.") + "</span></p>";
   if (standardBattle) h += '<p class="fcPow fcTrick">' + icon("flag") + "<span>" + escapeHtml("A Standard battle is fought with him at level 1 and no Call.") + "</span></p>";
   h += '<p class="fcLore">' + escapeHtml("The captains of a chapter learn from each other's stands: " + chapterHeroes(ch).join(", ") +
-    " share one level. Experience comes from every battle of the chapter, won or lost. A rule of the game, not a record of history.") + "</p>";
+    " share one level. Experience comes from every battle of the chapter, won or lost.") + "</p>";
   return h;
 }
 function openHeroCard(anchor) {
@@ -61431,7 +61467,7 @@ function buildMenu() {
   }
   if (!levelUnlocked(curLevel)) curLevel = highestUnlocked();
   curEra = LEVELS[curLevel].era;
-  $("startBtn").innerHTML = icon("swords") + escapeHtml("March on " + LEVELS[curLevel].name);
+  startLabel();
   // the map's click handler writes its subtitle as plain text with the era emoji in it
   const sub = $("ovSub");
   if (menuMode === "map" && /\p{Extended_Pictographic}/u.test(sub.textContent)) sub.innerHTML = richText(sub.textContent);
@@ -63680,7 +63716,10 @@ function checkNewUnlocks() {
     const i = levelIndexOf(fresh[0]);
     MapLife.opened(i);   // and its road is marched on the map, the next time the map is laid out
     unlockFx = { i, start: performance.now() };
-    chime("unlock", "⚔ A new road opens: " + LEVELS[i].name + "!");   // held while an ending card is read
+    // on the victory page whose Next battle is that road, the button tells it (its kicker reads "A new road opens");
+    // a toast there would lie over the title on a phone (cycle 1). Elsewhere, the toast
+    if ((menuMode === "victory" || victoryBuilding) && nextBattleAfter(curLevel) === i) { newRoadAt = i; nextKick(); chime("unlock"); }
+    else chime("unlock", "⚔ A new road opens: " + LEVELS[i].name + "!");   // held while an ending card is read
     clearInterval(unlockFxTimer);
     unlockFxTimer = setInterval(() => {
       if (!unlockFx || performance.now() - unlockFx.start > 2600 ||
@@ -89145,6 +89184,12 @@ function photoVictory() {
 // &lv=N, &wave=W: the staged battle's foes reach the gates one by one (spearmen after them, if they are too few)
 // until the last defender falls; shot=fall shows the beat &t seconds in, shot=defeat the page with its debrief
 function photoFall(lv, wave, seconds, page) {
+  // the road to it stands open, as a campaign leaves it (else the defeat page's map steps back to the furthest open
+  // battlefield, which no player sees)
+  if (page) {
+    for (let i = 0; i < lv; i++) localStorage.setItem(bestKey(i, LEVELS[i].era), "21");
+    localStorage.setItem("hs_unlocked_seen", JSON.stringify(LEVELS.slice(0, lv + 1).map(L => L.id)));
+  }
   photoStageBattle(lv, wave, {});
   for (const e of enemies.slice()) { if (gameOver) break; e.dead = true; leakFoe(e); }
   while (!gameOver) { spawnEnemy("spearman"); const e = enemies[enemies.length - 1]; e.dead = true; leakFoe(e); }
@@ -93723,7 +93768,7 @@ function runSelftestPlay() {
     if (newTowerCardDue()) fail("a card is due under the harness");
     showUnlockCard("stores");
     const body = $("tcBody").textContent;
-    if (unlockCardOn !== "stores" || !/the Stores/.test($("tcTitle").textContent) || !/the game's invention/.test(body) || /Procopius/.test(body)) fail("Tashir's card: " + body);
+    if (unlockCardOn !== "stores" || !/the Stores/.test($("tcTitle").textContent) || /game's invention/.test(body) || /Procopius/.test(body)) fail("Tashir's card: " + body);
     $("tcBtn").click();
     if (unlockCardOn || !towersSeen().includes("stores") || newTowerCardDue(true)) fail("the card was not put away and kept");
     curLevel = levelIndexOf("dvin"); showUnlockCard("stores");
@@ -93976,11 +94021,11 @@ function runSelftestPlay() {
     if (newTowerCardDue(true) !== "mine") fail("Gyumri Road's card is not due: " + newTowerCardDue(true));
     showUnlockCard("mine");
     const body = $("tcBody").textContent;
-    if (unlockCardOn !== "mine" || !/the Powder Mine/.test($("tcTitle").textContent) || !/the game's invention/.test(body) || !/Chaldiran/.test(body)) fail("Gyumri Road's card: " + body);
+    if (unlockCardOn !== "mine" || !/the Powder Mine/.test($("tcTitle").textContent) || /game's invention/.test(body) || !/Chaldiran/.test(body)) fail("Gyumri Road's card: " + body);
     $("tcBtn").click();
     if (unlockCardOn || !towersSeen().includes("mine") || newTowerCardDue(true)) fail("the card was not put away and kept");
     curLevel = levelIndexOf("halidzor"); showUnlockCard("mine");
-    if (/Chaldiran|tunnel/i.test($("tcBody").textContent) || !/the game's invention/.test($("tcBody").textContent)) fail("Halidzor's card: " + $("tcBody").textContent);
+    if (/Chaldiran|tunnel/i.test($("tcBody").textContent) || /game's invention/.test($("tcBody").textContent)) fail("Halidzor's card: " + $("tcBody").textContent);
     closeUnlockCard();
   }));
   // ---- G7d, the Aid Post (gameplay 3.5, 8.1) ----
@@ -94148,12 +94193,12 @@ function runSelftestPlay() {
     if (newTowerCardDue(true) !== "aid") fail("Van's card is not due: " + newTowerCardDue(true));
     showUnlockCard("aid");
     const body = $("tcBody").textContent;
-    if (unlockCardOn !== "aid" || !/the Aid Post/.test($("tcTitle").textContent) || !/game's invention/.test(body) || !/Ussher/.test(body) || !/Stars count the defenders you never lost/.test(body)) fail("Van's card: " + body);
+    if (unlockCardOn !== "aid" || !/the Aid Post/.test($("tcTitle").textContent) || /game's invention/.test(body) || !/Ussher/.test(body) || !/Stars count the defenders you never lost/.test(body)) fail("Van's card: " + body);
     $("tcBtn").click();
     if (unlockCardOn || !towersSeen().includes("aid") || newTowerCardDue(true)) fail("the card was not put away and kept");
     for (const id of ["musadagh", "sardarapat"]) {
       curLevel = levelIndexOf(id); showUnlockCard("aid");
-      if (/Ussher|hospital/i.test($("tcBody").textContent) || !/game's invention/.test($("tcBody").textContent)) fail(id + "'s card: " + $("tcBody").textContent);
+      if (/Ussher|hospital/i.test($("tcBody").textContent) || /game's invention/.test($("tcBody").textContent)) fail(id + "'s card: " + $("tcBody").textContent);
       closeUnlockCard();
     }
   }));
