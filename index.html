@@ -812,6 +812,25 @@
     #overlay:not(.brief):not(.victory) #chPrev { grid-column: 1; grid-row: 2; }
     #overlay:not(.brief):not(.victory) .chStory { grid-column: 2; grid-row: 2; margin: 0; justify-content: center; }
     #overlay:not(.brief):not(.victory) #chNext { grid-column: 3; grid-row: 2; }
+    #overlay:not(.brief):not(.victory) .chFields { grid-column: 1 / -1; grid-row: 3; display: flex; flex-direction: column; gap: 6px; margin-top: 10px; padding-top: 12px; border-top: 1px solid rgba(185,138,62,.35); }
+    .chField {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 10px; align-items: center; text-align: left;
+      padding: 7px 12px 7px 14px; border-radius: 8px; cursor: pointer; font-family: var(--face); color: var(--parch-dk);
+      border: 1px solid rgba(185,138,62,.45); background: linear-gradient(180deg, rgba(61,46,31,.85), rgba(36,26,17,.85));
+    }
+    .chField .fn { font-size: 15px; font-weight: 700; color: #fff3d6; }
+    .chField .fd { grid-row: 2; font-size: 12.5px; font-style: italic; color: #cdb88f; }
+    .chField .fs { grid-column: 2; grid-row: 1 / 3; display: flex; gap: 1px; }
+    .chField .fs .ic { width: 15px; height: 15px; vertical-align: 0; opacity: .3; filter: grayscale(1) brightness(.8); }
+    .chField .fs .ic.on { opacity: 1; filter: drop-shadow(0 0 2px rgba(255,200,90,.5)); }
+    .chField.sel { border-color: var(--bronze-hi); background: linear-gradient(180deg, #7a4f1e, #482c10); box-shadow: 0 0 0 1px var(--bronze-sh), 0 0 10px rgba(255,200,90,.35); }
+    .chField.lock { cursor: default; opacity: .62; }
+    .chField.lock .fs .ic { opacity: .8; filter: none; color: #b9a780; }
+    @media (hover: hover) { .chField:not(.lock):hover { filter: brightness(1.15); } }
+    #overlay:not(.brief):not(.victory) .chFields.tight { gap: 4px; margin-top: 6px; padding-top: 8px; }
+    .chFields.tight .chField { padding-top: 5px; padding-bottom: 5px; }
+    .chFields.tight .chField .fd { display: none; }
+    #overlay:not(.brief):not(.victory) .chFields.gone { display: none; }
     #overlay:not(.brief):not(.victory) .ovFoot { grid-column: 2; grid-row: 3; width: 100%; box-sizing: border-box; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 10px; padding: 0 4px 2px; }
     #overlay:not(.brief):not(.victory) .diffRow { justify-content: center; gap: 6px; }
     #overlay:not(.brief):not(.victory) .diffBtn { padding-right: 13px; }
@@ -834,6 +853,9 @@
   /* the chapter tabs above the map: pills like the difficulty seals, a roman numeral in the seal */
   .chapterBar { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 16px; margin-top: 4px; flex-wrap: wrap; }
   .chTabs { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  /* the open chapter's battlefields, listed under its story in the wide layout's column (cycle 1: the column stood
+     half empty there); elsewhere the map alone lists them */
+  .chFields { display: none; }
   .chTab, .chStory {
     display: inline-flex; align-items: center; gap: 7px; padding: 3px 14px 3px 4px; border-radius: 999px; cursor: pointer;
     font-family: var(--face); font-weight: 700; font-size: 13.5px; letter-spacing: .3px; color: var(--parch-dk);
@@ -855,7 +877,8 @@
   .chTab.selected .seal {
     color: #f6dc9a; border-color: var(--bronze-hi); background: radial-gradient(circle at 36% 30%, #de5f51, var(--crimson) 60%, #74201a);
   }
-  .chTab.locked { cursor: default; opacity: .5; font-style: italic; }
+  /* a chapter not yet open: dimmed, but its name still read (cycle 1: at half opacity it was all but lost) */
+  .chTab.locked { cursor: default; opacity: .72; font-style: italic; color: #d9c7a0; }
   /* a chapter newly reached and not yet opened glows until its story has been read */
   .chTab.fresh { border-color: var(--bronze-hi); box-shadow: 0 0 0 1px var(--bronze-sh), 0 0 12px rgba(255,200,90,.65); animation: chFresh 1.6s ease-in-out infinite alternate; }
   @keyframes chFresh { from { box-shadow: 0 0 0 1px var(--bronze-sh), 0 0 4px rgba(255,200,90,.3); } to { box-shadow: 0 0 0 1px var(--bronze-sh), 0 0 16px rgba(255,200,90,.8); } }
@@ -4026,6 +4049,7 @@
     <div class="chTabs" id="chapterTabs"></div>
     <button class="chArrow" id="chNext" aria-label="Next chapter" title="Next chapter (Right arrow)">&#8250;</button>
     <button class="chStory" id="chStory" title="Read this chapter's story" aria-label="Chapter story"><svg class="ic"><use href="#i-flag"/></svg><span>Chapter story</span></button>
+    <div class="chFields" id="chFields" role="list" aria-label="This chapter's battlefields"></div>
   </div>
   <canvas id="worldMap"></canvas>
   <div class="endingCard" id="endingCard" role="dialog" aria-modal="true" aria-labelledby="ecTitle" aria-hidden="true">
@@ -16287,7 +16311,7 @@ function renderCouncil(el, layAs) {
   const strip = '<div class="wcStrip" aria-live="polite"><p class="wcWho">' + escapeHtml(SB.name + " " + ROMAN[sel.t - 1]) + "</p>" +
     '<p class="wcLine">' + escapeHtml(tierLine(ST) + ".") + "</p>" + '<p class="wcWhy">' + escapeHtml(tierWhy(c.own, sel.b, sel.t, unspent)) + "</p>" + take +
     (lay === "side" ? '<span class="wcFoot"><button type="button" class="btn wcCapBtn" id="wcCapBtn" aria-pressed="' + capOn + '">' + (capOn ? "Council" : "Captains") + "</button>" + reset + "</span>" : "") + "</div>";
-  const head = '<div class="wcHead"><h2>War Council</h2><span class="wcCount"><b>' + unspent + "</b> " + starsWord(unspent) + " to spend of " + earned + "</span>" +
+  const head = '<div class="wcHead"><h2>War Council</h2><span class="wcCount"><b>' + unspent + "</b> " + (unspent === earned ? starsWord(unspent) + " to spend" : "of " + earned + " stars to spend") + "</span>" +
     (lay === "side" ? "" : reset) + "</div>";
   const box = document.createElement("div");
   box.className = "wc wc-" + lay + (names ? "" : " noNames");
@@ -16928,6 +16952,7 @@ function showDebrief(html, lv) {
   el.classList.toggle("past", !!html && curLevel !== lv);
   startLabel();
   fitCampaignStars();   // the page's text grows or shrinks with it
+  fitChapterFields();
 }
 // the map page's Begin: "March on <battlefield>", and "Try again: <battlefield>" on the defeat page while the
 // battlefield chosen is the one just lost (cycle 1: a lost stand offered no word of trying again)
@@ -63036,7 +63061,42 @@ function syncChapterBar() {
   councilCardSoon();
   $("chPrev").disabled = cur <= 0;
   $("chNext").disabled = cur >= CHAPTERS.length - 1 || !chapterReached(cur + 1);
+  syncChapterFields(cur);
 }
+// the open chapter's battlefields in the wide layout's column: name, date and stars; a press chooses one, as on the map
+function syncChapterFields(c) {
+  const box = $("chFields");
+  if (!box) return;
+  box.innerHTML = CHAPTERS[c].levels.map(i => {
+    const L = LEVELS[i], open = levelUnlocked(i), st = levelStanding(i).stars;
+    const stars = open ? [0, 1, 2].map(k => icon("star", k < st ? "on" : "")).join("") : icon("lock");
+    return '<button class="chField' + (i === curLevel ? " sel" : "") + (open ? "" : " lock") + '" role="listitem" data-lv="' + i + '" aria-label="' +
+      escapeHtml(L.name + ", " + L.date + (open ? ", " + starWords(st) : ", locked")) + '"><span class="fn">' + escapeHtml(L.name) +
+      '</span><span class="fd">' + escapeHtml(L.date) + '</span><span class="fs">' + stars + "</span></button>";
+  }).join("");
+  fitChapterFields();
+}
+// the list keeps to the room the column has (a defeat's debrief takes some): its dates go first, then the list
+function fitChapterFields() {
+  const box = $("chFields"), bar = $("chapterBar");
+  if (!box) return;
+  box.classList.remove("tight", "gone");
+  if (!box.offsetParent) return;
+  const over = () => bar.scrollHeight > bar.clientHeight + 1;
+  if (over()) box.classList.add("tight");
+  if (over()) box.classList.add("gone");
+}
+addEventListener("resize", fitChapterFields);
+$("chFields").addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest(".chField");
+  if (!b || menuMode !== "map") return;
+  Snd.init();
+  const i = Number(b.dataset.lv);
+  if (!levelUnlocked(i)) { toast("🔒 Conquer " + LEVELS[i - 1].name + " first!"); Snd.play("mapLocked"); return; }
+  if (i === curLevel) { Snd.play("mapSelect"); showBrief(); return; }
+  Snd.play("mapSelect");
+  selectMapLevel(i);
+});
 // the campaign's tally sits in the page's top left corner; where a long title on a narrow screen, or on a short
 // one the lines under it, reach into that corner (or scroll under it), the tally gives way to them
 function fitCampaignStars() {
@@ -88767,10 +88827,12 @@ function photoStageBattle(lv, wave, o) {
   }
   if (o.banner) {
     // the battlefield's own word on this wave, where it has one (Ani's assaults, Mari's other road)
-    const said = levelWaveText(wave), own = said && said.main;
+    // (and a commander's wave names him, as startWave does)
+    const said = levelWaveText(wave), boss = isCommanderWave(wave), own = said && said.main && !boss;
     waveBannerT = 1.7;
-    waveBannerMain = own ? said.main : "Wave " + wave;
-    waveBannerSub = own ? said.sub || "" : waveBannerLine();
+    waveBannerMain = boss ? eraUnit("boss").name : own ? said.main : "Wave " + wave;
+    waveBannerSub = boss ? (eraUnit("boss").flies ? "flies in: only towers that hit outflankers reach it" : "commands this wave. Stand fast!")
+      : own ? said.sub || "" : waveBannerLine();
   }
   // &horse=N: N Horse Lines (&hl=0|1|2|a|b their rank or mastery), &ride=s the first one's charge s seconds in
   if (o.horse) photoHorseStage(o.horse, o.hl, o.ride);

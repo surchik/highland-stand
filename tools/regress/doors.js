@@ -111,7 +111,7 @@ const GIFT = "40";   // a town gift waiting from an earlier win (the most it can
       await g.press("#ovStars");
       if (await hallUp("Council, fresh")) {
         const c = await g.ev(() => document.querySelector("#hallBody .wcCount").textContent);
-        if (!/^0 stars to spend of 0$/.test(c)) await fail("Council, fresh: " + c);
+        if (!/^0 stars to spend$/.test(c)) await fail("Council, fresh: " + c);
         await g.press("#hallClose");
       }
       await mapBack("Council, fresh");
