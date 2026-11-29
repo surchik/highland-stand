@@ -938,3 +938,22 @@ garrison's men already wear, as the foe wears crimson. Aimed at "towers are the 
 (high from both reviewers in rounds 23 to 26).
 
 Verified: selftest 151 (118.1 s) + 57; regress iphone (176, 0), probe, padplace, plots, live.
+
+## Whole-game round 27 (on Polish 27): 7.5 / 7
+
+a: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 8.5. b: 8, 7, 7, 7, 7, 9.
+"Friend vs foe" and "towers are the quietest things" left both lists (blue ring + crimson rim). Overall unchanged.
+New high from a, medium from b: the last-stand vignette of cycle 19 washed the dusk snow pink. Lightened in cycle 28
+(edge alpha .34, was .55; clear to 72% of the field, was 55%).
+
+## WHERE THIS STANDS (27 rounds; read first after a compaction)
+
+Scores have not left 7 to 7.5 since round 1. Fifty-four independent reads agree to within half a point. Every cycle
+verifiably removes the faults it targets; the overall does not move. This is the honest result: by this instrument
+the game is a 7 to 7.5, and polish alone does not make it a 9.
+
+Open items that are the owner's to decide (asked in the session's report, no answer yet):
+1. War Council values ("1% more damage"): in every reviewer's list since round 17; set by the owner's ruling G5 B7.
+2. Deploying `s13/improve` (20 polish cycles ahead of the live master). Not authorized; nothing was deployed.
+3. Whether to spend on the structural work: a phone battle layout that is not a 16:9 field in rails, per-battlefield
+   mosaics for the remaining nine, a desktop HUD scaled for 1600 px.
