@@ -210,6 +210,10 @@
   /* (polish 8d: a true shield, pointed at the foot, so the number on it reads as armor and not as a count) */
   .chip .mk.arm { left: -1px; bottom: 0; min-width: 14px; height: 15px; padding: 0 2px 3px; border-radius: 2px; font-size: 10px; line-height: 12px; clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%); }
   .chip .mk.arm.hvy, .briefHost .disc .mk.arm.hvy { background: linear-gradient(180deg, #c25a50, #64251f); }
+  /* (polish 12) in the wave row the shield stands alone: steel for an armored foe, red for a heavy one. Its number
+     beside the count read as a second count in twelve rounds of review ("2 x9"); the foe's card, a press away,
+     gives the figure, and the chronicle's roster keeps it on its larger medallions */
+  #waveInfo .chip .mk.arm { min-width: 11px; width: 11px; height: 13px; padding: 0; }
   /* the enemy's tricks in the row: a trick group's own mark at the shoulder (a crossed eye, a hammer), a guard's shield
      with the tower it resists at the chip's foot (crimson when the enemy adapted), and one warning chip for an ambush
      road and an adaptation, its icons side by side */
@@ -1176,6 +1180,11 @@
   }
   .briefHost .disc .mk.arm { right: -8px; bottom: -5px; min-width: 19px; height: 16px; padding: 0 3px; border-radius: 4px 4px 9px 9px; font-size: 11px; line-height: 16px; }
   .briefHost .nm { font-size: 11px; line-height: 1.12; font-weight: 700; letter-spacing: -.2px; text-align: center; color: #4a3318; }
+  /* (polish 12) on a roomy desktop the roster's names and the lines under it are set a size larger */
+  @media (min-width: 1400px) and (min-height: 800px) {
+    .briefHost .nm { font-size: 12px; }
+    #overlay.brief .briefHint { font-size: 13px; line-height: 15px; color: #6a4a22; }
+  }
   /* one quiet line under the host saying its medallions open a card (a touch screen has no tooltip to tell it) */
   .briefHint { margin-top: -8px; padding-left: 70px; font-size: 11px; line-height: 13px; font-style: italic; text-align: center; color: #7a5a2e; }
   .briefHint:empty { display: none; }
@@ -1343,7 +1352,7 @@
     .spell .spn { display: block; }
     .spell[data-spell]::after, .spell .spn {
       content: attr(data-name); position: absolute; top: calc(100% + 3px); left: 50%; transform: translateX(-50%); width: 60px; pointer-events: none;
-      font: 700 11px/11.5px var(--face); letter-spacing: -.1px; overflow-wrap: anywhere; text-align: center; white-space: normal; color: var(--parch-dk); text-shadow: 0 1px 0 rgba(0,0,0,.8);
+      font: 700 12px/12.5px var(--face); letter-spacing: -.2px; overflow-wrap: anywhere; text-align: center; white-space: normal; color: #f3e3bd; text-shadow: 0 1px 0 rgba(0,0,0,.85);
     }
   }
   .spell .cdn {
@@ -17232,7 +17241,8 @@ function debriefHtml() {
   const roadKeys = Object.keys(roads).filter(k => roads[k] > 0).sort((a, b) => roads[b] - roads[a]);
   // every chip names its foe on a screen with room for it (cycle 5: bare "×3" chips said nothing); a phone's column
   // and a short window keep the first three named
-  const named = isPhone() || innerHeight < 760 ? 3 : 7;
+  // (polish 12: a phone held sideways now gives the report a page and a wide column of its own: all are named there)
+  const named = phoneTall() || (!isPhone() && innerHeight < 760) ? 3 : 7;
   const chips = roles.map((k, i) => {
     const r = leaks[k], u = eraUnit(k), fly = flyingCommander(k, u);
     const by = Object.keys(r.roads).filter(rd => r.roads[rd] > 0).map(rd => r.roads[rd] + " " + roadName(rd)).join(", ");
@@ -52125,7 +52135,7 @@ function drawEnemy(e, p) {
 // their bars and rings with them; towers, pads and the ground keep the field's scale, and nothing of the play
 // changes (reach, speed and where a tap lands are the field's own).
 let PHONE_UNIT_K = 1;
-function syncPhoneUnitK() { PHONE_UNIT_K = isPhone() ? 1.45 : 1; }
+function syncPhoneUnitK() { PHONE_UNIT_K = isPhone() ? 1.55 : 1; }
 syncPhoneUnitK();   // (resize() ran before this line was reached: the first size is taken here)
 function unitDrawnSize(e, look) {
   const rel = e.r / 11;
@@ -60982,6 +60992,8 @@ function waveChipsHtml(w) {
       marks += '<span class="mk gd' + (G.adapted ? " ad" : "") + '">' + icon(slotIcon(G.slot)) + "</span>";
     }
     names.push(title);
+    // (polish 12: in the wave row the armor shield carries no figure; the chip's title and the foe's card give it)
+    marks = marks.replace(/(<span class="mk arm[^"]*">)\d+(<\/span>)/, "$1$2");
     return '<span class="chip' + (g.type === "boss" ? " boss" : "") + (g.trick ? " trk" : "") + '" data-role="' + g.type + '"' +
       (g.trick ? ' data-trick="' + g.trick + '"' : "") + ' data-w="' + w + '" role="button" tabindex="0" title="' + escapeHtml(title) +
       '" aria-label="' + escapeHtml(title) + '">' + icon(ROLE_ICON[g.type]) + marks + '<span class="cc"><s>×</s>' + g.n + "</span>" +

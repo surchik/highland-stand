@@ -634,3 +634,7 @@ labels wider than their band, the chevron over the last line.
 - Spell labels 60 px wide inside their band; the commander's medallion carries his first name.
 Tests: selftest 1 (113.5 s) and 2; the full phone audit, ten sizes, 797 states, 0 failures; regress live, doors,
 vic, maplife, nag: PASS.
+A first form hid the armor number with CSS; the phone audit read it as clipped text (20 failures), so the number
+is left out of the chip's markup instead (its title and the foe's card keep it).
+Tests: selftest 1 (120.1 s) and 2; the full phone audit, ten sizes, 797 states, 0 failures; regress live, probe,
+padplace, vic, waves: PASS.
