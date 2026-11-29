@@ -300,3 +300,40 @@ vishap stones, stork nests, tonirs), the skylines by age, the page frame and typ
    Vardan keeps his crimson. (HERO_CLASSIC; the later seven already had their own figures.)
 5. The art pack's late unit sheet now shows the late ages (`era0=5`).
 Tests: check-page, selftest 1 and 2 PASS, live and dance10 PASS.
+
+### Graphics round 1 (after cycle 1): a 7.5, b 7.5
+a: identity 8, terrain 7, figures 8, buildings 7.5, readability 7, finish 7.5, ui_art 7.5.
+b: identity 8.5, terrain 8, figures 8, buildings 7.5, readability 7, finish 7.5, ui_art 7.5.
+No movement in the overall. The modern friend/foe fault left; both now name it for the early ages too.
+
+### Graphics cycle 2 (commit d9c0d93)
+1. Cliff steps (`bgScarps`): up to five lit terraces with shaded faces per field, placed off roads and sites.
+2. Three of my own additions drew criticism and were toned down: the ambush line is faint and thin while a wave
+   runs, the foe bar's crimson rim slimmer, the plot boards 0.8 scale at rest.
+3. Modern posts, 2023 site: red-and-white aiming stakes on the mortar pit, steel hedgehogs on the minefield from
+   rank 1, the anti-tank team's sangar from rank 1 and a net from rank 2, a concrete course behind the rank 1 trench.
+   The kit's own rule (no flags, posts at the scale of the men) was kept.
+Tests: check-page, selftest 1 (128.6 s, over budget on a loaded machine; 151 checks pass) and 2, fixtures, regress
+live, iphone, plots, padplace, waves, probe: all PASS.
+
+### Graphics round 2 (cycle 2 plus the new ground): a 7.5, b 7.5
+a: identity 8, terrain 7.5, figures 8, buildings 7.5, readability 7, finish 8, ui_art 7.5.
+b: identity 8, terrain 7.5, figures 7.5, buildings 8, readability 7, finish 7.5, ui_art 7.5.
+The overall has not moved in three rounds. What did move: the ground fault fell from high to medium for both, the
+ambush line is no longer named, dusk fell to medium/low. Still high: friend and foe (both), modern posts (both), the
+mosaic (both), one medieval tower set for 2,000 years (a), a medieval flagstone drum under modern posts (b).
+A finding about the harness: the field shots hold no garrison men, so every figure on the road is a foe; the
+reviewers could not know that, which is itself the fault (nothing says "foe" except costume).
+
+### Graphics cycle 3 (in progress)
+1. Ground (`terrPlanPatches`): a field now has a lie of the land. Broad seeded swells put growth on one side and dry
+   ground on the other and leave the line between them bare; the first shapes laid are nearly twice the old size;
+   same-tone patches may run together; the gap filler stays out of the calm ground. Was: an even scatter, by rule no
+   stretch of one tone longer than 200 px.
+2. The side key, the same in every age: a foe treads a thin crimson ring and his strength bar is always red; the
+   garrison's men stand on a steel-blue ring with a blue bar; the commander keeps his gold ring.
+3. Urartu's bowmen's tower: flat reed-and-beam roofs instead of the green tiled pavilion (no such roof in 782 BC).
+4. Modern posts stand on tamped earth, not on the flagstone drum (`paintPad`, the three Artsakh fields).
+5. The chronicle's miniature has a foreground: on the twelve fields without an emblem, the defenders drawn up in
+   two ranks either side of the road, seen from behind, in the age's dress, one plain banner (none after 1900).
+6. Dusk tones lifted once more (sun 252/226/192, lee 198/182/208).

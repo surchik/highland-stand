@@ -22524,6 +22524,14 @@ function terrPlanPatches() {
     for (const z of S.zones) v += (z.lush ? 1 : -1) * Math.max(0, 1 - Math.hypot(z.x - wx, z.y - wy) / z.r);
     return Math.max(-1, Math.min(1, v));
   };
+  // The lie of the land: a few broad swells, each field's own, that run across the view at a slant. Growth
+  // gathers on one side of a swell and dry ground on the other, and the line between them is left bare, so
+  // a field has pastures, bare flats and quiet ground instead of one even scatter.
+  const ldir = (r() - 0.5) * 1.1, lph = [r() * 6.283, r() * 6.283, r() * 6.283], lbias = B.stones > 300 ? -0.16 : 0;
+  const land = (sx, sy) => {
+    const y = (sy - HORIZON) * 2.3, u = sx * Math.cos(ldir) + y * Math.sin(ldir), v = y * Math.cos(ldir) - sx * Math.sin(ldir);
+    return 0.62 * Math.sin(u / 205 + lph[0]) + 0.42 * Math.sin(v / 170 + lph[1]) + 0.2 * Math.sin((u + v) / 90 + lph[2]) + lbias;
+  };
   // A patch is two to four overlapping lobes, each long across the view. `width` is its whole span on screen.
   const add = (sx, sy, width, kind, broad, loose) => {
     const o = unprojGround(sx, sy), c0 = proj(o.x, o.y);
@@ -22541,7 +22549,7 @@ function terrPlanPatches() {
       // (fresh snow is the exception: its drifts run together and leave the older snow showing in the hollows)
       const drifted = !!B.snow && kind === "dry";
       for (const q of list) {
-        if (Math.hypot((q.sx - c0.x) / (q.ex + ex), (q.sy - c0.y) / (q.ey + ey)) < (q.kind !== kind ? 0.58 : drifted ? 0.5 : 0.84)) return false;
+        if (Math.hypot((q.sx - c0.x) / (q.ex + ex), (q.sy - c0.y) / (q.ey + ey)) < (q.kind !== kind ? 0.58 : drifted ? 0.5 : B.snow ? 0.84 : 0.6)) return false;
       }
     }
     const lobes = shapes.map(q => {
@@ -22580,7 +22588,12 @@ function terrPlanPatches() {
   const want = (B.snow ? 0.62 : 0.47 + r() * 0.06) * cols * rows;
   for (let i = 0; i < 1800 && share.lush + share.dry < want; i++) {
     const sx = r() * VW, sy = HORIZON + 16 + r() * (VH - HORIZON - 20);
-    add(sx, sy, span(sy, r() * Math.max(0.12, 1 - i / 520)), pickKind(sx, sy), i < 520, false);
+    if (B.snow) { add(sx, sy, span(sy, r() * Math.max(0.12, 1 - i / 520)), pickKind(sx, sy), i < 520, false); continue; }
+    const lie = land(sx, sy), u = r() * Math.max(0.12, 1 - i / 520);
+    if (Math.abs(lie) < 0.24 && r() < 0.86) continue;
+    const kind = (lie > 0) === (r() < 0.9) ? "lush" : "dry";
+    // the first shapes down are the big ones: whole pastures and flats
+    add(sx, sy, span(sy, u) * (i < 70 ? 1.9 : 1), kind, i < 520, false);
   }
   // no stretch of one tone runs on for more than about 200 px: a small accent goes into every longer gap
   for (let j = 0; j < rows; j++) {
@@ -22588,6 +22601,7 @@ function terrPlanPatches() {
       if (i < cols && !held[j * cols + i]) { run++; continue; }
       const sy = HORIZON + 12 + j * GY + GY / 2;
       for (let x = (i - run) * GX + 86; run * GX > 170 && x < i * GX - 50; x += 150) {
+        if (!B.snow && (Math.abs(land(x, sy)) < 0.42 || r() < 0.4)) continue;
         add(x + (r() - 0.5) * 20, sy + (r() - 0.5) * 8, span(sy, 0.1 + r() * 0.2), pickKind(x, sy), false, true);
       }
       run = 0;
@@ -28677,8 +28691,8 @@ function timeOfDay() {
   // purple-brown, the art directors' fourth fault; the sun's side now takes the sunset's amber and the lee stays
   // violet without swallowing what stands in it)
   const sprite = blend([255, 255, 255], [255, 238, 214], [190, 200, 235]);
-  const sun = blend([255, 250, 238], [250, 218, 178], [122, 136, 192]);
-  const lee = blend([226, 232, 240], [184, 164, 196], [112, 128, 188]);
+  const sun = blend([255, 250, 238], [252, 226, 192], [122, 136, 192]);
+  const lee = blend([226, 232, 240], [198, 182, 208], [112, 128, 188]);
   // the terrain pass is multiplied again by the sprite tone, so it carries only the difference
   const under = tone => tone.map((v, i) => v / sprite[i] * 255);
   TOD.sprite = css(sprite);
@@ -35360,9 +35374,11 @@ function paintArcherTower(lvl, spec, face) {
   const walkX = ox * 0.5, walkY = -H + oy * 0.5 + 0.8;
   const archer = (dx, bow) => garrisonFigure(walkX + dx, walkY, FIG, { tunic: A, cap: BRONZE, pose: "bow", face, bow });
   const post = (px, py, len) => beam(px, py, px, py - len, 1.5, TIMBER_DARK);
+  // Urartu roofed its towers flat, with poplar beams under reed and clay: no tiled pavilion stands in 782 BC
+  const roofHex = T.urartu ? "#b79552" : A;
   if (spec === "b") {
     // hoarding: a timber fighting gallery jettied out all round, half as wide again as the shaft
-    const bh = 9, e = 8, eave = -H - 20.5, rw = W + e * 2 - 2, rd = Dp + 6, rise = 8, ridge = 24;
+    const bh = 9, e = 8, eave = -H - 20.5, rw = W + e * 2 - 2, rd = Dp + 6, rise = T.urartu ? 3 : 8, ridge = 24;
     timberParapetBack(W + e * 1.4, H, Dp + 4, bh);
     post(-W / 2 - e + ox + 2.5, -H + oy - 5, 16);
     post(W / 2 + e + ox - 1.5, -H + oy - 5, 16);
@@ -35375,13 +35391,13 @@ function paintArcherTower(lvl, spec, face) {
     post(-W / 2 - e + 1.2, -H - bh, 12.6);
     post(0, -H - bh, 12.6);
     post(W / 2 + e - 1.2, -H - bh, 12.6);
-    hipRoof(rw, rd, eave, rise, A, ridge);
+    hipRoof(rw, rd, eave, rise, roofHex, ridge);
     const rx = rd * OBQ.dx / 2, ry = eave + rd * OBQ.dy / 2 - rise;
     pennantPole(rx - ridge / 2 + 1.5, ry, 7.5, 10, 4.8, A);
     pennantPole(rx + ridge / 2 - 1.5, ry, 7.5, 10, 4.8, A);
   } else if (spec === "a") {
     // a roofed lookout for one bowman under a needle spire
-    const eave = -H - 17, rise = 14;
+    const eave = -H - 17, rise = T.urartu ? 3.4 : 14;
     parapetBack(W, H, Dp, T.mid);
     post(-W / 2 + ox + 0.8, -H + oy - 2, 15);
     post(W / 2 + ox - 0.8, -H + oy - 2, 15);
@@ -35389,10 +35405,10 @@ function paintArcherTower(lvl, spec, face) {
     parapetFront(W, H, Dp, T.mid);
     post(-W / 2 - 0.4, -H - 3.2, 14);
     post(W / 2 + 0.4, -H - 3.2, 14);
-    hipRoof(W + 1, Dp, eave, rise, A, 0);
+    hipRoof(W + 1, Dp, eave, rise, roofHex, T.urartu ? W * 0.6 : 0);
     pennantPole(ox / 2, eave + oy / 2 - rise - 1, 4, 11, 4.6, A);
   } else if (lvl === 2) {
-    const eave = -H - 19, rise = 12.5;
+    const eave = -H - 19, rise = T.urartu ? 3.2 : 12.5;
     parapetBack(W, H, Dp, T.mid);
     post(-W / 2 + ox + 0.8, -H + oy - 2, 17);
     post(W / 2 + ox - 0.8, -H + oy - 2, 18);
@@ -35400,7 +35416,7 @@ function paintArcherTower(lvl, spec, face) {
     parapetFront(W, H, Dp, T.mid);
     post(-W / 2 - 0.4, -H - 3.2, 16);
     post(W / 2 + 0.4, -H - 3.2, 16);
-    hipRoof(W + 1, Dp, eave, rise, A, 6);
+    hipRoof(W + 1, Dp, eave, rise, roofHex, T.urartu ? W * 0.62 : 6);
   } else if (lvl === 1) {
     parapetBack(W, H, Dp, T.mid);
     pennantPole(W / 2 + ox - 1.8, -H + oy - 3, 17, 12, 5.5, A);
@@ -47123,6 +47139,11 @@ function drawPostMan(m, time) {
   const frame = walking ? Math.floor((((m.walk || 0) % turn + turn) % turn) / turn * UNIT_FRAMES) % UNIT_FRAMES : 0;
   const face = m.face >= 0 ? 1 : -1, sw = m.swing > 0.06 ? 1 : 0;
   shadow(sp.x, sp.y + 1.2 * k, 7 * k, 2.6 * k);
+  // the garrison's ground ring, the steel blue of its bars: in every age a man on a blue ring is one of ours,
+  // as the commander is the man on the gold one
+  ctx.strokeStyle = "rgba(126, 196, 244, .8)";
+  ctx.lineWidth = 1.25 * k;
+  ctx.beginPath(); ctx.ellipse(sp.x, sp.y + 1.2 * k, 8.6 * k, 3.3 * k, 0, 0, Math.PI * 2); ctx.stroke();
   const plk = modern ? postLook() : null, era = curEra;
   const key = "post|" + (plk ? plk.id : "e" + era) + (walking ? "w" : "i") + face + "|" + frame + "|" + sw + "|" + step;
   const sprite = unitSprite(key, q, look, face < 0, () => {
@@ -50199,7 +50220,12 @@ function padFlags(R, count, rnd) {
 }
 function paintPad(biome, variant, empty) {
   const c = sctx, rnd = mulberry32(19 + variant * 7);
-  const S = FOOT_STONE[biome] || FOOT_STONE.erebuni, B = TERR_BIOME[biome] || terrBiome();
+  const B = TERR_BIOME[biome] || terrBiome();
+  // 1991-2023: no mason laid these. The post stands on a platform of tamped earth, dug and levelled by the men who
+  // hold it, so a trench or a mortar pit does not sit on an antique drum of flagstones.
+  const modern = biome === "stepanakert92" || biome === "shushi" || biome === "stepanakert23";
+  const hex3 = rgb => "#" + rgb.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0")).join("");
+  const S = modern ? [hex3(terrLit(B.earth, 0.16)), hex3(terrLit(B.earth, -0.3))] : FOOT_STONE[biome] || FOOT_STONE.erebuni;
   const snow = backdropSnowy(biome), shape = PAD_OPEN;
   const ragged = (grow, jitter, n) => {
     const p = padOutline(shape, grow, n);
@@ -50252,7 +50278,7 @@ function paintPad(biome, variant, empty) {
   c.clip();
   // kerb stones of the wall: some lighter, some darker, and damp where they meet the soil
   let prev = 0.16;
-  for (let a = 0.52; a < Math.PI; a += 0.36) {
+  for (let a = 0.52; a < Math.PI && !modern; a += 0.36) {
     if (rnd() < 0.34) {
       c.fillStyle = rnd() < 0.5 ? "rgba(255, 244, 220, .14)" : "rgba(40, 24, 10, .15)";
       c.fillRect(Math.cos(a) * R, top, (Math.cos(prev) - Math.cos(a)) * R, shape.top + RY + 2);
@@ -50275,7 +50301,7 @@ function paintPad(biome, variant, empty) {
   c.strokeStyle = "rgba(40, 24, 10, .3)";
   c.lineWidth = 0.8;
   c.beginPath();
-  for (let a = 0.16; a < Math.PI; a += 0.36) {
+  for (let a = 0.16; a < Math.PI && !modern; a += 0.36) {
     c.moveTo(Math.cos(a) * R, top + 0.9 + Math.sin(a) * RY);
     c.lineTo(Math.cos(a) * R, shape.cy - 0.6 + Math.sin(a) * RY);
   }
@@ -50285,12 +50311,30 @@ function paintPad(biome, variant, empty) {
   c.scale(1, RY / R);
   c.beginPath();
   c.arc(0, 0, R, 0, Math.PI * 2);
-  c.fillStyle = JOINT;
+  c.fillStyle = modern ? TOP : JOINT;
   c.fill();
   c.save();
   c.clip();
+  if (modern) {
+    // tamped earth: gravel trodden in, boot-worn paler toward the middle, a spade's turned clods at the rim
+    for (let i = 0; i < 46; i++) {
+      const a = rnd() * Math.PI * 2, d = Math.sqrt(rnd()) * R * 0.96, lit = rnd() < 0.5;
+      c.fillStyle = lit ? "rgba(255, 246, 226, .3)" : "rgba(40, 26, 12, .26)";
+      c.beginPath();
+      c.ellipse(Math.cos(a) * d, Math.sin(a) * d, 0.5 + rnd() * 0.9, 0.4 + rnd() * 0.6, rnd() * 3, 0, Math.PI * 2);
+      c.fill();
+    }
+    c.strokeStyle = "rgba(40, 26, 12, .22)";
+    c.lineWidth = 1.1;
+    for (let i = 0; i < 7; i++) {
+      const a = rnd() * Math.PI * 2;
+      c.beginPath();
+      c.arc(0, 0, R * (0.86 + rnd() * 0.08), a, a + 0.25 + rnd() * 0.3);
+      c.stroke();
+    }
+  }
   // fourteen to eighteen flags, each its own shape and tone, paler where feet have worn the middle
-  const cells = padFlags(R, 14 + Math.floor(rnd() * 5), rnd);
+  const cells = modern ? [] : padFlags(R, 14 + Math.floor(rnd() * 5), rnd);
   // two or three of them have cracked
   const cracked = [Math.floor(rnd() * cells.length), Math.floor(rnd() * cells.length), rnd() < 0.5 ? Math.floor(rnd() * cells.length) : -1];
   c.lineJoin = "round";
@@ -50330,7 +50374,15 @@ function paintPad(biome, variant, empty) {
   wg.addColorStop(1, "rgba(255, 250, 232, 0)");
   c.fillStyle = wg;
   c.fillRect(-R, -R, R * 2, R * 2);
-  if (empty) {
+  if (empty && modern) {
+    // an unclaimed platform: the sappers' cross scratched where the post will be dug
+    c.strokeStyle = "rgba(255, 248, 230, .5)";
+    c.lineWidth = 1;
+    c.beginPath();
+    c.moveTo(-R * 0.22, -R * 0.22); c.lineTo(R * 0.22, R * 0.22);
+    c.moveTo(R * 0.22, -R * 0.22); c.lineTo(-R * 0.22, R * 0.22);
+    c.stroke();
+  } else if (empty) {
     // an unclaimed pad carries the mason's mark, cut shallow into the middle flags
     const er = R * 0.3;
     for (const pass of [["rgba(255, 250, 232, .4)", 0.5], [snow ? "rgba(70, 76, 92, .4)" : "rgba(50, 32, 14, .36)", 0]]) {
@@ -51640,6 +51692,13 @@ function drawEnemy(e, p) {
       shW * 0.4 / Math.sqrt(Math.max(1, reach)), 0.18, 0, Math.PI * 2);
     ctx.fill();
     shadow(sp.x, sp.y + 1.2 * k, shW, (2.4 + look.shadow * 0.12) * k);
+    // the side's key, the same in every age: a foe treads a thin crimson ring, the garrison a blue one, the
+    // commander his gold. Costume changes with the century; the ring does not.
+    if (!foeUnseen(e)) {
+      ctx.strokeStyle = "rgba(196, 44, 34, .62)";
+      ctx.lineWidth = Math.max(0.9, 1.05 * k);
+      ctx.beginPath(); ctx.ellipse(sp.x, sp.y + 1.2 * k, shW * 1.06, (2.4 + look.shadow * 0.12) * k * 1.12, 0, 0, Math.PI * 2); ctx.stroke();
+    }
   }
 
   const top = look.foot ? ((UNIT_KITS[e.eraVis] || UNIT_KITS[0])[e.type] || look).top : look.top;
@@ -51796,13 +51855,12 @@ function drawEnemyMarks(e) {
   if (barred) {
     // a foe's bar sits on a crimson-rimmed plate, a defender's on a plain one (cycle 4: in the modern battles both
     // sides wear the same green, and the bars were the same too)
-    ctx.fillStyle = "rgba(168, 44, 34, .9)";
-    unitBarPlate(bx - 2.1, by - 2.1, bw + 4.2, 7.2, 2.4);
     ctx.fillStyle = "rgba(22, 13, 6, .92)";
     unitBarPlate(bx - 1.5, by - 1.5, bw + 3, 6, 2);
     ctx.fillStyle = "#4a3626";
     ctx.fillRect(bx, by, bw, 3);
-    ctx.fillStyle = frac > 0.5 ? "#8fd45e" : frac > 0.25 ? "#f0c040" : "#e8553a";
+    // a foe's strength is always red (bright while he is whole, deeper as he fails); green and blue are ours
+    ctx.fillStyle = frac > 0.5 ? "#f0503c" : frac > 0.25 ? "#d83a2c" : "#b02a22";
     ctx.fillRect(bx, by, bw * frac, 3);
     ctx.fillStyle = "rgba(255, 255, 255, .42)";
     ctx.fillRect(bx, by, bw * frac, 1);
@@ -66894,6 +66952,123 @@ BRIEF_MOTIFS.testament = function (s, w, h, hy, roadX, roadY, roadHalf, rand) {
   s.strokeStyle = "rgba(255, 200, 170, .45)"; s.lineWidth = 1; s.stroke();
   s.restore();
 };
+// Every other field: the defenders drawn up before their walls, seen from behind as a miniature shows an army: two
+// ranks of backs, helmets and upright spears (or shouldered rifles) either side of the road, one plain banner over
+// them. The dress is the age's, in plain shapes; no arms or lettering are put on cloth or shield.
+const BRIEF_HOST = {
+  0: { cloak: ["#a8432e", "#c9a25a", "#8a5a34"], hat: "cone", helm: "#c99a3c", shield: "#b98538", arm: "spear", flag: "#a8322a" },
+  1: { cloak: ["#2f5d8c", "#8c2f2a", "#c9b384"], hat: "round", helm: "#aeb6be", shield: "#8c2f2a", arm: "spear", flag: "#8c2f2a" },
+  2: { cloak: ["#7a2f2a", "#35608a", "#b89a62"], hat: "cone", helm: "#aeb6be", shield: "#35608a", arm: "spear", flag: "#35608a" },
+  7: { cloak: ["#6a2a4a", "#2f5d8c", "#c2a468"], hat: "cone", helm: "#b8bec4", shield: "#c9a23c", arm: "spear", flag: "#6a2a4a" },
+  8: { cloak: ["#8a2a2a", "#d8cfae", "#35608a"], hat: "round", helm: "#b8bec4", shield: "#c9a23c", arm: "spear", flag: "#a8322a" },
+  3: { cloak: ["#6a4a2e", "#7a2f2a", "#4a5a6a"], hat: "fur", helm: "#3a2a1e", shield: null, arm: "gun", flag: "#7a2f2a" },
+  4: { cloak: ["#5a3a2a", "#7a2f2a", "#3f4a3a"], hat: "fur", helm: "#2e221a", shield: null, arm: "gun", flag: "#7a2f2a" },
+  5: { cloak: ["#6b6248", "#4f5a44", "#7a6a52"], hat: "fur", helm: "#3a3028", shield: null, arm: "gun", flag: null },
+  6: { cloak: ["#5b6440", "#4a5236", "#666c44"], hat: "steel", helm: "#4f5a3a", shield: null, arm: "gun", flag: null },
+};
+BRIEF_MOTIFS.host = function (s, w, h, hy, roadX, roadY, roadHalf, rand) {
+  const K = BRIEF_HOST[curEra] || BRIEF_HOST[2], ink = "#2c1e10", G = h - hy;
+  const tAt = y => Math.pow(Math.max(0, Math.min(1, (y - hy - 3) / (G - 3))), 1 / 1.35);
+  s.save();
+  s.lineJoin = "round"; s.lineCap = "round";
+  const man = (x, y, H, i) => {
+    const cloak = K.cloak[i % K.cloak.length], lw = Math.max(1.4, H * 0.028);
+    s.lineWidth = lw; s.strokeStyle = ink;
+    // the weapon first, so that the shoulder covers its butt
+    if (K.arm === "spear") {
+      const sx = x + H * 0.25, top = y - H * (1.5 + rand() * 0.12);
+      s.strokeStyle = ink; s.lineWidth = lw * 2.2;
+      s.beginPath(); s.moveTo(sx, y - H * 0.2); s.lineTo(sx, top + H * 0.1); s.stroke();
+      s.strokeStyle = "#b08a52"; s.lineWidth = lw * 1.1; s.stroke();
+      s.beginPath();
+      s.moveTo(sx, top - H * 0.04); s.lineTo(sx + H * 0.045, top + H * 0.08); s.lineTo(sx, top + H * 0.15); s.lineTo(sx - H * 0.045, top + H * 0.08); s.closePath();
+      s.fillStyle = "#d6dbe0"; s.fill(); s.strokeStyle = ink; s.lineWidth = lw; s.stroke();
+    } else {
+      const x0 = x + H * 0.06, y0 = y - H * 0.42, x1 = x + H * 0.3, y1 = y - H * 1.2;
+      s.strokeStyle = ink; s.lineWidth = lw * 2.4;
+      s.beginPath(); s.moveTo(x0, y0); s.lineTo(x1, y1); s.stroke();
+      s.strokeStyle = "#6a4426"; s.lineWidth = lw * 1.2; s.stroke();
+      s.strokeStyle = "#3a3c40"; s.lineWidth = lw * 0.9;
+      s.beginPath(); s.moveTo(mix(x0, x1, 0.55), mix(y0, y1, 0.55)); s.lineTo(x1 + H * 0.03, y1 - H * 0.1); s.stroke();
+    }
+    // legs, then the back of the coat
+    s.fillStyle = "#3a2a1e";
+    s.fillRect(x - H * 0.13, y - H * 0.3, H * 0.1, H * 0.3);
+    s.fillRect(x + H * 0.03, y - H * 0.3, H * 0.1, H * 0.3);
+    s.beginPath();
+    s.moveTo(x - H * 0.17, y - H * 0.78);
+    s.quadraticCurveTo(x, y - H * 0.84, x + H * 0.17, y - H * 0.78);
+    s.lineTo(x + H * 0.23, y - H * 0.24);
+    s.quadraticCurveTo(x, y - H * 0.2, x - H * 0.23, y - H * 0.24);
+    s.closePath();
+    const cg = s.createLinearGradient(x - H * 0.23, 0, x + H * 0.23, 0);
+    cg.addColorStop(0, toneHex(cloak, 16)); cg.addColorStop(1, toneHex(cloak, -30));
+    s.fillStyle = cg; s.fill();
+    s.strokeStyle = ink; s.lineWidth = lw; s.stroke();
+    s.strokeStyle = "rgba(40, 24, 10, .55)";
+    s.beginPath(); s.moveTo(x - H * 0.2, y - H * 0.5); s.quadraticCurveTo(x, y - H * 0.47, x + H * 0.2, y - H * 0.5); s.stroke();
+    s.beginPath(); s.moveTo(x, y - H * 0.48); s.lineTo(x + H * 0.01, y - H * 0.25); s.stroke();
+    // the round shield on the left arm, seen from inside its rim
+    if (K.shield) {
+      s.beginPath(); s.ellipse(x - H * 0.24, y - H * 0.52, H * 0.11, H * 0.19, 0, 0, Math.PI * 2);
+      s.fillStyle = K.shield; s.fill(); s.strokeStyle = ink; s.lineWidth = lw; s.stroke();
+      s.beginPath(); s.ellipse(x - H * 0.24, y - H * 0.52, H * 0.07, H * 0.14, 0, 0, Math.PI * 2);
+      s.strokeStyle = "rgba(255, 240, 200, .5)"; s.lineWidth = lw * 0.7; s.stroke();
+    }
+    // neck and head under the age's helmet or hat
+    const hx = x, hyy = y - H * 0.9, r = H * 0.105;
+    s.fillStyle = "#d2a274";
+    s.fillRect(hx - r * 0.45, hyy + r * 0.5, r * 0.9, r * 0.9);
+    s.beginPath(); s.arc(hx, hyy, r, 0, Math.PI * 2);
+    s.fillStyle = K.hat === "fur" ? "#2a1d14" : K.helm; s.fill();
+    s.strokeStyle = ink; s.lineWidth = lw; s.stroke();
+    s.beginPath();
+    if (K.hat === "cone") {
+      s.moveTo(hx - r, hyy - r * 0.1); s.quadraticCurveTo(hx - r * 0.5, hyy - r * 1.5, hx, hyy - r * 2.1);
+      s.quadraticCurveTo(hx + r * 0.5, hyy - r * 1.5, hx + r, hyy - r * 0.1); s.closePath();
+    } else if (K.hat === "fur") {
+      s.ellipse(hx, hyy - r * 0.55, r * 1.25, r * 0.95, 0, 0, Math.PI * 2);
+    } else {
+      s.moveTo(hx - r * 1.15, hyy + r * 0.1); s.quadraticCurveTo(hx - r * 1.05, hyy - r * 1.35, hx, hyy - r * 1.4);
+      s.quadraticCurveTo(hx + r * 1.05, hyy - r * 1.35, hx + r * 1.15, hyy + r * 0.1); s.closePath();
+    }
+    s.fillStyle = K.helm; s.fill(); s.strokeStyle = ink; s.stroke();
+    s.strokeStyle = "rgba(255, 246, 220, .5)"; s.lineWidth = lw * 0.8;
+    s.beginPath(); s.arc(hx - r * 0.2, hyy - r * 0.6, r * 0.55, Math.PI * 1.05, Math.PI * 1.5); s.stroke();
+  };
+  // the far rank first, a little smaller and higher; each rank opens for the road
+  const ranks = [{ y: h - G * 0.2, H: G * 0.4 }, { y: h + G * 0.03, H: G * 0.52 }];
+  let n = 0, flagAt = null;
+  for (const R of ranks) {
+    const t = tAt(Math.min(h, R.y)), cx = roadX(t), half = roadHalf(t) + R.H * 0.34;
+    for (let x = -R.H * 0.1 + rand() * R.H * 0.3; x < w + R.H * 0.3; x += R.H * (0.5 + rand() * 0.12)) {
+      if (Math.abs(x - cx) < half) continue;
+      if (R === ranks[0] && !flagAt && x > cx + half + R.H * 0.5) flagAt = [x - R.H * 0.26, R.y, R.H];
+      man(x, R.y + (rand() - 0.5) * R.H * 0.05, R.H * (0.95 + rand() * 0.1), n++);
+    }
+    if (R === ranks[0] && K.flag && flagAt) {
+      // the banner: plain cloth on a tall pole, its tail blown toward the walls
+      const fx = flagAt[0], fy = flagAt[1], H = flagAt[2], top = fy - H * 2.35;
+      s.strokeStyle = ink; s.lineWidth = Math.max(3, H * 0.06);
+      s.beginPath(); s.moveTo(fx, fy - H * 0.3); s.lineTo(fx, top); s.stroke();
+      s.strokeStyle = "#9a7444"; s.lineWidth = Math.max(1.5, H * 0.03); s.stroke();
+      s.beginPath();
+      s.moveTo(fx, top + H * 0.04);
+      s.quadraticCurveTo(fx - H * 0.3, top - H * 0.04, fx - H * 0.62, top + H * 0.1);
+      s.lineTo(fx - H * 0.5, top + H * 0.24);
+      s.lineTo(fx - H * 0.66, top + H * 0.42);
+      s.quadraticCurveTo(fx - H * 0.3, top + H * 0.36, fx, top + H * 0.46);
+      s.closePath();
+      const fg = s.createLinearGradient(fx - H * 0.66, 0, fx, 0);
+      fg.addColorStop(0, toneHex(K.flag, -26)); fg.addColorStop(0.6, toneHex(K.flag, 18)); fg.addColorStop(1, K.flag);
+      s.fillStyle = fg; s.fill();
+      s.strokeStyle = ink; s.lineWidth = Math.max(1.6, H * 0.03); s.stroke();
+      s.beginPath(); s.arc(fx, top - H * 0.03, H * 0.045, 0, Math.PI * 2);
+      s.fillStyle = "#d8b24a"; s.fill(); s.stroke();
+    }
+  }
+  s.restore();
+};
 // Sis: the royal banner furled on its pole, plain cloth (no arms are put on it), stood in a socket of the
 // castle's limestone by the road
 BRIEF_MOTIFS.standard = function (s, w, h, hy, roadX, roadY, roadHalf, rand) {
@@ -67143,7 +67318,8 @@ function briefScene(crop, w, h, seed) {
   }
 
   // the battlefield's own emblem, painted large where the far skyline can only hint at it
-  if (crop.motif && BRIEF_MOTIFS[crop.motif]) BRIEF_MOTIFS[crop.motif](s, w, h, hy, roadX, roadY, roadHalf, mulberry32(seed + 17));
+  // (a field without an emblem of its own shows who stands on it: the host drawn up either side of the road)
+  BRIEF_MOTIFS[crop.motif && BRIEF_MOTIFS[crop.motif] ? crop.motif : "host"](s, w, h, hy, roadX, roadY, roadHalf, mulberry32(seed + 17));
 
   // a wash of parchment over the whole picture, browned toward its edges: pigment on vellum
   s.globalCompositeOperation = "multiply";
