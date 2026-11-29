@@ -523,3 +523,29 @@ Open decisions for the owner:
 1. a phone battle redesign (pan and zoom, or a HUD that gives the field the screen): the mobile score needs it;
 2. new route geometry for the fields, with the rebalancing that follows: the graphics score needs it;
 3. whether to publish s13/improve as it stands (it is a real, tested improvement over what is live).
+
+## Polish cycle 8: the phone's battle, redesigned (in progress)
+The stop of "State at this stop" was refused: no criterion met, no resource limit, and a redesign is a decision I am
+told to make myself. So the first open decision is taken: the phone battle is redesigned on this branch.
+What bound the field: the tray's 56 px strip under it (the 16:9 field is bound by the height on a phone held
+sideways) and a 114 px wave column beside it.
+The new layout, phone held sideways only (upright, tablet and desktop untouched):
+- the tower tiles are a rail 56 px wide down the right edge, a picture and a price each, 44 px tall or more; a
+  tile's name and line come up to its left on a press;
+- Send Wave is a 48 px plate under the four spells in the left band, an icon over one short word (Send, Early +N,
+  N more, in N, Final);
+- the next wave's chips hang in the header's row between the two plaques, over sky. The chips that fit are shown and
+  a "+N" chip stands for the rest; a press on it opens the whole wave as a card under the header;
+- Music and Sound leave the header for their switches in Settings, to make room for the chips.
+Field size, measured in the page: iPhone 15 Safari 734x343: 510x287 before, 610x343 now (+43% area). iPhone 15
+Home Screen 852x393 with its insets: 566x318 before, 624x351 now (+21%). Without insets (the review's photos):
+599x337 before, 699x393 now (+36%).
+A first try hung the chips and Send Wave as a strip under the header; on the 343 px screen that lies over the top
+row of pads (265 audit failures). The header row is the only part of the field that is sky on every battlefield.
+The audit (tools/regress/iphone.js) was changed in two places to follow the design, and only there: held
+sideways it no longer asks for Music and Sound in the HUD, and a wave row that ends in "+N" counts the N it names.
+Tests (polish cycle 8): check-page; selftest 1 (122.8 s) and 2; fixtures; the full phone audit (iphone.js, ten sizes,
+797 states): 0 failures; regress live, padplace, probe, plots, nag, waves, platform: PASS.
+Field sizes the audit measured after the change: SE 667x375: 557x313; iPhone 15 Safari 734x343: 610x343; Pro Max
+Safari 814x380: 676x380; iPhone 15 Home Screen 852x393: 624x351; Pro Max Home Screen 932x430: 704x396; iPhone 15
+Safari full width 852x343: 583x328. Upright unchanged (393x221).

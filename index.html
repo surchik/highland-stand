@@ -1951,8 +1951,7 @@
     /* --sabT: what the tray adds to --tray-h for the bottom inset: the inset less 6 px. Over the home indicator's band
        the tiles are 6 px shorter (46 px), so the field, bound by the height on a notched iPhone, keeps that much more;
        the tiles stay clear of the safe area (resizePhone reads the same) */
-    :root { --tray-h: 56px; --ph-lcol: 54px; --ph-rcol: 114px; --sabT: max(0px, calc(var(--sab) - 6px)); }
-    #shop { height: calc(var(--tray-h) + var(--sabT)); }
+    :root { --tray-h: 0px; --ph-lcol: 54px; --ph-rcol: 56px; --sabT: max(0px, calc(var(--sab) - 6px)); }
     /* the header: two plaques 40 px tall in the top corners; only the plaques take a finger, the sky between
        them is the field's */
     #topbar { height: 40px; gap: 6px; pointer-events: none; }
@@ -1971,64 +1970,87 @@
     #autoBtn, #speedBtn { display: inline-block; }
     #autoBtn::before { margin-right: 5px; }
     #speedBtn::before { margin-right: 11px; }
-    /* the tray: five tiles 52 px tall across the whole width */
-    #shop { gap: 0; padding: 0 calc(6px + var(--sar)) calc(1px + var(--sab)) calc(6px + var(--sal)); }
-    .trayCap.left { display: none; }
-    .trayPanel { flex: 1 1 auto; gap: 6px; }
-    .card { flex: 1 1 0; width: auto; height: calc(52px - var(--sab) + var(--sabT)); }
-    /* (cycle 5) the tile is far wider than tall: its picture a square at the left, the tower whole in it at about
-       twice the size a strip across the top allowed; the name and the price beside it */
-    .card .pic { height: calc(32px - var(--sab) + var(--sabT)); }
-    .card .nm { height: 18px; font-size: 11.5px; line-height: 18px; letter-spacing: 0; }
-    #shop:is([data-n="1"],[data-n="2"],[data-n="3"],[data-n="4"],[data-n="5"]) .card .pic { right: auto; bottom: 1px; height: auto; width: calc(52px - var(--sab) + var(--sabT) - 2px); border-radius: 4px 2px 2px 4px; }
-    #shop:is([data-n="1"],[data-n="2"],[data-n="3"],[data-n="4"],[data-n="5"]) .card .nm { left: calc(52px - var(--sab) + var(--sabT)); top: auto; bottom: 3px; height: auto; min-height: 18px; padding: 0 3px; font-size: 11.5px; line-height: 1.15;
-      letter-spacing: 0; white-space: normal; text-align: left; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
-      background: none; box-shadow: none; color: #fff3d6; text-shadow: 0 1px 0 rgba(0,0,0,.8); }
-    .card .key { top: 2px; left: 2px; min-width: 17px; height: 17px; font-size: 11px; line-height: 15px; }
-    .card .pr { top: 2px; right: 2px; height: 17px; padding: 0 5px 0 1px; font-size: 12px; }
-    .card .pr .ic { width: 13px; height: 13px; }
-    /* the wave cap: a column in the band right of the field, the chips (every one of them) over Send Wave */
-    .trayCap.right {
-      position: fixed; z-index: 10; left: calc(var(--fl) + var(--fw) + 6px); right: calc(4px + var(--sar));
-      top: calc(44px + var(--sat)); bottom: calc(var(--tray-h) + var(--sabT) + 4px);
-      width: auto; max-width: none; height: auto; margin: 0; padding: 8px 5px 6px; gap: 6px; justify-content: space-between;
+    /* (cycle 8: the field takes the whole height.) The tray is a rail of tiles down the right edge, a picture and a
+       price each (its name and line come up beside it on a press). Send Wave stands under the spells in the left
+       band. The next wave's chips hang in the header's row, between the two plaques, where the field shows only sky.
+       On an iPhone 15 the field goes from 510x287 to 610x343 in Safari and from 566x318 to 624x351 from the Home
+       Screen. Before this the tray's 56 px bound the field by the height and the wave column took 114 px of width. */
+    #topbar { right: calc(var(--sar) + var(--ph-rcol)); }
+    /* Music and Sound keep their switches in Settings; here their room goes to the next wave's chips */
+    #musicBtn, #sfxBtn { display: none; }
+    .hudPlaque { padding-right: 10px; gap: 4px; }
+    .hudPlaque.right { padding-left: 10px; }
+    .stat { padding: 0 7px 0 2px; }
+    #shop {
+      left: auto; right: 0; top: 0; bottom: 0; width: calc(var(--ph-rcol) + var(--sar)); height: auto;
+      flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0;
+      padding: calc(4px + var(--sat)) calc(3px + var(--sar)) calc(4px + var(--sab)) 5px;
+      box-shadow: -3px 0 12px rgba(0,0,0,.45);
     }
-    #waveInfo { flex: 0 1 auto; height: auto; overflow: visible; flex-wrap: wrap; align-content: flex-start; justify-content: center; gap: 8px 6px; }
-    #waveInfo::before, #waveInfo .lbl { display: none; }
-    #waveInfo:has(.chip:nth-child(8)) { gap: 8px 6px; }
-    #waveInfo .chip, #waveInfo:has(.chip:nth-child(8)) .chip { padding: 0 5px 0 2px; }
-    #waveInfo .chip:has(.mk.gd), #waveInfo:has(.chip:nth-child(8)) .chip:has(.mk.gd) { padding-right: 17px; }
+    #shop::before { right: auto; bottom: 0; width: 3px; height: auto; background: var(--bronze-sh); box-shadow: 1px 0 0 rgba(0,0,0,.55); }
+    .trayCap.left { display: none; }
+    .trayPanel { flex: 1 1 auto; min-height: 0; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 3px; }
+    .card { flex: 1 1 0; width: auto; height: auto; min-height: 44px; max-height: 56px; border-width: 1px; }
+    .card:hover, .card.selected { transform: none; }
+    #shop .card .pic { left: 1px; right: 1px; top: 1px; bottom: 1px; width: auto; height: auto; border-radius: 4px; }
+    #shop .card .nm, #shop .card .key { display: none; }
+    #shop .card .pr {
+      top: auto; bottom: 1px; left: 1px; right: 1px; height: 15px; padding: 0 2px; justify-content: center; gap: 2px;
+      border: 0; border-radius: 0 0 4px 4px; font-size: 12px; background: rgba(20,14,8,.84); box-shadow: none;
+    }
+    #shop .card .pr .ic { width: 11px; height: 11px; }
+    /* seven tiles on the shortest screens (320 px, or 343 less the home bar): the gaps close up so each keeps 44 px */
+    #shop[data-n="7"] { padding-top: calc(2px + var(--sat)); padding-bottom: var(--sab); }
+    #shop[data-n="7"] .trayPanel { gap: 1px; }
+    /* a tile's line stands to the left of its tile, inside the screen at both ends of the rail */
+    #shop .card .ds { left: auto; right: calc(100% + 8px); bottom: auto; top: 50%; transform: translateY(-50%); }
+    #shop .card:first-child .ds { left: auto; right: calc(100% + 8px); top: 0; transform: none; }
+    #shop .card:last-child .ds { left: auto; right: calc(100% + 8px); top: auto; bottom: 0; transform: none; }
+    /* the next wave: its chips in one row between the plaques (--capL and --capR: the plaques' inner edges, set by
+       the script as they grow and shrink) */
+    .trayCap.right {
+      position: fixed; z-index: 10; left: var(--capL, 262px); right: var(--capR, 330px); top: var(--sat); bottom: auto;
+      width: auto; max-width: none; height: 40px; margin: 0; padding: 0 2px; border: 0; background: none; box-shadow: none;
+      flex-direction: row; align-items: center; justify-content: center; gap: 0; box-sizing: border-box; pointer-events: none;
+    }
+    #waveInfo {
+      flex: 0 1 auto; min-width: 0; max-width: 100%; height: 40px; padding: 0 5px; display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 6px;
+      overflow-x: auto; overflow-y: hidden; overscroll-behavior: contain; scrollbar-width: none; pointer-events: auto;
+      border: 1px solid var(--bronze-sh); border-radius: 18px; background: linear-gradient(180deg, rgba(23,16,10,.9), rgba(42,31,21,.9));
+    }
+    #waveInfo .chip.moreChip, #waveInfo:has(.chip:nth-child(8)) .chip.moreChip {
+      min-width: 38px; height: 36px; justify-content: center; padding: 0 6px; border: 1px solid var(--bronze); border-radius: 18px; cursor: pointer; box-sizing: border-box;
+      font: 700 12.5px/1 var(--face); color: #ffe9a8; background: linear-gradient(180deg, #4a3826, #1f1710);
+    }
+    /* the whole wave, opened from "+N": every chip, in rows, on a card under the header */
+    #waveInfo.open {
+      position: fixed; z-index: 13; top: calc(42px + var(--sat)); left: var(--capL, 262px); width: max-content; max-width: min(330px, calc(100vw - var(--capL, 262px) - var(--ph-rcol) - var(--sar) - 8px));
+      height: auto; flex-wrap: wrap; overflow: visible; padding: 8px 9px; gap: 12px 8px; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,.6);
+    }
+    #waveInfo:empty { display: none; }
+    #waveInfo::-webkit-scrollbar { display: none; }
+    #waveInfo::before, #waveInfo .lbl, #waveInfo:has(.chip:nth-child(7)) .lbl { display: none; }
+    #waveInfo .chip, #waveInfo:has(.chip:nth-child(8)) .chip { flex: none; height: 24px; padding: 0 4px 0 1px; }
+    #waveInfo .chip:has(.mk.gd), #waveInfo:has(.chip:nth-child(8)) .chip:has(.mk.gd) { padding-right: 16px; }
+    #waveInfo .chip .cn { display: none; }
     /* a chip answers a finger 36 px tall: its reach runs into the gaps around it */
-    #waveInfo .chip::after { content: ""; position: absolute; inset: -5px -4px; }
+    #waveInfo .chip::after { content: ""; position: absolute; inset: -6px -3px; }
     .chip .mk.arm { font-size: 11px; height: 13px; line-height: 13px; }
-    /* held sideways the column is a list: "Next wave" over one row a kind, its icon, its count and its name
-       (cycle 1: the chips alone left the column mostly empty, and their numbers unexplained) */
-    #waveInfo { flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: flex-start; gap: 5px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-    #waveInfo .lbl, #waveInfo:has(.chip:nth-child(7)) .lbl { display: block; margin: 0 0 1px; font-size: 11px; line-height: 12px; text-align: center; }
-    #waveInfo .lbl i { display: inline; margin-left: 4px; }
-    #waveInfo .chip, #waveInfo:has(.chip:nth-child(8)) .chip { flex: none; display: flex; width: 100%; box-sizing: border-box; height: auto; min-height: 38px; padding: 2px 6px 2px 2px; }
-    #waveInfo .chip .cn { display: block; flex: 1 1 0; min-width: 0; margin-left: 6px;
-      font-size: 11px; line-height: 12.5px; font-weight: 600; letter-spacing: 0; color: rgba(255,243,214,.86); text-align: left; white-space: normal; }
-    #waveInfo .chip:has(.mk.gd) .cn { margin-right: 4px; }
-    #waveInfo .chip::after { inset: -2px -3px; }
-    /* five kinds or more: no list would fit, so the chips stand in rows as before, unnamed (their card names them) */
-    #waveInfo:has(.chip:nth-child(6)) { flex-direction: row; flex-wrap: wrap; align-items: center; align-content: flex-start; justify-content: center; gap: 8px 6px; overflow: visible; }
-    #waveInfo:has(.chip:nth-child(6)) .lbl { flex: 0 0 100%; }
-    #waveInfo:has(.chip:nth-child(6)) .chip { display: inline-flex; width: auto; min-height: 0; height: 28px; padding: 0 5px 0 2px; }
-    #waveInfo:has(.chip:nth-child(6)) .chip:has(.mk.gd) { padding-right: 17px; }
-    #waveInfo:has(.chip:nth-child(6)) .chip .cn { display: none; }
-    #waveInfo:has(.chip:nth-child(6)) .chip::after { inset: -5px -4px; }
-    /* an open tower panel (as tall as its content) may stand over the column: the column steps aside under it, so
-       no row shows below the panel's foot (cycle 2) */
     body.panelUp .trayCap.right { visibility: hidden; }
-    #waveInfo.more { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 22px), rgba(0,0,0,.2)); mask-image: linear-gradient(180deg, #000 calc(100% - 22px), rgba(0,0,0,.2)); }
-    #waveBtn { height: 44px; padding: 0 6px; font-size: 14px; letter-spacing: .2px; gap: 6px; white-space: normal; line-height: 1.1; }
-    #waveBtn .ic { display: none; }
-    #waveBtn.underway, #waveBtn.done, #waveBtn.auto { height: 34px; margin: 5px 0; font-size: 12.5px; letter-spacing: .2px; }
+    body.panelUp #waveBtn { visibility: visible; }
+    /* Send Wave: a plate under the spells, its horn over one short word (the script gives it: data-short) */
+    #waveBtn {
+      position: fixed; left: calc(var(--sal) + 3px); bottom: calc(var(--sab) + 3px); width: 48px; height: 48px; margin: 0; padding: 2px 1px 1px;
+      flex-direction: column; gap: 2px; border-radius: 9px; font-size: 11px; line-height: 11px; letter-spacing: 0; white-space: normal; pointer-events: auto;
+    }
+    #waveBtn .ic { display: block; width: 19px; height: 19px; flex: none; }
+    #waveBtn .wLong, #waveBtn .wl, #waveBtn .coinBadge { display: none; }
+    #waveBtn::after { content: attr(data-short); display: block; text-align: center; }
+    #waveBtn.underway, #waveBtn.done, #waveBtn.auto { height: 48px; margin: 0; border-radius: 9px; font-size: 11px; letter-spacing: 0; }
     /* the spells: four medallions in the band left of the field, between the header and the tray */
     #spellbar {
-      top: calc((40px + var(--sat) + 100vh - var(--tray-h) - var(--sabT)) / 2);
-      top: calc((40px + var(--sat) + 100dvh - var(--tray-h) - var(--sabT)) / 2);
+      top: calc((40px + var(--sat) + 100vh - 54px - var(--sabT)) / 2);
+      top: calc((40px + var(--sat) + 100dvh - 54px - var(--sabT)) / 2);
       gap: 7px; padding: 9px 0 9px 5px;
     }
     #spellbar::before { width: 36px; border-radius: 0 11px 11px 0; }
@@ -2618,6 +2640,7 @@
   #ovGrowth { gap: 8px 14px; flex-wrap: wrap; align-items: center; }
   #ovGrowth .ogHero { display: inline-flex; align-items: center; gap: 9px; min-height: 40px; font-size: 16px; color: #fff3d6; white-space: nowrap; }
   #ovGrowth .ogName { font-weight: 700; }
+  @media (max-width: 500px) { #ovGrowth .ogHero { flex-wrap: wrap; justify-content: center; white-space: normal; row-gap: 2px; } }
   #ovGrowth .ogLv { color: #ffcf9a; font-variant-numeric: tabular-nums; }
   #ovGrowth .ogBar { position: relative; display: inline-block; width: 150px; height: 10px; border-radius: 5px; overflow: hidden;
     background: rgba(20,13,7,.6); box-shadow: inset 0 0 0 1px rgba(240,207,133,.45); }
@@ -4459,6 +4482,21 @@ function resizePhone(w, h) {
   st.setProperty("--fw", VW * scale + "px"); st.setProperty("--fh", VH * scale + "px");
 }
 window.addEventListener("resize", resize);
+// (cycle 8) a phone held sideways hangs the next wave's chips between the header's two plaques: their inner edges
+window.addEventListener("DOMContentLoaded", () => {
+  const L = document.querySelector(".hudPlaque.left"), R = document.querySelector(".hudPlaque.right");
+  if (!L || !R || !window.ResizeObserver) return;
+  const set = () => {
+    const st = document.documentElement.style, w = window.innerWidth;
+    st.setProperty("--capL", Math.round(L.getBoundingClientRect().right + 4) + "px");
+    st.setProperty("--capR", Math.round(w - R.getBoundingClientRect().left + 4) + "px");
+    try { fitWaveChips(); } catch (err) {}
+  };
+  const ro = new ResizeObserver(set);
+  ro.observe(L); ro.observe(R);
+  window.addEventListener("resize", set);
+  set();
+});
 // iOS reports the new size a beat after an orientation change, and the address bar's show and hide
 // moves the visible height without a window resize on some versions: lay out again on both
 window.addEventListener("orientationchange", () => { resize(); setTimeout(resize, 120); setTimeout(resize, 450); });
@@ -15116,7 +15154,7 @@ function syncHud() {
   if (hudCache.livesLow !== low) { livesEl.parentElement.classList.toggle("low", low); hudCache.livesLow = low; }
   setHudText(waveNumEl, "wave", endless ? "Wave " + waveIdx + " ∞" : "Wave " + waveIdx + "/" + totalWaves());
   const chips = waveIdx >= totalWaves() && !endless ? "" : waveChipsHtml(waveIdx + 1);
-  if (chips !== hudCache.chips) { waveInfoEl.innerHTML = chips; hudCache.chips = chips; refreshFoeCardChip(); }
+  if (chips !== hudCache.chips) { waveInfoEl.innerHTML = chips; hudCache.chips = chips; refreshFoeCardChip(); fitWaveChips(); }
   updateWaveBtn();
   // a tile is dimmed when the purse cannot pay for it, and when its kind's limit on one field is built (3.7: a press
   // on it still says why, with the kind's own sentence)
@@ -15128,11 +15166,50 @@ function syncHud() {
   syncPauseBtn();
 }
 
+// (cycle 8) A phone held sideways hangs the next wave's chips in the header's row, between the plaques. The chips
+// that fit there are shown and a last chip, "+N", stands for the rest; a press on it opens the whole wave as a
+// card under the header (every chip, in rows), and a second press, or a press anywhere else, closes it.
+function fitWaveChips() {
+  const el = waveInfoEl;
+  if (!el) return;
+  const old = el.querySelector(".moreChip");
+  if (old) old.remove();
+  const chips = [...el.querySelectorAll(".chip")];
+  for (const c of chips) c.style.display = "";
+  if (!phoneWide() || el.classList.contains("open") || !chips.length) return;
+  if (el.scrollWidth <= el.clientWidth + 1) return;
+  const more = document.createElement("button");
+  more.type = "button";
+  more.className = "chip moreChip";
+  el.appendChild(more);
+  let hid = 0;
+  for (let i = chips.length - 1; i >= 1 && el.scrollWidth > el.clientWidth + 1; i--) {
+    chips[i].style.display = "none";
+    hid++;
+    more.textContent = "+" + hid;
+    more.setAttribute("aria-label", hid + " more kinds: show the whole wave");
+  }
+  if (!hid) more.remove();
+}
+document.addEventListener("click", e => {
+  const el = waveInfoEl;
+  if (!el) return;
+  const more = e.target.closest && e.target.closest(".moreChip");
+  if (more) {
+    e.stopPropagation(); e.preventDefault();
+    el.classList.add("open");
+    fitWaveChips();
+    return;
+  }
+  if (el.classList.contains("open") && !(e.target.closest && e.target.closest("#waveInfo"))) { el.classList.remove("open"); fitWaveChips(); }
+}, true);
+window.addEventListener("resize", () => { if (waveInfoEl) { waveInfoEl.classList.remove("open"); fitWaveChips(); } });
 function setWaveBtnText(txt) {
   if (txt !== lastWaveBtnText) {
     const view = waveBtnView(txt);
     waveBtn.className = "btn primary " + view.state;
     waveBtn.innerHTML = view.html;
+    waveBtn.dataset.short = view.short || "";
     lastWaveBtnText = txt;
   }
 }
@@ -61393,12 +61470,14 @@ window.addEventListener("resize", closeFoeCard);
 // every other state is a slim status pill (the wave number already stands in its own pill)
 function waveBtnView(txt) {
   const early = /^Call early \+(\d+)/.exec(txt);
-  if (early) return { state: "early", html: "Call early" + coinBadge("+" + early[1]) };
-  if (txt.startsWith("Send")) return { state: "ready", html: icon("horn") + escapeHtml(txt) };
-  if (txt.startsWith("Final")) return { state: "done", html: icon("flag") + escapeHtml(txt) };
-  if (txt.startsWith("Next in")) return { state: "auto", html: icon("rate") + escapeHtml(txt.replace("…", "")) };
+  // (short: the one word a phone held sideways shows under the icon, where the plate is 48 px square)
+  const long = t => '<span class="wLong">' + escapeHtml(t) + "</span>";
+  if (early) return { state: "early", short: "Early +" + early[1], html: icon("horn") + '<span class="wLong">Call early</span>' + coinBadge("+" + early[1]) };
+  if (txt.startsWith("Send")) return { state: "ready", short: "Send", html: icon("horn") + long(txt) };
+  if (txt.startsWith("Final")) return { state: "done", short: "Final", html: icon("flag") + long(txt) };
+  if (txt.startsWith("Next in")) return { state: "auto", short: "in " + (/\d+/.exec(txt) || [""])[0], html: icon("rate") + long(txt.replace("…", "")) };
   const left = /underway: (\d+)/.exec(txt), n = left ? Number(left[1]) : 0;
-  return { state: "underway", html: icon("swords") + '<span class="wl">' + (n ? n + (n === 1 ? " foe" : " foes") + " still to come" : "Battle underway") + "</span>" };
+  return { state: "underway", short: n ? n + " more" : "Battle", html: icon("swords") + '<span class="wl">' + (n ? n + (n === 1 ? " foe" : " foes") + " still to come" : "Battle underway") + "</span>" };
 }
 
 // the pause buttons follow `paused`: Settings' Pause/Resume (its icon drawn by CSS from the class, so a
@@ -61481,12 +61560,17 @@ function placePanelPhone(t, sx, sy) {
   // the columns' own heights: measured with the sheet at no height, so neither column is stretched to it
   const need = () => { panelEl.style.height = "0px"; const n = Math.max(acts.scrollHeight, info.scrollHeight) + 20; return n; };
   if (phoneWide()) {
-    const gap = Math.max(18, 40 * scale), lo = ins.l + m, hi = W - ins.r - m;
+    const gap = Math.max(18, 40 * scale), lo = ins.l + m, hi = W - ins.r - m - rootPx("--ph-rcol");
     const rightRoom = hi - (sx + gap), leftRoom = (sx - gap) - lo, onRight = rightRoom >= leftRoom;
     w = Math.min(400, Math.max(rightRoom, leftRoom));
     left = onRight ? hi - w : lo;
-    overCap = onRight;
-    top = hud.bottom + m;
+    // (cycle 8) the wave strip hangs under the header: the sheet stands under it where its columns fit there, and
+    // over it (the strip stepping aside) where they do not
+    const strip = document.querySelector(".trayCap.right").getBoundingClientRect();
+    panelEl.style.width = Math.round(w) + "px"; panelEl.style.display = "block";
+    const under = strip.bottom + m, fitsUnder = need() <= H - ins.b - m - under;
+    overCap = !fitsUnder && left < strip.right && left + w > strip.left;
+    top = fitsUnder ? under : hud.bottom + m;
     room = H - ins.b - m - top;
     // as tall as its columns need, not the whole height: an empty lower half hid the field and the tray (cycle 1)
     fill = false;

@@ -182,11 +182,16 @@ const LONG_TOAST = "The field is clear: tap or click Send Wave for wave 7, or sw
     // the battle's HUD and field
     const battleCheck = async (label) => {
       await check(label, BATTLE);
-      const miss = await g.ev(sel => sel.filter(s => !__hsAudit.visible(document.querySelector(s))), NEEDED);
+      // (cycle 8: held sideways, Music and Sound are switches in Settings, one press away; their room in the header
+      // goes to the next wave's chips. Upright keeps both in the HUD)
+      const miss = await g.ev(sel => sel.filter(s => !__hsAudit.visible(document.querySelector(s))), C.upright ? NEEDED : NEEDED.filter(s => s !== "#musicBtn" && s !== "#sfxBtn"));
       if (miss.length) fail(label, "controls missing from the HUD: " + miss.join(", "));
       const chips = await g.ev(() => {
-        const box = waveInfoEl.getBoundingClientRect(), all = [...waveInfoEl.querySelectorAll(".chip")];
-        return { all: all.length, seen: all.filter(c => { const r = c.getBoundingClientRect(); return r.width && r.bottom <= box.bottom + 1 && r.right <= box.right + 1; }).length };
+        // (cycle 8: a row too narrow for the wave ends in a "+N" chip that opens all of it; N must be the count hidden)
+        const box = waveInfoEl.getBoundingClientRect(), more = waveInfoEl.querySelector(".moreChip"), all = [...waveInfoEl.querySelectorAll(".chip:not(.moreChip)")];
+        const seen = all.filter(c => { const r = c.getBoundingClientRect(); return r.width && r.bottom <= box.bottom + 1 && r.right <= box.right + 1; }).length;
+        const mr = more && more.getBoundingClientRect(), told = more && mr.width && mr.right <= box.right + 1 ? Number(more.textContent.replace("+", "")) : 0;
+        return { all: all.length, seen: seen + told };
       });
       if (chips.seen < chips.all) fail(label, "the next-wave row shows " + chips.seen + " of its " + chips.all + " chips (the rest wrap out of sight)");
       const F = await g.ev(() => __hsAudit.field());
