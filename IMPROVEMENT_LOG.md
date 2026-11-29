@@ -787,3 +787,22 @@ faults cannot give: a redrawn phone battle scale, distinct art per mosaic, a Cou
 
 Verified: check-page; selftest 151 (119.1 s) + 57 (after the fix); fixtures 8/8; regress iphone (172 states, 0),
 doors, probe, padplace, live, nag 6/6.
+
+## Whole-game round 20 (on Polish 19): 7 / 7
+
+a: visual 8, layout 7, clarity 7, mobile 6, polish 7, story 8.5. b: 8, 7, 7, 6, 7, 9.
+Two of the new faults were mine: the Council captions cut with an ellipsis, and the daily's phone chronicle still
+scrolling (the page cutter refused a cut that left one short page).
+
+## Polish cycle 20
+
+- **The land runs on under the desktop side bands** (`drawFieldBands`): the field's own ground mirrored at its edge,
+  in shadow, behind the spell rail and the wave rail. Ground only (no units or towers out there); the bronze fillet
+  still marks the field's edge. Aimed at "two near-black 80 px columns", named by a reviewer in every round.
+- **Council captions are whole lines** (no ellipsis), 13 px, brighter; the card is 1080 px wide.
+- **Phone chronicle pages are shared evenly** between as few pages as fit, so the daily's chronicle is paged too.
+- Roster key darker and upright (13 px); defeat chips say "cost 3" for defenders lost; the trick card's button
+  wears a gold focus ring.
+
+Verified: check-page; selftest 151 (115.3 s) + 57; fixtures 8/8; regress iphone (176 states, 0), film, doors,
+probe, padplace, plots, live.

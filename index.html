@@ -290,7 +290,7 @@
   body.wRail .trayCap.right #waveBtn.underway, body.wRail .trayCap.right #waveBtn.done, body.wRail .trayCap.right #waveBtn.auto { height: 34px; margin: 0; border-radius: 17px; font-size: 14.5px; }
   .briefKey { display: none; }
   @media (min-width: 900px) and (min-height: 820px) {
-    #overlay.brief .briefKey:not(:empty) { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px 14px; margin: 2px 0 0; font: italic 12.5px/1.3 var(--face); color: #6b5334; }
+    #overlay.brief .briefKey:not(:empty) { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px 14px; margin: 2px 0 0; font: 600 13px/1.3 var(--face); color: #4a3620; }
     .briefKey .bk { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
     /* (the key's line is taken from the miniature's height, so the leaf stands no taller than it did) */
     #overlay.brief #ovPage .briefLeft:has(.briefKey:not(:empty)) > canvas { width: calc(100% - 24px); margin-left: auto; margin-right: auto; }
@@ -688,6 +688,7 @@
   #trickCard .tcText { display: contents; }
   #trickCard .tcSec + .tcSec { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(240,207,133,.25); }
   /* the button sticks to the card's foot, so a long card (two sections, a short window) never hides it below the fold */
+  #trickCard #tcBtn:focus-visible { outline: 2px solid #ffd77a; outline-offset: 2px; }
   #trickCard #tcBtn { display: block; margin: 14px auto 0; min-height: 46px; min-width: 160px; padding: 10px 26px; font-size: 16px;
     position: sticky; bottom: 2px; z-index: 1; box-shadow: 0 0 0 1px rgba(0,0,0,.5), 0 -6px 16px 6px rgba(28,20,12,.85); }
   /* the tower panel: Repair beside Sell, a ruin's Clear, a hurt tower's strength in red */
@@ -2792,14 +2793,14 @@
   .wc .wcMed.s-short { color: #eadfc4; border-color: var(--bronze); }
   .wc .wcMed.s-branch, .wc .wcMed.s-chapter, .wc .wcMed.s-later { opacity: .55; }
   .wc .wcMed.sel { box-shadow: inset 0 0 0 3px #fff3c6, 0 0 12px rgba(255,243,198,.5); opacity: 1; }
-  #hall .hlCard:has(.wc-wide) { width: min(940px, 100%); }
+  #hall .hlCard:has(.wc-wide) { width: min(1080px, 100%); }
   .wc-wide .wcTree { gap: 0 10px; }
   .wc-wide .wcCol { align-items: stretch; gap: 7px; }
-  .wc-wide .wcRow { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 2px 4px 2px 2px; border-radius: 30px 8px 8px 30px; background: rgba(20,13,7,.3); }
-  .wc-wide .wcCap2 { flex: 1 1 0; min-width: 0; font-size: 12.5px; line-height: 1.22; color: #eadfc4; }
+  .wc-wide .wcRow { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 2px 4px 2px 2px; border-radius: 30px 8px 8px 30px; background: rgba(20,13,7,.3); }
+  .wc-wide .wcCap2 { flex: 1 1 0; min-width: 0; font-size: 13px; line-height: 1.22; color: #f3e8cf; }
   .wc-wide .wcCap2.s-own { color: #ffe7a8; }
-  .wc-wide .wcCap2.s-branch, .wc-wide .wcCap2.s-chapter, .wc-wide .wcCap2.s-later { color: #b9a780; }
-  .wc-wide .wcCap2 em { display: block; margin-top: 1px; font-size: 11px; color: #c9925a; white-space: nowrap; }
+  .wc-wide .wcCap2.s-branch, .wc-wide .wcCap2.s-chapter, .wc-wide .wcCap2.s-later { color: #cdbd97; }
+  .wc-wide .wcCap2 em { display: block; margin-top: 1px; font-size: 11.5px; color: #e0a468; white-space: nowrap; }
   .wc-wide .wcMed.s-branch, .wc-wide .wcMed.s-chapter, .wc-wide .wcMed.s-later { opacity: .72; }
   @media (hover: hover) { .wc .wcMed:hover, .wc .btn:hover:not(:disabled) { filter: brightness(1.18); } }
   .wc .wcStrip { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "who take" "line take" "why take"; gap: 2px 14px; align-items: center;
@@ -16904,7 +16905,8 @@ function renderCouncil(el, layAs) {
   const shortLine = (B, t) => {
     const line = tierLine(B.tiers[t - 1]), at = line.indexOf(": ");
     // (a tier of two gifts names the first here; the strip under the tree gives the whole line)
-    const all = at >= 0 ? line.slice(at + 2) : line, semi = all.indexOf(";"), txt = semi > 0 ? all.slice(0, semi) + " …" : all;
+    // (polish 20: the whole line; cut at its semicolon with an ellipsis it read as text run out of its box)
+    const txt = at >= 0 ? line.slice(at + 2) : line;
     return txt.charAt(0).toUpperCase() + txt.slice(1);
   };
   const cap = (B, t) => {
@@ -17576,7 +17578,7 @@ function debriefHtml() {
     return '<span class="dbChip" title="' + escapeHtml(u.name + " \u00d7" + r.n + ": " + r.lost + (r.lost === 1 ? " defender" : " defenders") + " lost" + (by ? " (" + by + ")" : "")) + '">' +
       icon(roleIcon(k, u)) + (fly ? icon("wing", "fly") : "") + (i < named ? '<span class="nm">' + escapeHtml(u.name) + "</span>" : "") + "<b>\u00d7" + r.n + "</b>" +
       // the defenders it cost, on the HUD's own shield, where they differ from how many got through
-      (r.lost !== r.n ? "<i>" + icon("shield", "lost") + "\u2212" + r.lost + "</i>" : "") + "</span>";
+      (r.lost !== r.n ? "<i>" + icon("shield", "lost") + "cost " + r.lost + "</i>" : "") + "</span>";
   });
   // the first battlefield on Normal, never yet won on any difficulty: a word on Easy, where a new commander learns
   const learn = curLevel === 0 && curDiff === 1 && !levelRecord(0).stars.some(x => x > 0) ? "Easy gives you more defenders and gold while you learn." : "";
@@ -29083,12 +29085,30 @@ function drawFieldBands(w, h) {
   if (photo && photo.zoom) return;
   const L = offX, R = offX + VW * scale, top = Math.max(0, offY), bot = Math.min(h, offY + VH * scale);
   if (L < 6 || bot <= top) return;
+  // (polish 20) the land runs on under the bands: the field's own ground, mirrored at its edge and in shadow, so the
+  // rails of spells and of the next wave stand over country and not over "two near-black columns" (twenty rounds
+  // of review). Only the ground: no unit, tower or light is drawn out there, and the bronze fillet still marks
+  // where the field ends
+  let G = null;
+  try { G = photo && photo.plain ? bg : gradedGround(timeOfDay()); } catch (err) { G = null; }
   for (const [x0, x1, inward] of [[0, L, 1], [R, w, -1]]) {
+    const bw = x1 - x0;
+    if (G && G.width && bw > 0) {
+      const kx = G.width / VW, ky = G.height / VH, sw = Math.min(G.width, bw / scale * kx);
+      const sy = (top - offY) / scale * ky, sh = (bot - top) / scale * ky;
+      ctx.save();
+      // mirrored about the field's edge: the strip of ground just inside it is the strip just outside
+      ctx.translate(inward > 0 ? L : R, 0);
+      ctx.scale(-1, 1);
+      if (inward > 0) ctx.drawImage(G, 0, sy, sw, sh, 0, top, bw, bot - top);
+      else ctx.drawImage(G, G.width - sw, sy, sw, sh, -bw, top, bw, bot - top);
+      ctx.restore();
+    }
     const g = ctx.createLinearGradient(x0, 0, x1, 0);
-    const outer = "#33261a", inner = "#120d09";
+    const outer = G ? "rgba(20,13,8,.84)" : "#33261a", inner = G ? "rgba(20,13,8,.5)" : "#120d09";
     g.addColorStop(0, inward > 0 ? outer : inner); g.addColorStop(1, inward > 0 ? inner : outer);
     ctx.fillStyle = g;
-    ctx.fillRect(x0, top, x1 - x0, bot - top);
+    ctx.fillRect(x0, top, bw, bot - top);
   }
   ctx.fillStyle = "rgba(150,110,50,.9)";
   ctx.fillRect(L - 3, top, 2, bot - top);
@@ -68670,12 +68690,23 @@ function fitLeafPages(src) {
   for (const page of src) {
     if (fits(page, !out.length)) { out.push(page); continue; }
     const parts = page.match(/[^.!?]+[.!?]+["'\u201d\u2019)\]]*\s*|[^.!?]+$/g) || [page];
-    let cur = "";
-    for (const part of parts) {
-      if (cur && !fits((cur + part).trim(), !out.length)) { out.push(cur.trim()); cur = part; }
-      else cur += part;
-    }
-    if (cur.trim()) out.push(cur.trim());
+    // as few pages as fit, then the sentences shared evenly between them (a full page and a page of one line
+    // after it read as a page torn short)
+    const cut = (target) => {
+      const got = [];
+      let cur = "";
+      for (const part of parts) {
+        const first = !out.length && !got.length;
+        if (cur && (!fits((cur + part).trim(), first) || (target && cur.length >= target && got.length < target.n - 1))) { got.push(cur.trim()); cur = part; }
+        else cur += part;
+      }
+      if (cur.trim()) got.push(cur.trim());
+      return got;
+    };
+    const greedy = cut(0), aim = new Number(page.length / greedy.length * 0.94);
+    aim.n = greedy.length;
+    const even = greedy.length > 1 ? cut(aim) : greedy;
+    for (const t of (even.length === greedy.length ? even : greedy)) out.push(t);
   }
   // (a cut that leaves a page of a line or so, or too many pages, is no gain: the leaf keeps its scroll then)
   return out.length <= 14 && out.slice(0, -1).every(t => t.length >= 96) ? out : src;
