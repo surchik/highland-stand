@@ -580,3 +580,22 @@ buttons are 34 px. Full phone audit, ten sizes, 797 states: 0 failures; selftest
 8d: the wave row keeps its caption at six kinds; the armor badge is a pointed shield; the pill reads "This wave: N
 still to arrive"; on the chapter III chart the sea's name and Cilicia's stand clear of the plates; the defeat
 report on a roomy screen is a framed card with the tip first, as a callout in the largest type.
+Tests (8d): selftest 1 (119.0 s) and 2; regress live, iphone, maplife, doors, vic, waves: PASS. Commit 5d4b25f.
+
+### Whole-game review, round 10 (after 8d): a 7, b 7
+Both: visual 8, layout 7, clarity 7, mobile 6, polish 7, story 9. Ten rounds, one overall score. The last-word
+names are gone from the lists, and so is "the field gets 55% of the screen". Named now, by both: on a phone the
+scene is the desktop's shrunk (a soldier 15 px tall, a 2 px bar, the plot boards specks); body text on a phone
+fades mid-sentence with no cue that it scrolls; the wave status's wording; the wave row's badges; the defeat page;
+the chronicle's small left column; the desktop's two empty gutters.
+
+### Polish cycle 9
+- Phone: what walks the road (foes, the commander, the garrison's men) is drawn 1.32 times larger, bars and rings
+  with it; the plot boards 1.3 times. Towers, pads and the ground keep the field's scale; reach, speed and where a
+  tap lands do not change.
+- Phone: a column whose text runs past its fold shows a small "more" mark at the fold's right end.
+- Phone: the wave ribbon hangs lower, clear of the header's chips.
+- The wave status: "12 on the field, 1 still to arrive" on the desktop's pill; on the phone's plate the number of
+  foes left in the wave over "foes left".
+Tests: selftest 1 (119.5 s) and 2; the full phone audit, ten sizes, 797 states, 0 failures; regress live, padplace,
+probe, plots, waves: PASS.

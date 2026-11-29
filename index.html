@@ -2180,6 +2180,10 @@
     }
     #settings .setX .ic { width: 16px; height: 16px; color: var(--parch); }
   }
+  .foldCue {
+    display: none; position: fixed; z-index: 4; width: 54px; height: 15px; box-sizing: border-box; border-radius: 8px; pointer-events: none;
+    font: 700 11px/15px var(--face); letter-spacing: .3px; text-align: center; color: #2a1c0e; background: rgba(240,207,133,.94); box-shadow: 0 1px 3px rgba(0,0,0,.55);
+  }
   /* a trick card's text that runs past its fold fades there (phoneFold) */
   @media (max-height: 500px), (max-width: 500px) {
     #trickCard .tcText.more {
@@ -4465,8 +4469,30 @@ function phoneTall() { return PHONE_MQ.matches && !PHONE_WIDE_MQ.matches; }
 // (brief: an element built anew each time it shows, as the trick card's text is; it follows its own size only)
 function phoneFold(el, brief) {
   if (!el) return;
-  let q = 0;
-  const upd = () => { q = 0; el.classList.toggle("more", isPhone() && el.scrollHeight - el.clientHeight - el.scrollTop > 4); };
+  let q = 0, cue = null;
+  // (polish 9) a fade alone read as text cut off: while more lies below, a small "more" mark stands at the fold's
+  // right end (a picture of a cue, not a control: the column scrolls under a finger as before)
+  const mark = on => {
+    if (!on) { if (cue) cue.style.display = "none"; return; }
+    const r = el.getBoundingClientRect();
+    if (r.width < 40 || r.height < 30) { if (cue) cue.style.display = "none"; return; }
+    if (!cue) {
+      cue = document.createElement("span");
+      cue.className = "foldCue";
+      cue.setAttribute("aria-hidden", "true");
+      cue.textContent = "more \u25BE";
+      (el.closest("#overlay, #trickCard, #shop") || document.body).appendChild(cue);
+    }
+    cue.style.display = "block";
+    cue.style.left = Math.round(r.right - 58) + "px";
+    cue.style.top = Math.round(r.bottom - 17) + "px";
+  };
+  const upd = () => {
+    q = 0;
+    const on = isPhone() && el.scrollHeight - el.clientHeight - el.scrollTop > 4;
+    el.classList.toggle("more", on);
+    mark(on);
+  };
   const soon = () => { if (!q) q = requestAnimationFrame(upd); };
   el.addEventListener("scroll", upd, { passive: true });
   if (!brief) window.addEventListener("resize", soon);
@@ -4482,6 +4508,7 @@ function resize() {
   if (w * h * DPR * DPR > 16e6) DPR = Math.max(1, Math.sqrt(16e6 / (w * h)));
   canvas.width = Math.round(w * DPR); canvas.height = Math.round(h * DPR);
   canvas.style.width = w + "px"; canvas.style.height = h + "px";
+  try { syncPhoneUnitK(); } catch (err) {}
   if (isPhone()) { resizePhone(w, h); return; }
   // the tower tray owns the bottom strip (--tray-h in the stylesheet, plus the safe area under it): the field
   // stands on its top edge, so the header can only ever overlap sky
@@ -15265,7 +15292,8 @@ function updateWaveBtn() {
   } else {
     if (!waveBtn.disabled) waveBtn.disabled = true;
     // the pill says how many of the wave are still to come onto the field (cycle 4: "Battle underway" said nothing)
-    setWaveBtnText("Wave " + waveIdx + " underway: " + spawnQueue.length);
+    // (polish 9: and how many are on the field: "1 still to arrive" beside a road full of foes read as a riddle)
+    setWaveBtnText("Wave " + waveIdx + " underway: " + spawnQueue.length + " field " + enemies.length);
   }
 }
 
@@ -47369,7 +47397,7 @@ function drawPostMan(m, time) {
   const sp = proj(m.x, m.y), s = sp.s, modern = postModern(), look = modern ? UNIT_HERO_LOOK : UNIT_LOOKS.foot;
   const M = ctx.getTransform(), pxScale = Math.hypot(M.a, M.b) || 1;
   // (m.k: a smaller man, an Aid Post's returning defender)
-  const size = (modern ? s * 1.85 * 0.78 : s * look.f * 0.9) * (m.k || 1);
+  const size = (modern ? s * 1.85 * 0.78 : s * look.f * 0.9) * (m.k || 1) * PHONE_UNIT_K;
   const step = Math.round(Math.log(Math.max(0.2, Math.min(16, size * pxScale))) / UNIT_SCALE_STEP);
   const q = Math.exp(step * UNIT_SCALE_STEP), k = q / pxScale, turn = Math.PI * 2;
   const walking = m.state === "walk";
@@ -51113,7 +51141,7 @@ function drawPlotSign(plot) {
   const hot = touchArmedPlot === plot || plotUnderPointer(pointerClient) === plots.indexOf(plot), bright = hot || !!placing;
   // at rest a size quieter than the towers' crews (cycle 3: the boards were the loudest thing on the field); the
   // press still lands on the whole board's box below
-  const kd = hot ? view.ks * 1.25 : bright ? view.ks : view.ks * 0.8, sxu = structPxu(m, kd);
+  const kd = (hot ? view.ks * 1.25 : bright ? view.ks : view.ks * 0.8) * (isPhone() ? 1.3 : 1), sxu = structPxu(m, kd);
   const glow = structClamp((dayFactor() - 0.5) / 0.2, 0, 1), lit = glow > 0.4;
   const sign = structSprite("plotsign" + price + (affordable ? "y" : "n") + (bright ? "h" : "") + (lit ? "l" : "") + "|" + Math.round(sxu * 256), sxu, PLOT_SIGN_BOX,
     () => paintPlotSign(price, affordable, bright, lit));
@@ -52018,9 +52046,16 @@ function drawEnemy(e, p) {
 
 // Drawn size is not the hit radius. Foot soldiers of every weight stand close to one height,
 // so a light raider reads as a lean man rather than a child; everything else keeps its bulk.
+// (polish 9) On a phone the field is half a desktop's size or less and a foot soldier was 15 px tall with a
+// 2 px bar. What walks the road (foes, the commander, the garrison's men) is drawn PHONE_UNIT_K larger there,
+// their bars and rings with them; towers, pads and the ground keep the field's scale, and nothing of the play
+// changes (reach, speed and where a tap lands are the field's own).
+let PHONE_UNIT_K = 1;
+function syncPhoneUnitK() { PHONE_UNIT_K = isPhone() ? 1.32 : 1; }
+syncPhoneUnitK();   // (resize() ran before this line was reached: the first size is taken here)
 function unitDrawnSize(e, look) {
   const rel = e.r / 11;
-  return look.foot ? 0.75 + 0.25 * rel : rel;
+  return (look.foot ? 0.75 + 0.25 * rel : rel) * PHONE_UNIT_K;
 }
 
 // The hit flash for a pose, made once per sprite the first time it is hit: a hard white line
@@ -59993,7 +60028,7 @@ function drawHero(time) {
   // body from a cached sprite; only the sword arm, which swings every frame, is drawn live
   const m = ctx.getTransform();
   const pxScale = Math.hypot(m.a, m.b) || 1;
-  const step = Math.round(Math.log(Math.max(0.2, Math.min(16, s * 1.85 * pxScale))) / UNIT_SCALE_STEP);
+  const step = Math.round(Math.log(Math.max(0.2, Math.min(16, s * 1.85 * PHONE_UNIT_K * pxScale))) / UNIT_SCALE_STEP);
   const q = Math.exp(step * UNIT_SCALE_STEP);
   const k = q / pxScale;
   const turn = Math.PI * 2;
@@ -60223,7 +60258,7 @@ function drawWaveBanner() {
   // rows of towers; sheer, so the towers and units behind it still read
   // (graphics 6: on a wide screen it hangs in the sky over the skyline, where it covers no road, tower or man; a
   // phone's top bar lies there, so a phone keeps it at the far edge of the field)
-  const hang = isPhone() ? 190 : 86;
+  const hang = isPhone() ? 214 : 86;
   const band = drawRibbonBanner(VW / 2, hang - rise, waveBannerMain, sub, {
     size: boss ? 32 : 40, tone: boss ? "boss" : "gold", emblem: sub === waveBannerSub ? -1 : curEra, sheer: true,
   });
@@ -61512,8 +61547,9 @@ function waveBtnView(txt) {
   if (txt.startsWith("Send")) return { state: "ready", short: "Send", html: icon("horn") + long(txt) };
   if (txt.startsWith("Final")) return { state: "done", short: "Final", html: icon("flag") + long(txt) };
   if (txt.startsWith("Next in")) return { state: "auto", short: "in " + (/\d+/.exec(txt) || [""])[0], html: icon("rate") + long(txt.replace("…", "")) };
-  const left = /underway: (\d+)/.exec(txt), n = left ? Number(left[1]) : 0;
-  return { state: "underway", short: n ? "to come" : "Battle", num: n || "", html: icon("swords") + '<span class="wl">' + (n ? "This wave: " + n + " still to arrive" : "Battle underway") + "</span>" };
+  const left = /underway: (\d+)(?: field (\d+))?/.exec(txt), n = left ? Number(left[1]) : 0, f = left && left[2] ? Number(left[2]) : 0;
+  return { state: "underway", short: n + f ? (n + f === 1 ? "foe left" : "foes left") : "Battle", num: n + f || "",
+    html: icon("swords") + '<span class="wl">' + (n ? f + " on the field, " + n + " still to arrive" : "Battle underway") + "</span>" };
 }
 
 // the pause buttons follow `paused`: Settings' Pause/Resume (its icon drawn by CSS from the class, so a
