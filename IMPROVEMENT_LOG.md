@@ -1036,3 +1036,14 @@ Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9.
   cut at the field's edge (a, high, round 31 and 32).
 
 Verified: check-page; regress iphone, padplace, probe.
+
+## Whole-game round 33 (on Polish 34): 7 / 7.5
+
+a: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. b: 8, 7, 7, 7, 7, 8.5.
+
+## Polish cycle 35
+
+- Foe health bars a third wider and taller (4.2 units, were 3); plot boards a fifth larger at rest on a desktop.
+  Aimed at b's "at 1600x900 the battle reads small" (high in rounds 31 to 33).
+
+Verified: selftest 151 (116.5 s) + 57; regress iphone (176, 0), plots, live.
