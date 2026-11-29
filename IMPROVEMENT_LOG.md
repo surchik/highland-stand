@@ -1166,3 +1166,7 @@ wooden walls (`#shop` background and fillet, the spell rail's plate), the land r
 nothing says where it ends. Seen on Avarayr and Stepanakert 1992. A faint seam shows where the ground is mirrored.
 
 Verified: selftest 151 (108.0 s) + 57; phone audit ses, i15s, i15h, maxh: 348 states, 0 fails; padplace, probe.
+
+## Whole-game round 42 (on Polish 43): 7 / 7
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. The edge-to-edge phone battle did not move mobile.
