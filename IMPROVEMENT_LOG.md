@@ -1080,3 +1080,14 @@ with towers). 11 of 17 fields now have their own foreground; 6 still show the ho
 Musa Dagh, Shushi). The drawing is simple (flat shapes under the mosaic cut); the camels are the weakest.
 
 Verified: check-page; selftest 151 (117.7 s) + 57; regress iphone (176, 0), vic, doors.
+
+## Whole-game round 36 (on Polish 37): 7.5 / 7
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9.
+
+## Polish cycle 38
+
+- Phone wave strip is headed "Next wave" on screens 800 points wide and more (on 734 the words cost a foe its chip,
+  seen and reverted for that width).
+
+Verified: check-page; phone audit i15s, i15h, maxh: 260 states, 0 fails.
