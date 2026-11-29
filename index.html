@@ -174,7 +174,9 @@
   #waveInfo .lbl { margin: 0 3px 0 1px; font-size: 10px; line-height: 11px; font-weight: 700; letter-spacing: 1.3px; text-transform: uppercase; color: var(--bronze-hi); opacity: .9; }
   #waveInfo .lbl i { display: block; font-style: normal; }
   /* a full muster of six kinds needs the whole row: the caption steps aside for it */
-  #waveInfo:has(.chip:nth-child(7)) .lbl { display: none; }
+  /* (polish 8d: the caption stays at six kinds too, narrower; a row of bare numbers had no name) */
+  #waveInfo:has(.chip:nth-child(7)) .lbl { font-size: 9px; letter-spacing: .6px; margin: 0 1px 0 0; }
+  #waveInfo:has(.chip:nth-child(9)) .lbl { display: none; }
   /* and seven kinds (every foe and the commander) close ranks, so on most screens the last one keeps its place too;
      where it still finds no room, the row is ordered so that the rank and file are the ones that give way */
   #waveInfo:has(.chip:nth-child(8)) { gap: 0 1px; }
@@ -205,7 +207,8 @@
     position: absolute; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums lining-nums; color: #f4f7f8;
     background: linear-gradient(180deg, #9aa7b0, #4d5960); box-shadow: 0 0 0 1px rgba(20,14,8,.85); text-shadow: 0 1px 0 rgba(0,0,0,.8);
   }
-  .chip .mk.arm { left: 0; bottom: 1px; min-width: 13px; height: 12px; padding: 0 2px; border-radius: 3px 3px 6px 6px; font-size: 10px; line-height: 12px; }
+  /* (polish 8d: a true shield, pointed at the foot, so the number on it reads as armor and not as a count) */
+  .chip .mk.arm { left: -1px; bottom: 0; min-width: 14px; height: 15px; padding: 0 2px 3px; border-radius: 2px; font-size: 10px; line-height: 12px; clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%); }
   .chip .mk.arm.hvy, .briefHost .disc .mk.arm.hvy { background: linear-gradient(180deg, #c25a50, #64251f); }
   /* the enemy's tricks in the row: a trick group's own mark at the shoulder (a crossed eye, a hammer), a guard's shield
      with the tower it resists at the chip's foot (crimson when the enemy adapted), and one warning chip for an ambush
@@ -789,6 +792,17 @@
   .ovDebrief .dbRoads b { color: #ff9a86; font-variant-numeric: tabular-nums lining-nums; }
   .ovDebrief .dbTip { max-width: 840px; }
   .ovDebrief .dbTip b { color: #ffe2b0; }
+  /* (polish 8d) on a roomy screen the debrief is a framed report with an order of its own: the tip first, as a
+     callout in the largest type, then who came through, then where the defenders fell. The useful line was the
+     smallest on the page */
+  @media (min-width: 1000px) and (min-height: 781px) {
+    #overlay:not(.brief):not(.victory) .ovDebrief.on { gap: 6px; padding: 9px 16px 10px; border: 1px solid rgba(185,138,62,.5); border-radius: 8px; }
+    #overlay:not(.brief):not(.victory) .ovDebrief.on .dbTip {
+      order: -1; align-self: stretch; max-width: none; margin: 0 0 3px; padding: 8px 14px; font-size: 15.5px; line-height: 1.4; text-align: left;
+      border-left: 3px solid var(--bronze-hi); border-radius: 0 6px 6px 0; background: rgba(240,207,133,.1); color: #fff3d6;
+    }
+    #overlay:not(.brief):not(.victory) .ovDebrief.on .dbRoads { font-size: 13.5px; }
+  }
   /* on a short window (a laptop at 720 px, an iPad Mini held wide) every pixel saved goes to the map */
   @media (max-height: 780px) {
     #overlay:not(.brief):not(.victory) .ovDebrief.on, #overlay.victory.dailyEnd .ovDebrief.on { padding: 3px 14px 4px; gap: 2px; font-size: 13px; line-height: 1.3; }
@@ -61499,7 +61513,7 @@ function waveBtnView(txt) {
   if (txt.startsWith("Final")) return { state: "done", short: "Final", html: icon("flag") + long(txt) };
   if (txt.startsWith("Next in")) return { state: "auto", short: "in " + (/\d+/.exec(txt) || [""])[0], html: icon("rate") + long(txt.replace("…", "")) };
   const left = /underway: (\d+)/.exec(txt), n = left ? Number(left[1]) : 0;
-  return { state: "underway", short: n ? "to come" : "Battle", num: n || "", html: icon("swords") + '<span class="wl">' + (n ? n + (n === 1 ? " foe" : " foes") + " still to come" : "Battle underway") + "</span>" };
+  return { state: "underway", short: n ? "to come" : "Battle", num: n || "", html: icon("swords") + '<span class="wl">' + (n ? "This wave: " + n + " still to arrive" : "Battle underway") + "</span>" };
 }
 
 // the pause buttons follow `paused`: Settings' Pause/Resume (its icon drawn by CSS from the class, so a
@@ -62332,6 +62346,10 @@ const MAP_CHARTS = {
 // of its own (a caption belongs to its chart)
 MAP_CHARTS.crowns = Object.assign({}, MAP_CHARTS.anatolia, {
   title: "From Ani to Cilicia", caption: "Ani, Mari, Sis, Gyumri: each stand won opens the next road.", seed: 53,
+  // (polish 8d: this chapter's plates stand where chapter IV's sheet set two names: the sea's name ran under Mari's
+  // plate and Cilicia's under the castle of Sis. Both move west on this sheet alone)
+  labels: MAP_CHARTS.anatolia.labels.map(l => l[0] === "Mediterranean" ? ["Mediterranean", 34.75, 35.32, 10.5, "water", 0]
+    : l[0] === "Cilicia" ? ["Cilicia", 34.25, 37.28, 11, "land", 0] : l),
 });
 
 // real geography for the projected charts, [longitude, latitude] pairs; a feature off a chart is simply not seen.

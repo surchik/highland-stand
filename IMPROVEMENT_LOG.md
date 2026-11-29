@@ -565,3 +565,18 @@ flush to the screen's edges; units are small on a phone whatever the field's sha
 - The defenders' counter reddens under a third (was a quarter).
 Tests: selftest 1 (114.5 s) and 2; the full phone audit, ten sizes, 797 states, 0 failures; regress live, probe,
 padplace: PASS.
+
+### Whole-game review, round 9 (after cycle 8b): a 7, b 7
+a: visual 8, layout 7, clarity 7, mobile 6, polish 7, story 9. b: visual 8, layout 7, clarity 7, mobile 6, polish 6,
+story 9. A fault of my own making, named high by both: the rail's last-word names ("gun", "crew", "post", "Haldi")
+and tiles with no name. Also: the header's buttons small for a thumb; "1 foe still to come" not saying what it
+counts; the caption and the "x" leaving the wave row at six kinds; the numbered badges on the chips unexplained;
+the defeat page a map with a report wedged above; names on the Cilician chart colliding.
+
+### Polish cycle 8c and 8d
+8c (commit 6ea940f): the rail's tiles carry their whole names on two lines over the picture's foot (the short form
+only where the whole one needs a third line); tiles stand taller when there are five or fewer; the header's
+buttons are 34 px. Full phone audit, ten sizes, 797 states: 0 failures; selftests, live, padplace, probe: PASS.
+8d: the wave row keeps its caption at six kinds; the armor badge is a pointed shield; the pill reads "This wave: N
+still to arrive"; on the chapter III chart the sea's name and Cilicia's stand clear of the plates; the defeat
+report on a roomy screen is a framed card with the tip first, as a callout in the largest type.
