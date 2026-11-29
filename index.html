@@ -993,7 +993,7 @@
     #overlay.plainMap:not(.brief):not(.victory):not(:has(#ovDebrief.on)) #ovSub { display: none; }
     /* (polish 29) under the title, where a band of 90 px lay empty over the map: what the game is, in a line */
     #overlay.plainMap:not(.brief):not(.victory):not(:has(#ovDebrief.on)) #ovPage::after {
-      content: "A campaign through Armenian history\2003\00B7\2003seventeen battlefields\2003\00B7\2003782 BC to 2023";
+      content: "A campaign through Armenian history\2003 \B7 \2003 seventeen battlefields\2003 \B7 \2003 782 BC to 2023";
       display: block; margin-top: 12px; font: italic 17px/1.3 var(--face); letter-spacing: .4px; color: #cdb88f; text-align: center;
     }
     /* and the column is two groups with the room between them: the chapters at the top, the chapter's battlefields
@@ -2658,6 +2658,15 @@
     #overlay.brief .briefHero:not(:empty) { flex: 0 1 auto; min-width: 0; max-width: calc(100% - 66px); justify-content: flex-start; line-height: 1.15; }
     #overlay.brief .briefHost { row-gap: 1px; padding-top: 0; }
     #overlay.brief .briefHost .foe { gap: 4px; }
+    #overlay.brief #ovPage .briefLeft { gap: 1px 10px; }
+    #overlay.brief .briefTricks .tbg { min-height: 36px; }
+    #overlay.brief .briefHost .nm { line-height: 1.05; }
+    /* (polish 32) and the marks' key, in a line under the host, as the desktop's leaf has it */
+    #overlay.brief .briefKey:not(:empty) { display: flex; flex: 0 0 100%; flex-wrap: wrap; justify-content: center; gap: 1px 10px; margin: 0; font: 600 11px/1.25 var(--face); color: #4a3620; }
+    .briefKey .bk { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+    .briefKey .bk .ic { width: 12px; height: 12px; vertical-align: 0; color: #8a2a20; }
+    .briefKey .mk.arm { display: inline-block; width: 13px; height: 14px; padding: 0; border-radius: 2px; font-size: 0; color: transparent;
+      background: linear-gradient(180deg, #9aa7b0, #4d5960); clip-path: polygon(0 0, 100% 0, 100% 66%, 50% 100%, 0 66%); }
   }
 
   /* ---- phone, upright (the owner's fallback after "Play in portrait": everything fits or scrolls) ---- */
@@ -2871,7 +2880,7 @@
   .wc-side .wcName b { font-size: 11px; line-height: 16px; letter-spacing: 0; }
   .wc-side .wcMed { width: 44px; height: 44px; }
   .wc-side .wcRn { font-size: 11px; }
-  .wc-side .wcMed .wcCost, .wc-side .wcMed .wcOwn, .wc-side .wcMed .wcLock { right: -8px; bottom: -1px; height: 16px; min-width: 16px; padding: 0 2px; }
+  .wc-side .wcMed .wcCost, .wc-side .wcMed .wcOwn, .wc-side .wcMed .wcLock { right: -3px; bottom: -1px; height: 16px; min-width: 16px; padding: 0 2px; }   /* (polish 32: at -8 px they crossed into the next column) */
   .wc-side .wcStrip { flex: 0 0 170px; box-sizing: border-box; margin: 0; padding: 8px 8px 6px; display: flex; flex-direction: column; gap: 4px;
     border-width: 0 0 0 1px; border-radius: 0; background: rgba(20,13,7,.35); overflow: hidden; }
   .wc-side .wcWho { font-size: 11px; letter-spacing: .6px; }
@@ -69203,7 +69212,7 @@ function briefPage() {
     const seen = { armor: 0, fast: 0, fly: 0, pow: 0 };
     for (const role of BRIEF_ROLES) for (const x of foeTraits(role, foeUnit(role))) if (x.k in seen) seen[x.k] = x;
     const parts = [];
-    if (seen.armor) parts.push('<span class="bk"><span class="mk arm">' + seen.armor.n + "</span>armor</span>");
+    if (seen.armor) parts.push('<span class="bk"><span class="mk arm">' + (isPhone() ? "" : seen.armor.n) + "</span>armor</span>");   // (a phone's key shows the bare shield)
     if (seen.fast) parts.push('<span class="bk">' + icon(seen.fast.ic) + "fast</span>");
     if (seen.fly) parts.push('<span class="bk">' + icon("wing") + "leaves the road</span>");
     if (seen.pow) parts.push('<span class="bk">' + icon(seen.pow.ic) + "a power of its own</span>");

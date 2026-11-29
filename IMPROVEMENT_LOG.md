@@ -993,3 +993,22 @@ close to invisible on the phone" a high fault from both: the same trade as befor
 - Tagline separators set with em spaces.
 
 Verified: check-page; selftest suite 2; regress iphone (176, 0), plots, doors, film.
+
+## Whole-game round 30 (on Polish 31): 7 / 7, POLISH 6 FROM BOTH
+
+A regression of my own making. The tagline's CSS escape `\2003782` swallowed "78": the title page read
+"·�2 BC to 2023". I changed the string in cycle 31 and committed WITHOUT looking at the title page. Both reviewers
+docked polish a point for it. Lesson recorded: a CSS `\hex` escape must be closed with a space before a digit or a
+letter a-f; and no visible string ships unseen.
+
+## Polish cycle 32
+
+- Tagline fixed (escapes closed with spaces) and LOOKED AT.
+- Phone chronicle (tallest phones): the marks' key under the roster (bare shield, no number), rows tightened so the
+  column scrolls no more than before (0 px on Dvin, Erebuni, Stepanakert 2023; 5 on Sardarapat and Musa Dagh; 25 on
+  Ani, Mari, Sis).
+- Phone Council: cost and lock badges keep to their own column (-3 px, were -8).
+The audit and suite 2 caught three slips on the way (a lock 1 px out of its box, chips 34 px tall, a number in the
+key clipped by the fold); all fixed before the commit.
+
+Verified: check-page; selftest suite 2; phone audit i15h, i15c: 167 states, 0 fails (i15s, maxh passed the run before).
