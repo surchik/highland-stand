@@ -668,3 +668,25 @@ the margin under the 125 s budget is thin) and 2; regress iphone, maplife, doors
 ### Whole-game review, round 15 (on the build before the plainMap fix; nothing photographed differs): a 7, b 7
 Both: visual 8, layout 7, clarity 7, mobile 7, polish 7. Mobile has been 7 from both in two of the last three
 rounds. Overall by round, 13 to 15: 7.5/7.5, 7/7.5, 7/7.
+
+## Polish cycle 15 (after whole-game round 15: 7/7)
+
+Aimed at the faults both round-15 reviewers ranked highest.
+
+- **Plot signs say what they are.** A cream "PLOT" tab over the price board (`paintPlotSign`), the sign at rest drawn
+  at 0.92 of its size (was 0.8) and 0.82 alpha (was 0.5). Round 15: "nothing says what the 150 buys".
+- **Wave rail (desktop).** Where the window leaves a band of 74 px or more right of the field (every 16:9 window:
+  80 px), `#waveInfo` leaves the tray's corner and stands in that band as a column of tiles facing the spell rail:
+  30 px icon, "×N", and the foe's NAME under it (`body.wRail`, set by `syncWaveRail()` from `resize()`). A muster too
+  tall for the band drops names before foes (`.tight`). The foe card opens left of the rail, level with its tile.
+  The tray's corner keeps Send Wave / the status line at 46 / 38 px. 16:10 windows and iPad (no band) keep the row.
+  Addresses "next-wave preview is the weakest part of the HUD, unnamed 20 px glyphs" and "the right band is empty".
+- **Hall with one page hides its lone tab** (offline builds have only the War Council): the pill read as "the
+  launcher caught inside the panel". The close button hangs on the card's corner there. Production (4 to 5 tabs)
+  is unchanged.
+- **Phone tower panel 332 px wide (was 400).** It no longer takes the half of the field beside the tower.
+
+Verified: check-page; selftest suite 1 (151 checks, 120.4 s alone; 125.8 s under load, over budget by 0.8 s, which is
+the known load sensitivity, not a failed check), suite 2 (57); fixtures 8/8; regress quick plots, padplace, probe,
+iphone (159 states, 0 fails), live, waves, doors, vic, nag: 9/9.
+Not verified: the rail on a real ultrawide monitor (band capped at 104 px by code, seen only at 80 px in shots).

@@ -229,6 +229,46 @@
   .chip .mk.gd.ad { background: #5a1f18; box-shadow: 0 0 0 1px #e8553a, 0 0 0 2px rgba(20,14,8,.85); }
   .briefHost .disc .mk.gd { left: -6px; bottom: -5px; width: 19px; height: 19px; }
   .briefHost .disc .mk.gd .ic { width: 13px; height: 13px; color: #fff0c8; }
+  /* (polish 15) the wave rail. Where a desktop window leaves a band beside the field (any 16:9 window does, 80 px a
+     side), the next wave leaves the tray's corner for that band: a column of tiles facing the spells' rail, each foe
+     with its count and its NAME. Fifteen rounds of review called the corner's row of 28 px chips "the weakest part of
+     the HUD", unnamed and small, and the band beside the field "wasted". body.wRail is set by resize() */
+  body.wRail #waveInfo {
+    position: fixed; right: var(--sar); top: calc(52px + (100vh - 142px) / 2); transform: translateY(-50%); z-index: 10;
+    width: var(--wrail-w, 74px); height: auto; max-height: calc(100vh - 158px); box-sizing: border-box;
+    flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 5px; padding: 9px 2px 10px 4px;
+    border: 2px solid var(--bronze-sh); border-right: 0; border-radius: 13px 0 0 13px;
+    background: var(--grain), linear-gradient(270deg, #241a11, var(--walnut-hi) 50%, #4a3722);
+    box-shadow: inset 1px 0 0 rgba(240,207,133,.6), inset 0 1px 0 rgba(240,207,133,.6), inset 0 -1px 0 rgba(240,207,133,.6), -3px 3px 10px rgba(0,0,0,.5);
+  }
+  body.wRail #waveInfo:not(:has(.chip)) { display: none; }
+  body.wRail #waveInfo::before { display: none; }
+  body.wRail #waveInfo .lbl, body.wRail #waveInfo:has(.chip:nth-child(7)) .lbl, body.wRail #waveInfo:has(.chip:nth-child(9)) .lbl {
+    display: block; margin: 0 0 1px; text-align: center; font-size: 10.5px; line-height: 12px; letter-spacing: 1.1px;
+  }
+  body.wRail #waveInfo .chip, body.wRail #waveInfo:has(.chip:nth-child(8)) .chip, body.wRail #waveInfo .chip:has(.mk.gd) {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 0 3px; height: auto; flex: none;
+    padding: 3px 1px 4px 3px; border-radius: 7px; font-size: 16px;
+  }
+  body.wRail #waveInfo .chip > .ic:first-child { width: 30px; height: 30px; flex: none; }
+  body.wRail #waveInfo .chip .cc { flex: 1 1 0; text-align: center; white-space: nowrap; }
+  body.wRail #waveInfo .chip .cc s, body.wRail #waveInfo:has(.chip:nth-child(6)) .chip .cc s { display: inline; }
+  body.wRail #waveInfo .chip .cn {
+    display: block; flex: 0 0 100%; margin-top: 2px; text-align: center; white-space: normal; overflow-wrap: break-word; hyphens: auto;
+    font: 700 11px/12px var(--face); letter-spacing: -.1px; color: #f3e3bd; text-shadow: 0 1px 0 rgba(0,0,0,.85);
+  }
+  body.wRail #waveInfo .chip.boss .cn { color: #ffd9a0; }
+  body.wRail #waveInfo .chip .ic.fly { left: 22px; top: 2px; }
+  body.wRail #waveInfo .chip .ic.act { left: 2px; top: 2px; width: 12px; height: 12px; }
+  body.wRail #waveInfo .chip .mk.arm { left: 2px; top: 21px; bottom: auto; }
+  body.wRail #waveInfo .chip .mk.gd { left: 21px; top: 19px; right: auto; bottom: auto; }
+  body.wRail #waveInfo .chip.warn { justify-content: center; }
+  body.wRail #waveInfo .chip.warn > .ic { width: 20px; height: 20px; }
+  /* a muster too tall for the band (eight kinds in a short window) drops the names before it drops a foe */
+  body.wRail #waveInfo.tight .chip:not(.boss):not(.warn) .cn { display: none; }
+  /* the tray's corner keeps the one thing left in it, at its full height */
+  body.wRail .trayCap.right #waveBtn { height: 46px; font-size: 17px; }
+  body.wRail .trayCap.right #waveBtn.underway, body.wRail .trayCap.right #waveBtn.done, body.wRail .trayCap.right #waveBtn.auto { height: 38px; margin: 0; border-radius: 19px; font-size: 14.5px; }
   .chip.warn { border-color: #d0563f; color: #ffcf9a; background: linear-gradient(180deg, #5a3a20, #32200f); padding: 0 4px; gap: 1px; }
   .chip.warn .ic { width: 20px; height: 20px; color: #ffb37a; }
   .chip.warn .ic.sl { width: 16px; height: 16px; color: #fff0c8; }
@@ -2817,6 +2857,14 @@
      line; a longer row wraps to a second line, so no tab is ever out of sight */
   #hall .hlTabs { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; overscroll-behavior: contain; scrollbar-width: none; padding: 5px 4px 8px 2px; }
   #hall .hlTabs::-webkit-scrollbar { display: none; }
+  /* (polish 15) a Hall of one page has no tabs to choose between: its lone tab, named again by the page's own heading
+     right under it, read as a launcher caught inside the panel. It keeps its place for the keyboard, out of sight */
+  #hall .hlTabs:has(> .hlTab:only-child) { visibility: hidden; }
+  @media (min-width: 500.02px) and (min-height: 500.02px) {
+    #hall .hlCard:has(.hlTab:only-child) .hlTop { height: 0; }
+    #hall .hlCard:has(.hlTab:only-child) .hlTabs { height: 0; padding: 0; overflow: hidden; }
+    #hall .hlCard:has(.hlTab:only-child) .hlX { position: absolute; top: -16px; right: -16px; margin: 0; z-index: 3; }
+  }
   #hall .hlTab {
     position: relative; flex: none; min-height: 44px; padding: 0 12px 0 10px; display: inline-flex; align-items: center; gap: 7px;
     -webkit-appearance: none; appearance: none; cursor: pointer; white-space: nowrap; touch-action: manipulation;
@@ -4576,13 +4624,22 @@ function resize() {
   canvas.width = Math.round(w * DPR); canvas.height = Math.round(h * DPR);
   canvas.style.width = w + "px"; canvas.style.height = h + "px";
   try { syncPhoneUnitK(); } catch (err) {}
-  if (isPhone()) { resizePhone(w, h); return; }
+  if (isPhone()) { resizePhone(w, h); syncWaveRail(); return; }
   // the tower tray owns the bottom strip (--tray-h in the stylesheet, plus the safe area under it): the field
   // stands on its top edge, so the header can only ever overlap sky
   const trayH = 90 + safeInsets().b;
   scale = Math.min(w / VW, (h - trayH) / VH);
   offX = (w - VW * scale) / 2;
   offY = h - trayH - VH * scale;
+  syncWaveRail();
+}
+// (polish 15) the wave rail: the next wave stands in the band right of the field where that band is wide enough for
+// named tiles (74 px and more), as the spells stand in the band left of it; else it keeps its row in the tray's corner
+function syncWaveRail() {
+  const band = isPhone() ? 0 : offX - safeInsets().r, on = band >= 74;
+  document.body.classList.toggle("wRail", on);
+  if (on) document.documentElement.style.setProperty("--wrail-w", Math.round(Math.min(band - 1, 104)) + "px");
+  try { if (typeof fitWaveChips === "function" && waveInfoEl) fitWaveChips(); } catch (err) {}
 }
 // A phone: the field stands on the tray (56 px sideways), as large as the rest of the HUD lets it be. Held sideways
 // the 16:9 field is bound by the height, so the bands beside it carry what lies over the field on a tablet: the
@@ -15331,6 +15388,8 @@ function fitWaveChips() {
   if (old) old.remove();
   const chips = [...el.querySelectorAll(".chip")];
   for (const c of chips) c.style.display = "";
+  el.classList.remove("tight");
+  if (document.body.classList.contains("wRail")) { if (el.scrollHeight > el.clientHeight + 1) el.classList.add("tight"); return; }
   if (!phoneWide() || el.classList.contains("open") || !chips.length) return;
   if (el.scrollWidth <= el.clientWidth + 1) return;
   const more = document.createElement("button");
@@ -51008,7 +51067,7 @@ function paintPlot(biome, pileSide, compact) {
 // signpost: a dark-stained board with a drawn coin and the price in the HUD serif, pale on dark so
 // it reads at play scale by day and by lantern; under the pointer, or while a tower is being
 // placed, the board gains a gilt rim
-const PLOT_SIGN_BOX = [-34, -36, 36, 5];
+const PLOT_SIGN_BOX = [-34, -42, 36, 5];
 function paintPlotSign(price, affordable, hot, lit) {
   const c = sctx, label = String(price);
   c.font = "bold 12.5px " + UI_FONT;
@@ -51064,6 +51123,21 @@ function paintPlotSign(price, affordable, hot, lit) {
   c.beginPath();
   c.moveTo(x0 + 1, y0 + 1.3); c.lineTo(x0 + bw - 1.6, y0 + 0.7);
   c.stroke();
+  // (polish 15) a tab over the board names what the price buys: a plot to build on. In fifteen rounds of review
+  // the boards were "never explained"
+  {
+    const tw2 = 25, th = 8.6, tx = x0 + 1.5, ty = y0 - th + 1.2;
+    polyPath([tx, ty + 0.6, tx + tw2 - 0.6, ty, tx + tw2, ty + th, tx + 0.4, ty + th]);
+    c.fillStyle = affordable ? "#f3e2bc" : "#cfc5b0";
+    c.fill();
+    c.strokeStyle = "rgba(38, 24, 12, .9)"; c.lineWidth = 0.8; c.stroke();
+    c.font = "bold 7.6px " + UI_FONT;
+    c.textAlign = "center"; c.textBaseline = "middle";
+    c.fillStyle = "#3a2612";
+    c.fillText("PLOT", tx + tw2 / 2, ty + th / 2 + 0.5);
+    c.font = "bold 12.5px " + UI_FONT;
+    c.textAlign = "left";
+  }
   // the coin
   const cx = x0 + 7.6, cy = y0 + bh / 2 + 0.1;
   const cg = c.createLinearGradient(cx - 3.4, cy - 3.4, cx + 3.4, cy + 3.4);
@@ -51239,14 +51313,14 @@ function drawPlotSign(plot) {
   const hot = touchArmedPlot === plot || plotUnderPointer(pointerClient) === plots.indexOf(plot), bright = hot || !!placing;
   // at rest a size quieter than the towers' crews (cycle 3: the boards were the loudest thing on the field); the
   // press still lands on the whole board's box below
-  const kd = (hot ? view.ks * 1.25 : bright ? view.ks : view.ks * 0.8) * (isPhone() ? 1.1 : 1), sxu = structPxu(m, kd);
+  const kd = (hot ? view.ks * 1.25 : bright ? view.ks : view.ks * 0.92) * (isPhone() ? 1.1 : 1), sxu = structPxu(m, kd);
   const glow = structClamp((dayFactor() - 0.5) / 0.2, 0, 1), lit = glow > 0.4;
   const sign = structSprite("plotsign" + price + (affordable ? "y" : "n") + (bright ? "h" : "") + (lit ? "l" : "") + "|" + Math.round(sxu * 256), sxu, PLOT_SIGN_BOX,
     () => paintPlotSign(price, affordable, bright, lit));
   // (graphics 8: while a wave runs the boards stand back, half faded; between waves, under the pointer and while a
   // tower is in hand they are whole. The fight is then the loudest thing on the field, and the lots still show)
   const rest = !bright && phase === "wave";
-  if (rest) { ctx.save(); ctx.globalAlpha *= 0.5; }
+  if (rest) { ctx.save(); ctx.globalAlpha *= 0.82; }
   blitStructSprite(ctx, sign, view.spot[0], view.spot[1], kd, m);
   if (rest) ctx.restore();
   // where the board stood this frame, in field-screen units, so a click on it buys its plot
@@ -61495,6 +61569,8 @@ function placeFoeCard(anchor) {
   // beside the field, so a chip's card opens beside the cap, over the field
   const ins = isPhone() ? safeInsets() : { t: 0, b: 0, l: 0, r: 0 };
   if (cap && phoneWide()) { placeFoeCardBeside(a, r, ins, m); return; }
+  // (polish 15) the wave rail's tile: the card stands left of the rail, level with its tile, the rail left in sight
+  if (live && document.body.classList.contains("wRail") && anchor.closest("#waveInfo")) { placeFoeCardBeside(a, waveInfoEl.getBoundingClientRect(), ins, m); return; }
   const w = foeCardEl.offsetWidth, h = foeCardEl.offsetHeight, cx = (a.left + a.right) / 2;
   const roomUp = r.top - gap - m - ins.t, roomDown = H - ins.b - r.bottom - gap - m;
   const above = h <= roomUp || roomUp >= roomDown;
@@ -61546,7 +61622,7 @@ function foeTargetAt(e) {
   if (own) return { el: own, role: own.dataset.role, from: "chip", w: Number(own.dataset.w), trick: own.dataset.trick || null };
   if (e.target.closest && e.target.closest("#waveInfo .chip.warn")) return null;   // the warning chip opens the trick card
   const cap = e.target.closest && e.target.closest(".trayCap.right");
-  if (!cap || e.target.closest("#waveBtn")) return null;
+  if (!cap || e.target.closest("#waveBtn") || document.body.classList.contains("wRail")) return null;   // (the rail's tiles are their own targets)
   const wb = $("waveBtn").getBoundingClientRect();
   if (e.clientY > wb.top - 2) return null;
   let best = null, bd = 1e9;
@@ -61734,7 +61810,7 @@ function placePanelPhone(t, sx, sy) {
   if (phoneWide()) {
     const gap = Math.max(18, 40 * scale), lo = ins.l + m, hi = W - ins.r - m - rootPx("--ph-rcol");
     const rightRoom = hi - (sx + gap), leftRoom = (sx - gap) - lo, onRight = rightRoom >= leftRoom;
-    w = Math.min(400, Math.max(rightRoom, leftRoom));
+    w = Math.min(332, Math.max(rightRoom, leftRoom));   // (polish 15: 400 took the half of the field beside the tower)
     left = onRight ? hi - w : lo;
     // (cycle 8) the wave strip hangs under the header: the sheet stands under it where its columns fit there, and
     // over it (the strip stepping aside) where they do not
