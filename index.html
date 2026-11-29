@@ -680,6 +680,14 @@
   #settings .hint { font-size: 11px; opacity: .6; margin-top: 10px; line-height: 1.5; font-style: italic; }
 
   /* the title screen is a room of its own: quilted leather over walnut, a double bronze frame, gilt corners */
+  #vicArt { display: none; }
+  @media (min-width: 1400px) and (min-height: 760px) {
+    #overlay.victory.hasArt:not(.dailyEnd) #vicArt {
+      display: block; position: absolute; left: 5vw; top: 50%; transform: translateY(-50%); height: min(62vh, 600px); width: auto; aspect-ratio: 960 / 940;
+      box-shadow: 0 14px 40px rgba(0,0,0,.7); border-radius: 3px;
+    }
+    #overlay.victory.hasArt:not(.dailyEnd) { padding-left: calc(5vw + min(62vh, 600px) * .96 + 30px); }
+  }
   #overlay {
     position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 10px; text-align: center;
@@ -2296,22 +2304,26 @@
      name, so the host's medallions and the tricks come into view under them (the column fades at its fold
      while more lies below: phoneFold) */
   @media (max-height: 400px) {
-    #overlay.brief #ovPage .briefLeft { flex-direction: row; flex-wrap: wrap; align-content: flex-start; justify-content: center; gap: 8px 10px; }
+    #overlay.brief #ovPage .briefLeft { flex-direction: row; flex-wrap: wrap; align-content: flex-start; justify-content: center; gap: 4px 10px; }
     #overlay.brief #briefArt { width: 56px; align-self: center; }
     #overlay.brief .briefHero:not(:empty) { flex: 1 1 0; min-width: 0; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; margin: 0; line-height: 1.2; }
     #overlay.brief #ovPage .briefLeft > .briefHost, #overlay.brief #ovPage .briefLeft > .briefHint, #overlay.brief #ovPage .briefLeft > .briefTricks { flex: 0 0 100%; }
     /* the host as rows of medallions 40 px across, each named under it (cycle 1: without names, and with each
        medallion's marks reaching over its neighbour, the host read as a jumble) */
-    #overlay.brief .briefHost { gap: 8px 4px; padding: 6px 0 0; }
+    #overlay.brief .briefHost { gap: 4px 4px; padding: 2px 0 0; }
     #overlay.brief .briefHost .foe { flex: none; width: 74px; gap: 3px; }
     #overlay.brief .briefHost .nm { display: block; font-size: 11px; line-height: 1.12; letter-spacing: -.2px; }
     #overlay.brief .briefHost .disc { width: 40px; height: 40px; }
     #overlay.brief .briefHost .disc .ic { width: 28px; height: 28px; }
     #overlay.brief .briefHost .disc .ic.act { left: -4px; top: -4px; width: 16px; height: 16px; padding: 2.5px; }
     #overlay.brief .briefHost .disc .mk.arm { right: -5px; }
+    /* the battlefield's warnings side by side, each on two lines if it must, in one row of the column */
+    #overlay.brief .briefTricks { flex-wrap: nowrap; gap: 6px; }
+    #overlay.brief .briefTricks .tbg { flex: 1 1 0; min-width: 0; white-space: normal; text-align: left; font-size: 11px; line-height: 1.2; padding-top: 3px; padding-bottom: 3px; }
   }
-  /* and the shortest (the SE in Safari): no miniature at all, the hero's name on its own line */
-  @media (max-height: 330px) {
+  /* and on every phone held sideways: no miniature (at 56 px the mosaic could not be made out), the hero's name on
+     one line, so the warnings under the host are in sight without scrolling (cycle 3) */
+  @media (max-height: 400px) {
     #overlay.brief #briefArt { display: none; }
     #overlay.brief .briefHero:not(:empty) { flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 8px; }
   }
@@ -2551,7 +2563,8 @@
     align-self: stretch; box-sizing: border-box; max-width: 100%; min-width: 0; }
   .briefKit > * { max-width: 100%; box-sizing: border-box; }
   .briefKit.on { display: flex; }
-  .briefKit .bkTowers { display: inline-flex; gap: 3px; }
+  .briefKit .bkTowers { display: inline-flex; align-items: center; gap: 3px; }
+  .briefKit .bkLbl { margin-right: 4px; font-size: 11px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: #8a2a1f; }
   .briefKit .bkTw { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; color: #6e4d1e;
     background: radial-gradient(circle at 36% 30%, #fff6dc, #e9d4a0 70%); border: 1.5px solid #b98a3e; }
   .briefKit .bkTw .ic { width: 15px; height: 15px; }
@@ -4021,6 +4034,7 @@
 <div id="toast"></div>
 
 <div id="overlay">
+  <canvas id="vicArt" width="960" height="940" aria-hidden="true"></canvas>
   <svg class="ovOrn o1" aria-hidden="true"><use href="#i-ovcorner"/></svg>
   <svg class="ovOrn o2" aria-hidden="true"><use href="#i-ovcorner"/></svg>
   <svg class="ovOrn o3" aria-hidden="true"><use href="#i-ovcorner"/></svg>
@@ -11712,7 +11726,7 @@ const COUNCIL = [
     { line: "Fire slot: slows 1 point more", fx: [["stat", ["fire"], "slow", "+", 0.01]] },
     { line: "Catapults and fires: masteries cost 7.5% less", fx: [["spec", ["catapult", "fire"], 0.925]] },
   ] },
-  { id: "captains", name: "Captains", about: "The drums slot, and more to come", icon: "crown", tiers: [
+  { id: "captains", name: "Captains", about: "The drums, the posts and the age's own towers", icon: "crown", tiers: [
     { line: "Drums slot: 1.5% more reach", fx: [["stat", ["drums"], "range", "x", 1.015]] },
     { line: "Drums slot: half a point more might", fx: [["stat", ["drums"], "might", "+", 0.005]] },
     { line: "Garrison Post: men 5% stronger", needs: "post", fx: [["post", "men", 1.05]] },
@@ -16200,6 +16214,7 @@ function showVictoryScreen() {
   // a daily's end, won or lost, has its own two doors: Fight again (its chronicle) and the campaign map
   victoryNext = dailyRun ? -1 : nextBattleAfter(curLevel);
   menuMode = "victory";
+  victoryArt();
   overlayEl.classList.add("victory");
   // (a lost daily's page keeps the defeat's debrief, what got through and the tip, under its line: .dailyEnd)
   overlayEl.classList.toggle("dailyEnd", !!dailyRun);
@@ -16473,7 +16488,7 @@ function briefKitRow(squeeze) {
   // the owner's ruling ("not needed"); the campaign's chronicle is always the player's own battle
   const unspent = councilUnspent(), inline = squeeze || briefKitInline(), side = phoneWide() || inline;
   let html = "";
-  if (!side) html += '<span class="bkTowers" role="img" aria-label="' + escapeHtml("The towers of this battle: " + TRAY_CLASSIC.split(",").map(towerName).join(", ")) + '">' +
+  if (!side) html += '<span class="bkTowers" role="img" aria-label="' + escapeHtml("The towers of this battle: " + TRAY_CLASSIC.split(",").map(towerName).join(", ")) + '">' + '<span class="bkLbl" aria-hidden="true">Your towers</span>' +
     TRAY_CLASSIC.split(",").map(k => '<span class="bkTw" title="' + escapeHtml(towerName(k)) + '">' + icon(k === "drums" ? "crown" : slotIcon(k)) + "</span>").join("") + "</span>";
   if (unspent > 0 && !standardBattle) html += '<button type="button" class="bkChip" id="bkCouncil">' + icon("star") + "Council · " + unspent + " to spend</button>";
   if (standardBattle) {
@@ -50487,7 +50502,9 @@ function drawPlotSign(plot) {
   // under the pointer the board steps forward, a quarter larger; its rim is gilt there and on
   // every board while a tower is being placed
   const hot = touchArmedPlot === plot || plotUnderPointer(pointerClient) === plots.indexOf(plot), bright = hot || !!placing;
-  const kd = hot ? view.ks * 1.25 : view.ks, sxu = structPxu(m, kd);
+  // at rest a size quieter than the towers' crews (cycle 3: the boards were the loudest thing on the field); the
+  // press still lands on the whole board's box below
+  const kd = hot ? view.ks * 1.25 : bright ? view.ks : view.ks * 0.9, sxu = structPxu(m, kd);
   const glow = structClamp((dayFactor() - 0.5) / 0.2, 0, 1), lit = glow > 0.4;
   const sign = structSprite("plotsign" + price + (affordable ? "y" : "n") + (bright ? "h" : "") + (lit ? "l" : "") + "|" + Math.round(sxu * 256), sxu, PLOT_SIGN_BOX,
     () => paintPlotSign(price, affordable, bright, lit));
@@ -66997,6 +67014,23 @@ function mosaicTilesFor(level, W, H, x0, y0, x1, y1) {
   mosaicLastCut = { level, painting: briefPainting, tiles };
   return tiles;
 }
+let mosaicInstant = false;   // (victoryArt: the finished leaf at once, never the laying of its stones)
+// the victory page's picture: the battlefield's chronicle mosaic, finished, beside the page's words on a screen wide
+// and tall enough for both (cycle 3: the reward's page was words alone on a bare ground)
+function victoryArt() {
+  const v = $("vicArt");
+  overlayEl.classList.remove("hasArt");
+  if (!v || dailyRun || isPhone() || !matchMedia("(min-width: 1400px) and (min-height: 760px)").matches) return;
+  try {
+    renderBriefArt(curLevel);
+    mosaicInstant = true;
+    startBriefMosaic(curLevel);
+  } catch (e) { return; } finally { mosaicInstant = false; }
+  const src = $("briefArt"), c = v.getContext("2d");
+  c.clearRect(0, 0, v.width, v.height);
+  c.drawImage(src, 0, 0, v.width, v.height);
+  overlayEl.classList.add("hasArt");
+}
 function startBriefMosaic(lvl) {
   const cv = $("briefArt");
   if (lvl === undefined) lvl = curLevel;
@@ -67006,7 +67040,7 @@ function startBriefMosaic(lvl) {
   const x0 = F + 7, y0 = F + 14, x1 = W - F - 7, y1 = H - F;   // inset so the gilt moulding stays untouched
   const level = lvl;
   const finished = mosaicFinal.get(level);
-  const still = HARNESS_ON || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const still = mosaicInstant || HARNESS_ON || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   // the bedding: the leaf with its picture replaced by warm lime mortar, lightly speckled
   const bed = document.createElement("canvas");
   bed.width = W; bed.height = H;

@@ -106,3 +106,28 @@ iphone.js passes at all ten sizes (797 states).
    the fold; iphone.js holds that the tip is in sight unscrolled).
 7. Victory: the hero's line is larger, "level up!" in place of "new", the gain reads "+300 XP".
 8. Chronicle: the foe names are 11 px on the desktop (were 10).
+
+Round 2 review (after cycle 2, commit d2e38fb):
+
+| reviewer | visual | layout | clarity | mobile | polish | story | overall |
+|---|---|---|---|---|---|---|---|
+| a | 8 | 7 | 7 | 7 | 6 | 8 | **7** |
+| b | 8 | 7 | 7 | 6 | 6 | 8 | **7** |
+
+Categories up (layout 7/7, clarity 7/7, mobile 7/6), overall unmoved at 7. New in both lists: the phone chronicle's
+left column (its warnings below the fold), the victory page bare, the War Council's unfinished-looking copy. Still
+there: the phone field's size, the "150" signs, the next-wave row's two forms, the citadel (one European keep for
+five ages; art, not attempted here).
+
+### Cycle 3
+
+1. Phone chronicle, held sideways: no 56 px miniature (it could not be made out), the hero on one line, the
+   warnings side by side: the column fits without scrolling on the daily (259 of 259 px) and nearly on Dvin, whose
+   Council button alone is below the fold.
+2. Victory page on a desktop at least 1400x760: the battlefield's chronicle mosaic, finished at once, framed at the
+   left; the words beside it.
+3. War Council: the Captains' line "The drums slot, and more to come" is now "The drums, the posts and the age's own
+   towers". (The open tab's badge stays: platform test p0 holds that it counts there.)
+4. "150" plot boards a size quieter at rest (0.9), full size under the pointer or while a tower is being placed; the
+   press still lands on the whole board.
+5. Chronicle (desktop): the row of tower medallions is captioned "Your towers".
