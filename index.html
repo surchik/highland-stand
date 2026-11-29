@@ -2240,6 +2240,7 @@
     /* (polish 16) the wing keeps to its icon: over the gap it read as a stroke before the count ("/4") */
     #waveInfo:not(.open) .chip .ic.fly { left: 9px; }
     #waveInfo:not(.open) .chip { gap: 3px; }
+    #waveInfo:not(.open) .chip .cc s { display: none; }   /* (polish 25: bare counts on every strip; "×6" on one and "9" on the next read as two formats) */
     /* (polish 19) the guard's mark stands after the count, in the row: laid over the chip's corner it sat on the number */
     #waveInfo:not(.open) .chip .mk.gd { position: static; flex: none; margin-left: 1px; order: 5; }
     #waveInfo:not(.open) .chip:has(.mk.gd), #waveInfo:not(.open):has(.chip:nth-child(8)) .chip:has(.mk.gd) { padding-right: 3px; }
@@ -2524,7 +2525,7 @@
     /* the daily's door: a 46 px square at the left of the column, its words in its title */
     #overlay:not(.brief):not(.victory) .bigRow.hasDaily { display: grid; grid-template-columns: 46px minmax(0, 1fr); }
     #overlay:not(.brief):not(.victory) .bigRow.hasDaily > .big { grid-column: 2; }
-    #overlay:not(.brief):not(.victory) .bigRow.hasDaily > #dailyBtn { grid-column: 1; grid-row: 1 / span 4; align-self: end; width: 46px; height: 46px; padding: 0; }
+    #overlay:not(.brief):not(.victory) .bigRow.hasDaily > #dailyBtn { grid-column: 1; grid-row: 1 / span 4; align-self: start; width: 46px; height: 46px; padding: 0; }   /* (polish 25: level with the button beside it; at the end of four rows it hung 18 px under March) */
     #overlay:not(.brief):not(.victory) #dailyBtn span { display: none; }
     #overlay:not(.brief):not(.victory) #dailyBtn { flex-direction: column; gap: 1px; }
     #overlay:not(.brief):not(.victory) #dailyBtn .ic { width: 20px; height: 20px; }
@@ -62206,7 +62207,9 @@ function placePanelBar(t, sx, sy, ins, m) {
   const acts = $("pActions"), info = panelEl.querySelector(".pInfo");
   if (acts.querySelector(".btn.spec")) return false;
   const W = innerWidth, H = innerHeight, lo = ins.l + m + rootPx("--ph-lcol"), hi = W - ins.r - m - rootPx("--ph-rcol");
-  const hgt = 78, w = Math.min(hi - lo, 720);
+  // (polish 25: 72 px where its columns fit that, else the 78 of polish 17)
+  let hgt = 72;
+  const w = Math.min(hi - lo, 720);
   if (w < 430) return false;
   panelEl.classList.add("bar");
   panelEl.style.width = Math.round(w) + "px";
@@ -62220,6 +62223,7 @@ function placePanelBar(t, sx, sy, ins, m) {
   if (!fits()) { panelEl.classList.add("barS"); lay(); }
   // and then the step's figures on the Upgrade plate (the price stays; the panel's numbers are beside it)
   if (!fits()) { panelEl.classList.add("barT"); lay(); }
+  if (!fits()) { hgt = 78; panelEl.classList.remove("barS", "barT"); panelEl.style.height = hgt + "px"; lay(); if (!fits()) { panelEl.classList.add("barS"); lay(); } if (!fits()) { panelEl.classList.add("barT"); lay(); } }
   if (!fits()) { panelEl.classList.remove("bar", "barS", "barT"); panelEl.style.height = ""; acts.style.left = ""; return false; }
   const hud = $("topbar").getBoundingClientRect(), foot = H - ins.b - m - hgt, head = hud.bottom + m;
   const z = towerTapAxes(t, true), zBot = (z.y + z.ay) * scale + offY;

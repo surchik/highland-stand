@@ -903,3 +903,17 @@ host (Erebuni, Tushpa, Avarayr, Dvin, Tashir, Halidzor, Van, Musa Dagh, Shushi).
 still shows the host.
 
 Verified: check-page; selftest 151 (123.2 s: the margin is 1.8 s) + 57; regress iphone (176, 0), vic, doors.
+
+## Whole-game round 25 (on Polish 24): 7.5 / 7
+
+a: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. b: the same six, overall 7.
+"One mosaic template" left both lists (it had been in every round). New highs: phone defeat page without art,
+the phone tower bar "covers the lower fifth", plot signs under units on phone, the phone Daily button hanging low.
+
+## Polish cycle 25 (phone)
+
+- Title page: the Daily tile stands level with March (it hung 18 px under it).
+- Wave strip: bare counts on every strip (one showed "×6", the next "9").
+- Tower bar 72 px where its columns fit (852 wide), 78 px otherwise (734, 667).
+
+Verified: check-page; selftest suite 2; phone audit ses, i15s, i15h: 264 states, 0 fails.
