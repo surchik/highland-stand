@@ -504,3 +504,22 @@ Faults named by both reviewers in every one of the last four rounds, none of whi
 5. one body and one face for every foot soldier.
 The loop has stopped producing measurable gain: the last five cycles moved the mean by nothing. Going on needs a
 decision on redesign (see "What 9.5 would take"), not another pass.
+
+## Whole-game review, round 7 (after the ten graphics cycles): a 7, b 7
+Both: visual 8, layout 7, clarity 7, mobile 6, polish 7, story 9. Unchanged from rounds 1 to 6 (7/7), baseline 6/7.
+The graphics work did not move the whole-game score: visual was already 8 there and stays 8. No fault in this
+round traces to a graphics cycle. What holds the game at 7 is what held it before:
+- phone: the battlefield gets about 600x300 of 852x393; the tower panel covers the citadel and the next-wave list;
+- the next-wave readout changes form between states and its badges are unexplained;
+- the defeat page is the map with a debrief wedged above it;
+- body text fading out with no scroll cue on the phone; small type in the chronicle's left column;
+- the two dark gutters beside the desktop field.
+
+## State at this stop
+Branch s13/improve, commit 77d5ef7, pushed. Nothing is deployed: master and next are untouched at 8395aa0.
+Acceptance: the game's bar is 9 from both reviewers with no category under 8; it stands at 7 and 7 with mobile at 6.
+The graphics bar is 9.5; it stands at a mean of 7.75. Neither is met.
+Open decisions for the owner:
+1. a phone battle redesign (pan and zoom, or a HUD that gives the field the screen): the mobile score needs it;
+2. new route geometry for the fields, with the rebalancing that follows: the graphics score needs it;
+3. whether to publish s13/improve as it stands (it is a real, tested improvement over what is live).
