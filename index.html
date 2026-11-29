@@ -770,6 +770,7 @@
   /* the defeat page's debrief under its line: what got through the gates, the defenders lost on each road and one
      tip. It stays while the map is browsed, so the map keeps its size, and steps back (.past) once another
      battlefield is chosen */
+  .chField .ft { display: none; }
   .ovDebrief { display: none; }
   #overlay:not(.brief):not(.victory) .ovDebrief.on, #overlay.victory.dailyEnd .ovDebrief.on {
     display: flex; flex-direction: column; align-items: center; gap: 3px; box-sizing: border-box;
@@ -884,6 +885,16 @@
     #overlay:not(.brief):not(.victory) .chFields.tight { gap: 4px; margin-top: 6px; padding-top: 8px; }
     .chFields.tight .chField { padding-top: 5px; padding-bottom: 5px; }
     .chFields.tight .chField .fd { display: none; }
+    .chField .ft { display: block; grid-column: 1 / -1; margin-top: 3px; font-size: 13px; line-height: 1.3; font-style: italic; color: #f0dcae; white-space: normal; text-align: left; }
+    .chFields.tight .chField .ft { display: none; }
+    /* the page's own summary line is the chosen row's now: without it the map stands higher (a defeat's story,
+       which the same line carries, stays) */
+    #overlay.plainMap:not(.brief):not(.victory):not(:has(#ovDebrief.on)) #ovSub { display: none; }
+    /* and the column is two groups with the room between them: the chapters at the top, the chapter's battlefields
+       at the foot, directly over the difficulty and the march (the list hung in the middle before, a hole under it) */
+    #overlay.plainMap:not(.brief):not(.victory):not(:has(#ovDebrief.on)) #ovPage { min-height: 104px; justify-content: flex-start; }
+    #overlay.plainMap:not(.brief):not(.victory):not(:has(#ovDebrief.on)) .chapterBar { align-self: stretch; height: 100%; grid-template-rows: auto auto minmax(0, 1fr); }
+    #overlay.plainMap:not(.brief):not(.victory):not(:has(#ovDebrief.on)) .chFields { align-self: end; }
     #overlay:not(.brief):not(.victory) .chFields.gone { display: none; }
     #overlay:not(.brief):not(.victory) .ovFoot { grid-column: 2; grid-row: 3; width: 100%; box-sizing: border-box; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 10px; padding: 0 4px 2px; }
     #overlay:not(.brief):not(.victory) .diffRow { justify-content: center; gap: 6px; }
@@ -63964,7 +63975,10 @@ function syncChapterFields(c) {
     const stars = open ? [0, 1, 2].map(k => icon("star", k < st ? "on" : "")).join("") : icon("lock");
     return '<button class="chField' + (i === curLevel ? " sel" : "") + (open ? "" : " lock") + '" role="listitem" data-lv="' + i + '" aria-label="' +
       escapeHtml(L.name + ", " + L.date + (open ? ", " + starWords(st) : ", locked")) + '"><span class="fn">' + escapeHtml(L.name) +
-      '</span><span class="fd">' + escapeHtml(L.date) + '</span><span class="fs">' + stars + "</span></button>";
+      '</span><span class="fd">' + escapeHtml(L.date) + '</span><span class="fs">' + stars + "</span>" +
+      // (polish 14) the chosen battlefield says what it is in its own row: its waves and its line. On a wide desktop
+      // this takes the place of the summary that stood alone between the title and the map
+      (i === curLevel ? '<span class="ft">' + escapeHtml(levelWaves(i) + " waves. " + L.tag) + "</span>" : "") + "</button>";
   }).join("");
   fitChapterFields();
 }
@@ -64771,6 +64785,8 @@ function showMenu(crest, title, sub, btnText, offerEndless) {
   $("ovCrest").removeAttribute("title");
   $("ovCrest").innerHTML = icon(crestIconName(crest));
   $("ovTitle").textContent = title;
+  // (polish 14) the plain map page, not a defeat's: there the summary line is the chosen battlefield's own row
+  overlayEl.classList.toggle("plainMap", title === "Highland Stand");
   $("ovHy").textContent = "";
   $("ovRubric").textContent = "";
   syncDailyCard();

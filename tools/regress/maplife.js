@@ -126,7 +126,7 @@ const SIZES = [
       if (size.w === 1600) {
         ok(geo.map.w > 1000, "the map takes the wide window (" + geo.map.w.toFixed(0) + " px wide)");
         const boxes = {};
-        for (const sel of ["#startBtn", "#chapterTabs .chTab.selected", "#chStory", "#diffRow .diffBtn.selected", "#ovGear", "#nardiBtn", "#ovStars", "#ovSub"]) {
+        for (const sel of ["#startBtn", "#chapterTabs .chTab.selected", "#chStory", "#diffRow .diffBtn.selected", "#ovGear", "#nardiBtn", "#ovStars", "#chFields .chField.sel .ft"]) {   // (polish 14: on the wide window the summary is the chosen row's line)
           const q = await g.reach(sel);
           if (ok(!q.why, sel + " is in reach" + (q.why ? " (" + q.why + ")" : ""))) boxes[sel] = q.r;
         }

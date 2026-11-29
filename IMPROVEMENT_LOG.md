@@ -653,3 +653,18 @@ Named by both, and true: the chronicle roster's names touching each other (my ow
   "Spearme/n"; taken out before it was committed).
 - The Council's Captains button has padding on a phone.
 Tests: selftest 1 (120.9 s) and 2; regress iphone (quick), live: PASS.
+
+### Polish cycle 14
+- The title page on a wide desktop: the chosen battlefield's row carries its summary ("11 waves. Twin roads besiege
+  the cathedral capital."); the line that stood alone between the title and the map is gone; the column is two
+  groups, the chapters at the top and the chapter's battlefields at the foot over the difficulty and the march.
+- A bug of this change, caught by the selftest before it was committed: a defeat with no debrief (a save from
+  before the tally) lost its story line, because the rule hid the line wherever no debrief showed. The plain map
+  page is now marked as such (`plainMap`) and only it gives the line to the row.
+- tools/regress/maplife.js reads the summary from the chosen row on the wide window (it asked for #ovSub).
+Tests: selftest 1 (151 checks; 121.8 s alone on an idle machine, 125 to 131 s while two reviewers were running:
+the margin under the 125 s budget is thin) and 2; regress iphone, maplife, doors, vic, nag, platform: PASS.
+
+### Whole-game review, round 15 (on the build before the plainMap fix; nothing photographed differs): a 7, b 7
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7. Mobile has been 7 from both in two of the last three
+rounds. Overall by round, 13 to 15: 7.5/7.5, 7/7.5, 7/7.
