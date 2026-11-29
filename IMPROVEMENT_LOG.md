@@ -599,3 +599,23 @@ the chronicle's small left column; the desktop's two empty gutters.
   foes left in the wave over "foes left".
 Tests: selftest 1 (119.5 s) and 2; the full phone audit, ten sizes, 797 states, 0 failures; regress live, padplace,
 probe, plots, waves: PASS.
+
+### Whole-game review, round 11 (after cycle 9): a 7, b 7
+a: visual 8, layout 7, clarity 7, mobile 6, polish 7, story 8. b: the same with story 9. Named high: the rail's
+two-line names lying over the tile's picture; the plot boards, enlarged in cycle 9, now "larger than the soldiers";
+the "more" mark covering the end of a line; the defeat page with no single focus.
+Three of those four are my last cycle's answers to the round before: the reviewers wanted names, then the picture
+back; the boards larger, then smaller. The overall has been 7 from both in every one of eleven rounds.
+
+### Polish cycle 10
+- Defeat is a page of its own on a wide desktop: the headline, what happened, the tip, who came through, the
+  difficulty, Try again and Campaign Map. The map, the chapters, the daily, Nardi and the Town wait behind
+  Campaign Map (a new button; the map stays back until the next defeat).
+- The rail's names: one line on a strip under the picture, the whole name or a short form written for it (forty
+  new entries in TOWER_SHORT: "Bowmen", "AA gun", "Mortar", "Maxim gun"); two lines over the picture only for a
+  name with neither.
+- Phone: units 1.45 times the field's scale (1.32 in cycle 9); the plot boards 1.1 times (1.3 was too loud); the
+  fold's mark a small chevron in the middle of the fold, not a chip over the line's end.
+- Desktop: each spell medallion is named under it (the age's own name), the commander's with his.
+Tests: selftest 1 (119.5 s) and 2; the full phone audit, ten sizes, 797 states, 0 failures; regress live, padplace,
+probe, doors, vic, maplife, nag: PASS.

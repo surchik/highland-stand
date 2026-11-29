@@ -834,6 +834,19 @@
       column-gap: 18px; row-gap: 8px; align-items: center; justify-items: center; padding: 30px 62px 34px 44px; overflow: hidden;
     }
     #overlay:not(.brief):not(.victory) #ovPage { grid-column: 1 / -1; grid-row: 1; }
+    /* ---- defeat, its own page (polish 10). While the debrief of the stand just lost is fresh, the page is the
+       report alone: the headline, what happened, the tip, who came through, and under them the difficulty, Try
+       again and Campaign Map. The map, the chapters, the daily and the doors to Nardi and the Town wait behind
+       Campaign Map. Before, all of them shared the screen with the report and none of it led. ---- */
+    #overlay:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) {
+      grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; row-gap: 26px;
+    }
+    #overlay:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) :is(#worldMap, .chapterBar, #dailyBtn, #nardiBtn, #townBtn) { display: none !important; }
+    #overlay:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) .ovFoot { grid-column: 1; grid-row: 2; width: min(520px, 100%); }
+    #overlay:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) .bigRow { display: flex; flex-direction: column; }
+    #overlay:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) #dbMapBtn { display: flex !important; order: 2; }
+    #overlay:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) #ovSub { font-size: 18px; line-height: 1.5; }
+    #overlay:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) .ovDebrief.on { margin-top: 10px; }
     #overlay:not(.brief):not(.victory) #worldMap {
       grid-column: 1; grid-row: 2 / -1; flex: none; margin: 0; min-height: 0; width: auto; height: auto;
       max-width: min(calc(100% - 16px), 1440px); max-height: calc(100% - 16px);
@@ -1322,6 +1335,17 @@
     box-shadow: inset 0 0 0 1px rgba(240,207,133,.25);
   }
   .spell:disabled::before { display: block; }
+  .spell .spn { display: none; }
+  /* (polish 10) outside a phone each medallion is named under it, in the band it stands in: a bow, a snowflake
+     and a bolt with a key letter did not say what they call down */
+  @media (min-width: 500.02px) and (min-height: 500.02px) {
+    #spellbar { gap: 34px; padding-bottom: 42px; }
+    .spell .spn { display: block; }
+    .spell[data-spell]::after, .spell .spn {
+      content: attr(data-name); position: absolute; top: calc(100% + 3px); left: 50%; transform: translateX(-50%); width: 74px; pointer-events: none;
+      font: 700 11px/11.5px var(--face); letter-spacing: 0; text-align: center; white-space: normal; color: var(--parch-dk); text-shadow: 0 1px 0 rgba(0,0,0,.8);
+    }
+  }
   .spell .cdn {
     display: none; position: absolute; left: 0; right: 0; bottom: 7px; text-align: center; pointer-events: none;
     font: 700 15px/1 var(--face); font-variant-numeric: tabular-nums lining-nums; color: #fff3d6;
@@ -2015,12 +2039,17 @@
     /* (after review round 8: a picture and a price alone did not say which tower a tile is.) The tile is the
        desktop's in small: its picture, its price in the top corner, its name on a strip along the foot (the short
        name where the whole one does not fit: fitCardNames) */
-    #shop .card .pic, #shop .card.noNm .pic { left: 1px; right: 1px; top: 1px; bottom: 1px; width: auto; height: auto; border-radius: 4px; }
+    #shop .card .pic { left: 1px; right: 1px; top: 1px; bottom: 14px; width: auto; height: auto; border-radius: 4px 4px 0 0; }
+    #shop .card.noNm .pic, #shop .card.nm2 .pic { bottom: 1px; border-radius: 4px; }
     #shop .card .key { display: none; }
-    /* the name lies over the foot of the picture, on one line or two, light on a dark band */
+    /* the name: one line on a strip at the tile's foot */
     #shop .card .nm {
-      left: 1px; right: 1px; bottom: 1px; top: auto; height: auto; max-height: 24px; padding: 0 1px; font-size: 11px; line-height: 12px; letter-spacing: 0;
-      white-space: normal; overflow: hidden; text-overflow: clip; border-radius: 0 0 4px 4px; color: #fff3d6; text-shadow: 0 1px 0 rgba(0,0,0,.8);
+      left: 1px; right: 1px; bottom: 1px; top: auto; height: 13px; padding: 0 1px; font-size: 11px; line-height: 13px; letter-spacing: 0;
+      white-space: nowrap; overflow: hidden; text-overflow: clip; border-radius: 0 0 4px 4px;
+    }
+    /* (a name with no short form: two lines over the picture's foot, light on a dark band) */
+    #shop .card.nm2 .nm {
+      height: auto; max-height: 24px; line-height: 12px; white-space: normal; color: #fff3d6; text-shadow: 0 1px 0 rgba(0,0,0,.8);
       background: rgba(20,14,8,.8); box-shadow: none;
     }
     #shop .card.noNm .nm { display: none; }
@@ -2181,8 +2210,8 @@
     #settings .setX .ic { width: 16px; height: 16px; color: var(--parch); }
   }
   .foldCue {
-    display: none; position: fixed; z-index: 4; width: 54px; height: 15px; box-sizing: border-box; border-radius: 8px; pointer-events: none;
-    font: 700 11px/15px var(--face); letter-spacing: .3px; text-align: center; color: #2a1c0e; background: rgba(240,207,133,.94); box-shadow: 0 1px 3px rgba(0,0,0,.55);
+    display: none; position: fixed; z-index: 4; width: 22px; height: 15px; box-sizing: border-box; border-radius: 8px; pointer-events: none;
+    font: 700 12px/15px var(--face); letter-spacing: .3px; text-align: center; color: #2a1c0e; background: rgba(240,207,133,.94); box-shadow: 0 1px 3px rgba(0,0,0,.55);
   }
   /* a trick card's text that runs past its fold fades there (phoneFold) */
   @media (max-height: 500px), (max-width: 500px) {
@@ -4191,6 +4220,7 @@
     <button class="big" id="resumeBtn" style="display:none"><svg class="ic"><use href="#i-play"/></svg>Resume</button>
     <button class="big" id="endlessBtn" style="display:none"><svg class="ic"><use href="#i-shield"/></svg>Hold Forever</button>
     <button class="big quietable" id="mapBtn" style="display:none"><svg class="ic"><use href="#i-flag"/></svg>Campaign Map</button>
+    <button class="big quiet" id="dbMapBtn" style="display:none"><svg class="ic"><use href="#i-flag"/></svg><span>Campaign Map</span></button>
     <button class="big" id="startBtn">Take Command</button>
     <button class="big" id="nextBtn" style="display:none">Next battle</button>
   </div>
@@ -4480,12 +4510,12 @@ function phoneFold(el, brief) {
       cue = document.createElement("span");
       cue.className = "foldCue";
       cue.setAttribute("aria-hidden", "true");
-      cue.textContent = "more \u25BE";
+      cue.textContent = "\u25BE";
       (el.closest("#overlay, #trickCard, #shop") || document.body).appendChild(cue);
     }
     cue.style.display = "block";
-    cue.style.left = Math.round(r.right - 58) + "px";
-    cue.style.top = Math.round(r.bottom - 17) + "px";
+    cue.style.left = Math.round(r.left + r.width / 2 - 11) + "px";
+    cue.style.top = Math.round(r.bottom - 9) + "px";
   };
   const upd = () => {
     q = 0;
@@ -11116,6 +11146,17 @@ const TOWER_SHORT = {
   "Castle Stone-Thrower": "Stone-Thrower", "Wall Stone-Thrower": "Stone-Thrower", "Cartridge Workshop": "Workshop",
   "Traction Trebuchet": "Trebuchet", "BM-21 Grad battery": "Grad battery", "Spearmen of Biainili": "Spearmen",
   "Footmen of the Houses": "Footmen", "Horsemen of Biainili": "Horsemen", "Self-defense squad": "Squad", "Defense Army squad": "Squad",
+  // (polish 10) the phone's rail has room for one line of about eleven letters: the thing itself, by its own word
+  "Biainili Bowmen": "Bowmen", "Nakharar Bowmen": "Bowmen", "Ani Wall Bowmen": "Bowmen", "Castle Bowmen": "Bowmen", "Cilician Archers": "Archers",
+  "Field Ballista": "Ballista", "Wall Bolt-Thrower": "Bolt-Thrower", "Pitch Cauldron": "Cauldron", "Boiling Pitch": "Pitch", "Prince's Banner": "Banner",
+  "The Princes' Banner": "Banner", "The Royal Standard": "Standard", "Standard of Haldi": "Standard", "Stone-Hurlers": "Hurlers", "Oath to the King": "Oath",
+  "Crag Marksmen": "Marksmen", "Rifle Marksmen": "Marksmen", "Fortress Mangonel": "Mangonel", "Fortified Pass": "Pass", "Tower Crossbowmen": "Crossbows",
+  "Syunik Musketeers": "Musketeers", "Long Wall Musket": "Wall Musket", "Rolling Stones": "Stones", "Burning Brushwood": "Brushwood",
+  "Defense Riflemen": "Riflemen", "Armenian Riflemen": "Riflemen", "AK-74 riflemen": "Riflemen", "Homemade Bombs": "Bombs", "Village Hunters": "Hunters",
+  "Barricaded Pass": "Barricade", "Rescue Banners": "Banners", "Maxim Gun Team": "Maxim gun", "3-inch Field Gun": "Field gun", "Trench and Wire": "Trench",
+  "Etchmiadzin Bells": "Bells", "Cathedral bells": "Bells", "ZU-23-2 AA gun": "AA gun", "82 mm mortar crew": "Mortar", "Osa SAM launcher": "Osa SAM",
+  "Anti-tank ditch": "Tank ditch", "Nakharar Horse": "Horse", "Royal Stores": "Stores", "Lookout post": "Lookout", "Observation post": "Lookout",
+  "Castle Guard": "Guard", "Infantry Company": "Infantry", "Barricade Fighters": "Fighters",
 };
 function towerShort(type) {
   const own = levelTower(type), name = towerName(type);
@@ -11252,6 +11293,7 @@ function applyEraLabels() {
   document.querySelectorAll("#spellbar .spell[data-spell]").forEach(b => {
     const key = b.dataset.spell, row = spellRow(key), use = b.querySelector(".ic use");
     b.title = row[0] + ": " + row[1] + " (" + SPELLS[key].hotkey + ")";
+    b.dataset.name = row[0];
     if (use && SPELL_ICONS[row[2]]) use.setAttribute("href", "#" + SPELL_ICONS[row[2]]);
   });
   // the hero's medallion shows what he fights with: the sword, a rifle with its bayonet fixed, or a gun firing
@@ -11278,7 +11320,14 @@ function heroHint(touch) {
 }
 function syncHeroTitle() {
   const hb = $("heroBtn");
-  if (hb) hb.title = heroHint(false);
+  if (hb) {
+    hb.title = heroHint(false);
+    // (the commander's medallion keeps ::after for its ring, so his name stands in a span of its own)
+    let sp = hb.querySelector(".spn");
+    if (!sp) { sp = document.createElement("span"); sp.className = "spn"; sp.setAttribute("aria-hidden", "true"); hb.appendChild(sp); }
+    const nm = heroName();
+    if (sp.textContent !== nm) sp.textContent = nm;
+  }
 }
 // a tile's name stays on its one line: a long one ("Modern Rifle Marksmen") is set smaller and tighter until
 // it fits the tile, which narrows with the window; re-fit whenever a tile changes size (or first shows)
@@ -11294,13 +11343,20 @@ function fitCardNames() {
     if (phone && type && TOWER_DEFS[type] && !PHONE_WIDE_MQ.matches) { nm.textContent = towerName(type); card.classList.add("noNm"); return; }
     if (phone && type && TOWER_DEFS[type]) {
       card.classList.remove("noNm");
+      // (polish 10) one line on a strip under the picture: the whole name, or its short form (TOWER_SHORT, written
+      // for the purpose: "Bowmen", "AA gun", "Mortar"). Only a name with neither takes two lines over the picture's
+      // foot. (8b's last word gave "gun", "crew", "post"; 8c's two lines for all hid the pictures.)
+      card.classList.remove("nm2");
       nm.textContent = towerName(type);
-      // (on the rail the name may take two lines over the picture's foot: it fits when no word is wider than the
-      // tile and no third line is needed. A last word alone, polish 8b, gave "gun", "crew" and "post")
       const fits = () => !nm.clientWidth || (nm.scrollWidth <= nm.clientWidth + 0.5 && nm.scrollHeight <= nm.clientHeight + 1.5);
       if (fits()) return;
       const short = towerShort(type);
       if (short) { nm.textContent = short; if (fits()) return; }
+      card.classList.add("nm2");
+      nm.textContent = towerName(type);
+      if (fits()) return;
+      if (short) { nm.textContent = short; if (fits()) return; }
+      card.classList.remove("nm2");
       nm.textContent = towerName(type);
       card.classList.add("noNm");
       return;
@@ -17184,6 +17240,9 @@ function showDebrief(html, lv) {
   el.classList.toggle("on", !!html);
   debriefLevel = html ? lv : -1;
   el.classList.toggle("past", !!html && curLevel !== lv);
+  // (polish 10) a fresh defeat is a page of its own on a wide desktop (the stylesheet's "defeat, its own page"):
+  // the map comes back with Campaign Map, and stays until the next defeat
+  if (html) overlayEl.classList.remove("mapBack");
   startLabel();
   fitCampaignStars();   // the page's text grows or shrinks with it
   fitChapterFields();
@@ -51141,7 +51200,7 @@ function drawPlotSign(plot) {
   const hot = touchArmedPlot === plot || plotUnderPointer(pointerClient) === plots.indexOf(plot), bright = hot || !!placing;
   // at rest a size quieter than the towers' crews (cycle 3: the boards were the loudest thing on the field); the
   // press still lands on the whole board's box below
-  const kd = (hot ? view.ks * 1.25 : bright ? view.ks : view.ks * 0.8) * (isPhone() ? 1.3 : 1), sxu = structPxu(m, kd);
+  const kd = (hot ? view.ks * 1.25 : bright ? view.ks : view.ks * 0.8) * (isPhone() ? 1.1 : 1), sxu = structPxu(m, kd);
   const glow = structClamp((dayFactor() - 0.5) / 0.2, 0, 1), lit = glow > 0.4;
   const sign = structSprite("plotsign" + price + (affordable ? "y" : "n") + (bright ? "h" : "") + (lit ? "l" : "") + "|" + Math.round(sxu * 256), sxu, PLOT_SIGN_BOX,
     () => paintPlotSign(price, affordable, bright, lit));
@@ -52051,7 +52110,7 @@ function drawEnemy(e, p) {
 // their bars and rings with them; towers, pads and the ground keep the field's scale, and nothing of the play
 // changes (reach, speed and where a tap lands are the field's own).
 let PHONE_UNIT_K = 1;
-function syncPhoneUnitK() { PHONE_UNIT_K = isPhone() ? 1.32 : 1; }
+function syncPhoneUnitK() { PHONE_UNIT_K = isPhone() ? 1.45 : 1; }
 syncPhoneUnitK();   // (resize() ran before this line was reached: the first size is taken here)
 function unitDrawnSize(e, look) {
   const rel = e.r / 11;
@@ -69186,6 +69245,11 @@ window.addEventListener("keydown", (e) => {
   if (e.code === "KeyP") togglePause();
 });
 
+$("dbMapBtn").addEventListener("click", () => {
+  Snd.play("uiTick");
+  overlayEl.classList.add("mapBack");
+  window.dispatchEvent(new Event("resize"));
+});
 $("startBtn").addEventListener("click", () => {
   Snd.init();
   if (menuMode === "map") { standardOff(); showBrief(); return; }
