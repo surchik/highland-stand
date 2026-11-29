@@ -67665,10 +67665,10 @@ Object.assign(FAR_ROAD_TO, { halidzor: 698, van: 790 });
 // its ground and road and set in an arched manuscript frame. Each entry frames a stretch of the
 // virtual skyline (left edge and width) and says where along it the road reaches the horizon.
 const BRIEF_CROPS = [
-  { x: 283, w: 264, gate: 0.5 },    // Erebuni: the citadel on Arin Berd
+  { x: 283, w: 264, gate: 0.5, motif: "stele" },    // Erebuni: the citadel on Arin Berd, the king's stone before it
   { x: 318, w: 384, gate: 0.62 },   // Tushpa: the rock of Van under its snow peak
-  { x: 792, w: 400, gate: 0.5 },    // Araxes: Masis over the orchards
-  { x: 296, w: 264, gate: 0.6 },    // Dvin: the cathedral and the city gate
+  { x: 792, w: 400, gate: 0.5, motif: "elephants" },    // Araxes: Masis over the orchards, the Sasanian elephants
+  { x: 296, w: 264, gate: 0.6, motif: "caravan" },    // Dvin: the cathedral and the city gate, a caravan on the road
   { x: 528, w: 290, gate: 0.36 },   // Lori: the monastery on the gorge rim
   { x: 642, w: 256, gate: 0.5, motif: "boats" },    // Sevan: the island monastery, and Ashot's boats on the lake
   { x: 470, w: 340, gate: 0.5, air: 0.3, mist: 0.4, ink: [1.15, 1.35, 1.3], motif: "testament" },   // Ani: the cathedral within Smbat's walls
@@ -68210,6 +68210,136 @@ BRIEF_MOTIFS.breastwork = function (s, w, h, hy, roadX, roadY, roadHalf, rand) {
       x += sw - 3;
     }
   }
+  s.restore();
+};
+// (polish 37) three more foregrounds of their own.
+// Dvin: "Procopius wrote of many merchants in the land of Dvin, trading goods brought from India, Iberia ...":
+// a caravan on the road to the gate, three laden camels and their drivers.
+BRIEF_MOTIFS.caravan = function (s, w, h, hy, roadX, roadY, roadHalf, rand) {
+  const ink = "#2c1e10", G = h - hy;
+  s.save();
+  s.lineJoin = "round"; s.lineCap = "round";
+  const camel = (cx, by, H, load) => {
+    const lw = Math.max(1.8, H * 0.03);
+    s.beginPath(); s.ellipse(cx, by + 2, H * 0.55, H * 0.07, 0, 0, Math.PI * 2); s.fillStyle = "rgba(40, 24, 10, .22)"; s.fill();
+    // legs
+    s.strokeStyle = ink; s.lineWidth = H * 0.085;
+    for (const dx of [-0.3, -0.2, 0.2, 0.3]) { s.beginPath(); s.moveTo(cx + dx * H, by - H * 0.42); s.lineTo(cx + dx * H * 1.05, by); s.stroke(); }
+    s.strokeStyle = "#b58a52"; s.lineWidth = H * 0.05;
+    for (const dx of [-0.3, -0.2, 0.2, 0.3]) { s.beginPath(); s.moveTo(cx + dx * H, by - H * 0.42); s.lineTo(cx + dx * H * 1.05, by); s.stroke(); }
+    // body with its hump, neck and head (walking away up the road, seen from the side and a little behind)
+    s.beginPath();
+    s.moveTo(cx - H * 0.42, by - H * 0.42);
+    s.quadraticCurveTo(cx - H * 0.46, by - H * 0.7, cx - H * 0.2, by - H * 0.72);
+    s.quadraticCurveTo(cx, by - H * 0.98, cx + H * 0.16, by - H * 0.72);
+    s.quadraticCurveTo(cx + H * 0.34, by - H * 0.72, cx + H * 0.42, by - H * 0.98);
+    s.quadraticCurveTo(cx + H * 0.46, by - H * 1.12, cx + H * 0.6, by - H * 1.1);
+    s.lineTo(cx + H * 0.66, by - H * 1.0); s.lineTo(cx + H * 0.54, by - H * 0.96);
+    s.quadraticCurveTo(cx + H * 0.52, by - H * 0.6, cx + H * 0.4, by - H * 0.42);
+    s.closePath();
+    const g = s.createLinearGradient(0, by - H, 0, by - H * 0.4);
+    g.addColorStop(0, "#d9b27a"); g.addColorStop(1, "#a87a44");
+    s.fillStyle = g; s.fill(); s.strokeStyle = ink; s.lineWidth = lw; s.stroke();
+    // the load: two bales slung over the hump under a striped cloth
+    s.beginPath(); s.rect(cx - H * 0.3, by - H * 0.86, H * 0.5, H * 0.3);
+    s.fillStyle = load; s.fill(); s.stroke();
+    s.strokeStyle = "rgba(255, 240, 200, .6)"; s.lineWidth = lw * 0.9;
+    for (const k of [0.25, 0.5, 0.75]) { s.beginPath(); s.moveTo(cx - H * 0.3 + H * 0.5 * k, by - H * 0.86); s.lineTo(cx - H * 0.3 + H * 0.5 * k, by - H * 0.56); s.stroke(); }
+  };
+  const driver = (x, y, H, cloak) => {
+    s.strokeStyle = ink; s.lineWidth = Math.max(1.6, H * 0.035);
+    s.beginPath(); s.moveTo(x - H * 0.16, y); s.lineTo(x - H * 0.13, y - H * 0.7); s.quadraticCurveTo(x, y - H * 0.78, x + H * 0.13, y - H * 0.7); s.lineTo(x + H * 0.16, y); s.closePath();
+    s.fillStyle = cloak; s.fill(); s.stroke();
+    s.beginPath(); s.arc(x, y - H * 0.86, H * 0.11, 0, Math.PI * 2); s.fillStyle = "#d2a274"; s.fill(); s.stroke();
+    s.beginPath(); s.arc(x, y - H * 0.92, H * 0.13, Math.PI, 0); s.closePath(); s.fillStyle = "#e8dcc0"; s.fill(); s.stroke();
+    s.beginPath(); s.moveTo(x + H * 0.2, y); s.lineTo(x + H * 0.24, y - H * 1.05); s.strokeStyle = ink; s.lineWidth = H * 0.05; s.stroke();
+  };
+  // the string of three along the road's edge, the nearest the largest
+  for (const [t, load, cloak] of [[0.2, "#8c2f2a", "#35608a"], [0.52, "#2f5d5c", "#7a2f2a"], [0.93, "#c9a23c", "#4a5a6a"]]) {
+    const y = roadY(t), H = G * (0.09 + 0.46 * t * t), x = roadX(t) + roadHalf(t) * (t > 0.8 ? -0.15 : 0.1);
+    camel(x, y, H, load);
+    driver(x - H * 0.78, y + H * 0.04, H * 0.62, cloak);
+  }
+  s.restore();
+};
+// Erebuni, 782 BC: the king's stone. A basalt stele by the road, lines of wedge-writing cut in it, and the builders'
+// dressed blocks beside it.
+BRIEF_MOTIFS.stele = function (s, w, h, hy, roadX, roadY, roadHalf, rand) {
+  const ink = "#2c1e10", G = h - hy, cx = roadX(0.85) - roadHalf(0.85) - w * 0.2, by = hy + G * 0.96, W = w * 0.2, H = G * 0.92;
+  s.save();
+  s.lineJoin = "round";
+  s.beginPath(); s.ellipse(cx + W * 0.2, by + 4, W * 0.8, W * 0.12, 0, 0, Math.PI * 2); s.fillStyle = "rgba(40, 24, 10, .25)"; s.fill();
+  s.beginPath();
+  s.moveTo(cx - W / 2, by); s.lineTo(cx - W * 0.46, by - H * 0.8);
+  s.quadraticCurveTo(cx - W * 0.44, by - H, cx, by - H); s.quadraticCurveTo(cx + W * 0.44, by - H, cx + W * 0.46, by - H * 0.8);
+  s.lineTo(cx + W / 2, by); s.closePath();
+  const g = s.createLinearGradient(cx - W / 2, 0, cx + W / 2, 0);
+  g.addColorStop(0, "#8a8478"); g.addColorStop(0.5, "#6a655c"); g.addColorStop(1, "#45413a");
+  s.fillStyle = g; s.fill(); s.strokeStyle = ink; s.lineWidth = 4; s.stroke();
+  // rows of wedges
+  s.strokeStyle = "rgba(240, 232, 210, .78)"; s.lineWidth = 2.6; s.lineCap = "butt";
+  for (let r = 0; r < 9; r++) {
+    const y = by - H * 0.82 + r * H * 0.085;
+    for (let x = cx - W * 0.34; x < cx + W * 0.34; x += W * 0.085) {
+      const k = Math.floor(rand() * 3);
+      s.beginPath();
+      if (k === 0) { s.moveTo(x, y); s.lineTo(x, y + H * 0.045); }
+      else if (k === 1) { s.moveTo(x - W * 0.025, y + H * 0.02); s.lineTo(x + W * 0.03, y + H * 0.02); }
+      else { s.moveTo(x - W * 0.02, y); s.lineTo(x + W * 0.02, y + H * 0.04); }
+      s.stroke();
+    }
+  }
+  // dressed blocks at its foot
+  for (const [dx, bw, bh, tone] of [[W * 0.75, W * 0.5, G * 0.16, "#b9a47c"], [W * 1.05, W * 0.42, G * 0.13, "#a8946c"], [W * 0.86, W * 0.44, G * 0.14, "#c9b48c"]]) {
+    const y = dx === W * 0.86 ? by - G * 0.15 : by;
+    s.beginPath(); s.rect(cx + dx - bw / 2, y - bh, bw, bh);
+    s.fillStyle = tone; s.fill(); s.strokeStyle = ink; s.lineWidth = 3; s.stroke();
+    s.strokeStyle = "rgba(255, 250, 230, .5)"; s.lineWidth = 2;
+    s.beginPath(); s.moveTo(cx + dx - bw / 2 + 5, y - bh + 5); s.lineTo(cx + dx + bw / 2 - 6, y - bh + 5); s.stroke();
+  }
+  s.restore();
+};
+// Avarayr, 451: the Sasanian host's elephants. Two of them come on beside the road, towers on their backs.
+BRIEF_MOTIFS.elephants = function (s, w, h, hy, roadX, roadY, roadHalf, rand) {
+  const ink = "#2c1e10", G = h - hy;
+  s.save();
+  s.lineJoin = "round"; s.lineCap = "round";
+  const beast = (cx, by, H, dir) => {
+    const lw = Math.max(2.2, H * 0.028), X = v => cx + v * H * dir;
+    s.beginPath(); s.ellipse(cx, by + 3, H * 0.75, H * 0.09, 0, 0, Math.PI * 2); s.fillStyle = "rgba(40, 24, 10, .25)"; s.fill();
+    // legs, body, head and trunk
+    s.fillStyle = "#6f6a66"; s.strokeStyle = ink; s.lineWidth = lw;
+    for (const v of [-0.42, -0.2, 0.18, 0.4]) { s.beginPath(); s.rect(Math.min(X(v), X(v + 0.14)), by - H * 0.42, H * 0.14, H * 0.42); s.fill(); s.stroke(); }
+    s.beginPath();
+    s.moveTo(X(-0.56), by - H * 0.4);
+    s.quadraticCurveTo(X(-0.62), by - H * 0.95, X(-0.1), by - H * 0.98);
+    s.quadraticCurveTo(X(0.4), by - H * 1.0, X(0.58), by - H * 0.86);
+    s.quadraticCurveTo(X(0.84), by - H * 0.84, X(0.84), by - H * 0.58);
+    s.quadraticCurveTo(X(0.9), by - H * 0.3, X(0.8), by - H * 0.06);
+    s.lineTo(X(0.7), by - H * 0.08);
+    s.quadraticCurveTo(X(0.76), by - H * 0.34, X(0.66), by - H * 0.46);
+    s.quadraticCurveTo(X(0.56), by - H * 0.36, X(0.5), by - H * 0.4);
+    s.closePath();
+    const g = s.createLinearGradient(0, by - H, 0, by - H * 0.3);
+    g.addColorStop(0, "#a09a94"); g.addColorStop(1, "#6a6560");
+    s.fillStyle = g; s.fill(); s.stroke();
+    // ear, eye, tusk
+    s.beginPath(); s.ellipse(X(0.48), by - H * 0.7, H * 0.13, H * 0.19, 0, 0, Math.PI * 2); s.fillStyle = "#85807a"; s.fill(); s.stroke();
+    s.beginPath(); s.arc(X(0.7), by - H * 0.7, H * 0.02, 0, Math.PI * 2); s.fillStyle = ink; s.fill();
+    s.beginPath(); s.moveTo(X(0.66), by - H * 0.5); s.quadraticCurveTo(X(0.84), by - H * 0.42, X(0.92), by - H * 0.52);
+    s.strokeStyle = ink; s.lineWidth = lw * 2.6; s.stroke(); s.strokeStyle = "#f3ead2"; s.lineWidth = lw * 1.4; s.stroke();
+    // the cloth and the tower on its back, two helms in it
+    s.strokeStyle = ink; s.lineWidth = lw;
+    s.beginPath(); s.moveTo(X(-0.36), by - H * 0.96); s.lineTo(X(0.3), by - H * 0.98); s.lineTo(X(0.34), by - H * 0.6); s.lineTo(X(-0.4), by - H * 0.58); s.closePath();
+    s.fillStyle = "#8c2f2a"; s.fill(); s.stroke();
+    s.beginPath(); s.rect(Math.min(X(-0.28), X(0.22)), by - H * 1.3, H * 0.5, H * 0.34); s.fillStyle = "#b08a52"; s.fill(); s.stroke();
+    for (const v of [-0.14, 0.08]) { s.beginPath(); s.arc(X(v), by - H * 1.34, H * 0.07, Math.PI, 0); s.closePath(); s.fillStyle = "#c9a23c"; s.fill(); s.stroke(); }
+    s.beginPath(); s.moveTo(X(0.2), by - H * 1.3); s.lineTo(X(0.2), by - H * 1.72); s.stroke();
+    s.beginPath(); s.moveTo(X(0.2), by - H * 1.72); s.lineTo(X(-0.1), by - H * 1.64); s.lineTo(X(0.2), by - H * 1.54); s.closePath(); s.fillStyle = "#7a2f6a"; s.fill(); s.stroke();
+  };
+  const t1 = 0.6, t2 = 0.92;
+  beast(roadX(t1) + roadHalf(t1) + w * 0.2, roadY(t1), G * 0.3, -1);
+  beast(roadX(t2) - roadHalf(t2) - w * 0.22, hy + G * 0.98, G * 0.5, 1);
   s.restore();
 };
 // Sis: the royal banner furled on its pole, plain cloth (no arms are put on it), stood in a socket of the

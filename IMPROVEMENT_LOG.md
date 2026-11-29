@@ -1071,3 +1071,12 @@ layout 7, clarity 7, mobile 7, polish 7, story 8 to 9), through fourteen cycles 
 aimed at. One cycle (31) cost a point of polish for a round through an unviewed string; fixed in 32.
 Next candidates, none tried yet: a real phone battle layout (field wider than 16:9), per-field mosaics for the nine
 that still show the host, the War Council's values (owner's ruling), the desktop tower panel's placement.
+
+## Polish cycle 37: three more mosaics of their own
+
+`BRIEF_MOTIFS.caravan` (Dvin: camels and drivers on the road to the gate, after Procopius's merchants),
+`.stele` (Erebuni: the king's inscribed stone and dressed blocks), `.elephants` (Avarayr: two Sasanian elephants
+with towers). 11 of 17 fields now have their own foreground; 6 still show the host (Tushpa, Tashir, Halidzor, Van,
+Musa Dagh, Shushi). The drawing is simple (flat shapes under the mosaic cut); the camels are the weakest.
+
+Verified: check-page; selftest 151 (117.7 s) + 57; regress iphone (176, 0), vic, doors.
