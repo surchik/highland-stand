@@ -279,6 +279,16 @@
   body.wRail .trayCap.right { gap: 7px; }
   body.wRail .trayCap.right #waveBtn { height: 40px; font-size: 17px; }
   body.wRail .trayCap.right #waveBtn.underway, body.wRail .trayCap.right #waveBtn.done, body.wRail .trayCap.right #waveBtn.auto { height: 34px; margin: 0; border-radius: 17px; font-size: 14.5px; }
+  .briefKey { display: none; }
+  @media (min-width: 900px) and (min-height: 820px) {
+    #overlay.brief .briefKey:not(:empty) { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px 14px; margin: 2px 0 0; font: italic 12.5px/1.3 var(--face); color: #6b5334; }
+    .briefKey .bk { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+    /* (the key's line is taken from the miniature's height, so the leaf stands no taller than it did) */
+    #overlay.brief #ovPage .briefLeft:has(.briefKey:not(:empty)) > canvas { width: calc(100% - 24px); margin-left: auto; margin-right: auto; }
+    .briefKey .bk .ic { width: 14px; height: 14px; vertical-align: 0; color: #8a2a20; }
+    .briefKey .mk.arm { display: inline-block; min-width: 16px; height: 16px; padding: 0 2px; border-radius: 2px; font: 700 11px/14px var(--face); font-style: normal; text-align: center; color: #f4f7f8;
+      background: linear-gradient(180deg, #9aa7b0, #4d5960); clip-path: polygon(0 0, 100% 0, 100% 66%, 50% 100%, 0 66%); }
+  }
   .chip.warn { border-color: #d0563f; color: #ffcf9a; background: linear-gradient(180deg, #5a3a20, #32200f); padding: 0 4px; gap: 1px; }
   .chip.warn .ic { width: 20px; height: 20px; color: #ffb37a; }
   .chip.warn .ic.sl { width: 16px; height: 16px; color: #fff0c8; }
@@ -750,6 +760,13 @@
     }
     #overlay.victory.hasArt:not(.dailyEnd) { padding-left: calc(5vw + min(62vh, 600px) * .96 + 30px); }
   }
+  @media (min-width: 1400px) and (min-height: 760px) {
+    #overlay.fallArt:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) #vicArt {
+      display: block; position: absolute; left: 5vw; top: 50%; transform: translateY(-50%); height: min(54vh, 520px); width: auto; aspect-ratio: 960 / 940;
+      box-shadow: 0 14px 40px rgba(0,0,0,.75); border-radius: 3px; filter: grayscale(.7) sepia(.35) brightness(.52) contrast(1.15);
+    }
+    #overlay.fallArt:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) { padding-left: calc(5vw + min(54vh, 520px) * .96 + 24px); }
+  }
   /* (polish 16) a phone held sideways shows it too, beside the words: sixteen rounds of review called the phone's
      victory "the plainest page in the game" */
   @media (max-height: 500px) and (min-width: 800px) {
@@ -1054,6 +1071,7 @@
   #overlay.brief .ovFact b { font-style: normal; font-variant: small-caps; letter-spacing: .5px; color: var(--crimson); margin-right: 6px; }
   #overlay.brief .pgBtn { width: 28px; height: 28px; font-size: 20px; }
   .pgDots { display: inline-flex; gap: 8px; }
+  .pgDots:has(i:nth-child(9)) { gap: 5px; }
   .pgDots i {
     width: 9px; height: 9px; transform: rotate(45deg); background: #dcc48e; box-shadow: 0 0 0 1px #8a6a36; cursor: pointer; display: block;
   }
@@ -1382,6 +1400,13 @@
     #overlay.brief .ovPager.on { margin-top: 4px; }
     #overlay.brief .ovFact.on { font-size: 13px; margin-top: 6px; }
     #overlay.brief .big { padding: 9px 38px; font-size: 17.5px; }
+  }
+  /* (polish 18) a laptop's window (1366 x 650 inside the browser, 1280 x 720) is shorter than the leaf was: Begin the
+     Stand stood under the fold there. The miniature gives up the height, then the text a size */
+  @media (min-width: 860.02px) and (min-height: 500.02px) and (max-height: 800px) {
+    #overlay.brief #briefArt { width: min(100%, calc(100vh - 426px)); align-self: center; }
+    #overlay.brief .sub { font-size: 16px; line-height: 1.5; }
+    #overlay.brief #ovPage .headpiece { margin-bottom: 4px; }
   }
   /* a narrow window stacks the spread: miniature and host first, then the text */
   @media (max-width: 860px) {
@@ -2223,6 +2248,16 @@
     .spell .cdn { bottom: 4px; font-size: 12.5px; }
     .spell:disabled > .ic { transform: translateY(-5px) scale(.84); }
     .spell .cdl { bottom: -4px; right: -6px; min-width: 16px; height: 16px; font-size: 11px; line-height: 14px; padding: 0 3px; }
+    /* (polish 18) each medallion is named in a word under it where the rail is tall enough (not on the smallest
+       phones): "four anonymous buttons" in every round of review */
+    @media (min-height: 341px) {
+      #spellbar { gap: 17px; padding-bottom: 21px; }
+      .spell .spn { display: block; }
+      .spell[data-spell]::after, .spell .spn {
+        content: attr(data-short); position: absolute; top: calc(100% + 1px); left: 50%; transform: translateX(-50%); width: 56px; pointer-events: none;
+        font: 700 11px/12px var(--face); letter-spacing: -.2px; text-align: center; white-space: nowrap; color: #f3e3bd; text-shadow: 0 1px 0 rgba(0,0,0,.85);
+      }
+    }
   }
 
   /* ---- phone, either way: the tower panel is a sheet of two columns (placePanelPhone sizes and places it) ---- */
@@ -2732,6 +2767,15 @@
   .wc .wcMed.s-short { color: #eadfc4; border-color: var(--bronze); }
   .wc .wcMed.s-branch, .wc .wcMed.s-chapter, .wc .wcMed.s-later { opacity: .55; }
   .wc .wcMed.sel { box-shadow: inset 0 0 0 3px #fff3c6, 0 0 12px rgba(255,243,198,.5); opacity: 1; }
+  #hall .hlCard:has(.wc-wide) { width: min(940px, 100%); }
+  .wc-wide .wcTree { gap: 0 10px; }
+  .wc-wide .wcCol { align-items: stretch; gap: 7px; }
+  .wc-wide .wcRow { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 2px 4px 2px 2px; border-radius: 30px 8px 8px 30px; background: rgba(20,13,7,.3); }
+  .wc-wide .wcCap2 { flex: 1 1 0; min-width: 0; font-size: 12.5px; line-height: 1.22; color: #eadfc4; }
+  .wc-wide .wcCap2.s-own { color: #ffe7a8; }
+  .wc-wide .wcCap2.s-branch, .wc-wide .wcCap2.s-chapter, .wc-wide .wcCap2.s-later { color: #b9a780; }
+  .wc-wide .wcCap2 em { display: block; margin-top: 1px; font-size: 11px; color: #c9925a; white-space: nowrap; }
+  .wc-wide .wcMed.s-branch, .wc-wide .wcMed.s-chapter, .wc-wide .wcMed.s-later { opacity: .72; }
   @media (hover: hover) { .wc .wcMed:hover, .wc .btn:hover:not(:disabled) { filter: brightness(1.18); } }
   .wc .wcStrip { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "who take" "line take" "why take"; gap: 2px 14px; align-items: center;
     margin-top: 14px; padding: 10px 12px; border: 1px solid var(--bronze-sh); border-radius: 8px; background: rgba(20,13,7,.45); }
@@ -4365,6 +4409,7 @@
       <canvas id="briefArt" width="960" height="940"></canvas>
       <div class="briefHero" id="briefHero"></div>
       <div class="briefHost" id="briefHost"></div>
+      <div class="briefKey" id="briefKey"></div>
       <div class="briefHint briefLen" id="briefLen"></div>
       <div class="briefHint" id="briefHint"></div>
       <div class="briefTricks" id="briefTricks" role="group"></div>
@@ -11417,6 +11462,7 @@ const SPELL_ERAS = {
   ],
 };
 // the medallion each look wears in the spell bar
+const SPELL_SHORT = { arrows: "Arrows", musket: "Volley", rifle: "Volley", mortar: "Mortar", frost: "Frost", barricade: "Barrier", smoke: "Smoke", bolt: "Storm" };
 const SPELL_ICONS = { arrows: "i-bow", musket: "i-volley", rifle: "i-volley", mortar: "i-mortar", frost: "i-frost", barricade: "i-barricade", smoke: "i-smoke", bolt: "i-bolt" };
 function spellRow(key, era) {
   const e = Math.max(0, Math.min(ERAS.length - 1, (era == null ? curEra : era) | 0));
@@ -11513,6 +11559,7 @@ function applyEraLabels() {
     const key = b.dataset.spell, row = spellRow(key), use = b.querySelector(".ic use");
     b.title = row[0] + ": " + row[1] + " (" + SPELLS[key].hotkey + ")";
     b.dataset.name = row[0];
+    b.dataset.short = SPELL_SHORT[row[2]] || "";   // (the one word a phone's rail has the room for)
     if (use && SPELL_ICONS[row[2]]) use.setAttribute("href", "#" + SPELL_ICONS[row[2]]);
   });
   // the hero's medallion shows what he fights with: the sword, a rifle with its bayonet fixed, or a gun firing
@@ -16679,6 +16726,7 @@ function showVictoryScreen() {
   // a daily's end, won or lost, has its own two doors: Fight again (its chronicle) and the campaign map
   victoryNext = dailyRun ? -1 : nextBattleAfter(curLevel);
   menuMode = "victory";
+  overlayEl.classList.remove("fallArt");
   victoryArt();
   overlayEl.classList.add("victory");
   // (a lost daily's page keeps the defeat's debrief, what got through and the tip, under its line: .dailyEnd)
@@ -16809,10 +16857,19 @@ function renderCouncil(el, layAs) {
       '" aria-pressed="' + (B.id === sel.b && t === sel.t) + '" aria-label="' + escapeHtml(label) + '" title="' + escapeHtml(label) + '">' +
       '<span class="wcDisc">' + icon(B.icon) + '<span class="wcRn">' + ROMAN[t - 1] + "</span></span>" + mark + "</button>";
   };
+  // (polish 18) on the wide card each tier says what it gives beside its disc, and a closed one what opens it: five
+  // discs alike a column, told apart by a numeral, read as "a spreadsheet" and "unfinished" in review
+  const cap = (B, t) => {
+    const st = tierState(c.own, B.id, t, unspent), line = tierLine(B.tiers[t - 1]), at = line.indexOf(": ");
+    // (a tier of two gifts names the first here; the strip under the tree gives the whole line)
+    const all = at >= 0 ? line.slice(at + 2) : line, semi = all.indexOf(";"), txt = semi > 0 ? all.slice(0, semi) + " …" : all;
+    const why = st === "chapter" || st === "later" ? tierWhy(c.own, B.id, t, unspent).replace(/^Opens with Chapter (\w+)\.?$/, "From Chapter $1") : "";
+    return '<span class="wcCap2 s-' + st + '" aria-hidden="true">' + escapeHtml(txt.charAt(0).toUpperCase() + txt.slice(1)) + (why ? "<em>" + escapeHtml(why) + "</em>" : "") + "</span>";
+  };
   const tree = '<div class="wcTree" role="group" aria-label="The five branches">' + COUNCIL.map(B =>
     '<div class="wcCol" role="group" aria-label="' + escapeHtml(B.name + ": " + B.about) + '">' +
     (names ? '<div class="wcName"><b>' + escapeHtml(B.name) + "</b>" + (lay === "wide" ? "<i>" + escapeHtml(B.about) + "</i>" : "") + "</div>" : "") +
-    [1, 2, 3, 4, 5].map(t => med(B, t)).join("") + "</div>").join("") + "</div>";
+    [1, 2, 3, 4, 5].map(t => lay === "wide" ? '<div class="wcRow">' + med(B, t) + cap(B, t) + "</div>" : med(B, t)).join("") + "</div>").join("") + "</div>";
   const take = sst === "open" || sst === "short"
     ? '<button type="button" class="btn wcTake" id="wcTake"' + (sst === "short" ? " disabled" : "") + ">Take it · " + cost + " " + starsWord(cost) + "</button>"
     : '<span class="wcTakeGap"></span>';
@@ -17486,6 +17543,7 @@ function showDebrief(html, lv) {
   // (polish 10) a fresh defeat is a page of its own on a wide desktop (the stylesheet's "defeat, its own page"):
   // the map comes back with Campaign Map, and stays until the next defeat
   if (html) overlayEl.classList.remove("mapBack");
+  try { defeatArt(html ? lv : -1); } catch (err) {}
   startLabel();
   fitCampaignStars();   // the page's text grows or shrinks with it
   fitChapterFields();
@@ -51470,7 +51528,7 @@ function drawPlotSign(plot) {
   // (graphics 8: while a wave runs the boards stand back, half faded; between waves, under the pointer and while a
   // tower is in hand they are whole. The fight is then the loudest thing on the field, and the lots still show)
   const rest = !bright && phase === "wave";
-  if (rest) { ctx.save(); ctx.globalAlpha *= 0.82; }
+  if (rest) { ctx.save(); ctx.globalAlpha *= isPhone() ? 0.5 : 0.82; }   // (polish 18: on a phone eight boards crowd the fight)
   blitStructSprite(ctx, sign, view.spot[0], view.spot[1], kd, m);
   if (rest) ctx.restore();
   // where the board stood this frame, in field-screen units, so a click on it buys its plot
@@ -68283,6 +68341,22 @@ function victoryArt() {
   }
   if (paint()) overlayEl.classList.add("hasArt");
 }
+// (polish 18) the defeat's page wears the battlefield's leaf too, gone dark: both reviewers of eighteen rounds set the
+// victory's mosaic against "a wall of centred text" here. A wide desktop only, where the defeat is a page of its own
+function defeatArt(lv) {
+  const v = $("vicArt");
+  overlayEl.classList.remove("fallArt");
+  if (!v || lv < 0 || lv !== curLevel || dailyRun || isPhone() || HARNESS.has("selftest") || !matchMedia("(min-width: 1400px) and (min-height: 760px)").matches) return;
+  try {
+    renderBriefArt(lv);
+    mosaicInstant = true;
+    startBriefMosaic(lv);
+    const c = v.getContext("2d");
+    c.clearRect(0, 0, v.width, v.height);
+    c.drawImage($("briefArt"), 0, 0, v.width, v.height);
+  } catch (e) { return; } finally { mosaicInstant = false; }
+  overlayEl.classList.add("fallArt");
+}
 function startBriefMosaic(lvl) {
   const cv = $("briefArt");
   if (lvl === undefined) lvl = curLevel;
@@ -68501,21 +68575,72 @@ function renderBriefArt(levelIndex) {
   }
 }
 
+// (polish 18) the leaf stands no taller than the window: on a desktop whose window is short, the miniature gives up
+// what the page's own button would otherwise lose under the fold (the stylesheet's rule comes close; a battlefield
+// with a note of its own, or seven foes in two rows, is taller than its neighbours)
+function fitBriefArt() {
+  const cv = $("briefArt"), btn = $("startBtn");
+  if (!cv || !btn) return;
+  cv.style.width = "";
+  if (isPhone() || menuMode !== "brief" || innerWidth <= 860 || !cv.offsetParent) return;
+  for (let i = 0; i < 4; i++) {
+    const over = btn.getBoundingClientRect().bottom + 8 - innerHeight, w = cv.getBoundingClientRect().width;
+    if (over <= 0 || w <= 150) break;
+    cv.style.width = Math.max(150, Math.floor(w - over)) + "px";
+  }
+}
+addEventListener("resize", () => { try { fitBriefArt(); } catch (err) {} });
 // ---- the leaf's pages ----
 // A chronicle (LEVELS[i].chronicle) or a chapter's story (CHAPTERS[c].intro) is read page by page: beads
 // and arrows under the text, and the arrow keys. The first page opens on a versal; the text block keeps the
 // height of the longest page, so the leaf does not jump as it turns.
 let leafPages = [""], leafPage = 0;
-function leafHtml(k) {
-  const text = leafPages[k] || "";
-  if (k > 0) return escapeHtml(text);
+function leafHtml(k) { return leafHtmlOf(leafPages[k] || "", k === 0); }
+function leafHtmlOf(text, first) {
+  if (!first) return escapeHtml(text);
   // the versal and the rest of its word are set as one unit, so the name reads unbroken
   const opening = /^(\S)(\S*)([\s\S]*)$/.exec(text) || ["", "", "", text];
   return '<span class="versal">' + escapeHtml(opening[1]) + '</span><span class="incipit">' +
     escapeHtml(opening[2]) + "</span>" + escapeHtml(opening[3]);
 }
-function setLeafPages(pages, at) {
-  leafPages = pages && pages.length ? pages : [""];
+// (polish 18) A phone held sideways: a page longer than the leaf's window is cut at a sentence's end into pages
+// that fit it, so the text is paged and never scrolled as well ("two competing ways to read on", and a fade through
+// the middle of a sentence, in eighteen rounds of review). A sentence longer than the window alone still scrolls.
+let leafSrc = [""], leafFitTok = 0;
+function fitLeafPages(src) {
+  const sub = $("ovSub");
+  if (!isPhone() || !phoneWide() || !sub.offsetParent) return src;
+  $("ovPager").classList.add("on");
+  const H = sub.clientHeight;
+  if (H < 112) return src;   // (a window of two or three lines keeps its scroll: pages of a sentence each would be no chronicle)
+  const fits = (text, first) => { sub.innerHTML = leafHtmlOf(text, first); return sub.scrollHeight <= H + 1; };
+  const out = [];
+  for (const page of src) {
+    if (fits(page, !out.length)) { out.push(page); continue; }
+    const parts = page.match(/[^.!?]+[.!?]+["'\u201d\u2019)\]]*\s*|[^.!?]+$/g) || [page];
+    let cur = "";
+    for (const part of parts) {
+      if (cur && !fits((cur + part).trim(), !out.length)) { out.push(cur.trim()); cur = part; }
+      else cur += part;
+    }
+    if (cur.trim()) out.push(cur.trim());
+  }
+  // (a cut that leaves a page of a line or so, or too many pages, is no gain: the leaf keeps its scroll then)
+  return out.length <= 14 && out.slice(0, -1).every(t => t.length >= 96) ? out : src;
+}
+function setLeafPages(pages, at, refit) {
+  if (!refit) leafSrc = (pages && pages.length ? pages : [""]).slice();
+  leafPages = fitLeafPages(leafSrc);
+  if (!refit) {
+    // the leaf's window has its true height once the page is laid out: the cut is made again a frame later
+    const tok = ++leafFitTok;
+    requestAnimationFrame(() => {
+      if (tok !== leafFitTok || !(menuMode === "brief" || menuMode === "chapter")) return;
+      const n = fitLeafPages(leafSrc);
+      if (n.length !== leafPages.length || n.some((t, i) => t !== leafPages[i])) setLeafPages(null, Math.min(leafPage, n.length - 1), true);
+      else showLeafPage(leafPage);
+    });
+  }
   const sub = $("ovSub");
   sub.style.minHeight = "";
   if (leafPages.length > 1) {
@@ -68564,7 +68689,7 @@ $("pgDots").addEventListener("click", (e) => {
   if (k >= 0 && k !== leafPage) { Snd.play("uiTick"); showLeafPage(k); }
 });
 window.addEventListener("resize", () => {
-  if ((menuMode === "brief" || menuMode === "chapter") && leafPages.length > 1) setLeafPages(leafPages, leafPage);
+  if ((menuMode === "brief" || menuMode === "chapter") && leafSrc.length > 1) setLeafPages(leafSrc, leafPage);
 });
 
 // ---- a chapter's story, on the same leaf as the chronicle ----
@@ -68713,6 +68838,18 @@ function briefPage() {
       escapeHtml(foeTitle(role, u)) + '" aria-label="' + escapeHtml(foeTitle(role, u)) + '"><span class="disc">' +
       icon(roleIcon(role, u)) + foeMarksHtml(role, u) + briefGuardMark(role) + '</span><span class="nm">' + escapeHtml(name) + "</span></div>";
   }).join("");
+  // (polish 18) the marks' key, in a line under the host: the steel number is armor (two reviewers of eighteen rounds
+  // took it for the wave a foe first comes in), the chevrons speed, the wing a foe that leaves the road
+  {
+    const seen = { armor: 0, fast: 0, fly: 0, pow: 0 };
+    for (const role of BRIEF_ROLES) for (const x of foeTraits(role, foeUnit(role))) if (x.k in seen) seen[x.k] = x;
+    const parts = [];
+    if (seen.armor) parts.push('<span class="bk"><span class="mk arm">' + seen.armor.n + "</span>armor</span>");
+    if (seen.fast) parts.push('<span class="bk">' + icon(seen.fast.ic) + "fast</span>");
+    if (seen.fly) parts.push('<span class="bk">' + icon("wing") + "leaves the road</span>");
+    if (seen.pow) parts.push('<span class="bk">' + icon(seen.pow.ic) + "a power of its own</span>");
+    $("briefKey").innerHTML = parts.join("");
+  }
   // a battlefield with a rule of its own says it here (Ani's assaults, Mari's other road, Sis's days), else the hint;
   // the enemy's tricks on the difficulty chosen go in a row under it, and take the hint's place
   const tricksShown = briefTrickRow();
@@ -68720,6 +68857,7 @@ function briefPage() {
   $("briefLen").innerHTML = briefLenHtml();
   $("briefHint").textContent = levelNote(L) || (tricksShown ? "" : (matchMedia("(hover: none)").matches ? "Tap" : "Click") + " a foe for its strengths and weaknesses");
   renderBriefArt(curLevel);
+  requestAnimationFrame(() => { try { fitBriefArt(); } catch (err) {} });
   startBriefMosaic();
   briefKitFit();
   $("startBtn").innerHTML = icon("swords") + (curLevel === 0 && tutorialPending() && !dailyRun ? "Begin the Stand · Tutorial" : "Begin the Stand");

@@ -739,3 +739,30 @@ the phone tower panel (40% of the field), the phone wave strip (no names), the W
 Verified: check-page; selftest 151 (119.6 s) + 57; fixtures 8/8; regress plots, padplace, probe, live, doors,
 waves 6/6; phone audit ses, i15s, i15h: 239 states, 0 fails.
 Not verified: the bar on a real phone (touch reach of three buttons in a row is by the audit's 44 px rule only).
+
+## Whole-game round 18 (on Polish 17): 7 / 7
+
+Both: visual 8, layout 7, clarity 7, mobile 6, polish 7, story 8. The phone tower panel fell from "high" to "low";
+friend vs foe from "high" to a medium about the modern battle only. Still high: phone battle density and plot
+boards, the phone wave strip, unnamed phone spell buttons, the phone chronicle.
+
+## Polish cycle 18
+
+- **War Council (wide card):** every tier says what it gives beside its disc; a closed tier says "From Chapter IV".
+  Card 940 px wide. (Round 17/18: "25 near-identical nodes", "unfinished".)
+- **Defeat page (wide desktop):** the battlefield's mosaic, darkened, left of the words (`defeatArt`, `.fallArt`).
+- **Phone spell rail:** a word under each medallion (Arrows, Frost, Storm, the hero's first name; Volley, Mortar,
+  Barrier, Smoke in the gun ages) where the screen is 341 px tall or more. Medallions stay 44 px.
+- **Phone chronicle:** a page longer than the leaf's window is cut at a sentence's end into pages that fit
+  (`fitLeafPages`): paged, never scrolled as well. Falls back to the old scroll when the window is under 112 px,
+  when a cut would leave a page under 96 letters, or past 14 pages.
+- **Chronicle roster key (windows 820 px tall and more):** "armor, fast, leaves the road, a power of its own" under
+  the host. The steel number is ARMOR; two reviewers had guessed "first wave".
+- **Laptop windows: the chronicle's Begin button was under the fold** at any height below about 760 px (1366 x 650
+  inside a browser, 1280 x 720). Found by measuring, not by a reviewer; it predates this work (same at 4d6b2ed).
+  The miniature now gives up the height (stylesheet rule plus `fitBriefArt`). Checked at 1280x600, 1366x650,
+  1280x720, 1440x760, 1280x800 on Dvin, Ani, Mari, Sis, Erebuni, Sardarapat, Stepanakert 2023.
+- **Phone:** plot boards fade to half while a wave runs.
+
+Verified: check-page; selftest 151 (112.8 s) + 57; fixtures 8/8; regress doors, vic, probe, padplace, film (after
+two fixes to the page cutter that the film test caught on the smallest phone), iphone i15s + i15h 176 states 0 fails.
