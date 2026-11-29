@@ -2539,6 +2539,8 @@
     #overlay:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) { grid-template-columns: minmax(0, 1fr) clamp(190px, 30vw, 250px); }
     #overlay:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) :is(#worldMap, #dailyBtn, #chStory, #nardiBtn, #townBtn, .homeTip) { display: none !important; }
     #overlay:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) #ovPage { grid-column: 1; grid-row: 1 / -1; padding: 6px 8px 6px 2px; }
+    /* (polish 22) the report stands in the middle of its column's height, not packed under the top edge */
+    #overlay:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) #ovPage { justify-content: center; justify-content: safe center; gap: 5px; }
     #overlay:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) .sub { order: 1; }
     #overlay:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) .ovDebrief.on > .dbTip { order: 2; }
     #overlay:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) .ovFoot { grid-column: 2; grid-row: 2 / -1; align-self: center; }
@@ -11459,7 +11461,7 @@ const TOWER_SHORT = {
   "Footmen of the Houses": "Footmen", "Horsemen of Biainili": "Horsemen", "Self-defense squad": "Squad", "Defense Army squad": "Squad",
   // (polish 10) the phone's rail has room for one line of about eleven letters: the thing itself, by its own word
   "Biainili Bowmen": "Bowmen", "Nakharar Bowmen": "Bowmen", "Ani Wall Bowmen": "Bowmen", "Castle Bowmen": "Bowmen", "Cilician Archers": "Archers",
-  "Field Ballista": "Ballista", "Wall Bolt-Thrower": "Bolt-Thrower", "Pitch Cauldron": "Cauldron", "Boiling Pitch": "Pitch", "Prince's Banner": "Banner",
+  "Field Ballista": "Ballista", "Wall Bolt-Thrower": "Bolts", "Bolt-Thrower": "Bolts", "Javelin Bastion": "Javelins", "Pitch Cauldron": "Cauldron", "Boiling Pitch": "Pitch", "Prince's Banner": "Banner",
   "The Princes' Banner": "Banner", "The Royal Standard": "Standard", "Standard of Haldi": "Standard", "Stone-Hurlers": "Hurlers", "Oath to the King": "Oath",
   "Crag Marksmen": "Marksmen", "Rifle Marksmen": "Marksmen", "Fortress Mangonel": "Mangonel", "Fortified Pass": "Pass", "Tower Crossbowmen": "Crossbows",
   "Syunik Musketeers": "Musketeers", "Long Wall Musket": "Wall Musket", "Rolling Stones": "Stones", "Burning Brushwood": "Brushwood",
@@ -29189,7 +29191,8 @@ function draw(time) {
     const m = ctx.getTransform();
     for (const plot of plots) {
       const spot = plotSignView(plot, m).spot;
-      objs.push({ y: unprojGround(spot[0], spot[1]).y, fn: () => drawPlotSign(plot) });
+      // (polish 22: a board is a label, read over whoever stands before it: a man in front made "150" read "50")
+      objs.push({ y: unprojGround(spot[0], spot[1]).y + 1e5, fn: () => drawPlotSign(plot) });
     }
   }
   // whatever flies is drawn over everything that stands on the ground, the spells' smoke and dust included;
@@ -60742,6 +60745,7 @@ function drawHoverRange() {
 }
 
 // bannered wave announcements
+let waveBannerHang = 214;   // (where the ribbon hung last, in field units: the phone audit reads it)
 function drawWaveBanner() {
   if (waveBannerT <= 0 || !overlayEl.classList.contains("hidden")) return;
   const a = Math.min(1, waveBannerT / 0.5) * Math.min(1, (2.6 - waveBannerT) / 0.35);
@@ -60755,7 +60759,10 @@ function drawWaveBanner() {
   // rows of towers; sheer, so the towers and units behind it still read
   // (graphics 6: on a wide screen it hangs in the sky over the skyline, where it covers no road, tower or man; a
   // phone's top bar lies there, so a phone keeps it at the far edge of the field)
-  const hang = isPhone() ? 214 : 86;
+  // (polish 22: a phone hangs it in the sky too, right under the header's row; at the field's far edge it lay over
+  // the hero, two towers and the top road, "the wave it announces")
+  const hang = isPhone() && phoneWide() ? Math.max(40, (66 + safeInsets().t - offY) / scale) : isPhone() ? 214 : 86;
+  waveBannerHang = hang;
   const band = drawRibbonBanner(VW / 2, hang - rise, waveBannerMain, sub, {
     size: boss ? 32 : 40, tone: boss ? "boss" : "gold", emblem: sub === waveBannerSub ? -1 : curEra, sheer: true,
   });

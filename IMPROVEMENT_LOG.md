@@ -830,3 +830,20 @@ phone screens at 3x (`SHOT_DSF=3`) and `brief.md` says so. Mobile scores before 
 
 Verified: check-page; selftest 151 + 57; fixtures 8/8; regress iphone (176 states, 0), doors, probe, padplace,
 live, waves 6/6.
+
+## Whole-game round 22 (on Polish 21; FIRST at 3x phone captures): 7 / 7.5
+
+a: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. b: 8, 7, 7, 7, 7, 9, overall 7.5.
+Mobile 7 from both (6 and 7 the round before): consistent with the instrument change, not proof of improvement.
+With sharp phone images the reviewers turned on desktop text sizes ("undersized for 1600x900").
+
+## Polish cycle 22
+
+- Phone: the commander's ribbon hangs in the sky under the header (was across the far road, over the hero and
+  towers). `waveBannerHang` exposes its place; `tools/regress/iphone.js` reads it (its check assumed y = 190).
+- Plot boards are drawn over the units before them ("150" read "50" behind a man).
+- Phone tower rail: "Bolts", "Javelins" (one-line names for the two that wrapped).
+- Phone defeat page: the report stands in the middle of its column's height.
+
+Verified: check-page; selftest suite 2 (57); regress plots, padplace, probe, doors; phone audit ses, i15s, i15h:
+258 states, 0 fails. Suite 1 NOT rerun this cycle (no change touches what it checks beyond draw order).

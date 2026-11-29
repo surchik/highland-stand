@@ -542,7 +542,7 @@ const LONG_TOAST = "The field is clear: tap or click Send Wave for wave 7, or sw
           const tb = await g.ev(() => {
             if (!toastEl.classList.contains("show") || waveBannerT <= 0) return null;
             const t = toastEl.getBoundingClientRect(), half = Math.max(42, ...[...ribbonCache.values()].map(sp => sp.hsHalf || 0));
-            return { t: t.top, b: t.bottom, bt: offY + (190 - half) * scale, bb: offY + (190 + half) * scale };
+            return { t: t.top, b: t.bottom, bt: offY + (waveBannerHang - 24 - half) * scale, bb: offY + (waveBannerHang - 24 + half) * scale };
           });
           if (tb && tb.t < tb.bb - 1 && tb.b > tb.bt + 1) fail("wave banner", "the toast (" + Math.round(tb.t) + "-" + Math.round(tb.b) + ") lies over the wave's ribbon (" + Math.round(tb.bt) + "-" + Math.round(tb.bb) + ")");
         }
@@ -750,7 +750,7 @@ const LONG_TOAST = "The field is clear: tap or click Send Wave for wave 7, or sw
           if (!toastEl.classList.contains("show")) return { none: true };
           waveBannerT = 1.7; waveBannerMain = "Wave 4"; waveBannerSub = ""; draw(performance.now());
           const t = toastEl.getBoundingClientRect(), half = Math.max(42, ...[...ribbonCache.values()].map(sp => sp.hsHalf || 0));
-          const out = { t: t.top, b: t.bottom, bt: offY + (190 - half) * scale, bb: offY + (190 + half) * scale };
+          const out = { t: t.top, b: t.bottom, bt: offY + (waveBannerHang - 24 - half) * scale, bb: offY + (waveBannerHang - 24 + half) * scale };
           waveBannerT = 0;
           return out;
         });
