@@ -1149,3 +1149,11 @@ variance is about half a point, so not yet a trend.
   16, rail names 13.5, spell names 14.5). The wave track is studs alone (its "Wave 3 of 14" repeated the header).
 
 Verified: selftest 151 (120.8 s) + 57; regress plots, padplace, probe, doors, live.
+
+## Whole-game round 41 (on Polish 42): 7.5 / 7
+
+a: visual 8, layout 7, clarity 7.5, mobile 7, polish 7, story 9. b: 8, 7, 7, 7, 7, 9.
+Round 40's double 7.5 did not hold: back inside the half-point noise. 82 independent reads, all 7 or 7.5.
+Since round 35 the structural items listed as untried were tried: all 17 mosaics (cycles 37, 41), the desktop
+tower panel (39), Council wording (40), desktop HUD type (42). Remaining untried: a phone field wider than 16:9;
+Council values (owner's ruling).
