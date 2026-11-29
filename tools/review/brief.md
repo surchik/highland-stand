@@ -6,7 +6,9 @@ Store: a 9 means "excellent, among the best of its kind, only small faults"; an 
 you to say why no visible fault holds it lower.
 
 PACK is a folder of screenshots of the real game, rendered by its own photo harness: the same twelve screens at a
-desktop window (`-desk`, 1600x900) and on an iPhone 15 held sideways from the Home Screen (`-phone`, 852x393).
+desktop window (`-desk`, 1600x900) and on an iPhone 15 held sideways from the Home Screen (`-phone`: the phone's
+own screenshot, 2556x1179 pixels, which is 852x393 points at 3x; judge sizes as they are on a 6.1 inch screen held
+in the hand, where 3 image pixels are 1 point and a 44 point touch target is 132 pixels).
 Open every image (Read each PNG). The names say what each is:
 01 title/campaign map, 02 a battlefield's chronicle (the briefing before a battle), 03 a battle at its first wave,
 04 a battle mid-way, 05 a late battle with the citadel damaged, 06 a tower's panel open, 07 an enemy commander's

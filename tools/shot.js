@@ -8,7 +8,9 @@ const { chromium } = require(process.env.PW_PATH || "playwright");
   const browser = await chromium.launch();
   // SHOT_TOUCH=1: a phone's touch screen (pointer: coarse, no hover), as the review pack's phone screens are taken
   const touch = process.env.SHOT_TOUCH === "1" ? { hasTouch: true, isMobile: true } : {};
-  const page = await browser.newPage(Object.assign({ viewport: { width: +(w || 1600), height: +(h || 900) } }, touch));
+  // SHOT_DSF=3: the pixels a phone really has (an iPhone 15 is 852x393 points at 3x: 2556x1179 pixels)
+  const dsf = +(process.env.SHOT_DSF || 0) ? { deviceScaleFactor: +process.env.SHOT_DSF } : {};
+  const page = await browser.newPage(Object.assign({ viewport: { width: +(w || 1600), height: +(h || 900) } }, touch, dsf));
   const errs = [];
   page.on("pageerror", e => errs.push(e.message));
   await page.goto("file://" + path.resolve(__dirname, "..", "index.html") + "?" + query);

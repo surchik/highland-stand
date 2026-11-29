@@ -806,3 +806,27 @@ scrolling (the page cutter refused a cut that left one short page).
 
 Verified: check-page; selftest 151 (115.3 s) + 57; fixtures 8/8; regress iphone (176 states, 0), film, doors,
 probe, padplace, plots, live.
+
+## Whole-game round 21 (on Polish 20): 7 / 7
+
+a: visual 8, layout 7, clarity 7, mobile 6, polish 7, story 9. b: 8, 7, 7, 7, 7, 8.
+The terrain under the side bands did not help: both now call it "a dark vignette rail covering painted terrain".
+Kept (it looks better than black to me), but it bought nothing by this instrument.
+
+## Polish cycle 21
+
+- **Foes wear a crimson rim**, baked into the sprite at bake time (`unitRim` in `unitSprite`; live enemy path only,
+  key suffix `|rim`). With the filled disc this is the second side-mark. Cost: about 3 s of suite 1's 125 s budget
+  (123.5 s alone; 135.5 s under load). THIN MARGIN: if suite 1 starts failing on time, this is the first suspect.
+- **Howitzer Strike** replaces Highland Storm in the Artsakh wars (era 6): name, icon, a shell's streak and burst
+  in place of the forked bolt. Same numbers and sound. 1915 to 1918 keep the storm (the defenders of Van and Musa
+  Dagh had no guns to call on).
+
+## INSTRUMENT CHANGE from round 22
+
+The phone screens were captured at 852x393 pixels, one third of an iPhone 15's 2556x1179. Reviewers measured
+"units about 20 px", "labels about 6 px": true of the image, not of the device. From round 22 `capture.sh` takes the
+phone screens at 3x (`SHOT_DSF=3`) and `brief.md` says so. Mobile scores before and after are NOT comparable.
+
+Verified: check-page; selftest 151 + 57; fixtures 8/8; regress iphone (176 states, 0), doors, probe, padplace,
+live, waves 6/6.

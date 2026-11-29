@@ -24,7 +24,9 @@ for s in "${scenes[@]}"; do
   for sz in "desk 1600 900" "phone 852 393"; do
     set -- $sz
     t=0; [ "$1" = phone ] && t=1
-    SHOT_TOUCH=$t node "$root/tools/shot.js" "$q" "$out/$n-$1.png" $2 $3 > "$out/.$n-$1.log" 2>&1 || echo "capture failed: $n $1 ($(tail -1 "$out/.$n-$1.log"))"
+    # (round 22 on: the phone's screens at the phone's own 3x density, as a screenshot taken on the device is)
+    d=0; [ "$1" = phone ] && d=3
+    SHOT_DSF=$d SHOT_TOUCH=$t node "$root/tools/shot.js" "$q" "$out/$n-$1.png" $2 $3 > "$out/.$n-$1.log" 2>&1 || echo "capture failed: $n $1 ($(tail -1 "$out/.$n-$1.log"))"
   done
 done
 ls "$out"/*.png | wc -l
