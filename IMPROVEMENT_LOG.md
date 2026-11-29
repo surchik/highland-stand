@@ -1047,3 +1047,15 @@ a: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. b: 8, 7, 7, 7, 7,
   Aimed at b's "at 1600x900 the battle reads small" (high in rounds 31 to 33).
 
 Verified: selftest 151 (116.5 s) + 57; regress iphone (176, 0), plots, live.
+
+## Whole-game round 34 (on Polish 35): 7 / 7.5
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9.
+
+## Polish cycle 36 (phone)
+
+- Figures 1.25x on a phone (`PHONE_UNIT_K`, was 1.55). The 1.55 answered reviews made from 1x captures; at the
+  phone's real density the men stood taller than the towers (high from both, round 34).
+- A lot whose board is put away shows its coin AND its price ("150"), no board.
+
+Verified: check-page; selftest suite 2; regress iphone (176, 0), padplace, probe, plots.

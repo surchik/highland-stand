@@ -51701,6 +51701,13 @@ function drawPlotSign(plot) {
     ctx.strokeStyle = "rgba(40, 24, 8, .95)"; ctx.lineWidth = 1.3 * kd; ctx.stroke();
     ctx.beginPath(); ctx.arc(cx - r * 0.25, cy - r * 0.25, r * 0.45, 0, Math.PI * 2);
     ctx.fillStyle = "rgba(255, 244, 200, .8)"; ctx.fill();
+    // and the price beside it, in the board's own figures, with no board for a man to stand behind
+    ctx.font = "bold " + (11.5 * kd).toFixed(2) + "px " + UI_FONT;
+    ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    ctx.lineWidth = 3 * kd; ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(30, 18, 6, .9)";
+    ctx.strokeText(String(price), cx + r + 3 * kd, cy + 0.5 * kd);
+    ctx.fillStyle = affordable ? "#ffe9a8" : "#d8cfc0";
+    ctx.fillText(String(price), cx + r + 3 * kd, cy + 0.5 * kd);
   }
   if (rest) ctx.restore();
   // where the board stood this frame, in field-screen units, so a click on it buys its plot
@@ -52621,7 +52628,9 @@ function drawEnemy(e, p) {
 // their bars and rings with them; towers, pads and the ground keep the field's scale, and nothing of the play
 // changes (reach, speed and where a tap lands are the field's own).
 let PHONE_UNIT_K = 1;
-function syncPhoneUnitK() { PHONE_UNIT_K = isPhone() ? 1.55 : 1; }
+// (polish 36: 1.25, was 1.55. The larger figure answered reviews made from phone captures at a third of the phone's
+// own pixels; seen at its real density the men stood taller than the towers, high from both reviewers in round 34)
+function syncPhoneUnitK() { PHONE_UNIT_K = isPhone() ? 1.25 : 1; }
 syncPhoneUnitK();   // (resize() ran before this line was reached: the first size is taken here)
 function unitDrawnSize(e, look) {
   const rel = e.r / 11;
