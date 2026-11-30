@@ -2004,3 +2004,14 @@ with long lines. B also: the phone's band seam. Bar NOT MET (174 reads, all 7 or
 ## Polish cycle 94: the phone's Council never cuts a line
 
 The list's lines wrap; the header's count reads "23 of 27 to spend". Viewed with the insets, Captains IV chosen.
+
+Cycle 94's first run: selftest 151; phone suite 535 states, 0 fails; platform pass; suite 2 FAILED ("council: the
+panel fits its box": in the test's 560 x 280 box the wrapped lines pushed the buttons out). Fixed: the list scrolls
+in its own room where the strip is too short; the buttons keep theirs. Rerun: suite 2 PASS 57.
+
+## Whole-game round 88 (on Polish 94, before that fix): 7 / 7
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. The phone Council's cut text is gone from both.
+Highs: small units on the phone (A), build sites illegible during a wave (A: the trade of putting the boards
+away), the phone map's place names under 5 points (B), the tower panel over the citadel on the phone (B), sizes
+on the field (B). Bar NOT MET (176 reads, all 7 or 7.5).
