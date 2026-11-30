@@ -1382,3 +1382,18 @@ setting them on two lines (`.wrap2`) before it drops them. Viewed on Tushpa, Dvi
 
 Verified: selftest 151 + 57; full quick regression 15/15.
 Not enlarged: spell rail, foe card, War Council, chronicle (next).
+
+## Whole-game round 54 (on Polish 56): 7.5 / 7.5
+
+A: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 8.5. B: 8, 7, 7, 7, 7, 9. Both overall 7.5 (the fourth
+round with both at 7.5; none higher in 54 rounds). "Desktop HUD text too small" fell from the first high fault of
+both to a medium of one (spell labels, health bars, wave pips). Bar NOT MET.
+Shared faults still standing: Council values and its seven-line cell; side-band seam; desktop result pages
+(dim mosaic, empty foot); desktop chronicle balance; briefing grammar; tower panel over the field; unit scale.
+
+## Polish cycle 57: briefing grammar; the desktop leaf's balance
+
+1. The briefing's sentences agree with their subject (plural names "fly ... reach them"; singular units take "The
+   ... flies ... reaches it"; a commander named by a common noun takes its article). All 17 fields read through.
+2. Desktop leaf: the battle's towers are NAMED on the right page under The Stand (where the blank band was); the
+   left page's row of five unnamed glyphs is gone. Viewed at 1600x900 (Dvin) and 1366x768 (Stepanakert).

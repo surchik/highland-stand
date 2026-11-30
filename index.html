@@ -1185,6 +1185,10 @@
   .leafPlan p { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 9px; line-height: 1.4; }
   .leafPlan p .ic { flex: none; width: 20px; height: 20px; margin-top: 3px; color: #8a2a1f; filter: brightness(.62) contrast(1.35) saturate(1.3); }
   .leafPlan b { color: #3a2410; }
+  .leafPlan h4.lpT { margin-top: 16px; }
+  .leafPlan .lpTowers { display: flex; flex-wrap: wrap; gap: 6px 8px; }
+  .leafPlan .lpTowers span { display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px 3px 6px; border: 1px solid rgba(138,106,54,.6); border-radius: 15px; background: rgba(255,247,222,.55); font-weight: 700; font-size: .84em; color: #3a2410; white-space: nowrap; }
+  .leafPlan .lpTowers .ic { width: 18px; height: 18px; color: #8a2a1f; filter: brightness(.55) contrast(1.4) saturate(1.3); }
   .leafPlan .lpMore { display: block; margin-top: 12px; font-style: italic; font-size: .86em; color: #7a5a2e; }
   @media (max-height: 500px) { .leafPlan h4 { margin-bottom: 4px; font-size: 11px; } .leafPlan p { margin-bottom: 4px; gap: 7px; line-height: 1.26; font-size: 13.5px; } .leafPlan p .ic { width: 16px; height: 16px; margin-top: 2px; } .leafPlan .lpMore { display: none; } }
   .leafArt { float: right; height: 150px; width: auto; aspect-ratio: 480 / 470; margin: 3px 0 4px 12px; border-radius: 2px; box-shadow: 0 3px 8px rgba(70,40,10,.5); }
@@ -17293,7 +17297,7 @@ function briefKitRow(squeeze) {
   // the owner's ruling ("not needed"); the campaign's chronicle is always the player's own battle
   const unspent = councilUnspent(), inline = squeeze || briefKitInline(), side = phoneWide() || inline;
   let html = "";
-  if (!side) html += '<span class="bkTowers" role="img" aria-label="' + escapeHtml("The towers of this battle: " + TRAY_CLASSIC.split(",").map(towerName).join(", ")) + '">' + '<span class="bkLbl" aria-hidden="true">Your towers</span>' +
+  if (!side && isPhone()) html += '<span class="bkTowers" role="img" aria-label="' + escapeHtml("The towers of this battle: " + TRAY_CLASSIC.split(",").map(towerName).join(", ")) + '">' + '<span class="bkLbl" aria-hidden="true">Your towers</span>' +
     TRAY_CLASSIC.split(",").map(k => '<span class="bkTw" title="' + escapeHtml(towerName(k)) + '">' + icon(k === "drums" ? "crown" : slotIcon(k)) + "</span>").join("") + "</span>";
   if (unspent > 0 && !standardBattle) html += '<button type="button" class="bkChip" id="bkCouncil">' + icon("star") + "Council · " + unspent + " to spend</button>";
   if (standardBattle) {
@@ -69473,7 +69477,12 @@ function briefPlanPage() {
     if (isPhone() && (!phoneWide() || innerHeight < 340)) return "";   // (the smallest phones' window has no room for it)
     const b = x => "<b>" + escapeHtml(x) + "</b>", N = dailyRun ? DAILY_WAVES : levelWaves(curLevel), lines = [];
     const cmd = commanderWaves(), boss = foeUnit("boss");
-    lines.push(["swords", N + " waves" + (cmd.length ? ". " + b(boss.name) + " leads wave " + cmd.join(" and wave ") : "") + "."]);
+    // (polish 57) the sentences agree with their subject: a name in the plural ("Ridge Climbers") takes "fly ... reach
+    // them", one in the singular ("Su-25 attack jet") "The ... flies ... reaches it"; a commander named by a common
+    // noun ("BM-21 Grad battery") takes its article. Both reviewers of rounds 52 to 54: "Su-25 attack jet fly"
+    const plural = n => /[^s]s$|men$/.test(n), common = n => !/^The /.test(n) && /^[a-z]|^Commander$/.test(n.split(" ").pop());
+    const the = n => (common(n) ? "The " : "") + b(n), unit = n => (/^The /.test(n) ? "" : "The ") + b(n);   // (a unit in the singular always takes its article)
+    lines.push(["swords", N + " waves" + (cmd.length ? ". " + the(boss.name) + " leads wave " + cmd.join(" and wave ") : "") + "."]);
     // (a tower a daily's twist forbids is never the answer the briefing gives: round 47 caught "No AA gun today"
     // beside "Counter with your AA gun")
     const banned = dailyRun && dailyRun.fx && Array.isArray(dailyRun.fx.ban) ? dailyRun.fx.ban : [];
@@ -69486,11 +69495,17 @@ function briefPlanPage() {
     }
     if (seen("flyer")) {
       const u = foeUnit("flyer"), c = goodOf("flyer").slice(0, 2).map(x => b(towerName(x.type)));
-      lines.push(["wing", b(u.name) + (foeFlies("flyer", u) ? " fly over the roads" : " leave the road") + " from wave " + foeFirstWave("flyer") + "." + (c.length ? " Only your " + c.join(" and ") + " reach them." : "")]);
+      const pl = plural(u.name);
+      lines.push(["wing", (pl ? b(u.name) : unit(u.name)) + (foeFlies("flyer", u) ? (pl ? " fly" : " flies") + " over the roads" : (pl ? " leave" : " leaves") + " the road") + " from wave " + foeFirstWave("flyer") + "." +
+        (c.length ? " Only your " + c.join(" and ") + (c.length > 1 ? " reach " : " reaches ") + (pl ? "them." : "it.") : "")]);
     }
     const fast = BRIEF_ROLES.filter(r => r !== "boss" && r !== "flyer" && seen(r) && foeSpeed(foeUnit(r)) >= FOE_FAST && !armored.includes(r));
-    if (fast.length) { const t = best(fast[0]); lines.push(["fast", b(foeUnit(fast[0]).name) + " are fast." + (t ? " Counter with your " + b(t) + "." : "")]); }
-    return LEAF_PLAN + '<div class="leafPlan"><h4>The stand</h4>' + lines.slice(0, !isPhone() ? 4 : innerHeight >= 380 ? 3 : 2).map(l => "<p>" + icon(l[0]) + "<span>" + l[1] + "</span></p>").join("") +
+    if (fast.length) { const t = best(fast[0]); const n = foeUnit(fast[0]).name; lines.push(["fast", (plural(n) ? b(n) + " are" : unit(n) + " is") + " fast." + (t ? " Counter with your " + b(t) + "." : "")]); }
+    // (polish 57) the desktop's leaf names the battle's towers here, where the page had a blank band; the left
+    // page's row of five unnamed glyphs is gone ("unlabeled 24 px icons", both reviewers, rounds 52 to 54)
+    const kit = isPhone() ? "" : '<h4 class="lpT">Your towers</h4><div class="lpTowers">' + TRAY_CLASSIC.split(",").filter(k => !banned.includes(k))
+      .map(k => "<span>" + icon(k === "drums" ? "crown" : slotIcon(k)) + escapeHtml(towerName(k)) + "</span>").join("") + "</div>";
+    return LEAF_PLAN + '<div class="leafPlan"><h4>The stand</h4>' + lines.slice(0, !isPhone() ? 4 : innerHeight >= 380 ? 3 : 2).map(l => "<p>" + icon(l[0]) + "<span>" + l[1] + "</span></p>").join("") + kit +
       '<p class="lpMore">The history of this battlefield follows ›</p></div>';
   } catch (err) { return ""; }
 }
