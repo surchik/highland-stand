@@ -1685,3 +1685,14 @@ small text (B), the phone boxed in (B). Bar NOT MET (142 reads, all 7 or 7.5).
 Title in the desktop's gold capitals with its star; the room under "Take it" says where stars come from and that
 reset is free (phones 380 px tall and more); the other page's button reads "Hero levels" (was "Captains", the same
 word as a column). Values untouched. Viewed at 852x393 and 667x375.
+
+Verified (75, after one fix): the first run FAILED suite 2 ("council: the panel fits its box": on the test's
+560 x 280 phone box the new stars note pushed the foot's buttons out). Fixed: the note takes only the room the
+strip has to spare (it shrinks to nothing first). Rerun: suite 2 PASS 57; suite 1 PASS 151; iphone, platform 2/2.
+
+## Whole-game round 72 (on Polish 75, before that fix): 7 / 7.5
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. The Council is in neither high list this round.
+Highs: the phone briefing's FIRST page shows less than the desktop's (A; the rest is on its second page since
+cycle 64, which the pack does not picture); desktop small text (A); tiles as silhouettes (B; closed knob); phone
+tile names shortened (B). Bar NOT MET (144 reads, all 7 or 7.5).
