@@ -1937,3 +1937,10 @@ Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. The tower pane
 Highs: the desktop wave rail "hangs off the window edge" (A); the phone's band seam, visible again with the insets'
 wider bands (A); the phone's wave strip "two unnamed icons" (A); the phone briefing's left column and its ten
 pages (B, twice). Bar NOT MET (168 reads, all 7 or 7.5).
+
+Verified (90, after its fixes): selftest suite 2; probe; phone suite 437 states, 0 fails.
+
+## Polish cycle 91: the desktop's wave rail stands whole in its column
+
+A border on every side, 5 px off the window's edge (it was flush to the last pixel with no right border); names
+13.5 px so the longest keep inside their tiles. Viewed on Gyumri wave 12 at 1600x900 and Dvin at 1366x768.
