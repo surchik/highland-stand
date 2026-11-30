@@ -1907,3 +1907,14 @@ edge, the daily's rubric wrapping one word, the plan set too small on the daily.
 2. A plan page is measured by its own foot (the picture floated beside it stood 4 px past the leaf and drove the
    plan down to .64 for nothing): the daily's plan is back at full size.
 3. A phone's rubric keeps to one line (letters close up, then the type steps down, 11 px at least).
+
+Verified (89): selftest 151 + 57; phone suite ses, i15s, i15h, maxh, i15c: 437 states, 0 fails; film, doors,
+platform 3/3.
+
+## Whole-game round 83 (on Polish 89): 7 / 7.5
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7 (back from 6 and 6.5), story 9. The key, the rubric and
+the daily's plan are gone from both lists. With the insets the pictures now show two more states of the real
+device that the pack never had: the phone's next-wave strip holds ONE kind and "+N" (the plaques leave it little
+room at 734 points), and the tower panel is the bar again (the side column's rule finds no room). Both high.
+Bar NOT MET (166 reads, all 7 or 7.5).
