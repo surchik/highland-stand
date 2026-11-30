@@ -1204,6 +1204,8 @@
   .leafPlan p .ic { flex: none; width: 20px; height: 20px; margin-top: 3px; color: #8a2a1f; filter: brightness(.62) contrast(1.35) saturate(1.3); }
   .leafPlan b { color: #3a2410; }
   .leafPlan h4.lpT { margin-top: 16px; }
+  .leafPlan > h4.lpT:first-child { margin-top: 0; }
+  @media (max-height: 500px) { .leafPlan h4.lpT { margin-top: 8px; } .leafPlan .lpTowers { gap: 5px 6px; } .leafPlan .lpTowers span { padding: 2px 9px 2px 5px; font-size: 12.5px; } .leafPlan .lpTowers .ic { width: 15px; height: 15px; } }
   .leafPlan .lpTowers { display: flex; flex-wrap: wrap; gap: 6px 8px; }
   .leafPlan .lpTowers span { display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px 3px 6px; border: 1px solid rgba(138,106,54,.6); border-radius: 15px; background: rgba(255,247,222,.55); font-weight: 700; font-size: .84em; color: #3a2410; white-space: nowrap; }
   .leafPlan .lpTowers .ic { width: 18px; height: 18px; color: #8a2a1f; filter: brightness(.55) contrast(1.4) saturate(1.3); }
@@ -69616,13 +69618,24 @@ function briefPlanPage() {
     if (fast.length) { const t = best(fast[0]); const n = foeUnit(fast[0]).name; lines.push(["fast", (plural(n) ? b(n) + " are" : unit(n) + " is") + " fast." + (t ? " Counter with your " + b(t) + "." : "")]); }
     // (polish 57) the desktop's leaf names the battle's towers here, where the page had a blank band; the left
     // page's row of five unnamed glyphs is gone ("unlabeled 24 px icons", both reviewers, rounds 52 to 54)
-    const kit = isPhone() ? "" : '<h4 class="lpT">Your towers</h4><div class="lpTowers">' + trayTypes().filter(k => !banned.includes(k))   // (the battle's own tray: a daily's has every tower, round 56 caught four chips beside a fifth tower's advice)
-      .map(k => "<span>" + icon(k === "drums" ? "crown" : slotIcon(k)) + escapeHtml(towerName(k)) + "</span>").join("") + "</div>";
+    const kit = isPhone() ? "" : kitHtml();
+    function kitHtml() { return '<h4 class="lpT">Your towers</h4><div class="lpTowers">' + trayTypes().filter(k => !banned.includes(k))   // (the battle's own tray: a daily's has every tower, round 56 caught four chips beside a fifth tower's advice)
+      .map(k => "<span>" + icon(k === "drums" ? "crown" : slotIcon(k)) + escapeHtml(towerName(k)) + "</span>").join("") + "</div>"; }
+    // (polish 64) a phone's leaf has the room for two or three of the lines: the rest, and the battle's towers by
+    // name, take a second page of the plan, so a phone's briefing says all the desktop's does ("the phone drops the
+    // fourth bullet and the whole 'Your towers' list", both reviewers, rounds 52 to 60)
+    if (isPhone()) {
+      const n = innerHeight >= 380 ? 3 : 2, row = l => "<p>" + icon(l[0]) + "<span>" + l[1] + "</span></p>";
+      const pg = h => LEAF_PLAN + '<div class="leafPlan">' + h + "</div>", rest = lines.slice(n, 4).map(row).join("");
+      const first = pg("<h4>The stand</h4>" + lines.slice(0, n).map(row).join(""));
+      // (a short phone's window holds the rest OR the towers, not both)
+      return n === 3 ? [first, pg(rest + kitHtml())] : rest ? [first, pg(rest), pg(kitHtml())] : [first, pg(kitHtml())];
+    }
     return LEAF_PLAN + '<div class="leafPlan"><h4>The stand</h4>' + lines.slice(0, !isPhone() ? 4 : innerHeight >= 380 ? 3 : 2).map(l => "<p>" + icon(l[0]) + "<span>" + l[1] + "</span></p>").join("") + kit +
       '<p class="lpMore">The history of this battlefield follows ›</p></div>';
   } catch (err) { return ""; }
 }
-function leafWithPlan(pages) { const p = briefPlanPage(); return p ? [p].concat(pages) : pages; }
+function leafWithPlan(pages) { const p = briefPlanPage(); return p ? [].concat(p, pages) : pages; }
 function leafHtmlOf0(text) {
   // the versal and the rest of its word are set as one unit, so the name reads unbroken
   const opening = /^(\S)(\S*)([\s\S]*)$/.exec(text) || ["", "", "", text];

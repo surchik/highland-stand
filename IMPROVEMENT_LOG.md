@@ -1506,3 +1506,8 @@ Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. NEITHER review
 round of sixty where that is so), and both still score 7. The score is not held down by any one defect: it is the
 readers' level for the whole (medium faults in number; unit legibility; Council values; the phone's rails).
 Bar NOT MET (120 reads, all 7 or 7.5).
+
+## Polish cycle 64: the phone's briefing says all the desktop's does
+
+A phone's plan takes a second page (and a third on a short phone): the lines the first has no room for, and the
+battle's towers by name. Measured at 852x393 (Dvin, the daily), 734x343 and 667x375 (Stepanakert): no page overflows.
