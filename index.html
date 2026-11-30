@@ -273,6 +273,9 @@
   body.wRail #waveInfo .chip .mk.gd { left: 21px; top: 19px; right: auto; bottom: auto; }
   body.wRail #waveInfo .chip.warn { justify-content: center; }
   body.wRail #waveInfo .chip.warn > .ic { width: 20px; height: 20px; }
+  body.hudBig #shop, body.hudBig #topbar { zoom: 1.14; }
+  body.hudBig.wTop #waveInfo { zoom: 0.9; max-width: calc((100vw - 836px) / 1.026); transform: translateX(calc(-50% - 36px)); }
+  body.hudBig #panel:not(.sheet) { zoom: 1.12; }
   /* (polish 54, a trial) the next wave in the header's line: between the two plaques of a wide window (1400 px and
      more), one row, each foe with its count and name; the band beside the field is left to the field's own art */
   body.wTop #waveInfo {
@@ -286,6 +289,7 @@
   body.wTop #waveInfo .chip, body.wTop #waveInfo:has(.chip:nth-child(8)) .chip, body.wTop #waveInfo .chip:has(.mk.gd) { flex-wrap: nowrap; gap: 0 5px; padding: 2px 8px 2px 4px; }
   body.wTop #waveInfo .chip .cc { flex: none; }
   body.wTop #waveInfo .chip .cn { flex: none; margin: 0; white-space: nowrap; }
+  body.wTop #waveInfo.wrap2 .chip .cn { white-space: normal; width: min-content; text-align: left; font-size: 12.5px; line-height: 13px; }
   /* a muster too tall for the band (eight kinds in a short window) drops the names before it drops a foe */
   body.wRail #waveInfo.tight .chip:not(.boss):not(.warn) .cn { display: none; }
   body.wRail #waveTrack:not(:empty) { display: flex; align-items: center; justify-content: center; gap: 10px; height: 16px; }
@@ -5016,7 +5020,11 @@ function resize() {
   if (isPhone()) { resizePhone(w, h); syncWaveRail(); return; }
   // the tower tray owns the bottom strip (--tray-h in the stylesheet, plus the safe area under it): the field
   // stands on its top edge, so the header can only ever overlap sky
-  const trayH = 90 + safeInsets().b;
+  // (polish 56) a full desktop window sets the header and the tray a size up (body.hudBig: zoom 1.14), and the field
+  // stands on the taller tray
+  const big = !isPhone() && w >= 1500 && h >= 820 && matchMedia("(pointer: fine)").matches;
+  document.body.classList.toggle("hudBig", big);
+  const trayH = (big ? Math.round(90 * 1.14) : 90) + safeInsets().b;
   scale = Math.min(w / VW, (h - trayH) / VH);
   offX = (w - VW * scale) / 2;
   offY = h - trayH - VH * scale;
@@ -15787,8 +15795,14 @@ function fitWaveChips() {
   if (old) old.remove();
   const chips = [...el.querySelectorAll(".chip")];
   for (const c of chips) c.style.display = "";
-  el.classList.remove("tight");
-  if (document.body.classList.contains("wRail")) { if (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1) el.classList.add("tight"); return; }
+  el.classList.remove("tight", "wrap2");
+  if (document.body.classList.contains("wRail")) {
+    const over = () => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1;
+    // (polish 56) the header's row sets the names on two lines before it drops them
+    if (over() && document.body.classList.contains("wTop")) { el.classList.add("wrap2"); if (!over()) return; el.classList.remove("wrap2"); }
+    if (over()) el.classList.add("tight");
+    return;
+  }
   if (!phoneWide() || el.classList.contains("open") || !chips.length) return;
   // (polish 19) the strip always ends in the door to the named list: "+N" where kinds are out of sight, else a
   // list mark. The strip's own chips have no room for names; the list has
@@ -62401,16 +62415,18 @@ function placePanel(t) {
   panelEl.classList.toggle("sheet", isPhone());
   if (isPhone()) { placePanelPhone(t, sx, sy); return; }
   panelEl.style.width = panelEl.style.height = "";
-  const acts = $("pActions"), floor = window.innerHeight - $("shop").offsetHeight - 10, room = floor - 60;
+  const acts = $("pActions"), floor = window.innerHeight - $("shop").getBoundingClientRect().height - 10, room = floor - 60;
   panelEl.classList.remove("tight");
   acts.style.maxHeight = "";
   panelEl.style.display = "block";
-  if (panelEl.offsetHeight > room) {
+  // (polish 56) the big HUD's panel is zoomed: its box is measured as it shows, and placed in its own units (pz)
+  const pz = document.body.classList.contains("hudBig") ? 1.12 : 1, shown = () => panelEl.getBoundingClientRect();
+  if (shown().height > room) {
     panelEl.classList.add("tight");
-    const over = panelEl.offsetHeight - room;
-    if (over > 0) acts.style.maxHeight = Math.max(44, acts.offsetHeight - over) + "px";
+    const over = shown().height - room;
+    if (over > 0) acts.style.maxHeight = Math.max(44, acts.offsetHeight - over / pz) + "px";
   }
-  const w = panelEl.offsetWidth, h = panelEl.offsetHeight;
+  const w = shown().width, h = shown().height;
   const gap = 44 * scale;
   // (polish 39) the panel stands clear of the tower's own reach where the field has the room: beside the ring, not
   // over it ("covers the right half of its range ring and the road the tower guards", both reviewers, round 37).
@@ -62428,11 +62444,11 @@ function placePanel(t) {
   if (onRight) left = Math.max(left, sx + gap); else left = Math.min(left, sx - gap - w);
   left = Math.max(10, Math.min(window.innerWidth - w - 10, left));
   const top = Math.max(60, Math.min(floor - h, sy - h * 0.36));
-  panelEl.style.left = left + "px";
+  panelEl.style.left = left / pz + "px";
   panelEl.classList.toggle("far", Math.abs((onRight ? left : left + w) - sx) > gap + 8);
-  panelEl.style.top = top + "px";
+  panelEl.style.top = top / pz + "px";
   panelEl.classList.toggle("ptr-right", !onRight);
-  $("pPtr").style.top = Math.max(12, Math.min(h - 30, sy - top - 9)) + "px";
+  $("pPtr").style.top = Math.max(12, Math.min(h - 30, sy - top - 9)) / pz + "px";
 }
 // On a phone the panel is a sheet of two columns, the tower's head and stats beside its buttons, laid in the room
 // away from the tower: held sideways the side of the screen across from it, from under the header to the foot of
