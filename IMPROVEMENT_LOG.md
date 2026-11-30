@@ -1440,3 +1440,15 @@ listed four of its seven towers beside advice to use a fifth. Bar NOT MET (112 r
    to .84 at the window's edge. A first try from 0 left the band PALER than the field at the join (the mirrored bare
    ground lacks the field's edge shade); tint sampling there made it worse and was not kept.
    Viewed on Dvin, Gyumri (snow), Tushpa, Stepanakert at 1600x900.
+
+Verified (60): selftest 151 + 57; regress doors, nag, film, iphone, live, padplace 6/6.
+
+## Whole-game round 57 (on Polish 60): 'overall': 7 'overall': 7 
+
+## Wrap-up and publish (owner's word: "wrap it up at the scores its at and deploy")
+
+Bar (9 overall, none under 8) NOT MET: 57 rounds, every overall 7 or 7.5. Published as it stands.
+The publish commit restores the game's own Supabase address and public anon key (blank on this branch), as on
+master; selftest 151 + 57 pass with them. Pushed to next, then master (fast-forward).
+Open for a later pass: the phone field cut at the foot; unit legibility on busy ground; War Council VALUES (owner's
+ruling); the queued graphics phase.
