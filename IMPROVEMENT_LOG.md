@@ -1497,3 +1497,12 @@ trade predicted in cycle 62. Both, high: a sliver of the first tower card shows 
 1. Phone side panel: the rail it stands over steps aside while it is up (`pSideR` / `pSideL`): no sliver.
 2. Phone title page: the chosen battlefield's name, its name in Armenian letters and its hero stand over and under
    its line (`subFieldName`, shown by the stylesheet on the map's page only). Viewed at 852x393 and 667x375.
+
+Verified (63): selftest 151 + 57; regress iphone, maplife, doors, nag, probe 5/5.
+
+## Whole-game round 60 (on Polish 63): 7 / 7
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. NEITHER reviewer lists a high fault (the first
+round of sixty where that is so), and both still score 7. The score is not held down by any one defect: it is the
+readers' level for the whole (medium faults in number; unit legibility; Council values; the phone's rails).
+Bar NOT MET (120 reads, all 7 or 7.5).
