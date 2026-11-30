@@ -834,9 +834,11 @@
   }
   @media (min-width: 800px) and (min-height: 380px) and (max-height: 500px) {
     #overlay.fallArt:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) #vicArt {
-      display: block; position: absolute; top: calc(58px + var(--sat)); right: calc(10px + var(--sar) + (clamp(190px, 30vw, 250px) - 98px) / 2);
-      height: 96px; width: auto; aspect-ratio: 960 / 940; border-radius: 2px; box-shadow: 0 5px 14px rgba(0,0,0,.7);
-      filter: grayscale(.7) sepia(.35) brightness(.6) contrast(1.15); pointer-events: none;
+      /* (polish 58) the fallen field's leaf at the size the column gives it, not a thumbnail ("a small grey thumbnail stranded top-right", round 54) */
+      --fa: min(142px, calc(100vh - 252px - var(--sat)));
+      display: block; position: absolute; top: calc(56px + var(--sat)); right: calc(10px + var(--sar) + (clamp(190px, 30vw, 250px) - var(--fa) * 1.02) / 2);
+      height: var(--fa); width: auto; aspect-ratio: 960 / 940; border-radius: 2px; box-shadow: 0 5px 14px rgba(0,0,0,.7);
+      filter: grayscale(.6) sepia(.35) brightness(.78) contrast(1.1); pointer-events: none;
     }
     #overlay.fallArt:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) .ovFoot { align-self: end; margin-bottom: 26px; }
   }
@@ -846,13 +848,15 @@
     #overlay.victory.hasArt:not(.dailyEnd) #vicArt,
     #overlay.fallArt:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) #vicArt {
       position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform: none; aspect-ratio: auto; object-fit: cover; object-position: 50% 42%;
-      border-radius: 0; box-shadow: none; z-index: 0; filter: brightness(.34) saturate(.9) blur(1.5px);
+      border-radius: 0; box-shadow: none; z-index: 0; filter: brightness(.8) saturate(.95);
     }
-    #overlay.fallArt:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) #vicArt { filter: grayscale(.75) sepia(.3) brightness(.26) blur(1.5px); }
+    #overlay.fallArt:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) #vicArt { filter: grayscale(.75) sepia(.3) brightness(.6); }
     #overlay.victory.hasArt:not(.dailyEnd), #overlay.fallArt:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) { padding-left: 0; }
     #overlay.victory.hasArt:not(.dailyEnd)::after, #overlay.fallArt:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past))::after {
       content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
-      background: radial-gradient(ellipse 70% 66% at 50% 48%, rgba(10,6,3,.1), rgba(10,6,3,.72));
+      /* (polish 58) the leaf shows as itself round the result (both reviewers of round 54: "dimmed to brown murk");
+         the dark lies behind the words, not over the whole page */
+      background: radial-gradient(ellipse 52% 54% at 50% 50%, rgba(10,6,3,.9), rgba(10,6,3,.84) 55%, rgba(10,6,3,.3) 100%), linear-gradient(180deg, rgba(10,6,3,.35), rgba(10,6,3,0) 22%, rgba(10,6,3,0) 80%, rgba(10,6,3,.4));
     }
     #overlay.victory.hasArt:not(.dailyEnd) > :is(#ovPage, .ovFoot, .ovRule, .chapterBar), #overlay.fallArt:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) > :is(#ovPage, .ovFoot, .ovRule, .chapterBar) { position: relative; z-index: 1; }
   }
@@ -17802,7 +17806,7 @@ function debriefHtml() {
     return '<span class="dbChip" title="' + escapeHtml(u.name + " \u00d7" + r.n + ": " + r.lost + (r.lost === 1 ? " defender" : " defenders") + " lost" + (by ? " (" + by + ")" : "")) + '">' +
       icon(roleIcon(k, u)) + (fly ? icon("wing", "fly") : "") + (i < named ? '<span class="nm">' + escapeHtml(u.name) + "</span>" : "") + "<b>\u00d7" + r.n + "</b>" +
       // the defenders it cost, on the HUD's own shield, where they differ from how many got through
-      (r.lost !== r.n ? "<i>" + icon("shield", "lost") + "cost " + r.lost + "</i>" : "") + "</span>";
+      (r.lost !== r.n ? "<i>" + icon("shield", "lost") + "took " + r.lost + " defenders</i>" : "") + "</span>";
   });
   // the first battlefield on Normal, never yet won on any difficulty: a word on Easy, where a new commander learns
   const learn = curLevel === 0 && curDiff === 1 && !levelRecord(0).stars.some(x => x > 0) ? "Easy gives you more defenders and gold while you learn." : "";

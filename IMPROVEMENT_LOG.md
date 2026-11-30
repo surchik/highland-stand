@@ -1397,3 +1397,12 @@ Shared faults still standing: Council values and its seven-line cell; side-band 
    ... flies ... reaches it"; a commander named by a common noun takes its article). All 17 fields read through.
 2. Desktop leaf: the battle's towers are NAMED on the right page under The Stand (where the blank band was); the
    left page's row of five unnamed glyphs is gone. Viewed at 1600x900 (Dvin) and 1366x768 (Stepanakert).
+
+Verified (57): selftest 151 + 57; regress doors, film, iphone, nag, maplife 5/5.
+
+## Polish cycle 58: the end pages (round 54, both readers)
+
+1. Desktop: the battlefield's leaf shows as itself round the result (brightness .8 from .34, no blur); the dark lies
+   behind the words only. Defeat likewise, in grey.
+2. Phone defeat: the leaf at 142 px (was a 96 px thumbnail).
+3. "cost 3" on a foe's chip reads "took 3 defenders".
