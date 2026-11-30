@@ -3028,7 +3028,10 @@
   .wc.wc-side { position: absolute; inset: 0; display: flex; gap: 0; font-size: 12px; }
   .wc-side .wcMain { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; padding: 0 2px 0 6px; }
   .wc-side .wcHead { flex: none; height: 36px; flex-wrap: nowrap; gap: 8px; }
-  .wc-side .wcHead h2 { font-size: 16px; white-space: nowrap; }
+  .wc-side .wcHead h2 { font-size: 17px; white-space: nowrap; letter-spacing: 1.2px; text-transform: uppercase; background: linear-gradient(180deg, #ffe7a8, #c9972f); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; text-shadow: none; }
+  .wc-side .wcHead h2::before { content: "\2605"; margin-right: 7px; color: #f0cf85; -webkit-text-fill-color: #f0cf85; }
+  .wc-side .wcHint { display: none; }
+  @media (min-height: 380px) { .wc-side .wcHint { display: block; margin: 8px 6px 0; font: italic 12px/1.35 var(--face); color: #cdb98f; text-align: center; } }
   .wc-side .wcCount { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .wc-side .wcCount b { font-size: 14px; }
   .wc-side .wcTree { flex: none; margin-top: 0; gap: 0 2px; }
@@ -17183,7 +17186,10 @@ function renderCouncil(el, layAs) {
   }).join("") + "</div>";
   const strip = '<div class="wcStrip" aria-live="polite"><p class="wcWho">' + escapeHtml(lay === "side" ? SB.name + " · " + SB.about : SB.name + " " + ROMAN[sel.t - 1]) + "</p>" + list +
     '<p class="wcLine">' + escapeHtml(tierLine(ST) + ".") + "</p>" + '<p class="wcWhy">' + escapeHtml(tierWhy(c.own, sel.b, sel.t, unspent)) + "</p>" + take +
-    (lay === "side" ? '<span class="wcFoot"><button type="button" class="btn wcCapBtn" id="wcCapBtn" aria-pressed="' + capOn + '">' + (capOn ? "Council" : "Captains") + "</button>" + reset + "</span>" : "") + "</div>";
+    // (polish 75) a phone's Council says where stars come from, in the room under the button ("the whole lower-right
+    // quadrant is empty", both reviewers, rounds 52 to 71), and its other page is named for what it shows
+    (lay === "side" ? '<p class="wcHint">Stars come from victories: one to three for the defenders you never lost, and one more for a victory on Hard. Reset is free, at any time outside a battle.</p>' : "") +
+    (lay === "side" ? '<span class="wcFoot"><button type="button" class="btn wcCapBtn" id="wcCapBtn" aria-pressed="' + capOn + '">' + (capOn ? "Council" : "Hero levels") + "</button>" + reset + "</span>" : "") + "</div>";
   const head = '<div class="wcHead"><h2>War Council</h2><span class="wcCount"><b>' + unspent + "</b> " + (unspent === earned ? starsWord(unspent) + " to spend" : "of " + earned + " stars to spend") + "</span>" +
     (lay === "side" ? "" : reset) + "</div>";
   const box = document.createElement("div");

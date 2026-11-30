@@ -1679,3 +1679,9 @@ A: 8, 7, 7, 7.5 (mobile), 7, 9. B: 8, 7, 7, 7, 7, 9. Visual held at 8 with the l
 a clause inside A's wood-columns fault, not a fault of its own. Highs: wood columns (A), tiles "near-black
 silhouettes" (A; closed knob), unexplained marks (A: the grey coins of cycle 73), Council values twice (B), desktop
 small text (B), the phone boxed in (B). Bar NOT MET (142 reads, all 7 or 7.5).
+
+## Polish cycle 75: the phone's Council
+
+Title in the desktop's gold capitals with its star; the room under "Take it" says where stars come from and that
+reset is free (phones 380 px tall and more); the other page's button reads "Hero levels" (was "Captains", the same
+word as a column). Values untouched. Viewed at 852x393 and 667x375.
