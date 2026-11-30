@@ -1783,3 +1783,5 @@ tiles' art high (one did in rounds 73 to 75). Bar NOT MET (152 reads, all 7 or 7
 
 The phone's victory strip (79) and the whole names on a phone's tiles (76) are withdrawn; the code keeps both
 behind a dead switch with the reason. The phone's short names and one-line victory are as published.
+
+Verified (80): selftest 151 + 57; phone suite ses, i15s, i15h, maxh: 356 states, 0 fails.
