@@ -1452,3 +1452,20 @@ The publish commit restores the game's own Supabase address and public anon key 
 master; selftest 151 + 57 pass with them. Pushed to next, then master (fast-forward).
 Open for a later pass: the phone field cut at the foot; unit legibility on busy ground; War Council VALUES (owner's
 ruling); the queued graphics phase.
+
+## Whole-game round 57 (on Polish 60): 7 / 7  (published as 99b2f9f on the owner's word; loop resumed on "continue")
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. Both rank high: the phone's tower panel (a bar
+across the foot: covers the lower fifth, drops the trait and the kills line). B high: the desktop panel over the
+citadel. The work branch's Supabase constants are blank again (the instrument's state); master keeps its own.
+
+## Polish cycle 61: the panel as an inspector on a phone too; never over the citadel
+
+1. Phone held sideways: the panel stands in the side column across from the tower (`placePanelSide`, 210 px, one
+   column, with the trait and the kills line). First run FAILED the phone suite: buttons 35 to 40 px to a finger.
+   Fixed: buttons 46 px, the panel may shrink by a twentieth at most (else the bar or the sheet serves, as before).
+   Measured on 852x393, 844x390, 734x343, 932x430 over three fields: every button 44 px or more in the side panel.
+2. Desktop: the docked panel moves off the citadel (the other edge where the ring leaves it, else the far end).
+
+Verified: selftest 151 + 57; phone suite ses, i15s, i15h, maxh: 348 states, 0 fails; probe, padplace, plots, doors,
+live passed on the first run.

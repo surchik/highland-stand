@@ -408,7 +408,10 @@
   #panel.side { width: 210px; }
   #panel.side .stats .st:not(:has(b)) { grid-column: 1 / -1; }
   #panel.side .ptr { display: none; }
-  #panel.side .actions .btn { min-height: 40px; }
+  #panel.side .actions .btn { min-height: 46px; }
+  #panel.side { padding-top: 8px; padding-bottom: 8px; }
+  #panel.side .phead { margin-bottom: 5px; } #panel.side .pport { width: 44px; height: 44px; } #panel.side .pport canvas { width: 44px; height: 44px; }
+  #panel.side .stats { margin-bottom: 6px; padding-top: 5px; padding-bottom: 5px; } #panel.side .actions { gap: 5px; }
   #padTray { position: fixed; z-index: 14; display: none; gap: 4px; padding: 5px; max-width: calc(100vw - 150px); flex-wrap: wrap; justify-content: center;
     border: 2px solid var(--bronze-sh); border-radius: 12px; background: linear-gradient(180deg, #3a2a18, #1f1710); box-shadow: inset 0 0 0 1px rgba(240,207,133,.5), 0 6px 18px rgba(0,0,0,.65); }
   #padTray button { -webkit-appearance: none; appearance: none; min-width: 62px; min-height: 46px; padding: 4px 7px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
@@ -62574,7 +62577,8 @@ function placePanelSide(t, sx, sy, ins, m, hud) {
   const h = panelEl.offsetHeight, w = panelEl.offsetWidth, z = Math.min(1, room / h);
   const onRight = sx < W / 2, left = onRight ? W - ins.r - m - w * z : ins.l + m;
   const zone = towerTapAxes(t, true), zx = zone.x * scale + offX, zr = zone.ax * scale;
-  if (z < 0.8 || (onRight ? zx + zr > left - 6 : zx - zr < left + w * z + 6)) { panelEl.classList.remove("side"); panelEl.classList.add("sheet"); return false; }
+  // (a button is never under 44 px to a finger: the panel shrinks by a twentieth at most, else the bar serves)
+  if (z < 0.957 || (onRight ? zx + zr > left - 6 : zx - zr < left + w * z + 6)) { panelEl.classList.remove("side"); panelEl.classList.add("sheet"); return false; }
   panelEl.style.zoom = z;
   panelEl.style.left = Math.round(left / z) + "px";
   panelEl.style.top = Math.round(top0 / z) + "px";
