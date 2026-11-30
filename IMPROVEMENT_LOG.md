@@ -1305,3 +1305,16 @@ Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. 98 reads, all 
   caught it).
 
 Verified: check-page; selftest suite 2; phone audit ses, i15s, i15h: 262 states, 0 fails (maxh passed the run before).
+
+## Whole-game round 50 (on Polish 51): 7 / 7
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9.
+
+## Standing after 50 rounds (100 independent reads)
+
+Every overall 7 or 7.5; categories unchanged since round 22. Bar (9 overall, none under 8): NOT MET.
+From the consult's UI list, done: chronicle briefing (46), end pages as events (47), phone edge-to-edge (43),
+control grammar in the header (50). Tried and withdrawn: desktop full-bleed (48/49). Not done: title map as the only
+selector; a tower tray at the plot in place of the phone's rail; next wave in the desktop top bar.
+Outside UI, per the consult, and not mine to settle: War Council VALUES (owner's ruling G5 B7), art direction,
+game feel (not visible to a review made from stills).
