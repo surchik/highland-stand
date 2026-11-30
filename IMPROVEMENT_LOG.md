@@ -1633,3 +1633,17 @@ fourth turn); the phone's HUD "assembled from mismatched pieces"; units small. B
 1. A lot whose board is put away says "Plot 150" beside its coin (both devices).
 2. Tiles short of gold settle between the two complaints (saturate .45, brightness .66). This knob is closed: four
    settings in four cycles drew four opposite faults.
+
+Verified (72): selftest 151 + 57; regress plots, iphone 2/2.
+
+## Whole-game round 69 (on Polish 72): 7.5 / 7
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. Both, high: "Plot 150" in outlined text over the
+field is cut by every unit that passes ("reads 'lot 150'"). B, high: a 150 lot with a gold coin "looks fully
+available" at 84 gold. Bar NOT MET (138 reads).
+
+## Polish cycle 73: a lot the purse cannot pay for is a dull coin, no words
+
+During a wave: unaffordable = a grey stud on the lot's own timber and stones (nothing over the road); affordable =
+gold coin and "Plot 150" on a phone, the full board on a desktop. Between waves and with a tower in hand every
+board is back. Viewed on Erebuni at 1600x900: the field is visibly quieter.
