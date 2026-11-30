@@ -1619,3 +1619,17 @@ text; tiles short of gold "barely distinguishable" (the third state of that trad
 2. Tiles short of gold: saturate .3, brightness .56 (between cycle 66's and the old grey).
 3. tools/selftest.js: budget 125 s to 135 s. Suite 1 ran 118 to 128 s here and failed on time alone four times in
    five cycles with no check error. A harness margin, said plainly; no check was removed or changed.
+
+Verified (71): selftest 151 (120.6 s of 135) + 57; regress iphone, probe, padplace 3/3.
+
+## Whole-game round 68 (on Polish 71): 7.5 / 7.5
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. The upgrade figures are gone from both lists.
+High: the lots' coins ("read as loot to collect", both); tiles short of gold now "near-silhouettes" (A: the trade's
+fourth turn); the phone's HUD "assembled from mismatched pieces"; units small. Bar NOT MET (136 reads).
+
+## Polish cycle 72: "Plot 150"; the tiles settled
+
+1. A lot whose board is put away says "Plot 150" beside its coin (both devices).
+2. Tiles short of gold settle between the two complaints (saturate .45, brightness .66). This knob is closed: four
+   settings in four cycles drew four opposite faults.
