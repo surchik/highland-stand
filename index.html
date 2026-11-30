@@ -3174,7 +3174,7 @@
   }
   #hall.hlHidden { display: none; }
   /* (polish 59) a full desktop window sets the Hall a size up, as the battle's HUD (polish 56): "a dense wall of 12-13 px text" */
-  @media (min-width: 1560px) and (min-height: 880px) and (pointer: fine) { #hall { padding-top: 18px; padding-bottom: 12px; } #hall .hlCard { zoom: 1.1; max-height: calc(100% / 1.1); } }
+  @media (min-width: 1560px) and (min-height: 880px) and (pointer: fine) { #hall:has(.wcTree) { padding-top: 18px; padding-bottom: 12px; } #hall .hlCard:has(.wcTree) { zoom: 1.1; max-height: calc(100% / 1.1); } }
   #hall:focus, #hall .hlBody:focus { outline: none; }
   #hall .hlCard { position: relative; flex: none; width: min(720px, 100%); max-height: 100%; display: flex; flex-direction: column; padding: 18px 18px 20px; }
   #hall .hlTop { flex: none; display: flex; align-items: flex-start; gap: 10px; }
@@ -12442,17 +12442,18 @@ const COUNCIL_IDS = COUNCIL.map(B => B.id);
 // some have, {age} names those that are in the game, so a line never promises a tower 14 battlefields do not have
 // (G7a review 8: "the special tower" read as if every battlefield had one)
 // (a line's own `with` comes first in the list, so the list has one "and", before its last: G7b review 5)
-function ageTowersNamed(first) {
+function ageTowersNamed(first, short) {
   const own = AGES.filter(A => TOWER_DEFS[A.tower]).map(A => "the " + TOWER_DEFS[A.tower].name);
   // (polish 59) three and more are told as a kind, not listed: the list ran a Council cell to seven lines and broke
   // its row (both reviewers, rounds 52 to 55). "Where an age has one" keeps the line from promising one everywhere
-  if (own.length > 2) { const f = (first || []).join(", "); return (f ? f + " and " : "") + "an age's own tower (where it has one)"; }
+  // The full list stays in the line the Council reads out under the grid (the chosen tier's) and in its label
+  if (short && own.length > 2) { const f = (first || []).join(", "); return (f ? f + " and " : "") + "the ages' own towers (where an age has one)"; }
   const n = (first || []).concat(own);
   return n.length > 1 ? n.slice(0, -1).join(", ") + " and " + n[n.length - 1] : (n[0] || "");
 }
-function tierLine(T) {
+function tierLine(T, short) {
   if (T.noAge && !AGES.some(A => TOWER_DEFS[A.tower])) return T.noAge;
-  return T.line.indexOf("{age}") < 0 ? T.line : T.line.replace("{age}", ageTowersNamed(T.with));
+  return T.line.indexOf("{age}") < 0 ? T.line : T.line.replace("{age}", ageTowersNamed(T.with, short));
 }
 // what the comes-with words of a closed tier name
 const COUNCIL_NEEDS = { post: "Comes with the Garrison Post", call: "Comes with the hero's Call" };
@@ -17115,7 +17116,7 @@ function renderCouncil(el, layAs) {
   // (polish 18) on the wide card each tier says what it gives beside its disc, and a closed one what opens it: five
   // discs alike a column, told apart by a numeral, read as "a spreadsheet" and "unfinished" in review
   const shortLine = (B, t) => {
-    const line = tierLine(B.tiers[t - 1]), at = line.indexOf(": ");
+    const line = tierLine(B.tiers[t - 1], true), at = line.indexOf(": ");
     // (a tier of two gifts names the first here; the strip under the tree gives the whole line)
     // (polish 20: the whole line; cut at its semicolon with an ellipsis it read as text run out of its box)
     const txt = at >= 0 ? line.slice(at + 2) : line;
@@ -17149,7 +17150,7 @@ function renderCouncil(el, layAs) {
   // tiers, so a press on any disc of a column shows what the whole column gives ("a player must tap all 25")
   const list = lay !== "side" ? "" : '<div class="wcList" aria-hidden="true">' + [1, 2, 3, 4, 5].map(t => {
     const st = tierState(c.own, SB.id, t, unspent);
-    return '<span class="wcLi s-' + st + (t === sel.t ? " sel" : "") + '"><b>' + ROMAN[t - 1] + "</b><i>" + escapeHtml(tierLine(SB.tiers[t - 1])) + "</i></span>";
+    return '<span class="wcLi s-' + st + (t === sel.t ? " sel" : "") + '"><b>' + ROMAN[t - 1] + "</b><i>" + escapeHtml(tierLine(SB.tiers[t - 1], true)) + "</i></span>";
   }).join("") + "</div>";
   const strip = '<div class="wcStrip" aria-live="polite"><p class="wcWho">' + escapeHtml(lay === "side" ? SB.name + " · " + SB.about : SB.name + " " + ROMAN[sel.t - 1]) + "</p>" + list +
     '<p class="wcLine">' + escapeHtml(tierLine(ST) + ".") + "</p>" + '<p class="wcWhy">' + escapeHtml(tierWhy(c.own, sel.b, sel.t, unspent)) + "</p>" + take +
