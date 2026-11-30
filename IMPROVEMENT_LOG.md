@@ -1959,3 +1959,9 @@ the result pages' composition (B). Bar NOT MET (170 reads, all 7 or 7.5).
 The pack now pictures the phone as the device lays it out (insets since round 81), and the phone is where every
 remaining high fault lies. Published build 7c33fb3 still carries three defects fixed on the branch (the Council
 panel cut at its foot; the phone briefing's host and plan cut on a real iPhone): awaiting the owner's word.
+
+## Polish cycle 92: the phone briefing's left column on a phone with safe areas
+
+The hero's lines are centred over the host (the thumbnail gives way), the host's rows have 5 px of air, and three
+trick chips stand two to a row (in three columns their words ran to four lines and drove the host down to .66).
+Measured with the insets on all 17 fields: no column overflows.
