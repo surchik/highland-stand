@@ -1284,3 +1284,12 @@ The consult (docs/review-consult-round44.md) put the ceiling of UI work at 8 to 
 it: game feel, the Council's values, art coherence. Of its UI items, done: chronicle briefing (46), end pages as
 events (47), phone edge-to-edge (43). Tried and withdrawn: desktop full-bleed (48/49). Not done: title map as the
 selector; phone tower tray at the plot in place of the rail; one control grammar; next wave in the desktop top bar.
+
+## Polish cycle 50: one control grammar in the battle header (consult, polish item 1)
+
+Readouts (gold, defenders, wave) are flat on the plaque: no rim, no well. Actions (music, sound, settings, pause,
+speed) are raised: lit from above, shadow under. The toggle (Auto) keeps the sunken well. The low-lives readout
+keeps its red frame. Header only; the menu pages' pills are unchanged. Viewed at desktop (day, dusk low lives)
+and phone.
+
+Verified: selftest 151 (113.4 s) + 57; regress iphone (180, 0), doors, probe, live, nag.
