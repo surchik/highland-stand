@@ -1210,7 +1210,8 @@
   /* one "did you know" from the battlefield's facts, set small under the page turner */
   .ovFact { display: none; }
   #overlay.brief.noFact .ovFact.on { display: none; }
-  @media (max-height: 500px) { #overlay.brief.noFact .briefKey:not(:empty) { gap: 1px 7px; font-size: 10.5px; } }
+  /* (the key keeps to its column and wraps there: it stood 4 px past each side and its last word was cut) */
+  @media (max-height: 500px) { #overlay.brief #ovPage .briefLeft .briefKey:not(:empty) { flex: 0 0 auto; width: 100%; max-width: 100%; box-sizing: border-box; margin-left: 0; margin-right: 0; padding: 0 4px; } }
   #overlay.brief .ovFact.on {
     display: block; grid-column: 2; grid-row: 9; max-width: 92%; margin-top: 10px; text-align: center;
     font-size: 14.5px; line-height: 1.4; font-style: italic; color: #5a4222;
@@ -69808,7 +69809,11 @@ function showLeafPage(k) {
   // fade in the middle of a line (the page cutter leaves plan pages whole)
   try {
     const sub = $("ovSub"), pl = sub.querySelector(".leafPlan");
-    if (pl && isPhone() && phoneWide()) for (const z of [0.94, 0.88, 0.82, 0.76, 0.7, 0.64]) { if (sub.scrollHeight <= sub.clientHeight + 1) break; pl.style.zoom = z; }
+    if (pl && isPhone() && phoneWide()) {
+      // (the plan's own foot against the leaf's: the picture floated beside it may stand a few pixels past the leaf by itself)
+      const fits = () => pl.getBoundingClientRect().bottom <= sub.getBoundingClientRect().bottom + 1;
+      for (const z of [0.94, 0.88, 0.82, 0.76, 0.7, 0.64]) { if (fits()) break; pl.style.zoom = z; }
+    }
   } catch (err) {}
   $("ovSub").scrollTop = 0;   // a phone's leaf scrolls its text: a new page opens at its top
   document.querySelectorAll("#pgDots i").forEach((d, j) => d.classList.toggle("on", j === k));
@@ -70011,6 +70016,15 @@ function briefPage() {
   briefKitRow();
   $("briefLen").innerHTML = briefLenHtml();
   requestAnimationFrame(airBriefLeft);
+  // (polish 89) a phone's rubric keeps to one line: its letters close up, then its type steps down to 11 px ("'waves'
+  // drops alone to a second line with the closing diamond hanging after it", both reviewers, high, round 82)
+  requestAnimationFrame(() => { try {
+    const r = $("ovRubric");
+    r.style.letterSpacing = r.style.fontSize = "";
+    if (!isPhone() || !r.offsetParent) return;
+    const one = () => r.getBoundingClientRect().height <= parseFloat(getComputedStyle(r).fontSize) * 1.7;
+    for (const [ls, fs] of [["0.4px", ""], ["0px", ""], ["0px", "12.5px"], ["0px", "11.5px"], ["-0.2px", "11px"]]) { if (one()) break; r.style.letterSpacing = ls; r.style.fontSize = fs; }
+  } catch (err) {} });
   $("briefHint").textContent = levelNote(L) || (tricksShown ? "" : (matchMedia("(hover: none)").matches ? "Tap" : "Click") + " a foe for its strengths and weaknesses");
   renderBriefArt(curLevel);
   requestAnimationFrame(() => { try { fitBriefArt(); } catch (err) {} });

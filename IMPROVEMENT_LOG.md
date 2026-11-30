@@ -1895,3 +1895,15 @@ pictures without insets never showed. Bar NOT MET (162 reads).
 
 The left column: the fact gives its line up, then the host is set smaller until every foe stands whole. A plan page
 that does not fit is set smaller until it does. Measured with the insets on all 17 fields, pages 1 and 2.
+
+Cycle 88's first run: selftest 151 + 57; film, doors pass; the phone suite FAILED 3 (the key's type at 10.5 px,
+under its floor of 11: my own rule of that cycle). Round 82 on it: 7.5 / 7.5 (A: polish 6.5; B: clarity 7.5,
+polish 6.5): the host and the plan are whole again, and both rank high what was left: the key cut at its right
+edge, the daily's rubric wrapping one word, the plan set too small on the daily. Bar NOT MET (164 reads).
+
+## Polish cycle 89: the three left on the phone's briefing
+
+1. The key keeps to its column and wraps there, at 11 px (it stood 4 px past each side; the 10.5 px rule is gone).
+2. A plan page is measured by its own foot (the picture floated beside it stood 4 px past the leaf and drove the
+   plan down to .64 for nothing): the daily's plan is back at full size.
+3. A phone's rubric keeps to one line (letters close up, then the type steps down, 11 px at least).
