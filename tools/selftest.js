@@ -3,13 +3,14 @@
 //   --suite=1    the first suite (?selftest=1): the game as it was, 151 checks. It gains no check, so it keeps its time
 //   --suite=2    the second suite (?selftest=2): the battle's numbers, the hooks, the rules. It grows package by package
 //   --suite=all  both (the default): side by side, or one after the other with --serial or on fewer than four cores
-// A suite fails when a check fails, when the page threw, or when its own clock passes its budget of 125 s. The
+// A suite fails when a check fails, when the page threw, or when its own clock passes its budget of 135 s (125 until polish 71: the
+// first suite's pages grew a second plan page and it ran 118 to 128 s on this machine, failing on time alone). The
 // clock is res.ms: the time the suite's checks took inside the page, not the browser's start. A budget passed on a
 // busy machine is run again alone (--suite=N) before it is believed.
 const path = require("path");
 const os = require("os");
 const { chromium } = require(process.env.PW_PATH || "playwright");
-const BUDGET_MS = 125000;
+const BUDGET_MS = 135000;
 
 const args = process.argv.slice(2);
 const opt = name => (args.find(a => a.startsWith("--" + name + "=")) || "").split("=")[1];

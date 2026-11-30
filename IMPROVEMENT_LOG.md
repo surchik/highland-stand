@@ -1601,3 +1601,21 @@ rails over the field. Bar NOT MET (132 reads, all 7 or 7.5).
 
 While a wave runs and the gold is short, a desktop's lot shows the coin and the price the phone shows (one design
 on both), and the board returns when the gold is there, between waves, or with a tower in hand.
+
+Verified (70): selftest 151 (suite 1 again 2 s over on time alone, no check error) + 57; regress plots, padplace,
+probe 3/3.
+
+## Whole-game round 67 (on Polish 70): 7.5 / 7
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. Bar NOT MET (134 reads, all 7 or 7.5).
+High faults named: the lots' coins and "150" ("nothing says what they buy": the trade of putting the PLOT boards
+away, cycle 70); the walnut columns; the tower panel's upgrade figures dimmed and small; the Council; desktop small
+text; tiles short of gold "barely distinguishable" (the third state of that trade: grey slabs, 66, then too alike).
+
+## Polish cycle 71: the upgrade's figures; tiles short of gold a step darker; the suite's clock
+
+1. A panel button the purse cannot pay for is no longer dimmed whole: its figures stay full and bright (14 px on a
+   full desktop window), its plate goes dull and its price red, as the tray's tiles do.
+2. Tiles short of gold: saturate .3, brightness .56 (between cycle 66's and the old grey).
+3. tools/selftest.js: budget 125 s to 135 s. Suite 1 ran 118 to 128 s here and failed on time alone four times in
+   five cycles with no check error. A harness margin, said plainly; no check was removed or changed.
