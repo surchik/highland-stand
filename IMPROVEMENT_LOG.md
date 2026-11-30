@@ -1944,3 +1944,18 @@ Verified (90, after its fixes): selftest suite 2; probe; phone suite 437 states,
 
 A border on every side, 5 px off the window's edge (it was flush to the last pixel with no right border); names
 13.5 px so the longest keep inside their tiles. Viewed on Gyumri wave 12 at 1600x900 and Dvin at 1366x768.
+
+Verified (91, and the branch as it stands): selftest 151 + 57; full quick regression 15/15.
+
+## Whole-game round 85 (on Polish 91): 7 / 7.5
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. The desktop wave rail is in neither high list;
+A lists no desktop fault as high at all. Every high fault of both is now the PHONE with its real insets: the
+briefing's left column (both), its eleven pages (B), the faded bands a quarter of the width (A), small units (A),
+the result pages' composition (B). Bar NOT MET (170 reads, all 7 or 7.5).
+
+## Standing after 85 rounds
+
+The pack now pictures the phone as the device lays it out (insets since round 81), and the phone is where every
+remaining high fault lies. Published build 7c33fb3 still carries three defects fixed on the branch (the Council
+panel cut at its foot; the phone briefing's host and plan cut on a real iPhone): awaiting the owner's word.
