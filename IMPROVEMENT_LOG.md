@@ -1670,3 +1670,12 @@ Not tried, and not interface polish: figure/ground contrast of units against pro
 
 `PHONE_UNIT_K` is 1.17 under `hudBig` (1500x820 and up), as the HUD, the panel and the boards are a size up there.
 Viewed on Dvin and Stepanakert at 1600x900: men read against the props; none stands taller than a tower.
+
+Verified (74): selftest 151 + 57; regress live, waves, probe, cam 4/4.
+
+## Whole-game round 71 (on Polish 74): 7.5 / 7
+
+A: 8, 7, 7, 7.5 (mobile), 7, 9. B: 8, 7, 7, 7, 7, 9. Visual held at 8 with the larger men; "units small" is now
+a clause inside A's wood-columns fault, not a fault of its own. Highs: wood columns (A), tiles "near-black
+silhouettes" (A; closed knob), unexplained marks (A: the grey coins of cycle 73), Council values twice (B), desktop
+small text (B), the phone boxed in (B). Bar NOT MET (142 reads, all 7 or 7.5).
