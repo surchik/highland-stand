@@ -1749,3 +1749,16 @@ Verified (77b): selftest 151 (122.4 s of 135, back to its level) + 57; full quic
 Screen 14 (`&calm`): the wave cleared by the game's own rule, so Send Wave, the clear's pay, the boards and the
 ground's full colour show. Round 74 read their absence in six mid-wave pictures as "the HUD never says when the
 next wave comes or how to call it". brief.md says what 13 and 14 are. No change to the game.
+
+Verified (78): selftest 151 + 57 (no game change).
+
+## Whole-game round 75 (on Polish 78, 14 screens): 7 / 7
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. "No way to call the next wave" is gone.
+Highs: the Council's VALUES (both: "placeholder numbers", "nothing a player would feel"); phone tiles' names over
+art (A; closed); the phone's victory a weaker page than the desktop's (A); the phone's plan cut across two pages
+(A: the trade of cycle 64); men "as tall as the towers" on a desktop (B: the trade of cycle 74's 1.17).
+Bar NOT MET (150 reads, all 7 or 7.5).
+
+The one fault both readers name high that has never been touched is the Council's values: the owner's ruling
+(G5 B7, "halve the Council"). It is the only open item that is neither a closed trade nor the staging.
