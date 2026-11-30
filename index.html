@@ -29379,6 +29379,20 @@ function sampleBandTint() {
     bandTint.at = drawStamp;
   } catch (err) {}
 }
+let washSrc = null, washCv = null;
+function washedGround(G) {
+  if (washSrc === G && washCv) return washCv;
+  try {
+    if (!washCv) washCv = document.createElement("canvas");
+    washCv.width = G.width; washCv.height = G.height;
+    const g = washCv.getContext("2d"), hy = Math.round(HORIZON * G.height / VH);
+    g.drawImage(G, 0, 0);
+    g.globalCompositeOperation = "saturation"; g.globalAlpha = 0.26; g.fillStyle = "#808080";
+    g.fillRect(0, hy, G.width, G.height - hy);
+    washSrc = G;
+    return washCv;
+  } catch (err) { return G; }
+}
 function drawFieldBands(w, h) {
   phoneEdgeShade = [];
   if (photo && photo.zoom) return;
@@ -29390,6 +29404,8 @@ function drawFieldBands(w, h) {
   // where the field ends
   let G = null;
   try { G = photo && photo.plain ? bg : gradedGround(timeOfDay()); } catch (err) { G = null; }
+  // (polish 77: the band's ground is the washed one while a wave runs, as the field's is)
+  const Gd = G && !(photo && photo.plain) && typeof phase !== "undefined" && phase === "wave" ? washedGround(G) : G;
   // (polish 62) a desktop's bands are the frame's own walnut, as the tray and the header are: two rails, the spells
   // in one and the next wave in the other. The field's ground mirrored there, in whatever shade, read for six rounds
   // as "a centre panel with two pasted-on margins" with "hard vertical seams"
@@ -29417,15 +29433,11 @@ function drawFieldBands(w, h) {
       // mirrored about the field's edge: the strip of ground just inside it is the strip just outside
       ctx.translate(inward > 0 ? L : R, 0);
       ctx.scale(-1, 1);
-      if (inward > 0) ctx.drawImage(G, 0, sy, sw, sh, 0, top, bw, bot - top);
-      else ctx.drawImage(G, G.width - sw, sy, sw, sh, -bw, top, bw, bot - top);
+      if (inward > 0) ctx.drawImage(Gd, 0, sy, sw, sh, 0, top, bw, bot - top);
+      else ctx.drawImage(Gd, G.width - sw, sy, sw, sh, -bw, top, bw, bot - top);
       ctx.restore();
     }
-    // (polish 77: the band's ground gives up its colour with the field's while a wave runs, so the two still meet)
-    if (G && !(photo && photo.plain) && typeof phase !== "undefined" && phase === "wave") {
-      ctx.save(); ctx.globalCompositeOperation = "saturation"; ctx.globalAlpha = 0.26; ctx.fillStyle = "#808080";
-      ctx.fillRect(x0, Math.max(top, offY + HORIZON * scale), bw, bot - Math.max(top, offY + HORIZON * scale)); ctx.restore();
-    }
+
     // (polish 49) the band takes the field's own tone at that edge: the field's last columns as they were drawn last
     // frame (haze, cloud shadow, the hour's light and all) against the bare ground under them give a tint, and the
     // band is multiplied by it. Round 47: "hazy bands with hard edges ... reads as a rendering fault"
@@ -29492,14 +29504,12 @@ function draw(time) {
 
   // first stage of the grade: the ground alone takes the darker, cooler tone of the hour
   const plainGround = photo && photo.plain;
-  ctx.drawImage(plainGround ? bg : gradedGround(timeOfDay()), 0, 0, VW, VH);
-  // (polish 77, a trial) while a wave runs the ground gives up a third of its colour, so the men, the towers and the
-  // rings drawn after it are the most coloured things on the field ("enemies, the hero and towers share the palette
-  // of the terrain props", a high fault of most rounds from 52 to 73). Between waves the country has its colour back
-  if (!plainGround && typeof phase !== "undefined" && phase === "wave") {
-    ctx.save(); ctx.globalCompositeOperation = "saturation"; ctx.globalAlpha = 0.26; ctx.fillStyle = "#808080";
-    ctx.fillRect(0, HORIZON, VW, VH - HORIZON); ctx.restore();
-  }
+  // (polish 77) while a wave runs the ground gives up a quarter of its colour, so the men, the towers and the rings
+  // drawn after it are the most coloured things on the field ("enemies, the hero and towers share the palette of the
+  // terrain props", a high fault of most rounds from 52 to 73). Between waves the country has its colour back.
+  // The washed ground is baked once for each graded ground (washedGround), not blended on every frame
+  const waveWash = !plainGround && typeof phase !== "undefined" && phase === "wave";
+  ctx.drawImage(plainGround ? bg : waveWash ? washedGround(gradedGround(timeOfDay())) : gradedGround(timeOfDay()), 0, 0, VW, VH);
   if (plainGround) { drawPhotoGround(); drawPlainTerrainLight(timeOfDay()); }
   drawSkyLife(time);
   drawDistanceHaze();

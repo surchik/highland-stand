@@ -1725,3 +1725,19 @@ the men and the towers: they are then the most coloured things on the field. Bet
 colour back. Tried at .34 (the ground went drab) and settled at .26. Viewed on Dvin and Erebuni at 1600x900 and
 Avarayr at 852x393: foes read at a glance; the join at the phone's bands holds.
 To be judged by the visual score (8 in nearly every read): if it falls, this is withdrawn.
+
+Verified (77, first form): selftest 151 (131.8 s of 135: slower) + 57; regress live, iphone, cam 3/3.
+
+## Whole-game round 74 (on Polish 77): 7 / 7
+
+Both: visual 8 (HELD with the washed ground), layout 7, clarity 7, mobile 7, polish 7, story 9. For the first
+round since 61, "units alike / hard to tell from the props" is in NEITHER high list. Highs: the phone tiles' names
+over their art (A; closed trade), the phone field cropped by its HUD (A), no safe-area inset on the phone (B: the
+pack's captures carry no notch, so the insets are 0 there; the game reads env(safe-area-inset-*)), and "the HUD
+never says when the next wave comes" (B: the posed scenes are mid-wave, when Send Wave is not offered).
+Bar NOT MET (148 reads, all 7 or 7.5). The trial stays.
+
+## Polish cycle 77b: the washed ground is baked, not blended each frame
+
+The "saturation" blend over the whole field on every frame cost time (suite 1 ran 8 s longer; perf sample 18.2 to
+18.9 ms). `washedGround(G)` bakes it once for each graded ground; the field and the bands draw the bake.
