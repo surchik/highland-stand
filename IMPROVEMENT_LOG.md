@@ -1561,3 +1561,16 @@ phone's rails over the field (a different phone layout altogether).
 The hero's bar and a tower's strength bar are blue while whole, as the garrison's already was; a foe's stays green
 to red on its crimson plate. (A, high, round 63: "both sides carry the same green/orange health bars".) Always-red
 foe bars were tried in graphics 3 and withdrawn (read as "nearly dead"), so the change is on our side.
+
+Verified (67): selftest 151 + 57 (suite 1 over its time budget once under load, 128.3 s, no check error; alone
+twice: 121.2 s and 118.3 s. Its margin is thin: a harness matter, noted); regress live, probe, iphone 3/3.
+
+## Whole-game round 64 (on Polish 67): 7.5 / 7.5
+
+A: 8, 7, 7, 7, 7, 9. B: 8, 7, 7, 7.5 (mobile), 7, 9. "Friend and foe alike" is no longer a high fault of either.
+Both, high: the PHONE's bands show a hard seam (the band paler than the field's shaded edge). Bar NOT MET (128 reads).
+
+## Polish cycle 68: the phone's bands start at the field's own edge shade
+
+As the desktop's did in cycle 60: inner .24 (was 0), outer .34. Viewed on Avarayr, Gyumri, Dvin at 852x393: the
+band continues the field; a faint line remains in close crops.
