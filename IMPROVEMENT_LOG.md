@@ -1511,3 +1511,9 @@ Bar NOT MET (120 reads, all 7 or 7.5).
 
 A phone's plan takes a second page (and a third on a short phone): the lines the first has no room for, and the
 battle's towers by name. Measured at 852x393 (Dvin, the daily), 734x343 and 667x375 (Stepanakert): no page overflows.
+
+Verified (64): selftest 151 + 57; regress iphone, film, doors, nag 4/4.
+
+## Whole-game round 61 (on Polish 64): 7 / 7
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. 122 reads, all 7 or 7.5. Bar NOT MET.
