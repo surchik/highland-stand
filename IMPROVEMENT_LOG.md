@@ -1991,3 +1991,16 @@ tower stays the tie.
 Wide card: a tier that can be taken now has a gilt edge and a lit ground, an owned one a gold ground, the next of
 a branch is whole but quiet, one a later chapter opens is dark and dim. Staging: the pack's Council is pictured with
 four tiers owned (`&own=2,1,0,1,0`), as a player with 27 stars would have it, so all four states show.
+
+Verified (93): selftest 151 + 57; regress platform, doors, iphone 3/3.
+
+## Whole-game round 87 (on Polish 93): 7 / 7
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. The desktop Council is in neither high list.
+A lists ONE high fault and B two; both name the same real one: the PHONE's Council cuts its own text with ellipses
+(the header's count; tiers IV and V of the list). Seen now because the picture has the insets and a chosen column
+with long lines. B also: the phone's band seam. Bar NOT MET (174 reads, all 7 or 7.5).
+
+## Polish cycle 94: the phone's Council never cuts a line
+
+The list's lines wrap; the header's count reads "23 of 27 to spend". Viewed with the insets, Captains IV chosen.
