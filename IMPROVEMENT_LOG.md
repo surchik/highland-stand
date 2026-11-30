@@ -2015,3 +2015,9 @@ Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. The phone Coun
 Highs: small units on the phone (A), build sites illegible during a wave (A: the trade of putting the boards
 away), the phone map's place names under 5 points (B), the tower panel over the citadel on the phone (B), sizes
 on the field (B). Bar NOT MET (176 reads, all 7 or 7.5).
+
+Verified (94, after its fix): suite 2 PASS; phone suite ses, i15h, maxh 262 states, 0 fails.
+
+## Polish cycle 95: the phone map's place names a third larger
+
+Region and river names x1.35, towns 13 px (was 9.5), on a phone only. Viewed with the insets at 852x393.

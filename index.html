@@ -63892,7 +63892,9 @@ function mapLabel(c, txt, x, y, size, color, angle) {
   c.save();
   c.translate(x, y);
   if (angle) c.rotate(angle);
-  c.font = "italic 600 " + size + "px " + UI_FONT;
+  // (polish 95) a phone's map sets its place names a third larger: at the phone's scale they stood under 5 points
+  // ("cannot be read", high, round 88)
+  c.font = "italic 600 " + (size * (isPhone() ? 1.35 : 1)).toFixed(1) + "px " + UI_FONT;
   c.textAlign = "center";
   c.fillStyle = color;
   c.fillText(txt, 0, 0);
@@ -64320,7 +64322,7 @@ function buildWorldTerrain(id, phone) {
     tc.beginPath(); tc.arc(t[1], t[2], 2.3, 0, Math.PI * 2);
     tc.fillStyle = "#a8322a"; tc.fill();
     tc.strokeStyle = MAP_INK; tc.lineWidth = 0.8; tc.stroke();
-    tc.font = "600 9.5px " + UI_FONT;
+    tc.font = "600 " + (isPhone() ? 13 : 9.5) + "px " + UI_FONT;
     tc.textAlign = t[3][0] < 0 ? "right" : "left";
     tc.fillStyle = "#3a2612";
     tc.fillText(t[0], t[1] + t[3][0], t[2] + t[3][1]);
