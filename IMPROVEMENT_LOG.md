@@ -1768,3 +1768,18 @@ The one fault both readers name high that has never been touched is the Council'
 A phone held sideways and 380 px tall or more shows the hero's name, level, experience bar and "+N XP", and the
 "Spend N stars" button, as the desktop does; where they would push the ways on past the foot it falls back to its
 one line (the tablet's rule, `growthTight`). Viewed on Sevan, Erebuni, Ani at 852x393.
+
+Cycle 79 FAILED its tests and is WITHDRAWN: suite 2 ("the victory page's growth row: the phone's line") and the
+phone suite (5 fails at 852x393, 4 at 932x430: Ani's row not one line, Sis's tally taken, Stepanakert's buttons
+below the screen's edge). The one line on a phone is an earlier, tested decision; one field I had not viewed
+(Stepanakert, a long hero's name) did overflow. Lesson repeated: three fields viewed is not the page verified.
+
+## Whole-game round 76 (on Polish 79, since withdrawn): 7.5 / 7
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. Both now rank the whole names over the phone
+tiles' art high (one did in rounds 73 to 75). Bar NOT MET (152 reads, all 7 or 7.5).
+
+## Polish cycle 80: two withdrawals
+
+The phone's victory strip (79) and the whole names on a phone's tiles (76) are withdrawn; the code keeps both
+behind a dead switch with the reason. The phone's short names and one-line victory are as published.
