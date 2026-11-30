@@ -1191,3 +1191,17 @@ it in place). The 54 point thumbnail is gone there. Smaller phones keep the text
 clipped by the short window).
 
 Verified: selftest 151 (110.3 s) + 57; phone audit ses, i15s, i15h, maxh: 349 states, 0 fails; film, doors.
+
+## Whole-game round 44 (on Polish 45): 7 / 7
+
+a: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 8. b: 8, 7, 7, 7, 7, 9.
+
+## Standing after 44 rounds (88 independent reads)
+
+Every overall: 7 or 7.5 (both at 7.5 in rounds 13, 40, 43). Categories: visual 8, layout 7, clarity 7 (7.5 twice),
+mobile 7 (7.5 once), polish 7, story 8-9. Bar: 9 overall, none under 8. NOT MET.
+Tried since round 35, each verified and none moving a category: all 17 mosaics; desktop tower panel clear of the
+range ring; Council wording; larger desktop HUD type; phone rails floating over edge-to-edge land; the picture
+inside the phone chronicle; phone figure scale; lot prices without boards.
+NOT changed, by decision: War Council VALUES. They are the owner's explicit ruling (G5 B7, "halve the Council");
+overriding a ruling the owner made is not a design choice left to me. Everything else on the lists has been tried.
