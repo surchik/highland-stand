@@ -1537,3 +1537,21 @@ art lost. A real fault of the game, found by fixing the instrument. Bar NOT MET 
 
 A shade down (not grey), and its price turns red on a dark red plate: the gold is what is short, not the tower.
 Viewed on Dvin at 1600x900 and 852x393.
+
+Verified (66): selftest 151 (suite 1 ran 2.9 s over its time budget under load with no check error; alone it
+passes at 123.9 s) + 57; regress padplace, iphone, platform 3/3.
+
+## Whole-game round 63 (on Polish 66): 7 / 7
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. The grey-slab fault is gone from both. A, high:
+the walnut side pillars (the seam's trade, cycle 62), friend and foe alike, the tower panel hiding play (now as a
+side column: the bar's trade, cycle 61). B, high: one, which misreads the tiles (a 70-gold tile lit at 73 gold is
+correct). Bar NOT MET (126 reads, all 7 or 7.5).
+
+## Standing after 63 rounds
+
+Eleven more cycles since the publish (53 to 66) and the readers' level has not moved: 7 or 7.5, the six categories
+8/7/7/7/7/9 in almost every read. Three of the faults named high are now trades between two layouts, each tried
+both ways (side bands: terrain or walnut; phone panel: bar or column; desktop wave: rail or header row). What has
+not been tried is outside interface polish: unit legibility (art), the Council's values (owner's ruling), and the
+phone's rails over the field (a different phone layout altogether).
