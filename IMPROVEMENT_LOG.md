@@ -1226,3 +1226,15 @@ lines (two under 380 points), with the picture beside them; none on phones under
 Selftest's "brief lost pages" check updated to count the history's pages apart from the briefing.
 
 Verified: selftest 151 (113.8 s) + 57; phone audit ses, i15s, i15h, maxh: 348 states, 0 fails; film, doors.
+
+## Whole-game round 45 (on Polish 46): 7 / 7
+
+a: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 8. b: 8, 7, 7, 7, 7, 9. The briefing page did not move clarity.
+
+## Polish cycle 47: the end pages as events (consult, polish item 2)
+
+On a wide desktop the victory and the defeat stand over the battlefield's leaf, full page, dimmed (grey for a
+defeat), the result centred on it. Was: a card beside a column of text on an empty ground. A first try moved the
+gear and the star counter out of their corners (my rule made them position: relative); seen and fixed.
+
+Verified: check-page; selftest suite 2; regress vic (60 presses), doors, maplife. Both pages viewed.
