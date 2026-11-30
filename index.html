@@ -91412,9 +91412,12 @@ function photoStageBattle(lv, wave, o) {
   gold = 55 + (wave * 23) % 40;
   waveIdx = wave; phase = "wave";
   lastCleared = wave - 1;   // the waves before it held, as in a stand (Sis's day of the siege, Mari's time held)
-  spawnQueue = [{ type: "spearman", t: 1e9 }];
+  // (polish 69) a posed battle's numbers differ by wave, as a battle's do: every picture read "16 on the field, 1 still
+  // to arrive" and two rounds of review took the readout for a stuck one
+  spawnQueue = Array.from({ length: 1 + (wave * 3) % 7 }, () => ({ type: "spearman", t: 1e9 }));
   const roles = ["spearman", "raider", "shield", "cavalry", "spearman", "ram", "raider", "flyer",
     "shield", "spearman", "cavalry", "flyer", "raider", "spearman", "shield", "raider"];
+  roles.length = 10 + (wave * 5) % 7;
   if (wave >= 10) roles.push("boss");
   roles.forEach((r, i) => {
     spawnEnemy(r);

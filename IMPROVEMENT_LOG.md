@@ -1574,3 +1574,16 @@ Both, high: the PHONE's bands show a hard seam (the band paler than the field's 
 
 As the desktop's did in cycle 60: inner .24 (was 0), outer .34. Viewed on Avarayr, Gyumri, Dvin at 852x393: the
 band continues the field; a faint line remains in close crops.
+
+Verified (68): selftest 151 + 57; phone suite 186 states, 0 fails.
+
+## Whole-game round 65 (on Polish 68): 7 / 7.5
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. The phone's seam is gone from both lists. A lists
+NO high fault (10 medium, 5 low). B three: the posed readout ("16 on the field, 1 still to arrive" in every
+picture: the staging's), affordability now "only slightly dimmed" (the grey slabs' trade, cycle 66), the phone's
+rail over the field. Bar NOT MET (130 reads, all 7 or 7.5).
+
+## Polish cycle 69 (instrument): the posed battle's numbers differ by wave
+
+10 to 16 foes on the field and 1 to 7 to arrive, by wave (was 16 and 1 in every picture). Not a change to the game.
