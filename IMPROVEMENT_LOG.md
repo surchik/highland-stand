@@ -1741,3 +1741,5 @@ Bar NOT MET (148 reads, all 7 or 7.5). The trial stays.
 
 The "saturation" blend over the whole field on every frame cost time (suite 1 ran 8 s longer; perf sample 18.2 to
 18.9 ms). `washedGround(G)` bakes it once for each graded ground; the field and the bands draw the bake.
+
+Verified (77b): selftest 151 (122.4 s of 135, back to its level) + 57; full quick regression 15/15.
