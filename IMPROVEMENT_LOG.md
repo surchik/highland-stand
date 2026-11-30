@@ -1327,3 +1327,9 @@ map's nodes). Where the column is short (1280x720, 1366x768) the old compact lis
 1600x900, 1280x720, 1440x900.
 
 Verified: selftest 151 + 57; regress maplife, doors, vic, nag.
+
+## Whole-game round 51 (on Polish 52): 7 / 7
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. 102 reads, all 7 or 7.5.
+Consult's UI list now: done 5 (briefing, end pages, phone edge-to-edge, header grammar, title card); withdrawn 1
+(desktop full-bleed); not done 2 (tower tray at the plot on phone; next wave in the desktop top bar).
