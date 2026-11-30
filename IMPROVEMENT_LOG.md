@@ -1848,3 +1848,10 @@ there is already the zoomed box's. KITSET 3's longer lines pushed the grid past 
 Measured at 1600x900, 1920x1080, 1560x880: the body no longer scrolls (719 of 719).
 Staging: the posed heroes carry some experience past their level's start (their bars were empty at exactly 900).
 NOT yet published: the fix needs the owner's word.
+
+Verified (84): selftest suite 2; regress platform, doors 2/2.
+
+## Polish cycle 85: a full desktop window's towers a tenth taller
+
+With its men a sixth taller (74) the towers read as "the smallest and quietest things on the field" (B, high,
+rounds 75 and 78). Towers x1.1 there; pads and rings unchanged. Viewed on Erebuni and Stepanakert at 1600x900.
