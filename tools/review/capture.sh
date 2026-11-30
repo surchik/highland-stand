@@ -19,6 +19,7 @@ scenes=(
   "11-council|shot=council"
   "12-daily|shot=daily"
   "13-chronicle-next-page|shot=brief&lv=ani&leaf=1"
+  "14-battle-between-waves|shot=battle&lv=erebuni&wave=1&calm"
 )
 for s in "${scenes[@]}"; do
   n=${s%%|*}; q=${s#*|}

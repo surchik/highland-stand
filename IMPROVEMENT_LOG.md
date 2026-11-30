@@ -1743,3 +1743,9 @@ The "saturation" blend over the whole field on every frame cost time (suite 1 ra
 18.9 ms). `washedGround(G)` bakes it once for each graded ground; the field and the bands draw the bake.
 
 Verified (77b): selftest 151 (122.4 s of 135, back to its level) + 57; full quick regression 15/15.
+
+## Polish cycle 78 (instrument): the pack pictures a battle between waves
+
+Screen 14 (`&calm`): the wave cleared by the game's own rule, so Send Wave, the clear's pay, the boards and the
+ground's full colour show. Round 74 read their absence in six mid-wave pictures as "the HUD never says when the
+next wave comes or how to call it". brief.md says what 13 and 14 are. No change to the game.

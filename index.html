@@ -91489,6 +91489,9 @@ function photoStageBattle(lv, wave, o) {
   const RO = LEVELS[lv].routeOpen;
   if (RO) for (const k in RO) if (roadOpensOn(k, wave) && ROUTES[k]) roadCall = { route: Number(k), t: ROAD_CALL_S * 0.6 };
   for (let i = 0; i < 26; i++) update(1 / 30);
+  // &calm: the field between two waves (the wave cleared by the game's own rule: its pay, Send Wave and its horn's
+  // count as a player sees them). The review pack pictures one battle so (polish 78)
+  if (o.calm) { enemies.length = 0; spawnQueue = []; for (let i = 0; i < 12; i++) update(1 / 30); }
   if (o.spell) {
     const tgt = enemies.find(e => !e.fly && e.type !== "spearman") || enemies[0];
     const p = enemyPos(tgt);
@@ -91998,7 +92001,7 @@ function runPhoto() {
       // &open: every battlefield open (as Shift+U leaves it), so the tray shows what the campaign offers there
       if (HARNESS.has("open")) testUnlockAll = true;
       photoStageBattle(harnessLv(1), num("wave", 3), {
-        spell: HARNESS.get("spell"), banner: HARNESS.has("banner"), panel: num("panel", 0),
+        spell: HARNESS.get("spell"), banner: HARNESS.has("banner"), calm: HARNESS.has("calm"), panel: num("panel", 0),
         // &trick=ambush|hunt|hidden|guards|adapt|card (&card=key, &read): a trick's tell or its explainer card
         trick: HARNESS.get("trick"), card: HARNESS.get("card"), read: HARNESS.has("read"),
         // &post=N Garrison Posts holding foes, &postpanel its panel, &rally its rally armed (the ring and the lit road)
