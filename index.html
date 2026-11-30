@@ -405,6 +405,10 @@
   }
   #waveBtn:disabled { filter: none; }
   #waveTrack { display: none; }
+  #panel.side { width: 210px; }
+  #panel.side .stats .st:not(:has(b)) { grid-column: 1 / -1; }
+  #panel.side .ptr { display: none; }
+  #panel.side .actions .btn { min-height: 40px; }
   #padTray { position: fixed; z-index: 14; display: none; gap: 4px; padding: 5px; max-width: calc(100vw - 150px); flex-wrap: wrap; justify-content: center;
     border: 2px solid var(--bronze-sh); border-radius: 12px; background: linear-gradient(180deg, #3a2a18, #1f1710); box-shadow: inset 0 0 0 1px rgba(240,207,133,.5), 0 6px 18px rgba(0,0,0,.65); }
   #padTray button { -webkit-appearance: none; appearance: none; min-width: 62px; min-height: 46px; padding: 4px 7px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
@@ -62476,6 +62480,17 @@ function placePanel(t) {
     onRight = sx < window.innerWidth / 2;
     left = onRight ? hi - w : lo;
     top = Math.max(66, Math.min(floor - h, (66 + floor - h) / 2));
+    // (polish 61) and never over the citadel ("the panel hides the one thing the player is defending", round 57):
+    // the other edge where the tower's ring leaves it free, else the end of this edge farther from the citadel
+    try {
+      const fp = proj(FORT.x, FORT.y), fx = fp.x * scale + offX, fy = (fp.y - 30 * fp.s) * scale + offY, fr = 95 * fp.s * scale;
+      const hits = (l, tp) => fx + fr > l && fx - fr < l + w && fy + fr > tp && fy - fr < tp + h;
+      if (hits(left, top)) {
+        const l2 = onRight ? lo : hi - w, free2 = onRight ? sx - R - 16 > l2 + w : sx + R + 16 < l2;
+        if (free2 && !hits(l2, top)) { left = l2; onRight = !onRight; }
+        else { const up = 66, dn = floor - h; top = !hits(left, up) ? up : !hits(left, dn) ? dn : (Math.abs(fy - up) > Math.abs(fy - dn) ? up : dn); }
+      }
+    } catch (err) {}
   }
   panelEl.style.left = left / pz + "px";
   panelEl.classList.toggle("far", Math.abs((onRight ? left : left + w) - sx) > gap + 8);
@@ -62493,8 +62508,10 @@ function placePanel(t) {
 function placePanelPhone(t, sx, sy) {
   const ins = safeInsets(), W = innerWidth, H = innerHeight, m = 4;
   const acts = $("pActions"), hud = $("topbar").getBoundingClientRect(), info = panelEl.querySelector(".pInfo");
-  panelEl.classList.remove("tight", "squeeze", "squeeze2", "ptr-right", "bar", "barS", "barT");
+  panelEl.classList.remove("tight", "squeeze", "squeeze2", "ptr-right", "bar", "barS", "barT", "side");
+  panelEl.style.zoom = "";
   acts.style.maxHeight = acts.style.overflowY = acts.style.left = "";
+  if (phoneWide() && placePanelSide(t, sx, sy, ins, m, hud)) return;
   if (phoneWide() && placePanelBar(t, sx, sy, ins, m)) return;
   let left, top, w, room, fill = true, overCap = false;
   // the columns' own heights: measured with the sheet at no height, so neither column is stretched to it
@@ -62544,6 +62561,27 @@ function placePanelPhone(t, sx, sy) {
 // two-column sheet took 40% of the field and the citadel with it, "the fight hidden while you decide" in seventeen
 // rounds of review. A choice between two masteries keeps the sheet (their words need its room), and so does any
 // panel whose buttons do not fit the row.
+// (polish 61) a phone held sideways: the panel as an inspector in the side column across from the tower (over the
+// tower rail, or over the spells), one column from under the header to the foot, as the desktop's stands at the
+// field's edge. The bar across the foot "covers the lower fifth of the battlefield ... and drops the trait and the
+// kills line" (both reviewers, high, rounds 52 to 57). Where it would have to shrink below .8 the bar stays
+function placePanelSide(t, sx, sy, ins, m, hud) {
+  const W = innerWidth, H = innerHeight, top0 = hud.bottom + m, room = H - ins.b - m - top0;
+  panelEl.classList.remove("sheet");
+  panelEl.classList.add("side");
+  panelEl.style.width = panelEl.style.height = "";
+  panelEl.style.display = "block";
+  const h = panelEl.offsetHeight, w = panelEl.offsetWidth, z = Math.min(1, room / h);
+  const onRight = sx < W / 2, left = onRight ? W - ins.r - m - w * z : ins.l + m;
+  const zone = towerTapAxes(t, true), zx = zone.x * scale + offX, zr = zone.ax * scale;
+  if (z < 0.8 || (onRight ? zx + zr > left - 6 : zx - zr < left + w * z + 6)) { panelEl.classList.remove("side"); panelEl.classList.add("sheet"); return false; }
+  panelEl.style.zoom = z;
+  panelEl.style.left = Math.round(left / z) + "px";
+  panelEl.style.top = Math.round(top0 / z) + "px";
+  panelEl.hsRoom = 0;
+  document.body.classList.remove("panelUp");
+  return true;
+}
 function placePanelBar(t, sx, sy, ins, m) {
   const acts = $("pActions"), info = panelEl.querySelector(".pInfo");
   if (acts.querySelector(".btn.spec")) return false;
