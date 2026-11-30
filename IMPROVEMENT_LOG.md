@@ -1831,3 +1831,20 @@ Verified (83, KITSET 3): selftest 151 + 57; full quick regression 15/15; run-fix
 
 The branch as it stands after cycle 83, with the game's own Supabase address and public anon key restored as on
 master (selftest 151 + 57 pass with them). Pushed to next, checked there, then master (fast-forward).
+
+Published as 7c33fb3 (next, then master; both byte-identical to the tested file; no page errors).
+
+## Whole-game round 78 (on KITSET 3): 7.5 / 7.5
+
+A: 8, 7, 7, 7, 7, 9. B: 8, 7, 7, 8 (mobile), 7, 9. The Council's VALUES are no longer a high fault of either: both
+now call the Council a medium ("looks unfinished": uneven rows, empty hero bars, the frame's bracket across the
+third bar). Bar NOT MET (156 reads, all 7 or 7.5).
+
+## Polish cycle 84: the Council's panel was cut at its foot (a defect IN THE PUBLISHED BUILD)
+
+Found while looking at round 78's "bracket across the third bar": at 1600x900 the panel's two notes were clipped
+(they scrolled inside the body). Cause: cycle 59's `max-height: calc(100% / 1.1)` on a zoomed card; a percentage
+there is already the zoomed box's. KITSET 3's longer lines pushed the grid past it. Fixed: `max-height: 100%`.
+Measured at 1600x900, 1920x1080, 1560x880: the body no longer scrolls (719 of 719).
+Staging: the posed heroes carry some experience past their level's start (their bars were empty at exactly 900).
+NOT yet published: the fix needs the owner's word.
