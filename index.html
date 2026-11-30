@@ -2230,8 +2230,13 @@
        On an iPhone 15 the field goes from 510x287 to 610x343 in Safari and from 566x318 to 624x351 from the Home
        Screen. Before this the tray's 56 px bound the field by the height and the wave column took 114 px of width. */
     #topbar { right: calc(var(--sar) + var(--ph-rcol)); }
-    #topbar .btn.icon, #topbar .btn.plaque { height: 34px; }
-    #topbar .btn.icon { width: 36px; }
+    /* (polish 51) the header's buttons are 40 points, drawn as large as they answer (they were 34, "under touch
+       size" in most rounds); the plaques stand 46 points for them */
+    .hudPlaque { height: 46px; }
+    #topbar .btn.icon, #topbar .btn.plaque { height: 40px; }
+    #topbar .btn.icon { width: 40px; }
+    #topbar .btn.icon .ic { width: 20px; height: 20px; }
+    #topbar .btn.plaque { font-size: 14px; }
     /* Music and Sound keep their switches in Settings; here their room goes to the next wave's chips */
     #musicBtn, #sfxBtn { display: none; }
     .hudPlaque { padding-right: 10px; gap: 4px; }
@@ -2288,7 +2293,7 @@
        the script as they grow and shrink) */
     .trayCap.right {
       position: fixed; z-index: 10; left: var(--capL, 262px); right: var(--capR, 330px); top: var(--sat); bottom: auto;
-      width: auto; max-width: none; height: 40px; margin: 0; padding: 0 2px; border: 0; background: none; box-shadow: none;
+      width: auto; max-width: none; height: 44px; margin: 0; padding: 0 2px; border: 0; background: none; box-shadow: none;
       flex-direction: row; align-items: center; justify-content: center; gap: 0; box-sizing: border-box; pointer-events: none;
     }
     #waveInfo {
@@ -2303,7 +2308,7 @@
     }
     /* the whole wave, opened from "+N": every chip, in rows, on a card under the header */
     #waveInfo.open {
-      position: fixed; z-index: 13; top: calc(42px + var(--sat)); left: var(--capL, 262px); width: max-content; max-width: min(330px, calc(100vw - var(--capL, 262px) - var(--ph-rcol) - var(--sar) - 8px));
+      position: fixed; z-index: 13; top: calc(48px + var(--sat)); left: var(--capL, 262px); width: max-content; max-width: min(330px, calc(100vw - var(--capL, 262px) - var(--ph-rcol) - var(--sar) - 8px));
       height: auto; flex-wrap: wrap; overflow: visible; padding: 8px 9px; gap: 12px 8px; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,.6);
     }
     /* (polish 19) opened, the wave is a list: each foe's picture, its count and its NAME, under the words "Next wave" */
@@ -2377,6 +2382,14 @@
     }
   }
 
+  /* (polish 51: narrower phones keep the 34 point buttons: at 40 the next wave's strip lost its chips there) */
+  @media (max-height: 500px) and (max-width: 799.98px) {
+    .hudPlaque { height: 40px; }
+    #topbar .btn.icon, #topbar .btn.plaque { height: 34px; }
+    #topbar .btn.icon { width: 36px; }
+    #topbar .btn.icon .ic { width: 17px; height: 17px; }
+    #topbar .btn.plaque { font-size: 13px; }
+  }
   /* ---- phone, either way: the tower panel is a sheet of two columns (placePanelPhone sizes and places it) ---- */
   @media (max-height: 500px), (max-width: 500px) {
     /* a tile's line stands over its own tile, kept on the screen at both ends of the tray */
@@ -2518,9 +2531,9 @@
     #settings #pauseBtn { grid-row: 3; }
     #settings #menuBtn { grid-row: 4; margin-top: 4px; }
     body.onMenu #settings { right: calc(8px + var(--sar)); }
-    #toast { top: calc(46px + var(--sat)); left: calc(var(--fl, 50vw) + var(--fw, 0px) / 2); max-width: calc(var(--fw, 100vw) - 24px);
+    #toast { top: calc(52px + var(--sat)); left: calc(var(--fl, 50vw) + var(--fw, 0px) / 2); max-width: calc(var(--fw, 100vw) - 24px);
       padding: 6px 14px; font-size: 13.5px; }
-    body.hasNote:not(.onMenu) #toast { top: max(calc(46px + var(--sat)), var(--noteBottom, 0px)); }
+    body.hasNote:not(.onMenu) #toast { top: max(calc(52px + var(--sat)), var(--noteBottom, 0px)); }
     /* the victory page fills the height held sideways: its title is where the toast would stand, so the toast ("A new
        road opens" is told in the Next battle button instead) goes to the foot of the screen, under the buttons */
     body.onMenu:has(#overlay.victory) #toast { top: auto; bottom: calc(10px + var(--sab)); left: 50%; transform: translateX(-50%); }
@@ -60974,7 +60987,7 @@ function drawWaveBanner() {
   // phone's top bar lies there, so a phone keeps it at the far edge of the field)
   // (polish 22: a phone hangs it in the sky too, right under the header's row; at the field's far edge it lay over
   // the hero, two towers and the top road, "the wave it announces")
-  const hang = isPhone() && phoneWide() ? Math.max(40, (66 + safeInsets().t - offY) / scale) : isPhone() ? 214 : 86;
+  const hang = isPhone() && phoneWide() ? Math.max(40, (72 + safeInsets().t - offY) / scale) : isPhone() ? 214 : 86;
   waveBannerHang = hang;
   const band = drawRibbonBanner(VW / 2, hang - rise, waveBannerMain, sub, {
     size: boss ? 32 : 40, tone: boss ? "boss" : "gold", emblem: sub === waveBannerSub ? -1 : curEra, sheer: true,

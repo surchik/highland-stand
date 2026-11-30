@@ -1293,3 +1293,15 @@ keeps its red frame. Header only; the menu pages' pills are unchanged. Viewed at
 and phone.
 
 Verified: selftest 151 (113.4 s) + 57; regress iphone (180, 0), doors, probe, live, nag.
+
+## Whole-game round 49 (on Polish 50): 7 / 7.5
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. 98 reads, all 7 or 7.5.
+
+## Polish cycle 51
+
+- Phone header (800 points wide and more): buttons 40 points (were 34), plaques 46; toast, ribbon and the opened
+  wave list moved down with it. Narrower phones keep 34 (at 40 the wave strip lost its chips on the SE: the audit
+  caught it).
+
+Verified: check-page; selftest suite 2; phone audit ses, i15s, i15h: 262 states, 0 fails (maxh passed the run before).
