@@ -1251,3 +1251,23 @@ NOT done from that item: moving the next wave into the top bar and removing the 
 was tried and put back (it left 330 px of bare wood in the dock).
 
 Verified: selftest 151 (116.4 s) + 57; regress plots, padplace, probe, doors, live, iphone (180 states, 0).
+
+## Whole-game round 47 (on Polish 48): 7.5 / 7, POLISH 6.5 AND 6
+
+Three faults of my own in the last three cycles, all visible to both reviewers:
+1. The briefing page (46) advised "Counter with your ZU-23-2 AA gun" on a daily whose twist bans that tower.
+2. The spell labels' dark backing (48) narrowed them: "Theodoro / s".
+3. The desktop's full-bleed bands (48): at dusk the mirrored ground does not carry the field's light; the join
+   read as "a rendering fault in every battle frame".
+
+## Polish cycle 49: repairs
+
+- The briefing never names a tower the daily forbids (`goodOf` filters `dailyRun.fx.ban`). Seen on the daily.
+- Spell labels do not break inside a word (desktop `max-content`, 78 px at most; phone ellipsis at 62 px).
+- Desktop full-bleed WITHDRAWN: framed, darker bands and the spell rail's plate are back (as before cycle 48). A
+  tone-matching attempt (sampling the field's edge, multiplying the band) was built and did not hide the join at
+  dusk; its code stays (`sampleBandTint`) and serves the phone, where the bands are lighter and the join is soft.
+
+Verified: selftest 151 (117.3 s) + 57; regress iphone (180, 0), probe, padplace, live. Desktop dusk, desktop spell
+rail, phone dusk and the daily's briefing viewed.
+Lesson: three regressions in three cycles came from shipping larger compositional changes on one look at one screen.

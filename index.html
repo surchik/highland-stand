@@ -302,9 +302,7 @@
   /* (polish 48) the battle's frame on two edges, not four (the consult of round 44): with the wave rail up, the spells
      and the rail float over the land with no wooden wall behind them. (The dock keeps the battlefield's nameplate:
      hidden, it left 330 px of bare wood, seen and put back) */
-  body.wRail #spellbar::before { display: none; }
-  body.wRail #waveInfo { background: rgba(20,13,8,.55); border-color: rgba(185,138,62,.5); box-shadow: none; }
-  body.wRail .spell[data-spell]::after, body.wRail .spell .spn { padding: 2px 5px 3px; border-radius: 7px; background: rgba(20,13,8,.6); }
+  body.wRail .spell[data-spell]::after, body.wRail .spell .spn { padding: 2px 4px 3px; border-radius: 7px; background: rgba(20,13,8,.6); width: max-content; max-width: 78px; overflow-wrap: normal; }
   body.wRail .trayCap.right { gap: 7px; }
   body.wRail .trayCap.right #waveBtn { height: 40px; font-size: 17px; }
   body.wRail .trayCap.right #waveBtn.underway, body.wRail .trayCap.right #waveBtn.done, body.wRail .trayCap.right #waveBtn.auto { height: 34px; margin: 0; border-radius: 17px; font-size: 14.5px; }
@@ -2240,7 +2238,7 @@
     #shop { background: linear-gradient(90deg, rgba(20,13,8,0), rgba(20,13,8,.5)); box-shadow: none; border: 0; }
     #shop::before { display: none; }
     #shop .card { box-shadow: 0 2px 6px rgba(0,0,0,.6); }
-    .spell[data-spell]::after, .spell .spn { padding: 1px 5px 2px; border-radius: 7px; background: rgba(20,13,8,.72); width: auto !important; }
+    .spell[data-spell]::after, .spell .spn { padding: 1px 4px 2px; border-radius: 7px; background: rgba(20,13,8,.72); width: auto !important; max-width: 62px; overflow: hidden; text-overflow: ellipsis; letter-spacing: -.4px; }
     #spellbar::before { display: none; }
     .trayCap.left { display: none; }
     .trayPanel { flex: 1 1 auto; min-height: 0; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 3px; }
@@ -29214,7 +29212,29 @@ function bgMountain(c, x, baseY, w, h, peak) {
 let drawStamp = 0;
 // the bands beside a field narrower than the window (a desktop wider than 16:9 + tray): carved walnut that darkens
 // toward the field, and a bronze fillet along its edge, so the field sits in a frame rather than on black (cycle 1)
-let phoneEdgeShade = [];   // (laid over the field's edges at the end of the frame: drawFieldBands queues it)
+let phoneEdgeShade = [];
+let bandFresh = false, bandFirst = true;
+let bandG = null, bandBox = null, bandTint = { l: null, r: null, at: -99 }, bandPx = null;
+// the field's tone at its two edges against the bare ground there: sampled every twentieth frame, after the hour's
+// light is laid and before any bar or mark
+function sampleBandTint() {
+  if (!bandG || !bandBox || (bandTint.l && drawStamp - bandTint.at < 20)) return;
+  try {
+    if (!bandPx) { bandPx = document.createElement("canvas"); bandPx.width = bandPx.height = 1; }
+    const t = bandPx.getContext("2d", { willReadFrequently: true }), [L, R, top, bot] = bandBox, sw = 12;
+    const avg = (img, sx, sy, w2, h2) => { t.clearRect(0, 0, 1, 1); t.drawImage(img, sx, sy, Math.max(1, w2), Math.max(1, h2), 0, 0, 1, 1); const d = t.getImageData(0, 0, 1, 1).data; return [d[0] / 255, d[1] / 255, d[2] / 255]; };
+    const kx = bandG.width / VW, ky = bandG.height / VH, gy = (top - offY) / scale * ky, gh = (bot - top) / scale * ky, gw = sw / scale * kx;
+    for (const side of ["l", "r"]) {
+      const f = avg(canvas, (side === "l" ? L + 1 : R - sw - 1) * DPR, top * DPR, sw * DPR, (bot - top) * DPR);
+      const g = avg(bandG, side === "l" ? 0 : bandG.width - gw, gy, gw, gh);
+      const r = f.map((v, i) => Math.max(0.2, Math.min(1.6, v / Math.max(0.04, g[i]))));
+      r.g = g; bandTint[side] = r;
+    }
+    if (bandTint.at < 0 || bandFirst) bandFresh = true;
+    bandFirst = false;
+    bandTint.at = drawStamp;
+  } catch (err) {}
+}
 function drawFieldBands(w, h) {
   phoneEdgeShade = [];
   if (photo && photo.zoom) return;
@@ -29239,23 +29259,31 @@ function drawFieldBands(w, h) {
       else ctx.drawImage(G, G.width - sw, sy, sw, sh, -bw, top, bw, bot - top);
       ctx.restore();
     }
-    // (the hour's shade, as the open pads take it: the ground out here was not under the field's light-map)
-    try { const tod = timeOfDay(); if (G && tod.lit && tod.padShade) { ctx.fillStyle = tod.padShade; ctx.fillRect(x0, top, bw, bot - top); ctx.fillRect(x0, top, bw, bot - top); } } catch (err) {}
+    // (polish 49) the band takes the field's own tone at that edge: the field's last columns as they were drawn last
+    // frame (haze, cloud shadow, the hour's light and all) against the bare ground under them give a tint, and the
+    // band is multiplied by it. Round 47: "hazy bands with hard edges ... reads as a rendering fault"
+    const tint = bandTint[inward > 0 ? "l" : "r"];
+    if (G && tint) {
+      ctx.save(); ctx.globalCompositeOperation = "multiply";
+      ctx.fillStyle = "rgb(" + tint.map(v => Math.round(255 * Math.min(1, v))).join(",") + ")";
+      ctx.fillRect(x0, top, bw, bot - top); ctx.restore();
+      const up = tint.map(v => Math.max(0, v - 1));
+      if (up.some(v => v > 0.02)) { ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = "rgb(" + up.map((v, i) => Math.round(255 * Math.min(0.5, v * tint.g[i]))).join(",") + ")"; ctx.fillRect(x0, top, bw, bot - top); ctx.restore(); }
+    }
     const g = ctx.createLinearGradient(x0, 0, x1, 0);
     // (polish 43: a phone's bands are lighter: the land there reads as the field's own edge, under floating rails)
-    const ph = true;   // (polish 48: a desktop's bands too. The consult: "the map running full-bleed to both side edges")
-    const outer = G ? (ph ? "rgba(20,13,8,.5)" : "rgba(20,13,8,.84)") : "#33261a", inner = G ? (ph ? "rgba(20,13,8,.34)" : "rgba(20,13,8,.5)") : "#120d09";
+    // (polish 49: a desktop keeps its framed, darker bands. Full-bleed there was tried in cycle 48 and withdrawn: at
+    // dusk the mirrored ground does not carry the field's light and the join read as "a rendering fault", round 47)
+    const ph = isPhone();
+    const outer = G ? (ph ? "rgba(20,13,8,.34)" : "rgba(20,13,8,.84)") : "#33261a", inner = G ? (ph ? "rgba(20,13,8,0)" : "rgba(20,13,8,.5)") : "#120d09";
     g.addColorStop(0, inward > 0 ? outer : inner); g.addColorStop(1, inward > 0 ? inner : outer);
     ctx.fillStyle = g;
     ctx.fillRect(x0, top, bw, bot - top);
   }
-  if (G) {
+  if (G && isPhone()) {
     // (and no fillet; the field's own edge is shaded to meet the bands, so no seam shows where the land is mirrored)
-    for (const [x, dir] of [[L, 1], [R, -1]]) {
-      const g = ctx.createLinearGradient(x, 0, x + dir * 70, 0);
-      g.addColorStop(0, "rgba(20,13,8,.34)"); g.addColorStop(1, "rgba(20,13,8,0)");
-      phoneEdgeShade.push([g, Math.min(x, x + dir * 70), top, 70, bot - top]);
-    }
+    if (bandG !== G) { bandTint.l = bandTint.r = null; bandFirst = true; }   // (another field, or the ground at another hour: sample anew)
+    bandG = G; bandBox = [L, R, top, bot];
     return;
   }
   ctx.fillStyle = "rgba(150,110,50,.9)";
@@ -29358,13 +29386,7 @@ function draw(time) {
   drawParticles();
   drawAtmosphere(time);
   drawDayNight(time);
-  if (phoneEdgeShade.length) {
-    // (queued in screen px by drawFieldBands; drawn here in screen space, under the bars and marks)
-    const m = ctx.getTransform();
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    for (const [g, x, y, w2, h2] of phoneEdgeShade) { ctx.fillStyle = g; ctx.fillRect(x, y, w2, h2); }
-    ctx.setTransform(m);
-  }
+  sampleBandTint();
   for (const e of enemies) drawEnemyMarks(e);
   drawHuntLines(time);
   if (hero && hero.alive && !celebration) drawHeroBar();
@@ -29382,6 +29404,9 @@ function draw(time) {
   if (paused && overlayEl.classList.contains("hidden")) drawPausedBanner();
   if (photo && photo.labels) drawPhotoLabels();
   ctx.restore();
+  // (the bands' tone was measured for the first time this frame: they are laid again with it, so no frame, a still
+  // photograph included, shows them untinted)
+  if (bandFresh) { bandFresh = false; ctx.save(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); drawFieldBands(w, h); ctx.restore(); }
   // the battle camera closes in on the finished picture (the last blow, the fall, a heavy hit's shake)
   if (!(photo && photo.zoom)) Cam.paint(ctx);
 }
@@ -69352,14 +69377,18 @@ function briefPlanPage() {
     const b = x => "<b>" + escapeHtml(x) + "</b>", N = dailyRun ? DAILY_WAVES : levelWaves(curLevel), lines = [];
     const cmd = commanderWaves(), boss = foeUnit("boss");
     lines.push(["swords", N + " waves" + (cmd.length ? ". " + b(boss.name) + " leads wave " + cmd.join(" and wave ") : "") + "."]);
-    const seen = r => foeFirstWave(r) > 0, best = r => { const c = foeCounters(r, foeUnit(r)).good[0]; return c ? towerName(c.type) : ""; };
+    // (a tower a daily's twist forbids is never the answer the briefing gives: round 47 caught "No AA gun today"
+    // beside "Counter with your AA gun")
+    const banned = dailyRun && dailyRun.fx && Array.isArray(dailyRun.fx.ban) ? dailyRun.fx.ban : [];
+    const goodOf = r => foeCounters(r, foeUnit(r)).good.filter(c => !banned.includes(c.type));
+    const seen = r => foeFirstWave(r) > 0, best = r => { const c = goodOf(r)[0]; return c ? towerName(c.type) : ""; };
     const armored = BRIEF_ROLES.filter(r => r !== "boss" && seen(r) && foeArmor(foeUnit(r)) >= FOE_ARMORED).sort((x, y) => foeArmor(foeUnit(y)) - foeArmor(foeUnit(x)));
     if (armored.length) {
       const t = best(armored[0]);
       lines.push(["rshield", "Armor: " + armored.slice(0, 2).map(r => b(foeUnit(r).name)).join(" and ") + ", from wave " + Math.min(...armored.map(foeFirstWave)) + "." + (t ? " Counter with your " + b(t) + "." : "")]);
     }
     if (seen("flyer")) {
-      const u = foeUnit("flyer"), c = foeCounters("flyer", u).good.slice(0, 2).map(x => b(towerName(x.type)));
+      const u = foeUnit("flyer"), c = goodOf("flyer").slice(0, 2).map(x => b(towerName(x.type)));
       lines.push(["wing", b(u.name) + (foeFlies("flyer", u) ? " fly over the roads" : " leave the road") + " from wave " + foeFirstWave("flyer") + "." + (c.length ? " Only your " + c.join(" and ") + " reach them." : "")]);
     }
     const fast = BRIEF_ROLES.filter(r => r !== "boss" && r !== "flyer" && seen(r) && foeSpeed(foeUnit(r)) >= FOE_FAST && !armored.includes(r));
