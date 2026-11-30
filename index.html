@@ -405,7 +405,14 @@
   }
   #waveBtn:disabled { filter: none; }
   #waveTrack { display: none; }
+  @media (max-height: 500px) and (min-width: 600px) and (pointer: coarse) {
+    #overlay.plainMap:not(.brief):not(.victory) #ovSub[data-fn]::before { content: attr(data-fn) "  " attr(data-hy); display: block; margin-bottom: 3px;
+      font: 700 21px/1.2 var(--face), var(--hy-face); letter-spacing: .3px; color: #ffe7a8; }
+    #overlay.plainMap:not(.brief):not(.victory) #ovSub[data-hero]:not([data-hero=""])::after { content: attr(data-hero); display: block; margin-top: 5px;
+      font: 700 13px/1.2 var(--face); letter-spacing: .6px; color: var(--bronze-hi); }
+  }
   #panel.side { width: 210px; }
+  body.pSideR #shop .card, body.pSideL #spellbar { visibility: hidden; }
   #panel.side .stats .st:not(:has(b)) { grid-column: 1 / -1; }
   #panel.side .ptr { display: none; }
   #panel.side .actions .btn { min-height: 46px; }
@@ -62533,6 +62540,7 @@ function placePanelPhone(t, sx, sy) {
   const acts = $("pActions"), hud = $("topbar").getBoundingClientRect(), info = panelEl.querySelector(".pInfo");
   panelEl.classList.remove("tight", "squeeze", "squeeze2", "ptr-right", "bar", "barS", "barT", "side");
   panelEl.style.zoom = "";
+  document.body.classList.remove("pSideR", "pSideL");
   acts.style.maxHeight = acts.style.overflowY = acts.style.left = "";
   if (phoneWide() && placePanelSide(t, sx, sy, ins, m, hud)) return;
   if (phoneWide() && placePanelBar(t, sx, sy, ins, m)) return;
@@ -62604,6 +62612,9 @@ function placePanelSide(t, sx, sy, ins, m, hud) {
   panelEl.style.top = Math.round(top0 / z) + "px";
   panelEl.hsRoom = 0;
   document.body.classList.remove("panelUp");
+  // the rail it stands over steps aside while it is up: no card or spell shows round its edge ("a sliver of the first
+  // tower card pokes out above the panel ... reads as a layering bug", both reviewers, round 59)
+  document.body.classList.add(onRight ? "pSideR" : "pSideL");
   return true;
 }
 function placePanelBar(t, sx, sy, ins, m) {
@@ -63216,7 +63227,7 @@ let panelHurt = "";
 let sellAskT = 0;
 function hidePanel() {
   panelEl.style.display = "none";
-  document.body.classList.remove("panelUp");
+  document.body.classList.remove("panelUp", "pSideR", "pSideL");
   panelEl.classList.remove("settling");
   if (rallyBubble) closeRallyBubble();
   selected = null;
@@ -64742,6 +64753,16 @@ function mapNodeAt(evt) {
 
 // choose a battlefield on the map: its date, age and tag become the subtitle. The ribbon an endless stand's end
 // left over the map is put away with the words it came with (turning a chapter chooses a battlefield too)
+// (polish 63) a phone's title page names the chosen battlefield over its line, with its name in Armenian letters and
+// its hero under it: "the selected battlefield's name is missing from the right-hand panel ... reads as the game's
+// tagline", round 59. Carried as attributes, shown by the stylesheet on the map's page only
+function subFieldName(i) {
+  try {
+    const L = LEVELS[i], el = $("ovSub");
+    el.dataset.fn = L.name; el.dataset.hy = hyName("field", L.name) || "";
+    el.dataset.hero = L.hero && L.hero.name ? "Your hero · " + L.hero.name : "";
+  } catch (err) {}
+}
 function selectMapLevel(i) {
   curLevel = i;
   curEra = LEVELS[i].era;
@@ -64749,6 +64770,7 @@ function selectMapLevel(i) {
   if (menuMode === "map") showRecord(0, 0, null);
   $("ovSub").textContent = LEVELS[i].date + " · " + ERAS[curEra].icon + " " +
     ERAS[curEra].name + " · " + levelWaves(i) + " waves. " + LEVELS[i].tag;
+  subFieldName(i);
   buildMenu();
 }
 
@@ -91773,6 +91795,7 @@ function photoMenu(brief) {
   gameOver = true;
   const L = LEVELS[curLevel], E = ERAS[L.era];
   showMenu("🏔️", "Highland Stand", L.date + " · " + E.icon + " " + E.name + " · " + levelWaves(curLevel) + " waves. " + L.tag, "Take Command");
+  subFieldName(curLevel);
   if (brief) {
     showBrief();
     if (HARNESS.has("page")) showLeafPage(Math.max(0, Math.min(leafPages.length - 1, Number(HARNESS.get("page")) | 0)));

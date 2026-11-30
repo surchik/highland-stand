@@ -1482,3 +1482,18 @@ dropping every name at six kinds. The phone panel is no longer a high fault of e
    mirrored ground there was tried dark (20), tinted (49), feathered (60): each read as a seam or a pasted margin.
 2. The header's wave row (54) is withdrawn for the named rail of cycle 15: seven kinds keep their names.
    Viewed on Dvin, Gyumri w12 (7 kinds), Stepanakert w9 at 1600x900, with a foe card open from the rail.
+
+Verified (62): selftest 151 + 57; full quick regression 15/15.
+
+## Whole-game round 59 (on Polish 62): 7 / 7
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. The seams are gone from both lists; B now names
+the walnut columns ("two dark wooden columns ... holding only four spell buttons and the next-wave list"), the
+trade predicted in cycle 62. Both, high: a sliver of the first tower card shows above the phone's side panel
+("a layering bug"). B, high: the phone title page never names the chosen battlefield. Bar NOT MET (118 reads).
+
+## Polish cycle 63: two faults of round 59
+
+1. Phone side panel: the rail it stands over steps aside while it is up (`pSideR` / `pSideL`): no sliver.
+2. Phone title page: the chosen battlefield's name, its name in Armenian letters and its hero stand over and under
+   its line (`subFieldName`, shown by the stylesheet on the map's page only). Viewed at 852x393 and 667x375.
