@@ -1333,3 +1333,22 @@ Verified: selftest 151 + 57; regress maplife, doors, vic, nag.
 Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. 102 reads, all 7 or 7.5.
 Consult's UI list now: done 5 (briefing, end pages, phone edge-to-edge, header grammar, title card); withdrawn 1
 (desktop full-bleed); not done 2 (tower tray at the plot on phone; next wave in the desktop top bar).
+
+## Polish cycle 53: a tower tray at the pad (consult, mobile item; additive)
+
+On a phone, a tap on an empty pad with no tile in hand opens the battle's towers AT the pad: short name and price
+each, dimmed where the gold is short, a caret to the pad; a tap builds there, any other press puts it away. The rail
+stays (tile first, then pad, as before), so both orders work. Not shown in the coach's first battle.
+Driven by touch on 852x393 (Dvin) and 667x375 (Gyumri): opens, builds (gold 640 to 590), closes on another press.
+
+Verified: selftest 151 + 57; regress padplace, probe, iphone, plots, live 5/5.
+
+## Polish cycle 54: the next wave in the header's line (consult, layout item; desktop 1400 px and wider)
+
+`body.wTop`: the next wave leaves the band right of the field for one row between the header's two plaques, count
+and name per foe; a muster too wide for the row drops names before foes (commanders keep theirs). A chip's card opens
+under the row. Narrower desktop windows keep the rail (1366x768) or the tray's corner (1440x900 has no band).
+Viewed at 1600x900 on Dvin w2, Gyumri w12 (7 kinds), Stepanakert w9 (6 kinds), Sevan w0, with the wave banner, and
+at 1920x1080. The banner and the card clear the row.
+
+Verified: selftest 151 + 57; full quick regression: SUMMARY 15/15 passed in 1667 s.

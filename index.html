@@ -273,6 +273,19 @@
   body.wRail #waveInfo .chip .mk.gd { left: 21px; top: 19px; right: auto; bottom: auto; }
   body.wRail #waveInfo .chip.warn { justify-content: center; }
   body.wRail #waveInfo .chip.warn > .ic { width: 20px; height: 20px; }
+  /* (polish 54, a trial) the next wave in the header's line: between the two plaques of a wide window (1400 px and
+     more), one row, each foe with its count and name; the band beside the field is left to the field's own art */
+  body.wTop #waveInfo {
+    right: auto; left: 50%; top: var(--sat, 0px); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 700px); max-height: none;
+    flex-direction: row; align-items: center; gap: 6px; padding: 5px 10px 7px 12px;
+    border: 2px solid var(--bronze-sh); border-top: 0; border-radius: 0 0 14px 14px; overflow: hidden;
+    background: var(--grain), linear-gradient(180deg, #241a11, var(--walnut-hi) 60%, #4a3722);
+    box-shadow: inset 0 -1px 0 rgba(240,207,133,.6), inset 1px 0 0 rgba(240,207,133,.6), inset -1px 0 0 rgba(240,207,133,.6), 0 3px 10px rgba(0,0,0,.5);
+  }
+  body.wTop #waveInfo .lbl, body.wTop #waveInfo:has(.chip:nth-child(7)) .lbl, body.wTop #waveInfo:has(.chip:nth-child(9)) .lbl { width: 46px; margin: 0 4px 0 0; flex: none; }
+  body.wTop #waveInfo .chip, body.wTop #waveInfo:has(.chip:nth-child(8)) .chip, body.wTop #waveInfo .chip:has(.mk.gd) { flex-wrap: nowrap; gap: 0 5px; padding: 2px 8px 2px 4px; }
+  body.wTop #waveInfo .chip .cc { flex: none; }
+  body.wTop #waveInfo .chip .cn { flex: none; margin: 0; white-space: nowrap; }
   /* a muster too tall for the band (eight kinds in a short window) drops the names before it drops a foe */
   body.wRail #waveInfo.tight .chip:not(.boss):not(.warn) .cn { display: none; }
   body.wRail #waveTrack:not(:empty) { display: flex; align-items: center; justify-content: center; gap: 10px; height: 16px; }
@@ -388,6 +401,15 @@
   }
   #waveBtn:disabled { filter: none; }
   #waveTrack { display: none; }
+  #padTray { position: fixed; z-index: 14; display: none; gap: 4px; padding: 5px; max-width: calc(100vw - 150px); flex-wrap: wrap; justify-content: center;
+    border: 2px solid var(--bronze-sh); border-radius: 12px; background: linear-gradient(180deg, #3a2a18, #1f1710); box-shadow: inset 0 0 0 1px rgba(240,207,133,.5), 0 6px 18px rgba(0,0,0,.65); }
+  #padTray button { -webkit-appearance: none; appearance: none; min-width: 62px; min-height: 46px; padding: 4px 7px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    font: 700 12.5px/1.1 var(--face); color: #fff3d6; border: 1px solid var(--bronze); border-radius: 8px; background: linear-gradient(180deg, #6a5032, #3a2a18); touch-action: manipulation; }
+  #padTray button.poor { opacity: .55; }
+  #padTray button b { max-width: 78px; text-align: center; }
+  #padTray::after { content: ""; position: absolute; left: var(--cx, 50%); width: 12px; height: 12px; margin-left: -6px; transform: rotate(45deg);
+    background: #1f1710; border: solid var(--bronze-sh); border-width: 0 2px 2px 0; bottom: -8px; }
+  #padTray.below::after { bottom: auto; top: -8px; background: #3a2a18; border-width: 2px 0 0 2px; }
   #waveBtn .ic { width: 20px; height: 20px; vertical-align: 0; }
   /* nothing to press: the plate keeps its place in the cap but steps down to a slim status pill */
   #waveBtn.underway, #waveBtn.done, #waveBtn.auto {
@@ -5005,6 +5027,7 @@ function resize() {
 function syncWaveRail() {
   const band = isPhone() ? 0 : offX - safeInsets().r, on = band >= 74;
   document.body.classList.toggle("wRail", on);
+  document.body.classList.toggle("wTop", on && innerWidth >= 1400);
   if (on) document.documentElement.style.setProperty("--wrail-w", Math.round(Math.min(band - 1, 104)) + "px");
   try { if (typeof fitWaveChips === "function" && waveInfoEl) fitWaveChips(); } catch (err) {}
 }
@@ -15765,7 +15788,7 @@ function fitWaveChips() {
   const chips = [...el.querySelectorAll(".chip")];
   for (const c of chips) c.style.display = "";
   el.classList.remove("tight");
-  if (document.body.classList.contains("wRail")) { if (el.scrollHeight > el.clientHeight + 1) el.classList.add("tight"); return; }
+  if (document.body.classList.contains("wRail")) { if (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1) el.classList.add("tight"); return; }
   if (!phoneWide() || el.classList.contains("open") || !chips.length) return;
   // (polish 19) the strip always ends in the door to the named list: "+N" where kinds are out of sight, else a
   // list mark. The strip's own chips have no room for names; the list has
@@ -62150,7 +62173,9 @@ function placeFoeCard(anchor) {
   const live = anchor && anchor.isConnected, cap = live && anchor.closest(".trayCap.right");
   const a = live ? anchor.getBoundingClientRect()
     : { left: innerWidth / 2, right: innerWidth / 2, top: innerHeight / 2, bottom: innerHeight / 2 };
-  const r = cap ? cap.getBoundingClientRect() : a;
+  // (polish 54) a chip of the header's wave row opens its card under the row
+  const topRow = live && document.body.classList.contains("wTop") && anchor.closest("#waveInfo");
+  const r = topRow ? waveInfoEl.getBoundingClientRect() : cap ? cap.getBoundingClientRect() : a;
   const W = innerWidth, H = innerHeight, m = 8, gap = 12;
   foeCardEl.classList.remove("scroll");
   foeCardEl.style.maxHeight = "";
@@ -62159,7 +62184,7 @@ function placeFoeCard(anchor) {
   const ins = isPhone() ? safeInsets() : { t: 0, b: 0, l: 0, r: 0 };
   if (cap && phoneWide()) { placeFoeCardBeside(a, r, ins, m); return; }
   // (polish 15) the wave rail's tile: the card stands left of the rail, level with its tile, the rail left in sight
-  if (live && document.body.classList.contains("wRail") && anchor.closest("#waveInfo")) { placeFoeCardBeside(a, waveInfoEl.getBoundingClientRect(), ins, m); return; }
+  if (live && document.body.classList.contains("wRail") && !document.body.classList.contains("wTop") && anchor.closest("#waveInfo")) { placeFoeCardBeside(a, waveInfoEl.getBoundingClientRect(), ins, m); return; }
   const w = foeCardEl.offsetWidth, h = foeCardEl.offsetHeight, cx = (a.left + a.right) / 2;
   const roomUp = r.top - gap - m - ins.t, roomDown = H - ins.b - r.bottom - gap - m;
   const above = h <= roomUp || roomUp >= roomDown;
@@ -70057,6 +70082,10 @@ canvas.addEventListener("pointerdown", (e) => {
     const pick = phoneTapPick(e, !selected);
     if (pick && pick.tower) { openPanelByFinger(pick.tower); return; }
     if (pick) { tapPlotPhone(pick.plot, armedPlot); return; }
+    // (polish 53) a tap on an empty pad, with no tile in hand, opens the towers AT the pad: a second way to build,
+    // beside the rail's (the consult of round 44: "tapping a plot opens a short tray at the plot")
+    const freePad = !selected ? freePadUnderPointer(e, v.x, v.y) : -1;
+    if (freePad >= 0 && openPadTray(freePad)) return;
     hidePanel();
     return;
   }
@@ -70120,8 +70149,51 @@ function settlePanel() {
 window.addEventListener("contextmenu", (e) => { e.preventDefault(); setPlacing(null); });
 
 var touchArmedPad = -1;   // var: setPlacing may run before this line is reached
+// (polish 53) the pad's own tray: a row of the battle's towers by the pad a finger tapped, each with its price; a tap
+// on one builds it there. Any other press puts the tray away. The coach's first battle keeps to the rail it teaches.
+let padTrayEl = null, padTrayPad = -1;
+function closePadTray() { if (padTrayEl) padTrayEl.style.display = "none"; padTrayPad = -1; }
+function openPadTray(padIdx) {
+  try {
+    if (gameOver || (typeof tutorialPending === "function" && curLevel === 0 && tutorialPending())) return false;
+    if (typeof tut !== "undefined" && tut && tut.on) return false;
+    const types = trayTypes();
+    if (!types.length) return false;
+    if (!padTrayEl) {
+      padTrayEl = document.createElement("div");
+      padTrayEl.id = "padTray";
+      document.body.appendChild(padTrayEl);
+      padTrayEl.addEventListener("click", (ev) => {
+        const b = ev.target.closest && ev.target.closest("button[data-type]");
+        if (!b || padTrayPad < 0) return;
+        ev.stopPropagation();
+        const pad = padTrayPad;
+        closePadTray();
+        if (!towers.some(t => t.pad === pad)) placeTower(b.dataset.type, pad);
+      });
+      document.addEventListener("pointerdown", (ev) => { if (padTrayPad >= 0 && !padTrayEl.contains(ev.target)) closePadTray(); }, true);
+    }
+    padTrayEl.innerHTML = types.map(type => { const c = towerCost(type);
+      return '<button type="button" data-type="' + type + '"' + (gold < c ? ' class="poor"' : "") + ' aria-label="' + escapeHtml(towerName(type) + ", " + c + " gold") + '">' +
+        "<b>" + escapeHtml(towerShort(type) || towerName(type)) + "</b>" + coinBadge(c) + "</button>"; }).join("");
+    padTrayEl.style.display = "flex";
+    const pp = proj(PADS[padIdx][0], PADS[padIdx][1]), sx = pp.x * scale + offX, sy = pp.y * scale + offY;
+    const w = padTrayEl.offsetWidth, h = padTrayEl.offsetHeight, ins = safeInsets();
+    const lo = ins.l + rootPx("--ph-lcol") + 4, hi = innerWidth - ins.r - rootPx("--ph-rcol") - 4 - w;
+    const above = sy - 34 * scale - h > 50 + ins.t;
+    const left = Math.round(Math.max(lo, Math.min(hi, sx - w / 2)));
+    padTrayEl.style.left = left + "px";
+    padTrayEl.classList.toggle("below", !above);
+    padTrayEl.style.setProperty("--cx", Math.round(Math.max(14, Math.min(w - 14, sx - left))) + "px");
+    padTrayEl.style.top = Math.round(above ? sy - 34 * scale - h : sy + 22 * scale) + "px";
+    padTrayPad = padIdx;
+    Snd.play("uiTick");
+    return true;
+  } catch (err) { closePadTray(); return false; }
+}
 function setPlacing(type) {
   placing = type;
+  if (type) closePadTray();
   touchArmedPad = -1;
   rallying = null;   // the post's armed rally is put down by a tile, a spell, the hero, Escape and right-click
   // on a phone a tower chosen in the tray puts down an armed spell or the hero's rally: the next tap builds
