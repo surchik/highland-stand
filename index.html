@@ -299,6 +299,12 @@
     body.wRail .trayCap.right #waveBtn.underway, body.wRail .trayCap.right #waveBtn.done, body.wRail .trayCap.right #waveBtn.auto { font-size: 16px; }
     .spell[data-spell]::after, .spell .spn { font-size: 14.5px; line-height: 15px; }
   }
+  /* (polish 48) the battle's frame on two edges, not four (the consult of round 44): with the wave rail up, the spells
+     and the rail float over the land with no wooden wall behind them. (The dock keeps the battlefield's nameplate:
+     hidden, it left 330 px of bare wood, seen and put back) */
+  body.wRail #spellbar::before { display: none; }
+  body.wRail #waveInfo { background: rgba(20,13,8,.55); border-color: rgba(185,138,62,.5); box-shadow: none; }
+  body.wRail .spell[data-spell]::after, body.wRail .spell .spn { padding: 2px 5px 3px; border-radius: 7px; background: rgba(20,13,8,.6); }
   body.wRail .trayCap.right { gap: 7px; }
   body.wRail .trayCap.right #waveBtn { height: 40px; font-size: 17px; }
   body.wRail .trayCap.right #waveBtn.underway, body.wRail .trayCap.right #waveBtn.done, body.wRail .trayCap.right #waveBtn.auto { height: 34px; margin: 0; border-radius: 17px; font-size: 14.5px; }
@@ -29237,13 +29243,13 @@ function drawFieldBands(w, h) {
     try { const tod = timeOfDay(); if (G && tod.lit && tod.padShade) { ctx.fillStyle = tod.padShade; ctx.fillRect(x0, top, bw, bot - top); ctx.fillRect(x0, top, bw, bot - top); } } catch (err) {}
     const g = ctx.createLinearGradient(x0, 0, x1, 0);
     // (polish 43: a phone's bands are lighter: the land there reads as the field's own edge, under floating rails)
-    const ph = isPhone();
+    const ph = true;   // (polish 48: a desktop's bands too. The consult: "the map running full-bleed to both side edges")
     const outer = G ? (ph ? "rgba(20,13,8,.5)" : "rgba(20,13,8,.84)") : "#33261a", inner = G ? (ph ? "rgba(20,13,8,.34)" : "rgba(20,13,8,.5)") : "#120d09";
     g.addColorStop(0, inward > 0 ? outer : inner); g.addColorStop(1, inward > 0 ? inner : outer);
     ctx.fillStyle = g;
     ctx.fillRect(x0, top, bw, bot - top);
   }
-  if (isPhone() && G) {
+  if (G) {
     // (and no fillet; the field's own edge is shaded to meet the bands, so no seam shows where the land is mirrored)
     for (const [x, dir] of [[L, 1], [R, -1]]) {
       const g = ctx.createLinearGradient(x, 0, x + dir * 70, 0);

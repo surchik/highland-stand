@@ -1238,3 +1238,16 @@ defeat), the result centred on it. Was: a card beside a column of text on an emp
 gear and the star counter out of their corners (my rule made them position: relative); seen and fixed.
 
 Verified: check-page; selftest suite 2; regress vic (60 presses), doors, maplife. Both pages viewed.
+
+## Whole-game round 46 (on Polish 47): 7 / 7.5
+
+a: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. b: the same, overall 7.5.
+
+## Polish cycle 48: the desktop battle full-bleed (consult, layout item 1, in part)
+
+The desktop's side bands are the land itself, lightly shaded, no bronze fillet (as the phone's since cycle 43); the
+spell rail's wooden plate is gone and the wave rail is a translucent panel; spell names have a dark backing.
+NOT done from that item: moving the next wave into the top bar and removing the status box. Hiding the nameplate
+was tried and put back (it left 330 px of bare wood in the dock).
+
+Verified: selftest 151 (116.4 s) + 57; regress plots, padplace, probe, doors, live, iphone (180 states, 0).
