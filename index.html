@@ -29421,6 +29421,11 @@ function drawFieldBands(w, h) {
       else ctx.drawImage(G, G.width - sw, sy, sw, sh, -bw, top, bw, bot - top);
       ctx.restore();
     }
+    // (polish 77: the band's ground gives up its colour with the field's while a wave runs, so the two still meet)
+    if (G && !(photo && photo.plain) && typeof phase !== "undefined" && phase === "wave") {
+      ctx.save(); ctx.globalCompositeOperation = "saturation"; ctx.globalAlpha = 0.26; ctx.fillStyle = "#808080";
+      ctx.fillRect(x0, Math.max(top, offY + HORIZON * scale), bw, bot - Math.max(top, offY + HORIZON * scale)); ctx.restore();
+    }
     // (polish 49) the band takes the field's own tone at that edge: the field's last columns as they were drawn last
     // frame (haze, cloud shadow, the hour's light and all) against the bare ground under them give a tint, and the
     // band is multiplied by it. Round 47: "hazy bands with hard edges ... reads as a rendering fault"
@@ -29488,6 +29493,13 @@ function draw(time) {
   // first stage of the grade: the ground alone takes the darker, cooler tone of the hour
   const plainGround = photo && photo.plain;
   ctx.drawImage(plainGround ? bg : gradedGround(timeOfDay()), 0, 0, VW, VH);
+  // (polish 77, a trial) while a wave runs the ground gives up a third of its colour, so the men, the towers and the
+  // rings drawn after it are the most coloured things on the field ("enemies, the hero and towers share the palette
+  // of the terrain props", a high fault of most rounds from 52 to 73). Between waves the country has its colour back
+  if (!plainGround && typeof phase !== "undefined" && phase === "wave") {
+    ctx.save(); ctx.globalCompositeOperation = "saturation"; ctx.globalAlpha = 0.26; ctx.fillStyle = "#808080";
+    ctx.fillRect(0, HORIZON, VW, VH - HORIZON); ctx.restore();
+  }
   if (plainGround) { drawPhotoGround(); drawPlainTerrainLight(timeOfDay()); }
   drawSkyLife(time);
   drawDistanceHaze();

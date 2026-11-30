@@ -1717,3 +1717,11 @@ no longer reported as missing content. Bar NOT MET (146 reads, all 7 or 7.5).
 Trades now closed after being taken both ways: side bands (terrain / walnut), phone panel (bar / column), desktop
 wave (rail / header row), tiles short of gold (four settings), plot labels (board / coin and price / coin alone),
 phone tile names (short / whole).
+
+## Polish cycle 77 (a trial, outside interface polish): the ground gives up a quarter of its colour while a wave runs
+
+A "saturation" wash of .26 over the ground below the horizon (and over the bands' mirrored ground), drawn before
+the men and the towers: they are then the most coloured things on the field. Between waves the country has its
+colour back. Tried at .34 (the ground went drab) and settled at .26. Viewed on Dvin and Erebuni at 1600x900 and
+Avarayr at 852x393: foes read at a glance; the join at the phone's bands holds.
+To be judged by the visual score (8 in nearly every read): if it falls, this is withdrawn.
