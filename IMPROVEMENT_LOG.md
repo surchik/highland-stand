@@ -1696,3 +1696,11 @@ Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. The Council is
 Highs: the phone briefing's FIRST page shows less than the desktop's (A; the rest is on its second page since
 cycle 64, which the pack does not picture); desktop small text (A); tiles as silhouettes (B; closed knob); phone
 tile names shortened (B). Bar NOT MET (144 reads, all 7 or 7.5).
+
+## Polish cycle 76: the phone's tiles keep their whole names; the pack pictures the second page
+
+1. A phone's tile tall enough for it (62 px and more: five to a rail) sets the whole name on two lines before it
+   shortens it ("Standard of Haldi", "Self-defense riflemen"); six and seven to a rail keep the short names.
+   The name's band lies over the picture's lower half: the trade polish 10 named, taken the other way on purpose.
+2. Instrument: the pack gains screen 13, the chronicle's next page (`&leaf=1`), so the phone's second plan page is
+   judged and not reported as missing. brief.md says so.

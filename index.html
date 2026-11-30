@@ -11894,6 +11894,9 @@ function fitCardNames() {
       const fits = () => !nm.clientWidth || (nm.scrollWidth <= nm.clientWidth + 0.5 && nm.scrollHeight <= nm.clientHeight + 1.5);
       if (fits()) return;
       const short = towerShort(type);
+      // (polish 76) a tile tall enough for it (five to a phone's rail) sets the WHOLE name on two lines before it
+      // shortens it: "Standard", "Squad", "Bolts" "lose their meaning" (a high fault of rounds 70 and 72)
+      if (card.clientHeight >= 62) { card.classList.add("nm2"); if (fits()) return; card.classList.remove("nm2"); }
       if (short) { nm.textContent = short; if (fits()) return; }
       card.classList.add("nm2");
       nm.textContent = towerName(type);
@@ -92065,6 +92068,8 @@ function runPhoto() {
       photo.cx = num("cx", hp ? hp.x : (photo.cx || 640));
       photo.cy = num("cy", hp ? hp.y - 24 : (photo.cy || 430));
     }
+    // &leaf=N: the chronicle open at its page N (the review pack pictures a phone's second plan page with it)
+    if (HARNESS.has("leaf")) { try { showLeafPage(num("leaf", 1)); } catch (err) {} }
     draw(photo.time);
     document.title = "PHOTO_READY";
   } catch (err) {

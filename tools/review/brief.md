@@ -5,7 +5,7 @@ Store: a 9 means "excellent, among the best of its kind, only small faults"; an 
 "good, faults a player would notice in minutes"; 6 and below, real problems. Do not round up. A score above 8 needs
 you to say why no visible fault holds it lower.
 
-PACK is a folder of screenshots of the real game, rendered by its own photo harness: the same twelve screens at a
+PACK is a folder of screenshots of the real game, rendered by its own photo harness: the same thirteen screens (13 is the page after 02: on a phone the briefing runs to a second page) at a
 desktop window (`-desk`, 1600x900) and on an iPhone 15 held sideways from the Home Screen (`-phone`: the phone's
 own screenshot, 2556x1179 pixels, which is 852x393 points at 3x; judge sizes as they are on a 6.1 inch screen held
 in the hand, where 3 image pixels are 1 point and a 44 point touch target is 132 pixels).
