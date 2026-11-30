@@ -1587,3 +1587,17 @@ rail over the field. Bar NOT MET (130 reads, all 7 or 7.5).
 ## Polish cycle 69 (instrument): the posed battle's numbers differ by wave
 
 10 to 16 foes on the field and 1 to 7 to arrive, by wave (was 16 and 1 in every picture). Not a change to the game.
+
+Verified (69): selftest 151 + 57 (suite 1 at 124.8 s of 125: its margin is gone; a harness matter to settle).
+
+## Whole-game round 66 (on Polish 69): 7.5 / 7.5
+
+A: 8, 7, 7, 7, 7, 8.5. B: 8, 7, 7, 7, 7, 9. The posed readout is gone from both lists. Both, high: the plot boards
+("the loudest labels on the field", six to eight a map, when the purse can buy none: the trade of cycle 65's
+larger boards); the phone's coin-and-price is "a different design" from the desktop's board. A, high: the phone's
+rails over the field. Bar NOT MET (132 reads, all 7 or 7.5).
+
+## Polish cycle 70: a lot the purse cannot pay for puts its board away on a desktop too
+
+While a wave runs and the gold is short, a desktop's lot shows the coin and the price the phone shows (one design
+on both), and the board returns when the gold is there, between waves, or with a tower in hand.
