@@ -1647,3 +1647,21 @@ available" at 84 gold. Bar NOT MET (138 reads).
 During a wave: unaffordable = a grey stud on the lot's own timber and stones (nothing over the road); affordable =
 gold coin and "Plot 150" on a phone, the full board on a desktop. Between waves and with a tower in hand every
 board is back. Viewed on Erebuni at 1600x900: the field is visibly quieter.
+
+Verified (73): selftest 151 + 57; regress plots, iphone 2/2.
+
+## Whole-game round 70 (on Polish 73): 7.5 / 7
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. The lots' labels are gone from both high lists.
+In this ONE round A calls the tiles short of gold "hard to tell from affordable ones" and B calls the same tiles
+"murky silhouettes": the knob closed in cycle 72 is reader noise, shown within a round. Other highs: units and
+props share a palette (A); the phone's chrome (A); phone tile names shortened (B). Bar NOT MET (140 reads).
+
+## Standing after 70 rounds
+
+Twenty cycles since the publish (53 to 73). Every read is 7 or 7.5 and the categories have not moved off
+8/7/7/7/7/9. Faults that were real and are now gone from the lists: phone roster, briefing grammar, daily's tower
+list, desktop HUD size, panel over the map centre, grey-slab tiles hiding the art, upgrade figures dimmed, seams on
+both devices, stuck-looking readouts (staging), plot labels over units. The level did not follow.
+Not tried, and not interface polish: figure/ground contrast of units against props (art); the Council's values
+(owner's ruling); a phone layout whose rails frame the field (a redesign).
