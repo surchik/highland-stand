@@ -1209,6 +1209,8 @@
   #overlay.brief .ovPager.on { display: flex; grid-column: 2; grid-row: 8; align-items: center; justify-content: center; gap: 12px; margin-top: 8px; }
   /* one "did you know" from the battlefield's facts, set small under the page turner */
   .ovFact { display: none; }
+  #overlay.brief.noFact .ovFact.on { display: none; }
+  @media (max-height: 500px) { #overlay.brief.noFact .briefKey:not(:empty) { gap: 1px 7px; font-size: 10.5px; } }
   #overlay.brief .ovFact.on {
     display: block; grid-column: 2; grid-row: 9; max-width: 92%; margin-top: 10px; text-align: center;
     font-size: 14.5px; line-height: 1.4; font-style: italic; color: #5a4222;
@@ -17296,6 +17298,16 @@ function airBriefLeft() {
     if (!e) return;
     const over = () => e.scrollHeight - e.clientHeight;
     e.style.setProperty("--bl-air", "1px");
+    // (polish 88) a phone whose safe areas narrow the leaf (an iPhone 15 from the Home Screen: 59 points a side) had
+    // its host cut at the foot, the commander's medallion first ("the boss is the one enemy a player most needs",
+    // both reviewers, high, round 81, the first round pictured with the insets). The fact gives its line up first,
+    // then the host is set smaller, until every foe of it stands whole
+    const host = e.querySelector(".briefHost"), ov = overlayEl;
+    ov.classList.remove("noFact"); if (host) host.style.zoom = "";
+    if (isPhone() && phoneWide() && over() > 1) {
+      ov.classList.add("noFact");
+      if (host) for (const z of [0.94, 0.88, 0.82, 0.76, 0.7]) { if (over() <= 1) break; host.style.zoom = z; }
+    }
     const base = Math.max(0, over());
     for (const g of [8, 6, 4, 2]) { e.style.setProperty("--bl-air", g + "px"); if (over() <= base) return; }
     e.style.setProperty("--bl-air", "1px");
@@ -69792,6 +69804,12 @@ function setLeafPages(pages, at, refit) {
 function showLeafPage(k) {
   leafPage = k;
   $("ovSub").innerHTML = leafHtml(k);
+  // (polish 88) a plan page that does not fit a phone's leaf is set smaller until it does: it is never cut by a
+  // fade in the middle of a line (the page cutter leaves plan pages whole)
+  try {
+    const sub = $("ovSub"), pl = sub.querySelector(".leafPlan");
+    if (pl && isPhone() && phoneWide()) for (const z of [0.94, 0.88, 0.82, 0.76, 0.7, 0.64]) { if (sub.scrollHeight <= sub.clientHeight + 1) break; pl.style.zoom = z; }
+  } catch (err) {}
   $("ovSub").scrollTop = 0;   // a phone's leaf scrolls its text: a new page opens at its top
   document.querySelectorAll("#pgDots i").forEach((d, j) => d.classList.toggle("on", j === k));
   $("pgPrev").disabled = k <= 0;

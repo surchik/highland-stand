@@ -1882,3 +1882,16 @@ inset" on the phone (B: the pack's phone carried none), the wood rails (B; close
 `SHOT_INSETS=59,59,21` (tools/shot.js sets --sal/--sar/--sab as tools/regress/lib.js does); capture.sh uses it for
 every phone screen; brief.md says what the bands are. The game has read the insets all along; the pictures had
 none, and three rounds marked "controls 4 to 6 pt from the edge, under the island". No change to the game.
+
+## Whole-game round 81 (the first with the phone's insets): 7 / 7  (B: mobile 6, polish 6)
+
+A: 8, 7, 7, 7, 7, 9. B: 8, 7, 7, 6, 6, 9. The truer picture is a harder one. Both, high: on an iPhone 15 with its
+insets the briefing's host is CUT at its foot (the commander's medallion first) and the plan fades mid-line.
+Measured with the insets on all 17 fields: the left column overflowed by 67 to 121 px and the plan by 13 to 61 px,
+and the same in the build published first (99b2f9f): a long-standing defect on the real device that 80 rounds of
+pictures without insets never showed. Bar NOT MET (162 reads).
+
+## Polish cycle 88: the phone's briefing fits a phone with safe areas
+
+The left column: the fact gives its line up, then the host is set smaller until every foe stands whole. A plan page
+that does not fit is set smaller until it does. Measured with the insets on all 17 fields, pages 1 and 2.
