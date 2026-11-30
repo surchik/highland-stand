@@ -1918,3 +1918,10 @@ the daily's plan are gone from both lists. With the insets the pictures now show
 device that the pack never had: the phone's next-wave strip holds ONE kind and "+N" (the plaques leave it little
 room at 734 points), and the tower panel is the bar again (the side column's rule finds no room). Both high.
 Bar NOT MET (166 reads, all 7 or 7.5).
+
+## Polish cycle 90: two states the insets showed (the real device's)
+
+1. The phone's next-wave strip gives up its "NEXT WAVE" words before it hides a kind: two kinds and "+N" where one
+   stood (170 points between the plaques).
+2. The phone's side panel is tighter (222 px wide, smaller head, closer rows): with the home indicator's 21 points
+   it now holds 10 of 11 posed towers on Tushpa (was 5 of 11; the rest fell back to the bar across the field).

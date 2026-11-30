@@ -422,7 +422,14 @@
     #overlay.plainMap:not(.brief):not(.victory) #ovSub[data-hero]:not([data-hero=""])::after { content: attr(data-hero); display: block; margin-top: 5px;
       font: 700 13px/1.2 var(--face); letter-spacing: .6px; color: var(--bronze-hi); }
   }
-  #panel.side { width: 210px; }
+  #panel.side { width: 222px; }
+  /* (polish 90) tighter, so a tower with an upgrade to show fits the column on a phone whose home indicator takes 21 points */
+  #panel.side .phead { margin-bottom: 3px; } #panel.side .pport, #panel.side .pport canvas { width: 38px; height: 38px; }
+  #panel.side h3 { font-size: 15px; line-height: 1.1; } #panel.side .lvl { margin-top: 1px; }
+  #panel.side .stats { margin-bottom: 4px; padding-top: 3px; padding-bottom: 3px; row-gap: 0; line-height: 1.2; }
+  #panel.side .stats .st.wide { margin-top: 2px; padding-top: 2px; }
+  #panel.side .actions { gap: 4px; } #panel.side .btn .dl { font-size: 12px; line-height: 1.12; gap: 0 7px; }
+  #panel.side .actions .btn { padding-top: 3px; padding-bottom: 3px; }
   body.pSideR #shop .card, body.pSideL #spellbar { visibility: hidden; }
   #panel.side .stats .st:not(:has(b)) { grid-column: 1 / -1; }
   #panel.side .ptr { display: none; }
@@ -430,6 +437,8 @@
   #panel.side { padding-top: 8px; padding-bottom: 8px; }
   #panel.side .phead { margin-bottom: 5px; } #panel.side .pport { width: 44px; height: 44px; } #panel.side .pport canvas { width: 44px; height: 44px; }
   #panel.side .stats { margin-bottom: 6px; padding-top: 5px; padding-bottom: 5px; } #panel.side .actions { gap: 5px; }
+  #waveInfo.noLbl .lbl { display: none !important; }
+  #waveInfo.noLbl::before { display: none !important; }
   #padTray { position: fixed; z-index: 14; display: none; gap: 4px; padding: 5px; max-width: calc(100vw - 150px); flex-wrap: wrap; justify-content: center;
     border: 2px solid var(--bronze-sh); border-radius: 12px; background: linear-gradient(180deg, #3a2a18, #1f1710); box-shadow: inset 0 0 0 1px rgba(240,207,133,.5), 0 6px 18px rgba(0,0,0,.65); }
   #padTray button { -webkit-appearance: none; appearance: none; min-width: 62px; min-height: 46px; padding: 4px 7px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
@@ -15878,6 +15887,10 @@ function fitWaveChips() {
   more.innerHTML = icon("list");
   more.setAttribute("aria-label", "Show the next wave with names");
   el.appendChild(more);
+  // (polish 90) a strip with no room for its kinds (an iPhone's safe areas leave it 170 points between the plaques)
+  // gives up its "NEXT WAVE" words before it hides a foe: "one enemy type and a bare +5", high, round 83
+  el.classList.remove("noLbl");
+  if (el.scrollWidth > el.clientWidth + 1) el.classList.add("noLbl");
   let hid = 0;
   for (let i = chips.length - 1; i >= 1 && el.scrollWidth > el.clientWidth + 1; i--) {
     chips[i].style.display = "none";
