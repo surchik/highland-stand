@@ -1868,3 +1868,17 @@ with no heading on its second page. Bar NOT MET (158 reads, all 7 or 7.5).
 
 1. A plot's board is drawn at .3 where the hero stands at it (whole under the pointer): neither covers the other.
 2. A phone's second plan page opens "The stand, continued".
+
+Verified (86): selftest 151 + 57; regress plots, iphone, film 3/3.
+
+## Whole-game round 80 (on Polish 86): 7 / 7
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. The board over the hero is gone from both.
+Highs: the desktop chronicle's left column (A), icon-only buttons (A), the phone's result pages (A), "no safe-area
+inset" on the phone (B: the pack's phone carried none), the wood rails (B; closed). Bar NOT MET (160 reads).
+
+## Polish cycle 87 (instrument): the pack's phone carries an iPhone 15's safe-area insets
+
+`SHOT_INSETS=59,59,21` (tools/shot.js sets --sal/--sar/--sab as tools/regress/lib.js does); capture.sh uses it for
+every phone screen; brief.md says what the bands are. The game has read the insets all along; the pictures had
+none, and three rounds marked "controls 4 to 6 pt from the edge, under the island". No change to the game.

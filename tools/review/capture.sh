@@ -28,7 +28,9 @@ for s in "${scenes[@]}"; do
     t=0; [ "$1" = phone ] && t=1
     # (round 22 on: the phone's screens at the phone's own 3x density, as a screenshot taken on the device is)
     d=0; [ "$1" = phone ] && d=3
-    SHOT_DSF=$d SHOT_TOUCH=$t node "$root/tools/shot.js" "$q" "$out/$n-$1.png" $2 $3 > "$out/.$n-$1.log" 2>&1 || echo "capture failed: $n $1 ($(tail -1 "$out/.$n-$1.log"))"
+    # (round 81 on: a phone's screens with the safe-area insets an iPhone 15 reports held sideways from the Home Screen)
+    ins=""; [ "$1" = phone ] && ins="59,59,21"
+    SHOT_INSETS=$ins SHOT_DSF=$d SHOT_TOUCH=$t node "$root/tools/shot.js" "$q" "$out/$n-$1.png" $2 $3 > "$out/.$n-$1.log" 2>&1 || echo "capture failed: $n $1 ($(tail -1 "$out/.$n-$1.log"))"
   done
 done
 ls "$out"/*.png | wc -l

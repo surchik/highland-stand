@@ -6,7 +6,7 @@ Store: a 9 means "excellent, among the best of its kind, only small faults"; an 
 you to say why no visible fault holds it lower.
 
 PACK is a folder of screenshots of the real game, rendered by its own photo harness: the same fourteen screens (13 is the page after 02: on a phone the briefing runs to a second page; 14 is the field of 03 between two waves, where 03 to 08 are all taken while a wave runs) at a
-desktop window (`-desk`, 1600x900) and on an iPhone 15 held sideways from the Home Screen (`-phone`: the phone's
+desktop window (`-desk`, 1600x900) and on an iPhone 15 held sideways from the Home Screen (`-phone`, laid out with the safe-area insets that phone reports there: 59 points at each short edge for the island and the corners, 21 at the foot for the home indicator, so the bands outside the controls are the device's, not empty design: the phone's
 own screenshot, 2556x1179 pixels, which is 852x393 points at 3x; judge sizes as they are on a 6.1 inch screen held
 in the hand, where 3 image pixels are 1 point and a 44 point touch target is 132 pixels).
 Open every image (Read each PNG). The names say what each is:

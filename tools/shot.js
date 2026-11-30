@@ -11,6 +11,16 @@ const { chromium } = require(process.env.PW_PATH || "playwright");
   // SHOT_DSF=3: the pixels a phone really has (an iPhone 15 is 852x393 points at 3x: 2556x1179 pixels)
   const dsf = +(process.env.SHOT_DSF || 0) ? { deviceScaleFactor: +process.env.SHOT_DSF } : {};
   const page = await browser.newPage(Object.assign({ viewport: { width: +(w || 1600), height: +(h || 900) } }, touch, dsf));
+  // SHOT_INSETS=l,r,b: the safe-area insets a phone held sideways reports from the Home Screen (an iPhone 15: 59,59,21),
+  // set as tools/regress/lib.js sets them, so a review picture is laid out as the device lays the page out
+  if (process.env.SHOT_INSETS) {
+    const [l, r, b] = process.env.SHOT_INSETS.split(",").map(Number);
+    await page.addInitScript(ins => {
+      const set = () => { const st = document.documentElement.style; st.setProperty("--sat", "0px"); st.setProperty("--sab", ins.b + "px"); st.setProperty("--sal", ins.l + "px"); st.setProperty("--sar", ins.r + "px"); };
+      if (document.documentElement) set();
+      else new MutationObserver((m, ob) => { if (document.documentElement) { ob.disconnect(); set(); } }).observe(document, { childList: true });
+    }, { l: l || 0, r: r || 0, b: b || 0 });
+  }
   const errs = [];
   page.on("pageerror", e => errs.push(e.message));
   await page.goto("file://" + path.resolve(__dirname, "..", "index.html") + "?" + query);
