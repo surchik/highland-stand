@@ -1406,3 +1406,18 @@ Verified (57): selftest 151 + 57; regress doors, film, iphone, nag, maplife 5/5.
    behind the words only. Defeat likewise, in grey.
 2. Phone defeat: the leaf at 142 px (was a 96 px thumbnail).
 3. "cost 3" on a foe's chip reads "took 3 defenders".
+
+Verified (58): selftest 151 + 57; regress vic, iphone, nag, doors 4/4.
+
+## Whole-game round 55 (on Polish 58): 7 / 7.5
+
+A: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. B the same, overall 7.5. A lists ONE high fault
+(unit legibility on busy ground), B three (the same; build sites told apart; the phone HUD on four sides). The
+briefing grammar and "desktop text too small" are gone from both lists. Bar NOT MET (110 reads, all 7 or 7.5).
+
+## Polish cycle 59: desktop panel as an inspector; the Council a size up
+
+1. Desktop 1400 px and wider: the tower panel docks at the field's edge across from the tower, never over the
+   middle of the map; the selected tower wears a gold ring. (Both readers, four rounds: "opens over the centre".)
+2. Council: three or more age towers are told as a kind ("an age's own tower (where it has one)"), not listed: the
+   Captains IV cell falls from seven lines to four. On a full window the Hall is set at zoom 1.1.

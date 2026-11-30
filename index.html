@@ -3173,6 +3173,8 @@
     color: var(--parch); font-family: var(--face); touch-action: manipulation;
   }
   #hall.hlHidden { display: none; }
+  /* (polish 59) a full desktop window sets the Hall a size up, as the battle's HUD (polish 56): "a dense wall of 12-13 px text" */
+  @media (min-width: 1560px) and (min-height: 880px) and (pointer: fine) { #hall { padding-top: 18px; padding-bottom: 12px; } #hall .hlCard { zoom: 1.1; max-height: calc(100% / 1.1); } }
   #hall:focus, #hall .hlBody:focus { outline: none; }
   #hall .hlCard { position: relative; flex: none; width: min(720px, 100%); max-height: 100%; display: flex; flex-direction: column; padding: 18px 18px 20px; }
   #hall .hlTop { flex: none; display: flex; align-items: flex-start; gap: 10px; }
@@ -12441,7 +12443,11 @@ const COUNCIL_IDS = COUNCIL.map(B => B.id);
 // (G7a review 8: "the special tower" read as if every battlefield had one)
 // (a line's own `with` comes first in the list, so the list has one "and", before its last: G7b review 5)
 function ageTowersNamed(first) {
-  const n = (first || []).concat(AGES.filter(A => TOWER_DEFS[A.tower]).map(A => "the " + TOWER_DEFS[A.tower].name));
+  const own = AGES.filter(A => TOWER_DEFS[A.tower]).map(A => "the " + TOWER_DEFS[A.tower].name);
+  // (polish 59) three and more are told as a kind, not listed: the list ran a Council cell to seven lines and broke
+  // its row (both reviewers, rounds 52 to 55). "Where an age has one" keeps the line from promising one everywhere
+  if (own.length > 2) { const f = (first || []).join(", "); return (f ? f + " and " : "") + "an age's own tower (where it has one)"; }
+  const n = (first || []).concat(own);
   return n.length > 1 ? n.slice(0, -1).join(", ") + " and " + n[n.length - 1] : (n[0] || "");
 }
 function tierLine(T) {
@@ -52001,6 +52007,12 @@ function drawTower(t, time) {
     ctx.beginPath(); ctx.ellipse(x, cy, (PAD_OPEN.rx + 4.5) * s, ry, 0, 0, Math.PI * 2);
     ctx.strokeStyle = "rgba(20, 40, 70, .55)"; ctx.lineWidth = 4.6 * s; ctx.stroke();
     ctx.strokeStyle = "rgba(118, 190, 246, .95)"; ctx.lineWidth = 2.6 * s; ctx.stroke();
+    // (polish 59) the tower whose panel is open wears gold: its panel now stands at the field's edge, away from it
+    if (typeof selected !== "undefined" && selected === t) {
+      ctx.beginPath(); ctx.ellipse(x, cy, (PAD_OPEN.rx + 9) * s, ry + 4.5 * s, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(40, 24, 6, .7)"; ctx.lineWidth = 5.4 * s; ctx.stroke();
+      ctx.strokeStyle = "rgba(255, 214, 110, 1)"; ctx.lineWidth = 3.2 * s; ctx.stroke();
+    }
   }
   structCastShadow(sp, x, y, k, fit.half * s * 0.86);
   ctx.globalAlpha = fade;
@@ -62451,7 +62463,15 @@ function placePanel(t) {
   // (never over the tower itself)
   if (onRight) left = Math.max(left, sx + gap); else left = Math.min(left, sx - gap - w);
   left = Math.max(10, Math.min(window.innerWidth - w - 10, left));
-  const top = Math.max(60, Math.min(floor - h, sy - h * 0.36));
+  let top = Math.max(60, Math.min(floor - h, sy - h * 0.36));
+  // (polish 59) a wide desktop window docks the panel at the field's edge across from the tower, as an inspector:
+  // the tower, its neighbours, its ring and the road beside it stay in sight ("opens over the centre of the field",
+  // both reviewers, rounds 52 to 55)
+  if (window.innerWidth >= 1400) {
+    onRight = sx < window.innerWidth / 2;
+    left = onRight ? hi - w : lo;
+    top = Math.max(66, Math.min(floor - h, (66 + floor - h) / 2));
+  }
   panelEl.style.left = left / pz + "px";
   panelEl.classList.toggle("far", Math.abs((onRight ? left : left + w) - sx) > gap + 8);
   panelEl.style.top = top / pz + "px";
