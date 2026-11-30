@@ -1965,3 +1965,17 @@ panel cut at its foot; the phone briefing's host and plan cut on a real iPhone):
 The hero's lines are centred over the host (the thumbnail gives way), the host's rows have 5 px of air, and three
 trick chips stand two to a row (in three columns their words ran to four lines and drove the host down to .66).
 Measured with the insets on all 17 fields: no column overflows.
+
+Cycle 92's first run: selftest 151 + 57; film, doors pass; the phone suite FAILED 2 on the Pro Max, and rightly: my
+rule gave the hero's block a basis of 100% in a leaf that is a COLUMN at 430 px tall, so it took the whole column's
+height and pushed the host out of sight on 9 of 17 fields (measured: 148 to 198 px over). Viewed at one phone size
+only before committing: the same lesson again. Fixed: the rule keeps to 380 to 400 px tall, where the leaf lays the
+hero in a row. Rerun: phone suite ses, i15s, i15h, maxh, i15c, maxc: 529 states, 0 fails; measured on all 17 fields
+at 852x393 and 932x430 with the insets.
+
+## Whole-game round 86 (on Polish 92, before that fix; its pictures are the iPhone 15's, which the fix leaves as they were): 7 / 7.5
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. The phone briefing is in NEITHER high list.
+Highs: the desktop panel "in a fixed slot far from the tower" (A; the dock of cycle 59, its trade), men as tall as
+towers (A), the desktop result pages' mosaic "blurry" (B), the Council "a wall of 25 cells" (B), units alike (B).
+Bar NOT MET (172 reads, all 7 or 7.5).
