@@ -1785,3 +1785,8 @@ The phone's victory strip (79) and the whole names on a phone's tiles (76) are w
 behind a dead switch with the reason. The phone's short names and one-line victory are as published.
 
 Verified (80): selftest 151 + 57; phone suite ses, i15s, i15h, maxh: 356 states, 0 fails.
+
+## Polish cycle 81: the rails' labels a size up on a full desktop window
+
+Spell rail at zoom 1.1 with 15 px labels; the next wave's names 14.5 px; the panel's stats 15 px. Viewed on Gyumri
+wave 12 (seven kinds: the rail still fits with every name) at 1600x900 and Stepanakert at 1500x820.
