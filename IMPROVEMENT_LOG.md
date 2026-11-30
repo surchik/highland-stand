@@ -1665,3 +1665,8 @@ list, desktop HUD size, panel over the map centre, grey-slab tiles hiding the ar
 both devices, stuck-looking readouts (staging), plot labels over units. The level did not follow.
 Not tried, and not interface polish: figure/ground contrast of units against props (art); the Council's values
 (owner's ruling); a phone layout whose rails frame the field (a redesign).
+
+## Polish cycle 74: a full desktop window's men a sixth taller
+
+`PHONE_UNIT_K` is 1.17 under `hudBig` (1500x820 and up), as the HUD, the panel and the boards are a size up there.
+Viewed on Dvin and Stepanakert at 1600x900: men read against the props; none stands taller than a tower.
