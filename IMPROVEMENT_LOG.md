@@ -1517,3 +1517,10 @@ Verified (64): selftest 151 + 57; regress iphone, film, doors, nag 4/4.
 ## Whole-game round 61 (on Polish 64): 7 / 7
 
 Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. 122 reads, all 7 or 7.5. Bar NOT MET.
+
+## Polish cycle 65: the posed battle's purse; the boards a size up
+
+1. The review's posed battles held 640 gold, enough for every tower, so no picture ever showed a tile greyed for
+   want of gold; A's high fault of round 61 ("nothing marks which towers are affordable") was the staging's. The
+   posed purse is now 55 to 94 by wave: some tiles lit, some grey, the lots' boards grey. (An instrument change.)
+2. A full desktop window's plot boards are a size up (x1.22), with its HUD.
