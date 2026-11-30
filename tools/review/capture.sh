@@ -16,7 +16,7 @@ scenes=(
   "08-trick-card|shot=battle&lv=sevan&wave=3&trick=card&card=ambush"
   "09-victory|shot=victory&lv=sevan"
   "10-defeat|shot=defeat&lv=mari"
-  "11-council|shot=council"
+  "11-council|shot=council&own=2,1,0,1,0"
   "12-daily|shot=daily"
   "13-chronicle-next-page|shot=brief&lv=ani&leaf=1"
   "14-battle-between-waves|shot=battle&lv=erebuni&wave=1&calm"

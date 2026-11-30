@@ -1985,3 +1985,9 @@ Bar NOT MET (172 reads, all 7 or 7.5).
 Drawn and viewed on Tushpa at 1600x900: the tower stands 800 px from the panel, so the line ran dashed across the
 whole field, over three towers and the road. More clutter than tie. Not committed. The gold ring on the chosen
 tower stays the tie.
+
+## Polish cycle 93: the Council's three states told apart; its picture mid-campaign
+
+Wide card: a tier that can be taken now has a gilt edge and a lit ground, an owned one a gold ground, the next of
+a branch is whole but quiet, one a later chapter opens is dark and dim. Staging: the pack's Council is pictured with
+four tiers owned (`&own=2,1,0,1,0`), as a player with 27 stars would have it, so all four states show.
