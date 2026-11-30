@@ -1366,3 +1366,19 @@ list is now exhausted (7 done, 1 withdrawn); none of it moved a score.
    reach), not only the present one. Viewed on Tushpa, Dvin, Gyumri.
 
 Verified: selftest 151 + 57; regress iphone, film, doors, probe, padplace 5/5.
+
+## Whole-game round 53 (on Polish 55): 7.5 / 7
+
+A: visual 8, layout 7, clarity 7, mobile 8 (the first mobile 8 in 53 rounds), polish 7, story 8.
+B: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. The phone roster fault is gone from both lists.
+Both rank first, high: desktop text too small for 1600x900 (HUD, tray, panel).
+
+## Polish cycle 56: a larger desktop HUD on a full window
+
+`body.hudBig` (1500x820 and up, fine pointer): header and tray at zoom 1.14 (the field stands on the taller tray),
+the tower panel at 1.12 (placed in its own units, still clear of the ring). The header's wave row keeps names by
+setting them on two lines (`.wrap2`) before it drops them. Viewed on Tushpa, Dvin, Gyumri, Shushi, Stepanakert at
+1600x900, 1500x820, 1920x1080, with the panel and a foe card open.
+
+Verified: selftest 151 + 57; full quick regression 15/15.
+Not enlarged: spell rail, foe card, War Council, chronicle (next).
