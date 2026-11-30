@@ -1271,3 +1271,16 @@ Three faults of my own in the last three cycles, all visible to both reviewers:
 Verified: selftest 151 (117.3 s) + 57; regress iphone (180, 0), probe, padplace, live. Desktop dusk, desktop spell
 rail, phone dusk and the daily's briefing viewed.
 Lesson: three regressions in three cycles came from shipping larger compositional changes on one look at one screen.
+
+## Whole-game round 48 (on Polish 49): 7 / 7
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. Polish is back at 7 after the repairs.
+
+## Standing after 48 rounds (96 independent reads)
+
+Every overall 7 or 7.5. Categories unchanged since round 22: visual 8, layout 7, clarity 7, mobile 7, polish 7,
+story 8-9. Bar: 9 overall, none under 8. NOT MET.
+The consult (docs/review-consult-round44.md) put the ceiling of UI work at 8 to 8.5 and named three things outside
+it: game feel, the Council's values, art coherence. Of its UI items, done: chronicle briefing (46), end pages as
+events (47), phone edge-to-edge (43). Tried and withdrawn: desktop full-bleed (48/49). Not done: title map as the
+selector; phone tower tray at the plot in place of the rail; one control grammar; next wave in the desktop top bar.
