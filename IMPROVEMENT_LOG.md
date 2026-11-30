@@ -1762,3 +1762,9 @@ Bar NOT MET (150 reads, all 7 or 7.5).
 
 The one fault both readers name high that has never been touched is the Council's values: the owner's ruling
 (G5 B7, "halve the Council"). It is the only open item that is neither a closed trade nor the staging.
+
+## Polish cycle 79: the phone's victory has the hero's strip and the Council's button
+
+A phone held sideways and 380 px tall or more shows the hero's name, level, experience bar and "+N XP", and the
+"Spend N stars" button, as the desktop does; where they would push the ways on past the foot it falls back to its
+one line (the tablet's rule, `growthTight`). Viewed on Sevan, Erebuni, Ani at 852x393.

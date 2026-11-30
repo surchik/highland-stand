@@ -17509,7 +17509,11 @@ function renderGrowth(fill) {
   // on a phone: "Argishti I · Level 2 · 2 stars to spend"
   const words = hg ? [heroName(), "Level " + heroLevelOf(hg.to)].concat(can ? [unspent + " " + starsWord(unspent) + " to spend"] : []).join(" · ")
     : unspent + " " + starsWord(unspent) + " to spend at the War Council";
-  if (phoneWide() || growthTight) {
+  // (polish 79) a phone tall enough for it (380 px and more held sideways) tries the hero's strip and the Council's
+  // button as the desktop has them, and keeps them where the page's ways on still fit: "no XP bar or level-up moment
+  // ... a weaker screen than on desktop" (a high fault of round 75, a medium of most rounds before)
+  const tall = phoneWide() && innerHeight >= 380;
+  if ((phoneWide() && !tall) || growthTight) {
     // the endless invitation, the prose's last line on a field that has one, gives its line to this one. A field
     // that ends where history did (Sis) and the closing page keep every word, and the map's tally is the door
     if (!growthCut) {
@@ -17533,9 +17537,9 @@ function renderGrowth(fill) {
   // a tablet's page with long prose has no room for the row (it would push the ways on past the screen's foot): there
   // it is the phone's one line, in place of the endless invitation (and nothing where there is none)
   // (a phone held upright scrolls its page, as it always has: there the row stays a row)
-  if (!growthTight && !isPhone() && victoryOverflows()) { growthTight = true; renderGrowth(fill); return; }
+  if (!growthTight && (!isPhone() || tall) && victoryOverflows()) { growthTight = true; renderGrowth(fill); return; }
   // and again once the page has settled (its record, its ribbon and its fonts can still move it a few pixels)
-  if (!growthTight && !isPhone()) {
+  if (!growthTight && (!isPhone() || tall)) {
     const again = () => { if (!growthTight && menuMode === "victory" && el.classList.contains("on") && victoryOverflows()) { growthTight = true; renderGrowth(); } };
     requestAnimationFrame(again); setTimeout(again, 300);
   }
