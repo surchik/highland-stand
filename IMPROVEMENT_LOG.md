@@ -1979,3 +1979,9 @@ Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. The phone brie
 Highs: the desktop panel "in a fixed slot far from the tower" (A; the dock of cycle 59, its trade), men as tall as
 towers (A), the desktop result pages' mosaic "blurry" (B), the Council "a wall of 25 cells" (B), units alike (B).
 Bar NOT MET (172 reads, all 7 or 7.5).
+
+## Tried and not kept: a gilt line from a docked panel to its tower
+
+Drawn and viewed on Tushpa at 1600x900: the tower stands 800 px from the panel, so the line ran dashed across the
+whole field, over three towers and the road. More clutter than tie. Not committed. The gold ring on the chosen
+tower stays the tie.
