@@ -1704,3 +1704,16 @@ tile names shortened (B). Bar NOT MET (144 reads, all 7 or 7.5).
    The name's band lies over the picture's lower half: the trade polish 10 named, taken the other way on purpose.
 2. Instrument: the pack gains screen 13, the chronicle's next page (`&leaf=1`), so the phone's second plan page is
    judged and not reported as missing. brief.md says so.
+
+Verified (76): selftest 151 + 57; regress iphone, padplace 2/2.
+
+## Whole-game round 73 (on Polish 76, 13 screens): 7 / 7.5
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. B lists NO high fault (8 medium, 5 low). A two:
+the whole names over the phone tiles' art ("neither the picture nor the name": the trade named in cycle 76, for
+round 72's "names lose their meaning"); units, hero and towers alike in scale and palette. The phone briefing is
+no longer reported as missing content. Bar NOT MET (146 reads, all 7 or 7.5).
+
+Trades now closed after being taken both ways: side bands (terrain / walnut), phone panel (bar / column), desktop
+wave (rail / header row), tiles short of gold (four settings), plot labels (board / coin and price / coin alone),
+phone tile names (short / whole).
