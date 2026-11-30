@@ -1790,3 +1790,23 @@ Verified (80): selftest 151 + 57; phone suite ses, i15s, i15h, maxh: 356 states,
 
 Spell rail at zoom 1.1 with 15 px labels; the next wave's names 14.5 px; the panel's stats 15 px. Viewed on Gyumri
 wave 12 (seven kinds: the rail still fits with every name) at 1600x900 and Stepanakert at 1500x820.
+
+Verified (81): selftest 151 + 57; regress probe, doors, padplace, platform 4/4.
+
+## Whole-game round 77 (on Polish 81): 7 / 7
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. "Desktop text too small" is in neither high list.
+Highs: the panel "on the NEXT WAVE column's left edge" (A; an 8 px gap: widened to 16 in cycle 82); the between-
+waves picture's boards, one over the hero (both: the boards are drawn over units by design since polish 22, and
+the new picture 14 shows all six at once); the wood columns (B; closed); the Council's values (B; owner's).
+Bar NOT MET (154 reads, all 7 or 7.5).
+
+## Polish cycle 82: the docked panel stands 16 px off the wave rail (was 8).
+
+## Standing after 77 rounds
+
+Thirty cycles since the publish (53 to 82). The readers' level is 7 to 7.5 in every one of 154 reads; the six
+categories read 8/7/7/7/7/9 in all but a handful. Sixteen real faults have left the lists and stayed out; seven
+knobs are closed after being taken both ways; two cycles were withdrawn on their tests (79) or on both readers
+(76). Nothing done to the interface, the staging, or the units' figure and ground has moved a category by a point.
+Untouched: the Council's values (owner's ruling), a phone battle layout that frames the field (a redesign).
