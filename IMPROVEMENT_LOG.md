@@ -1822,3 +1822,12 @@ defenders on the mean (B7's bound 2.3) and +7 at most (Van; bound 6): OVER both 
 and as the owner chose. One seed only: a decision on the bound itself wants SEEDS=3.
 
 Verified so far: selftest 151 + 57.
+
+Verified (83, KITSET 3): selftest 151 + 57; full quick regression 15/15; run-fixtures 8 of 8.
+
+## Whole-game round 78 (on KITSET 3): 'overall': 7.5 'overall': 7.5 
+
+## Publish 2 (the owner's word, 30 Nov 2026: "yes deploy it once the regression passes")
+
+The branch as it stands after cycle 83, with the game's own Supabase address and public anon key restored as on
+master (selftest 151 + 57 pass with them). Pushed to next, checked there, then master (fast-forward).
