@@ -2021,3 +2021,18 @@ Verified (94, after its fix): suite 2 PASS; phone suite ses, i15h, maxh 262 stat
 ## Polish cycle 95: the phone map's place names a third larger
 
 Region and river names x1.35, towns 13 px (was 9.5), on a phone only. Viewed with the insets at 852x393.
+
+Verified (95): selftest 151 + 57; regress maplife, iphone, doors, nag 4/4.
+
+## Whole-game round 89 (on Polish 95): 7 / 7
+
+A: 8, 7, 7, 7, 7, 8 (story). B: 8, 7, 7, 7, 7, 9. The phone map's names are gone from the lists. Highs: the phone's
+fight "too small to read" with "hairline" bars (A, and B within its HUD fault); build sites during a wave (A; the
+boards' trade); the phone hemmed in on every side, its HUD "three slabs on a black strip" (B, twice).
+Bar NOT MET (178 reads, all 7 or 7.5).
+
+## Polish cycle 96: the phone's fight at the size the insets took from it
+
+A phone narrowed by its safe areas draws the field an eighth smaller, and its men and towers went with it. Men keep
+their size on the screen (K up to 1.62 by the width lost), towers stand x1.16 there, and a phone's health bars are
+half again as thick (6.4 units). Viewed with the insets on Avarayr: men about a tower's height, not over it.

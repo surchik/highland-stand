@@ -52143,7 +52143,7 @@ function drawTower(t, time) {
   const spec = t.spec ? (t.spec === "b" ? "b" : "a") : null;
   // (polish 85) a full desktop window's towers stand a tenth taller, as its men do a sixth (polish 74): with the men
   // alone enlarged "towers are the smallest and quietest things on the field" (a high fault of rounds 75 and 78)
-  const k = s * STRUCT_K * ((art && art.scale) || TOWER_SCALE[type] || 1) * (PHONE_UNIT_K > 1 && !isPhone() ? 1.1 : 1);
+  const k = s * STRUCT_K * ((art && art.scale) || TOWER_SCALE[type] || 1) * (isPhone() ? (PHONE_UNIT_K > 1.45 ? 1.16 : 1) : PHONE_UNIT_K > 1 ? 1.1 : 1);   // (polish 96: and on a phone narrowed by its safe areas, with its men)
   const aim = isFinite(t.aim) ? t.aim : -0.5;
 
   // the static body, night lighting included, is a sprite baked for this type, rank, map and on-screen size
@@ -53030,7 +53030,14 @@ let PHONE_UNIT_K = 1;
 // own pixels; seen at its real density the men stood taller than the towers, high from both reviewers in round 34)
 // (polish 74) a full desktop window's men stand a sixth taller, with its HUD: "units are about 30-40 px tall ... the
 // state of play is hard to read" (a high fault of most rounds from 52 to 70)
-function syncPhoneUnitK() { PHONE_UNIT_K = isPhone() ? 1.4 : document.body.classList.contains("hudBig") ? 1.17 : 1; }   // (polish 39: 1.4; at 1.25 round 37 found them "too small to read", at 1.55 "taller than the towers")
+// (polish 96) a phone whose safe areas narrow the field (59 points a side on an iPhone 15) draws it an eighth smaller:
+// its men keep their size on the SCREEN (1.4 of the full-width field's), so 1.4 times what the field lost
+function syncPhoneUnitK() {
+  let k = 1;
+  if (isPhone()) { k = 1.4; try { const i = safeInsets(); if (phoneWide() && i.l + i.r > 40) k = Math.min(1.62, 1.4 * innerWidth / (innerWidth - i.l - i.r) * 0.98); } catch (err) {} }
+  else if (document.body.classList.contains("hudBig")) k = 1.17;
+  PHONE_UNIT_K = k;
+}   // (polish 39: 1.4; at 1.25 round 37 found them "too small to read", at 1.55 "taller than the towers")
 syncPhoneUnitK();   // (resize() ran before this line was reached: the first size is taken here)
 function unitDrawnSize(e, look) {
   const rel = e.r / 11;
@@ -53123,15 +53130,17 @@ function drawEnemyMarks(e) {
     // a foe's bar sits on a crimson-rimmed plate, a defender's on a plain one (cycle 4: in the modern battles both
     // sides wear the same green, and the bars were the same too)
     ctx.fillStyle = "rgba(168, 30, 22, .96)";   // (polish 17: the rim is crimson in fact, as the comment above always said)
-    unitBarPlate(bx - 1.5, by - 2.7, bw + 3, 7.2, 2);
+    // (polish 96) a phone's bars are half again as thick: at its scale 4.2 units were "hairlines about 2 points high"
+    const hb = isPhone() ? 6.4 : 4.2;
+    unitBarPlate(bx - 1.5, by - 2.7 - (hb - 4.2), bw + 3, hb + 3, 2);
     ctx.fillStyle = "#2a1410";
-    ctx.fillRect(bx, by - 1.2, bw, 4.2);
+    ctx.fillRect(bx, by - 1.2 - (hb - 4.2), bw, hb);
     // (graphics 10: the bar tells his state again, green to amber to red. Always red, graphics 3, read as "nearly
     // dead" on a whole man; the crimson ring under his feet is what says foe)
     ctx.fillStyle = frac > 0.5 ? "#8fd45e" : frac > 0.25 ? "#f0c040" : "#e8553a";
-    ctx.fillRect(bx, by - 1.2, bw * frac, 4.2);
+    ctx.fillRect(bx, by - 1.2 - (hb - 4.2), bw * frac, hb);
     ctx.fillStyle = "rgba(255, 255, 255, .42)";
-    ctx.fillRect(bx, by - 1.2, bw * frac, 1.3);
+    ctx.fillRect(bx, by - 1.2 - (hb - 4.2), bw * frac, 1.3);
   }
   if (paceOf(e) < 1) {
     // slowed (an altar's fire or a stone's stagger): a small hourglass on its own plate at the end of the bar
