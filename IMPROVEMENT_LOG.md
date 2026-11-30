@@ -1925,3 +1925,15 @@ Bar NOT MET (166 reads, all 7 or 7.5).
    stood (170 points between the plaques).
 2. The phone's side panel is tighter (222 px wide, smaller head, closer rows): with the home indicator's 21 points
    it now holds 10 of 11 posed towers on Tushpa (was 5 of 11; the rest fell back to the bar across the field).
+
+Cycle 90's first run: selftest 151 + 57; probe, padplace, waves pass; the phone suite FAILED 5 on the Pro Max
+(the side panel grew past the foot when Sell became "Tap again to sell"; a long stat line of the Horse Lines ran off
+the panel). Fixed: the confirm keeps the button's size in the column; stat lines wrap. Rerun: phone suite ses, i15s,
+i15h, maxh, i15c: 437 states, 0 fails.
+
+## Whole-game round 84 (on Polish 90, before those two fixes): 7 / 7
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. The tower panel is in neither high list.
+Highs: the desktop wave rail "hangs off the window edge" (A); the phone's band seam, visible again with the insets'
+wider bands (A); the phone's wave strip "two unnamed icons" (A); the phone briefing's left column and its ten
+pages (B, twice). Bar NOT MET (168 reads, all 7 or 7.5).
