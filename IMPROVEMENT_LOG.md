@@ -2036,3 +2036,16 @@ Bar NOT MET (178 reads, all 7 or 7.5).
 A phone narrowed by its safe areas draws the field an eighth smaller, and its men and towers went with it. Men keep
 their size on the screen (K up to 1.62 by the width lost), towers stand x1.16 there, and a phone's health bars are
 half again as thick (6.4 units). Viewed with the insets on Avarayr: men about a tower's height, not over it.
+
+Verified (96): selftest 151 + 57; phone suite 529 states, 0 fails; regress live, probe, padplace, waves 4/4.
+
+## Whole-game round 90 (on Polish 96): 7 / 7
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. "The phone's fight too small" is gone from both.
+Both, high: the phone's bands, "a washed-out copy with a hard seam". Also: men as tall as towers on the desktop (A;
+closed), the phone briefing's pages (B), the tower panel over the citadel (B). Bar NOT MET (180 reads).
+
+## Polish cycle 97: a phone's wide bands fall away to the dark of the screen's edge
+
+Where the safe areas make a band wider than 110 px its outer end is .9 dark (was .34): a vignette, not a pale copy.
+Viewed with the insets on Avarayr and Stepanakert 1992.
