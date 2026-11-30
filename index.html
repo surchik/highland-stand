@@ -1108,6 +1108,13 @@
   }
   #overlay.brief .ovFact b { font-style: normal; font-variant: small-caps; letter-spacing: .5px; color: var(--crimson); margin-right: 6px; }
   #overlay.brief .pgBtn { width: 28px; height: 28px; font-size: 20px; }
+  .leafPlan { text-align: left; }
+  .leafPlan h4 { margin: 0 0 8px; font: 700 13px/1 var(--face); letter-spacing: 2px; text-transform: uppercase; color: #8a2a1f; }
+  .leafPlan p { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 9px; line-height: 1.4; }
+  .leafPlan p .ic { flex: none; width: 20px; height: 20px; margin-top: 3px; color: #8a2a1f; filter: brightness(.62) contrast(1.35) saturate(1.3); }
+  .leafPlan b { color: #3a2410; }
+  .leafPlan .lpMore { display: block; margin-top: 12px; font-style: italic; font-size: .86em; color: #7a5a2e; }
+  @media (max-height: 500px) { .leafPlan h4 { margin-bottom: 4px; font-size: 11px; } .leafPlan p { margin-bottom: 4px; gap: 7px; line-height: 1.26; font-size: 13.5px; } .leafPlan p .ic { width: 16px; height: 16px; margin-top: 2px; } .leafPlan .lpMore { display: none; } }
   .leafArt { float: right; height: 150px; width: auto; aspect-ratio: 480 / 470; margin: 3px 0 4px 12px; border-radius: 2px; box-shadow: 0 3px 8px rgba(70,40,10,.5); }
   #overlay.brief.leafArtOn #briefArt { display: none !important; }
   .pgDots { display: inline-flex; gap: 8px; }
@@ -69305,13 +69312,41 @@ addEventListener("resize", () => { try { fitBriefArt(); } catch (err) {} });
 // and arrows under the text, and the arrow keys. The first page opens on a versal; the text block keeps the
 // height of the longest page, so the leaf does not jump as it turns.
 let leafPages = [""], leafPage = 0;
-function leafHtml(k) { return leafHtmlOf(leafPages[k] || "", k === 0); }
+function leafHtml(k) { return leafHtmlOf(leafPages[k] || "", k === leafPages.findIndex(t => !leafIsPlan(t))); }
 let leafArtUrl = "";
+// (polish 46) A chronicle opens on a briefing: what comes, and what answers it, in four lines; the history follows
+// on the pages after. A page that begins with \u0001 is that briefing, already markup. (The consult of round 44: the
+// decision data stood "in the smallest type, under a mosaic, next to 150 words of history".)
+const LEAF_PLAN = "\u0001";
+function leafIsPlan(t) { return typeof t === "string" && t.charAt(0) === LEAF_PLAN; }
 function leafHtmlOf(text, first) {
+  if (leafIsPlan(text)) return (leafArtUrl ? '<img class="leafArt" alt="" src="' + leafArtUrl + '">' : "") + text.slice(1);
   if (!first) return escapeHtml(text);
-  if (leafArtUrl) return '<img class="leafArt" alt="" src="' + leafArtUrl + '">' + leafHtmlOf0(text);
   return leafHtmlOf0(text);
 }
+function briefPlanPage() {
+  try {
+    if (isPhone() && (!phoneWide() || innerHeight < 340)) return "";   // (the smallest phones' window has no room for it)
+    const b = x => "<b>" + escapeHtml(x) + "</b>", N = dailyRun ? DAILY_WAVES : levelWaves(curLevel), lines = [];
+    const cmd = commanderWaves(), boss = foeUnit("boss");
+    lines.push(["swords", N + " waves" + (cmd.length ? ". " + b(boss.name) + " leads wave " + cmd.join(" and wave ") : "") + "."]);
+    const seen = r => foeFirstWave(r) > 0, best = r => { const c = foeCounters(r, foeUnit(r)).good[0]; return c ? towerName(c.type) : ""; };
+    const armored = BRIEF_ROLES.filter(r => r !== "boss" && seen(r) && foeArmor(foeUnit(r)) >= FOE_ARMORED).sort((x, y) => foeArmor(foeUnit(y)) - foeArmor(foeUnit(x)));
+    if (armored.length) {
+      const t = best(armored[0]);
+      lines.push(["rshield", "Armor: " + armored.slice(0, 2).map(r => b(foeUnit(r).name)).join(" and ") + ", from wave " + Math.min(...armored.map(foeFirstWave)) + "." + (t ? " Counter with your " + b(t) + "." : "")]);
+    }
+    if (seen("flyer")) {
+      const u = foeUnit("flyer"), c = foeCounters("flyer", u).good.slice(0, 2).map(x => b(towerName(x.type)));
+      lines.push(["wing", b(u.name) + (foeFlies("flyer", u) ? " fly over the roads" : " leave the road") + " from wave " + foeFirstWave("flyer") + "." + (c.length ? " Only your " + c.join(" and ") + " reach them." : "")]);
+    }
+    const fast = BRIEF_ROLES.filter(r => r !== "boss" && r !== "flyer" && seen(r) && foeSpeed(foeUnit(r)) >= FOE_FAST && !armored.includes(r));
+    if (fast.length) { const t = best(fast[0]); lines.push(["fast", b(foeUnit(fast[0]).name) + " are fast." + (t ? " Counter with your " + b(t) + "." : "")]); }
+    return LEAF_PLAN + '<div class="leafPlan"><h4>The stand</h4>' + lines.slice(0, !isPhone() ? 4 : innerHeight >= 380 ? 3 : 2).map(l => "<p>" + icon(l[0]) + "<span>" + l[1] + "</span></p>").join("") +
+      '<p class="lpMore">The history of this battlefield follows ›</p></div>';
+  } catch (err) { return ""; }
+}
+function leafWithPlan(pages) { const p = briefPlanPage(); return p ? [p].concat(pages) : pages; }
 function leafHtmlOf0(text) {
   // the versal and the rest of its word are set as one unit, so the name reads unbroken
   const opening = /^(\S)(\S*)([\s\S]*)$/.exec(text) || ["", "", "", text];
@@ -69331,7 +69366,8 @@ function fitLeafPages(src) {
   const fits = (text, first) => { sub.innerHTML = leafHtmlOf(text, first); return sub.scrollHeight <= H + 1; };
   const out = [];
   for (const page of src) {
-    if (fits(page, !out.length)) { out.push(page); continue; }
+    const none = () => !out.some(t => !leafIsPlan(t));
+    if (leafIsPlan(page) || fits(page, none())) { out.push(page); continue; }
     const parts = page.match(/[^.!?]+[.!?]+["'\u201d\u2019)\]]*\s*|[^.!?]+$/g) || [page];
     // as few pages as fit, then the sentences shared evenly between them (a full page and a page of one line
     // after it read as a page torn short)
@@ -69339,7 +69375,7 @@ function fitLeafPages(src) {
       const got = [];
       let cur = "";
       for (const part of parts) {
-        const first = !out.length && !got.length;
+        const first = none() && !got.length;
         if (cur && (!fits((cur + part).trim(), first) || (target && cur.length >= target && got.length < target.n - 1))) { got.push(cur.trim()); cur = part; }
         else cur += part;
       }
@@ -69352,7 +69388,7 @@ function fitLeafPages(src) {
     for (const t of (even.length === greedy.length ? even : greedy)) out.push(t);
   }
   // (a cut that leaves a page of a line or so, or too many pages, is no gain: the leaf keeps its scroll then)
-  return out.length <= 14 && out.slice(0, -1).every(t => t.length >= 96) ? out : src;
+  return out.length <= 15 && out.slice(0, -1).every(t => leafIsPlan(t) || t.length >= 96) ? out : src;
 }
 function setLeafPages(pages, at, refit) {
   if (!refit) leafSrc = (pages && pages.length ? pages : [""]).slice();
@@ -69545,7 +69581,7 @@ function briefPage() {
   $("ovRubric").innerHTML = escapeHtml(L.date + " · " + E.name) + '<span class="rubLen"> · ' + (dailyRun ? DAILY_WAVES : levelWaves(curLevel)) + " waves</span>";
   syncDailyCard();
   fitRubric();
-  setLeafPages(levelPages(L));
+  setLeafPages(leafWithPlan(levelPages(L)));
   showLeafFact(L);
   // under the miniature, the hero who holds this field, with his name in Armenian letters when he was a real,
   // named person (the anonymous defenders of Shirak, 2020 and 2023 stay English-only)
@@ -69598,7 +69634,7 @@ function briefPage() {
     }
   } catch (err) { leafArtUrl = ""; }
   overlayEl.classList.toggle("leafArtOn", !!leafArtUrl);
-  if (leafArtUrl) setLeafPages(levelPages(L));
+  if (leafArtUrl) setLeafPages(leafWithPlan(levelPages(L)));
   startBriefMosaic();
   briefKitFit();
   $("startBtn").innerHTML = icon("swords") + (curLevel === 0 && tutorialPending() && !dailyRun ? "Begin the Stand · Tutorial" : "Begin the Stand");
@@ -92057,7 +92093,8 @@ function runSelftest() {
     photoMenu(false);
     for (let i = 0; i < LEVELS.length; i++) {
       curLevel = i; showBrief();
-      if (leafPages.length !== levelPages(LEVELS[i]).length) throw new Error("brief " + i + " lost pages");
+      // (polish 46: the briefing page stands before the history's own pages)
+      if (leafPages.filter(t => !leafIsPlan(t)).length !== levelPages(LEVELS[i]).length || !leafIsPlan(leafPages[0])) throw new Error("brief " + i + " lost pages");
       for (let k = 0; k < leafPages.length; k++) showLeafPage(k);
       menuMode = "map";
     }

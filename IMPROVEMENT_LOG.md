@@ -1205,3 +1205,24 @@ range ring; Council wording; larger desktop HUD type; phone rails floating over 
 inside the phone chronicle; phone figure scale; lot prices without boards.
 NOT changed, by decision: War Council VALUES. They are the owner's explicit ruling (G5 B7, "halve the Council");
 overriding a ruling the owner made is not a design choice left to me. Everything else on the lists has been tried.
+
+## A different question, after 44 rounds: what separates this from a 9? (docs/review-consult-round44.md)
+
+Asked a fresh reviewer for structure, not faults. Its answer, in short: UI work alone tops out at 8 to 8.5.
+- Layout: battle HUD on two edges, not four (drop the nameplate and the status box, next wave in the top bar);
+  the title's map as the selector (all a chapter's battles as nodes; drop the battle list and blurb).
+- Clarity: a strict value hierarchy on the field; the chronicle split into BRIEFING (what comes, what counters it)
+  and history.
+- Mobile: no permanent tower rail (a tray at the plot); cut the paged prose.
+- Polish: one control grammar (readout / action / toggle look different); end screens composed as events.
+- Outside UI: game feel (not judged from stills), the Council's values ("fewer, larger perks"), art coherence.
+
+## Polish cycle 46: the chronicle opens on a briefing
+
+Page one of every chronicle is "The stand": the waves and who commands them, the armored foes and the tower that
+answers them, the outflankers and who can reach them, a fast foe (`briefPlanPage`, built from the battlefield's own
+data: `foeCounters`, `foeFirstWave`, `commanderWaves`). The history follows on the pages after. On a phone: three
+lines (two under 380 points), with the picture beside them; none on phones under 340 points tall.
+Selftest's "brief lost pages" check updated to count the history's pages apart from the briefing.
+
+Verified: selftest 151 (113.8 s) + 57; phone audit ses, i15s, i15h, maxh: 348 states, 0 fails; film, doors.
