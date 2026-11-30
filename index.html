@@ -1055,6 +1055,21 @@
       border-left: 2px solid var(--bronze); border-radius: 0 6px 6px 0; background: linear-gradient(90deg, rgba(120,84,44,.22), rgba(120,84,44,0));
       font: italic 14px/1.42 var(--face); color: #dcc9a0; text-align: left;
     }
+    /* (polish 52) the map is the selector (the consult of round 44): the column shows one card, the chosen
+       battlefield's, and the list of the chapter's three is gone from it (they stand on the map, a press away) */
+    #overlay.plainMap:not(.brief):not(.victory):not(:has(#ovDebrief.on)) .chapterBar:not(.noBlurb) .chFields:not(.tight) .chField:not(.sel) { display: none; }
+    #overlay.plainMap:not(.brief):not(.victory):not(:has(#ovDebrief.on)) .chapterBar:not(.noBlurb) .chFields:not(.tight) .chField.sel { padding: 16px 18px 16px 20px; row-gap: 3px; cursor: default; }
+    #overlay.plainMap:not(.brief):not(.victory):not(:has(#ovDebrief.on)) .chapterBar:not(.noBlurb) .chFields:not(.tight) .chField.sel .fn { font-size: 25px; letter-spacing: .4px; }
+    #overlay.plainMap:not(.brief):not(.victory):not(:has(#ovDebrief.on)) .chapterBar:not(.noBlurb) .chFields:not(.tight) .chField.sel .fd { font-size: 15px; }
+    #overlay.plainMap:not(.brief):not(.victory):not(:has(#ovDebrief.on)) .chapterBar:not(.noBlurb) .chFields:not(.tight) .chField.sel .ft { font-size: 15px; line-height: 1.4; margin-top: 8px; }
+    #overlay.plainMap:not(.brief):not(.victory):not(:has(#ovDebrief.on)) .chapterBar:not(.noBlurb) .chFields:not(.tight) .chField.sel .fs .ic { width: 24px; height: 24px; }
+    #overlay.plainMap:not(.brief):not(.victory):not(:has(#ovDebrief.on)) .chapterBar:not(.noBlurb) .chFields:not(.tight) .chField.sel .fx {
+      display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; grid-column: 1 / -1; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(240,207,133,.3); font-size: 14px; color: #e9d8ae;
+    }
+    .chField .fx .fhy { font-size: 19px; color: #ffe7a8; }
+    .chField .fx .fera { font-style: italic; }
+    .chField .fx .fhero { flex: 0 0 100%; }
+    .chField .fx .fhero i { font-style: normal; font-size: 11px; letter-spacing: 1.3px; text-transform: uppercase; color: var(--bronze-hi); margin-right: 6px; }
     .chBlurb b { display: block; font-style: normal; font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--bronze-hi); margin-bottom: 3px; }
     #overlay:not(.brief):not(.victory) .chFields.gone { display: none; }
     #overlay:not(.brief):not(.victory) .ovFoot { grid-column: 2; grid-row: 3; width: 100%; box-sizing: border-box; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 10px; padding: 0 4px 2px; }
@@ -1117,6 +1132,7 @@
   .chTab.selected .chStars { color: #f6dc9a; }
   .chStory { padding: 4px 14px 4px 11px; font-size: 13px; margin-left: 6px; }
   .chBlurb { display: none; margin: 0; }
+  .chField .fx { display: none; }
   .chStory .ic { width: 14px; height: 14px; vertical-align: 0; color: var(--bronze-hi); }
   .chArrow, .pgBtn {
     width: 30px; height: 30px; border-radius: 50%; cursor: pointer; flex: none; display: grid; place-items: center; padding: 0 0 3px;
@@ -64683,7 +64699,10 @@ function syncChapterFields(c) {
       '</span><span class="fd">' + escapeHtml(L.date) + '</span><span class="fs">' + stars + "</span>" +
       // (polish 14) the chosen battlefield says what it is in its own row: its waves and its line. On a wide desktop
       // this takes the place of the summary that stood alone between the title and the map
-      (i === curLevel ? '<span class="ft">' + escapeHtml(levelWaves(i) + " waves. " + L.tag) + "</span>" : "") + "</button>";
+      (i === curLevel ? '<span class="ft">' + escapeHtml(levelWaves(i) + " waves. " + L.tag) + "</span>" +
+        // (polish 52: the chosen battlefield's card on a wide desktop: its name in Armenian letters, its age, its hero)
+        '<span class="fx"><span class="fhy">' + escapeHtml(hyName("field", L.name) || "") + '</span><span class="fera">' + escapeHtml(ERAS[L.era].name) + "</span>" +
+        (L.hero && L.hero.name ? '<span class="fhero"><i>Your hero</i> ' + escapeHtml(L.hero.name) + "</span>" : "") + "</span>" : "") + "</button>";
   }).join("");
   fitChapterFields();
 }

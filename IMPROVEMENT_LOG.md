@@ -1318,3 +1318,12 @@ control grammar in the header (50). Tried and withdrawn: desktop full-bleed (48/
 selector; a tower tray at the plot in place of the phone's rail; next wave in the desktop top bar.
 Outside UI, per the consult, and not mine to settle: War Council VALUES (owner's ruling G5 B7), art direction,
 game feel (not visible to a review made from stills).
+
+## Polish cycle 52: the map is the selector (consult, layout item 2)
+
+On the wide title page the right column shows ONE card, the chosen battlefield's (name, date, waves and line, its
+name in Armenian letters, its age, its hero, stars); the list of the chapter's three is gone from it (they are the
+map's nodes). Where the column is short (1280x720, 1366x768) the old compact list stays (`.noBlurb`). Viewed at
+1600x900, 1280x720, 1440x900.
+
+Verified: selftest 151 + 57; regress maplife, doors, vic, nag.
