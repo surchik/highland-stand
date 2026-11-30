@@ -1810,3 +1810,15 @@ categories read 8/7/7/7/7/9 in all but a handful. Sixteen real faults have left 
 knobs are closed after being taken both ways; two cycles were withdrawn on their tests (79) or on both readers
 (76). Nothing done to the interface, the staging, or the units' figure and ground has moved a category by a point.
 Untouched: the Council's values (owner's ruling), a phone battle layout that frames the field (a redesign).
+
+## Cycle 83: KITSET 3, the Council's values as before the halving (the owner's answer to the question put after round 77)
+
+Every Council effect is twice KITSET 2's (KITSET 1's numbers in KITSET 2's wording); KITSET 3, pin eafbd976.
+Suite 2's expectations of the halved numbers follow (the purse, the hero's strength and return, the towers'
+numbers, masteries' prices, the Stewards' gold, the Call's clock, the tile's price under the kit).
+
+Balance, measured (bot, Normal, all 17, SEEDS=1, KIT=par HERO=hold against KIT=none): the kit keeps +2.35
+defenders on the mean (B7's bound 2.3) and +7 at most (Van; bound 6): OVER both bounds by a little, as expected
+and as the owner chose. One seed only: a decision on the bound itself wants SEEDS=3.
+
+Verified so far: selftest 151 + 57.
