@@ -1352,3 +1352,17 @@ Viewed at 1600x900 on Dvin w2, Gyumri w12 (7 kinds), Stepanakert w9 (6 kinds), S
 at 1920x1080. The banner and the card clear the row.
 
 Verified: selftest 151 + 57; full quick regression: SUMMARY 15/15 passed in 1667 s.
+
+## Whole-game round 52 (on Polish 53-54): 7 / 7
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7; story 8 and 9. 104 reads, all 7 or 7.5. The consult's UI
+list is now exhausted (7 done, 1 withdrawn); none of it moved a score.
+
+## Polish cycle 55: two faults both readers named in round 52
+
+1. Phone briefing: the host's rows take the air the leaf has to spare (`airBriefLeft`, 2 to 8 px between rows by
+   field; a full leaf keeps 1 px). Measured on all 17 fields at 852x393: no field overflows more than it did.
+2. Desktop tower panel: it now stands clear of the WIDEST ring the open panel draws (the next rank's or a mastery's
+   reach), not only the present one. Viewed on Tushpa, Dvin, Gyumri.
+
+Verified: selftest 151 + 57; regress iphone, film, doors, probe, padplace 5/5.

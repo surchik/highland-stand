@@ -2774,9 +2774,9 @@
   @media (min-height: 380px) and (max-height: 400px) and (min-width: 800px) {
     #overlay.brief #briefArt { display: block; width: 54px; flex: none; align-self: center; }
     #overlay.brief .briefHero:not(:empty) { flex: 0 1 auto; min-width: 0; max-width: calc(100% - 66px); justify-content: flex-start; line-height: 1.15; }
-    #overlay.brief .briefHost { row-gap: 1px; padding-top: 0; }
+    #overlay.brief .briefHost { row-gap: var(--bl-air, 1px); padding-top: 0; }
     #overlay.brief .briefHost .foe { gap: 4px; }
-    #overlay.brief #ovPage .briefLeft { gap: 1px 10px; }
+    #overlay.brief #ovPage .briefLeft { gap: min(var(--bl-air, 1px), 5px) 10px; }
     #overlay.brief .briefTricks .tbg { min-height: 36px; }
     #overlay.brief .briefHost .nm { line-height: 1.05; }
     /* (polish 32) and the marks' key, in a line under the host, as the desktop's leaf has it */
@@ -17208,6 +17208,19 @@ function onSavesChanged() {
 }
 // the chronicle's hero line: his chapter's level, or level 1 when the Standard switch is on (a Standard battle is
 // fought with today's hero, so the line must not promise more)
+// (polish 55) a phone's leaf: the host's rows take the air the leaf has to spare (7 px between rows where it fits,
+// down to the 1 px of a full leaf). Two reviewers of round 52: "packed too tightly ... a blank band sits unused"
+function airBriefLeft() {
+  try {
+    const e = document.querySelector("#ovPage .briefLeft");
+    if (!e) return;
+    const over = () => e.scrollHeight - e.clientHeight;
+    e.style.setProperty("--bl-air", "1px");
+    const base = Math.max(0, over());
+    for (const g of [8, 6, 4, 2]) { e.style.setProperty("--bl-air", g + "px"); if (over() <= base) return; }
+    e.style.setProperty("--bl-air", "1px");
+  } catch (err) {}
+}
 function briefHeroLevel() { return dailyRun ? "Level 1 · Daily" : standardBattle ? "Level 1 · Standard" : "Level " + heroLevel(chapterOf(curLevel)); }
 // The Council's doors follow its stars: the map's tally (its words), and on a chronicle the chip in #briefKit
 function syncCouncilDoors() {
@@ -62403,7 +62416,8 @@ function placePanel(t) {
   // over it ("covers the right half of its range ring and the road the tower guards", both reviewers, round 37).
   // Where neither side has that room it takes the side with more, at the field's edge
   let R = 0;
-  try { R = TOWER_DEFS[t.type] && !t.wreck ? (getStats(t).range || 0) * pp.s * scale : 0; } catch (err) { R = 0; }
+  // (polish 55) the widest ring the open panel draws counts: the reach the next rank or a mastery would give
+  try { R = TOWER_DEFS[t.type] && !t.wreck ? Math.max(getStats(t).range || 0, ...rangeGhosts(t).map(g => g.r || 0)) * pp.s * scale : 0; } catch (err) { R = 0; }
   const lo = Math.max(10, offX + 6, document.body.classList.contains("wRail") || offX > 60 ? 84 : 10);
   const hi = window.innerWidth - (document.body.classList.contains("wRail") ? rootPx("--wrail-w") + 8 : 10);
   const clear = Math.max(gap, R + 16), roomR = hi - (sx + clear + w), roomL = (sx - clear - w) - lo;
@@ -69736,6 +69750,7 @@ function briefPage() {
   const tricksShown = briefTrickRow();
   briefKitRow();
   $("briefLen").innerHTML = briefLenHtml();
+  requestAnimationFrame(airBriefLeft);
   $("briefHint").textContent = levelNote(L) || (tricksShown ? "" : (matchMedia("(hover: none)").matches ? "Tap" : "Click") + " a foe for its strengths and weaknesses");
   renderBriefArt(curLevel);
   requestAnimationFrame(() => { try { fitBriefArt(); } catch (err) {} });
