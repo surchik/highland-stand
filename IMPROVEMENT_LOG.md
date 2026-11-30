@@ -1555,3 +1555,9 @@ Eleven more cycles since the publish (53 to 66) and the readers' level has not m
 both ways (side bands: terrain or walnut; phone panel: bar or column; desktop wave: rail or header row). What has
 not been tried is outside interface polish: unit legibility (art), the Council's values (owner's ruling), and the
 phone's rails over the field (a different phone layout altogether).
+
+## Polish cycle 67: ours are blue
+
+The hero's bar and a tower's strength bar are blue while whole, as the garrison's already was; a foe's stays green
+to red on its crimson plate. (A, high, round 63: "both sides carry the same green/orange health bars".) Always-red
+foe bars were tried in graphics 3 and withdrawn (read as "nearly dead"), so the change is on our side.
