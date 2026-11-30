@@ -1421,3 +1421,22 @@ briefing grammar and "desktop text too small" are gone from both lists. Bar NOT 
    middle of the map; the selected tower wears a gold ring. (Both readers, four rounds: "opens over the centre".)
 2. Council: three or more age towers are told as a kind ("an age's own tower (where it has one)"), not listed: the
    Captains IV cell falls from seven lines to four. On a full window the Hall is set at zoom 1.1.
+
+Verified (59, after two fixes): the first full run FAILED suite 2 (a test of G7b review 5 requires the Council line
+to name each special tower) and `platform` (the Hall's zoom cut off the Leaderboards tab). Fixed: the short wording
+is the grid cell's only, the full list stays in the line under the grid; the zoom is the Council page's only.
+Rerun: selftest 151 + 57; platform, doors, nag 3/3 (the other 12 suites passed on the first run).
+
+## Whole-game round 56 (on Polish 59): 7 / 7.5
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. A lists NO high fault for the first time; B two
+(the phone field cut at the foot; the side bands' hard seam). B caught a real error: the daily's "Your towers"
+listed four of its seven towers beside advice to use a fifth. Bar NOT MET (112 reads, all 7 or 7.5).
+
+## Polish cycle 60: the daily's towers; the desktop bands' seam
+
+1. The briefing's "Your towers" is the battle's own tray (`trayTypes()`): a daily shows all its towers.
+2. Desktop bands: no step and no fillet at the join; the band starts at the field's own edge shade (.27) and falls
+   to .84 at the window's edge. A first try from 0 left the band PALER than the field at the join (the mirrored bare
+   ground lacks the field's edge shade); tint sampling there made it worse and was not kept.
+   Viewed on Dvin, Gyumri (snow), Tushpa, Stepanakert at 1600x900.

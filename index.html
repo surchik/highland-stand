@@ -29379,8 +29379,11 @@ function drawFieldBands(w, h) {
     // (polish 49: a desktop keeps its framed, darker bands. Full-bleed there was tried in cycle 48 and withdrawn: at
     // dusk the mirrored ground does not carry the field's light and the join read as "a rendering fault", round 47)
     const ph = isPhone();
-    const outer = G ? (ph ? "rgba(20,13,8,.34)" : "rgba(20,13,8,.84)") : "#33261a", inner = G ? (ph ? "rgba(20,13,8,0)" : "rgba(20,13,8,.5)") : "#120d09";
+    const outer = G ? (ph ? "rgba(20,13,8,.34)" : "rgba(20,13,8,.84)") : "#33261a", inner = G ? (ph ? "rgba(20,13,8,0)" : "rgba(20,13,8,.27)") : "#120d09";   // (.27: the field's own edge shade, which the bare mirrored ground lacks)
+    // (polish 60) the desktop's band falls into shadow from the field's own tone, with no step and no fillet at the
+    // join: "a hard vertical seam ... reads as a letterbox" (both reviewers, every round from 52 to 56)
     g.addColorStop(0, inward > 0 ? outer : inner); g.addColorStop(1, inward > 0 ? inner : outer);
+    if (G && !ph) g.addColorStop(inward > 0 ? 0.55 : 0.45, "rgba(20,13,8,.5)");
     ctx.fillStyle = g;
     ctx.fillRect(x0, top, bw, bot - top);
   }
@@ -29390,6 +29393,7 @@ function drawFieldBands(w, h) {
     bandG = G; bandBox = [L, R, top, bot];
     return;
   }
+  if (G) return;   // (no fillet at the join; the desktop's band is not tint-sampled: that made it paler than the field)
   ctx.fillStyle = "rgba(150,110,50,.9)";
   ctx.fillRect(L - 3, top, 2, bot - top);
   ctx.fillRect(R + 1, top, 2, bot - top);
@@ -69528,7 +69532,7 @@ function briefPlanPage() {
     if (fast.length) { const t = best(fast[0]); const n = foeUnit(fast[0]).name; lines.push(["fast", (plural(n) ? b(n) + " are" : unit(n) + " is") + " fast." + (t ? " Counter with your " + b(t) + "." : "")]); }
     // (polish 57) the desktop's leaf names the battle's towers here, where the page had a blank band; the left
     // page's row of five unnamed glyphs is gone ("unlabeled 24 px icons", both reviewers, rounds 52 to 54)
-    const kit = isPhone() ? "" : '<h4 class="lpT">Your towers</h4><div class="lpTowers">' + TRAY_CLASSIC.split(",").filter(k => !banned.includes(k))
+    const kit = isPhone() ? "" : '<h4 class="lpT">Your towers</h4><div class="lpTowers">' + trayTypes().filter(k => !banned.includes(k))   // (the battle's own tray: a daily's has every tower, round 56 caught four chips beside a fifth tower's advice)
       .map(k => "<span>" + icon(k === "drums" ? "crown" : slotIcon(k)) + escapeHtml(towerName(k)) + "</span>").join("") + "</div>";
     return LEAF_PLAN + '<div class="leafPlan"><h4>The stand</h4>' + lines.slice(0, !isPhone() ? 4 : innerHeight >= 380 ? 3 : 2).map(l => "<p>" + icon(l[0]) + "<span>" + l[1] + "</span></p>").join("") + kit +
       '<p class="lpMore">The history of this battlefield follows ›</p></div>';
