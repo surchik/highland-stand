@@ -5052,7 +5052,9 @@ function resize() {
 function syncWaveRail() {
   const band = isPhone() ? 0 : offX - safeInsets().r, on = band >= 74;
   document.body.classList.toggle("wRail", on);
-  document.body.classList.toggle("wTop", on && innerWidth >= 1400);
+  // (polish 62) the header's wave row (polish 54) is withdrawn: with six kinds it dropped every name ("the main
+  // planning information ... a player cannot tell a tank from a jet from a 28 px icon", round 58). The rail names them
+  document.body.classList.toggle("wTop", false);
   if (on) document.documentElement.style.setProperty("--wrail-w", Math.round(Math.min(band - 1, 104)) + "px");
   try { if (typeof fitWaveChips === "function" && waveInfoEl) fitWaveChips(); } catch (err) {}
 }
@@ -29357,6 +29359,24 @@ function drawFieldBands(w, h) {
   // where the field ends
   let G = null;
   try { G = photo && photo.plain ? bg : gradedGround(timeOfDay()); } catch (err) { G = null; }
+  // (polish 62) a desktop's bands are the frame's own walnut, as the tray and the header are: two rails, the spells
+  // in one and the next wave in the other. The field's ground mirrored there, in whatever shade, read for six rounds
+  // as "a centre panel with two pasted-on margins" with "hard vertical seams"
+  if (!isPhone() && document.body.classList.contains("wRail")) {
+    for (const [x0, x1, inward] of [[0, L, 1], [R, w, -1]]) {
+      const g = ctx.createLinearGradient(x0, 0, x1, 0), a = inward > 0 ? 0 : 1;
+      g.addColorStop(a, "#1c130b"); g.addColorStop(0.5, "#3a2a19"); g.addColorStop(1 - a, "#2a1d12");
+      ctx.fillStyle = g; ctx.fillRect(x0, top, x1 - x0, bot - top);
+      // the grain: fine vertical streaks, the same on every frame
+      ctx.save(); ctx.globalAlpha = 0.05;
+      for (let i = 0, n = Math.floor((x1 - x0) / 3); i < n; i++) { ctx.fillStyle = (i * 7919) % 5 < 2 ? "#000" : "#c9a36a"; ctx.fillRect(x0 + i * 3 + ((i * 31) % 3), top, 1, bot - top); }
+      ctx.restore();
+    }
+    ctx.fillStyle = "#1a120b"; ctx.fillRect(L - 5, top, 5, bot - top); ctx.fillRect(R, top, 5, bot - top);
+    ctx.fillStyle = "rgba(185,138,62,.95)"; ctx.fillRect(L - 4, top, 2, bot - top); ctx.fillRect(R + 2, top, 2, bot - top);
+    ctx.fillStyle = "rgba(255,226,160,.4)"; ctx.fillRect(L - 2, top, 1, bot - top); ctx.fillRect(R + 1, top, 1, bot - top);
+    return;
+  }
   for (const [x0, x1, inward] of [[0, L, 1], [R, w, -1]]) {
     const bw = x1 - x0;
     if (G && G.width && bw > 0) {

@@ -1469,3 +1469,16 @@ citadel. The work branch's Supabase constants are blank again (the instrument's 
 
 Verified: selftest 151 + 57; phone suite ses, i15s, i15h, maxh: 348 states, 0 fails; probe, padplace, plots, doors,
 live passed on the first run.
+
+## Whole-game round 58 (on Polish 61): 7.5 / 7
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. B lists NO high fault; A three: the side bands'
+seams ("a centre panel with two pasted-on margins"), the phone's rails over the field, and the header's wave row
+dropping every name at six kinds. The phone panel is no longer a high fault of either. Bar NOT MET.
+
+## Polish cycle 62: the desktop's bands as the frame's own walnut; the wave row withdrawn
+
+1. Desktop bands: solid walnut with a bronze fillet, as the tray and header are (two rails: spells, next wave). The
+   mirrored ground there was tried dark (20), tinted (49), feathered (60): each read as a seam or a pasted margin.
+2. The header's wave row (54) is withdrawn for the named rail of cycle 15: seven kinds keep their names.
+   Viewed on Dvin, Gyumri w12 (7 kinds), Stepanakert w9 at 1600x900, with a foe card open from the rail.
