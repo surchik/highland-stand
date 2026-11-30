@@ -52006,7 +52006,17 @@ function drawPlotSign(plot) {
   // loudest labels on the field" (both reviewers, high, round 66). The coin and the price stay; the board is back
   // when the gold is there, between waves, and with a tower in hand
   const away = rest && (isPhone() || !affordable);
-  if (rest) { ctx.save(); ctx.globalAlpha *= 0.82; }
+  // (polish 86) a board the hero stands at goes faint, so neither covers the other ("the sign sits on the hero, its
+  // PLOT caption half hidden behind his bar", both reviewers, high, rounds 77 to 79); under the pointer it is whole
+  let faint = false;
+  try {
+    if (!hot && hero && !hero.dead && hero.x != null) {
+      // (the board stands 36 units over its post's foot and is 14 tall: a man whose head or bar reaches it is "at" it)
+      const hp = proj(hero.x, hero.y), dx = hp.x - view.spot[0], dy = hp.y - view.spot[1];
+      faint = Math.abs(dx) < 34 * view.ks && dy > -14 * view.ks && dy < 64 * view.ks;
+    }
+  } catch (err) {}
+  if (rest || faint) { ctx.save(); ctx.globalAlpha *= faint ? 0.3 : 0.82; }
   if (!away) blitStructSprite(ctx, sign, view.spot[0], view.spot[1], kd, m);
   else {
     // (polish 31) put away, a board leaves its coin on the lot: a gold stud that says "for sale" and covers no one
@@ -52030,7 +52040,7 @@ function drawPlotSign(plot) {
     ctx.fillText(tag, cx + r + 3 * kd, cy + 0.5 * kd);
     }
   }
-  if (rest) ctx.restore();
+  if (rest || faint) ctx.restore();
   // where the board stood this frame, in field-screen units, so a click on it buys its plot
   const B = PLOT_SIGN_BOX, kb = view.ks * 1.25;
   plotSignRects.set(plot, [view.spot[0] + B[0] * kb, view.spot[1] + B[1] * kb, view.spot[0] + B[2] * kb, view.spot[1] + B[3] * kb]);
@@ -69700,7 +69710,8 @@ function briefPlanPage() {
     // fourth bullet and the whole 'Your towers' list", both reviewers, rounds 52 to 60)
     if (isPhone()) {
       const n = innerHeight >= 380 ? 3 : 2, row = l => "<p>" + icon(l[0]) + "<span>" + l[1] + "</span></p>";
-      const pg = h => LEAF_PLAN + '<div class="leafPlan">' + h + "</div>", rest = lines.slice(n, 4).map(row).join("");
+      const pg = h => LEAF_PLAN + '<div class="leafPlan">' + h + "</div>", rest0 = lines.slice(n, 4).map(row).join("");
+      const rest = rest0 ? "<h4>The stand, continued</h4>" + rest0 : "";   // (polish 86: the second page opened on an orphaned line with no heading)
       const first = pg("<h4>The stand</h4>" + lines.slice(0, n).map(row).join(""));
       // (a short phone's window holds the rest OR the towers, not both)
       return n === 3 ? [first, pg(rest + kitHtml())] : rest ? [first, pg(rest), pg(kitHtml())] : [first, pg(kitHtml())];

@@ -1855,3 +1855,16 @@ Verified (84): selftest suite 2; regress platform, doors 2/2.
 
 With its men a sixth taller (74) the towers read as "the smallest and quietest things on the field" (B, high,
 rounds 75 and 78). Towers x1.1 there; pads and rings unchanged. Viewed on Erebuni and Stepanakert at 1600x900.
+
+Verified (85): selftest 151 + 57; regress probe, padplace, live, cam 4/4.
+
+## Whole-game round 79 (on Polish 85): 7 / 7
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. "Towers the smallest things" is gone. Both, high:
+a plot's board over the hero between waves; the wood columns (closed). B, high: the phone's plan breaks mid-list
+with no heading on its second page. Bar NOT MET (158 reads, all 7 or 7.5).
+
+## Polish cycle 86: a board the hero stands at goes faint; the plan's second page has its heading
+
+1. A plot's board is drawn at .3 where the hero stands at it (whole under the pointer): neither covers the other.
+2. A phone's second plan page opens "The stand, continued".
