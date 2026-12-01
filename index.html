@@ -292,6 +292,8 @@
   body.hudBig #panel .btn .dl { font-size: 14px; gap: 1px 10px; }
   #panel .btn.poor, #panel .btn.poor:hover:not(:disabled) { filter: none; background: linear-gradient(180deg, #4a3d2c, #2c2318); border-color: #6b5a40; color: #cdbd9c; }
   #panel .btn.poor .coin { color: #ff9d8a; border-color: #8a3a2c; background: rgba(60,16,10,.82); }
+  #panel .btn.poor .coin[data-short]:not([data-short=""])::after { content: " · " attr(data-short); font-weight: 600; font-size: .86em; color: #ffc4b4; white-space: nowrap; }
+  #panel .btn.poor .ic:first-child, #panel .btn.poor > .lbl { opacity: .6; }
   #panel .btn .dl i { color: #fff3d6; }
   body.hudBig.wTop #waveInfo { zoom: 0.9; max-width: calc((100vw - 836px) / 1.026); transform: translateX(calc(-50% - 36px)); }
   body.hudBig #panel:not(.sheet) { zoom: 1.12; }
@@ -2632,6 +2634,9 @@
        words", both reviewers, rounds 104 to 106), and its Upgrade figures a size up */
     #panel.sheet.bar.barH .stats { grid-template-rows: repeat(3, auto); gap: 2px 12px; }
     #panel.sheet.bar.barH .actions .btn .dl { font-size: 12.5px; }
+    /* (the bar has no room for the words: the dark plate and the red price say it, and a tap answers "Need 46 more gold") */
+    #panel.sheet.bar .btn.poor .coin::after { content: none !important; }
+    #panel.sheet.bar .btn.poor { box-shadow: inset 0 0 0 1px rgba(138,58,44,.7); }
     #panel.sheet.bar.barS .st span { display: none; }
     #panel.sheet.bar.barS .phead { max-width: 150px; }
     #panel.sheet.bar.barT .btn .dl { display: none; }
@@ -63467,7 +63472,7 @@ function showPanel(t) {
     const cost = rankCost(t.type, t.level + 1);
     const b = mkBtn(icon("up") + "Upgrade" + coinBadge(cost), null, "up", () => upgradeTower(t), gold < cost, cost);
     b.insertAdjacentHTML("beforeend", statDeltaHtml(t.type, getStats(t), kitStatsOf(t.type, t.level + 1, null)));
-    panelCostBtns.push({ el: b, cost });
+    panelCostBtns.push({ el: b, cost }); markShort(panelCostBtns[panelCostBtns.length - 1]);
     acts.appendChild(b);
   } else if (!t.spec) {
     for (const key of ["a", "b"]) {
@@ -63483,7 +63488,7 @@ function showPanel(t) {
       b.addEventListener("pointerenter", () => { rangePreview = key; });
       b.addEventListener("pointerdown", () => { rangePreview = key; });
       for (const ev of ["pointerleave", "pointercancel"]) b.addEventListener(ev, () => { if (rangePreview === key) rangePreview = null; });
-      panelCostBtns.push({ el: b, cost: sp.cost });
+      panelCostBtns.push({ el: b, cost: sp.cost }); markShort(panelCostBtns[panelCostBtns.length - 1]);
       acts.appendChild(b);
     }
   }
@@ -63526,6 +63531,10 @@ function hidePanel() {
 }
 
 // keep upgrade buttons live: enable + light up the moment gold suffices
+function markShort(pb) {
+  const c = pb.el.querySelector(".coin");
+  if (c) { const sh = gold >= pb.cost ? "" : "need " + Math.max(1, Math.ceil(pb.cost - gold)) + " more"; if (c.dataset.short !== sh) c.dataset.short = sh; }
+}
 function refreshPanelBtns() {
   const up = selected && panelEl.style.display === "block";
   if (up) {
@@ -63552,6 +63561,9 @@ function refreshPanelBtns() {
     if (pb.el.classList.contains("poor") && afford) pb.el.classList.add("lit");
     if (!afford) pb.el.classList.remove("lit");
     setPoor(pb.el, !afford);
+    // (polish 116) a step the purse cannot pay says how far short it is, under its price ("costs 130 with 84 gold in
+    // hand, yet it is only marked by a reddish price pill", both reviewers, high, round 108)
+    markShort(pb);
   }
   if (up) setPanelStats(selected);
 }

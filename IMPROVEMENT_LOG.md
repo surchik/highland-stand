@@ -2362,3 +2362,9 @@ Both: 8, 7, 7, 7, 7, 9. The phone's map labels are in neither list. Both, high: 
 trade), with one new point from both: Upgrade costs 130 with 84 in hand and "is only marked by a reddish price
 pill". Also the phone HUD's losses against the desktop (both): no wave track, unnamed next-wave icons; the phone's
 field at 55% (A); foes as tall as towers (B). Bar NOT MET (216 reads, all 7 or 7.5).
+
+## Polish cycle 116: a step the purse cannot pay says how far short it is
+
+Desktop panel (and the phone's column): the price reads "130 · need 46 more", the plate's icon and name are dimmed.
+The phone's bar has no room for the words (tried: the pill wrapped, the stats lost their labels, the last line met
+the border again): there the poor plate takes a red inner rule; a tap still answers "Need 46 more gold".
