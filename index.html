@@ -64826,7 +64826,7 @@ function drawMapPlate(m, cx, top, name, hy, status, look) {
   if (k > 1) {
     m.save();
     // a plate that would run past the chart's foot rises (over its fort's foot) until it fits
-    const tall = (31 + (hy ? 12 : 0) + (status && look.rec ? 13 : 0)) * k;
+    const tall = ((!status && !look.rec ? 21 : 31) + (hy ? 12 : 0) + (status && look.rec ? 13 : 0)) * k;
     const top2 = Math.min(top, MAP_H - 14 - tall);
     m.translate(cx * (1 - k), top2 * (1 - k));
     m.scale(k, k);
@@ -64849,7 +64849,7 @@ function drawMapPlate(m, cx, top, name, hy, status, look) {
   const lines = [].concat(status), P = lines.map(fit).find(p => Math.abs(p.x - p.x0) <= 12) || fit(lines[lines.length - 1]);
   const w = P.w, x = P.x;
   status = P.s;
-  const h = 31 + dy + (status && look.rec ? 13 : 0);
+  const h = (!status && !look.rec ? 21 : 31) + dy + (status && look.rec ? 13 : 0);   // (a plate with a name alone is one line tall: a phone's locked plate)
   if (look.edge || x !== P.x0) cx = x + w / 2;
   m.lineJoin = "miter";
   if (look.locked) {
@@ -65003,8 +65003,8 @@ function renderWorldMap() {
     const best = Math.min(levelBestAnyEra(i), levelWaves(i)), rec = levelStanding(i);
     const status = sel ? (rec.stars ? LEVELS[i].date : [LEVELS[i].date + " · " + ERAS[LEVELS[i].era].name, LEVELS[i].date])
       : rec.stars ? ""
-      : !unlocked ? "Locked"
-      : best > 0 ? "Best: wave " + best : "Unconquered";
+      : !unlocked ? (plateK > 1 ? "" : "Locked")   // (polish 115: a phone's larger plate leaves the word to the padlock on the fort: with it the plate lay over its neighbour's castle, B, high, round 107)
+      : best > 0 ? "Best: wave " + best : plateK > 1 ? "" : "Unconquered";
     mapPlatesDrawn.push(Object.assign({ i }, drawMapPlate(m, n.x + pl[0], n.y + 21 + pl[1], LEVELS[i].name,
       plateK > 1 ? "" : hyName("field", LEVELS[i].name), status, Object.assign({ sel, locked: !unlocked, rec: rec.stars ? rec : null, edge: pl[2] }, plateK > 1 ? { k: plateK } : {}))));
   }

@@ -2345,3 +2345,11 @@ A: 8, 7, 7, 7, 7, 9. B: 8, 7, 8, 7, 7, 9. The phone's panel is in neither high l
 shortened names and heavy grey on poor cards (A, both closed trades), one palette and size for foes, hero and
 towers (A), map labels colliding on the phone's title (B), the phone briefing's ten pages (B).
 Bar NOT MET (214 reads, all 7 or 7.5).
+
+## Polish cycle 115: a phone's map plates are one line
+
+On a phone the plates of battlefields not chosen carry the name alone (no "Locked", no "Unconquered": the padlock
+on the fort and the missing banner say it; "Best: wave N" and a won field's stars stay). A one-line plate is 21
+units tall, not 31. The Sevan castle is clear of Tashir's plate (B, high, round 107). Seen on chapters II, III
+and V at 852x393 with insets and II at 734x343. Not solved: the wide "Sevan Shores" plate still meets the range
+at the map's right edge.
