@@ -2420,3 +2420,12 @@ Bar NOT MET (9 overall from both, no category under 8). One reader's 8 is one re
 Phone health bars 6.4 -> 8 units thick and a fifth wider (A, high, round 111: "about 3 pt thick"). The rank studs
 of cycle 117 were 3.4 px at least on every screen: on a phone they lay over the pads; now 2.5 px there.
 Seen on Stepanakert 1992 at 852x393 with insets.
+
+Verified (120): selftest 151 + 57; phone suite six sizes, 529 states, 0 fails; live, waves, probe 3/3.
+
+## Whole-game round 112 (on Polish 120): 7 / 7
+
+A: 8, 7, 7, 7, 7, 9. B: 8, 7, 7, 7, 7, 8. B's 8 of round 111 did NOT repeat: it was one reading.
+Highs: two foes share one icon (the War Elephant wears the siege party's wagon; two commanders one crowned head)
+(A); the citadel at 6 lives of 20 looks whole (B); phone units 25 to 35 pt, bars "15x4" (B).
+Bar NOT MET (224 reads: 223 at 7 or 7.5, one 8).
