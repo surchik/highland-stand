@@ -2389,3 +2389,11 @@ palette for foes, towers and scenery, thin bars, no sign of a tower's level on t
 - Gold studs at a tower's foot: two at level 2, three at level 3, a star with its mastery, none at level 1.
   Seen on Dvin at 1600x900 and 852x393 with insets: a row of towers now reads as ranks at a glance.
 - A full desktop window's health bars are 5.6 units thick (4.2): "tiny 20-pixel slivers".
+
+Verified (117): selftest 151 + 57; phone suite ses, i15h, maxh: 256 states, 0 fails; live, waves, padplace, cam 4/4.
+
+## Whole-game round 110 (on Polish 117): 7 / 7
+
+Both: 8, 7, 7, 7, 7, 8. "Foes as tall as towers / no level shown" is in neither high list. Highs: desktop small
+print 10 to 13 px (A), between waves seven dark plot signs and the dashed line over the field, one sign behind the
+hero (B, second round running). Bar NOT MET (220 reads, all 7 or 7.5).
