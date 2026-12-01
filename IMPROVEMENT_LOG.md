@@ -2060,3 +2060,12 @@ over the foe's name ("…sanian Shieldmen"). Also the phone briefing's pages (bo
 phone boxed in (B). Bar NOT MET (182 reads, all 7 or 7.5).
 
 ## Polish cycle 98: the guard's badge keeps its 13 px on a phone's leaf (the bow no longer covers the name).
+
+Verified (98, and the branch as it stands): selftest 151 + 57; full quick regression 15/15 (12 before a container
+restart, film, cam, maplife after it); run-fixtures 8 of 8.
+
+## Whole-game round 92 (on Polish 98): 7 / 7
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. The badge over the name is gone from both.
+Highs: the phone defeat's mosaic touching the difficulty pills (A), the phone briefing's left column and its ten
+pages (both), the phone boxed in (B), the tower panel over play (B). Bar NOT MET (184 reads, all 7 or 7.5).
