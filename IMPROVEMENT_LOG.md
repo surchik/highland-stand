@@ -2444,3 +2444,9 @@ Verified (121): selftest 151 + 57; phone suite ses, i15h, maxh: 262 states, 0 fa
 Both: 8, 7, 7, 7, 7, 9. The elephant and the unburnt citadel are in neither list. Highs: units and towers tiny on
 the desktop field, "25 to 35 px tall", types not told apart (A); the mosaic plates "a different art language ...
 flat and crude" and blown up behind the end pages (B). Bar NOT MET (226 reads: 225 at 7 or 7.5, one 8).
+
+## Polish cycle 122 (field art 4): a full desktop window's men and towers a size up
+
+Men 1.17 -> 1.3, towers 1.1 -> 1.22 (both, so the men do not outgrow the towers). Seen on Erebuni and Stepanakert
+1992 at 1600x900: a T-72, a BMP and a rifleman are told apart at a glance; no overlap worse than before.
+Risk: phone at 1.55 was once "taller than the towers" (cycle 39); the towers grow here with the men.
