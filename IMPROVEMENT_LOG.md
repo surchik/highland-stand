@@ -2078,3 +2078,23 @@ field (my own defect, on the live site since the first publish of it). Now 11 px
 Verified (99): phone suite ses, i15s, i15h, maxh: 351 states, 0 fails.
 
 ## Polish cycle 100: a phone's daily card stands 8 px off the leaf's border (it sat on the red rule).
+
+Verified (100): selftest 151 + 57; phone suite six sizes, 529 states, 0 fails; film, doors, vic, nag 4/4.
+
+## Whole-game round 93 (on Polish 100): 7 / 7
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. Both, high: cycle 100 made a new defect. Its 8 px
+margin took 8 px from the daily page's text row, and the picture beside the plan (150 px, fixed) then stood past the
+leaf: frame cut at the foot, a raw scrollbar at the right. My own regression; the leaf's overflow check measured the
+plan's foot, not the picture's. Other highs: tower panel far from its tower (closed trade), phone fight small (A),
+the phone briefing's 10 to 12 pages (B). Bar NOT MET (186 reads, all 7 or 7.5).
+
+## Polish cycle 101: the daily leaf's picture fits; Sevan's three chips fit a narrow leaf
+
+- showLeafPage caps the picture's height at the leaf's on a phone; the plan's last line carries no bottom margin.
+  Measured with insets at 852x393, 932x430, 844x390: overflow 8 / 0 / 11 px before, 0 / 0 / 0 after.
+- Found while measuring all 17 fields: Sevan (three trick chips) overflowed its left leaf by 11 px on an iPhone 15
+  with insets, with the host already at two thirds: third chip cut, scrollbar. Older than cycle 100. Now the third
+  chip stands on a slim line of its own (class trk3) and the leaf fits with the host at .7. Still small names
+  (about 8 px): the 271 px leaf cannot hold seven foes, a key and three chips at full size. Not solved, only unclipped.
+- Open: Pro Max with insets, fields 5 and 6: left leaf 9 px over (pre-existing, not yet looked at).
