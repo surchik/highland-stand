@@ -2695,3 +2695,11 @@ The words take the largest size from 7.6 px down that fits the tab's own width. 
 the desktop and three on the phone: "NEW PAD", whole.
 Lesson (third time this stretch: cycles 130, 137): look at the thing changed, enlarged, on both devices, before
 committing; a round costs 25 minutes and a self-made high fault costs the round.
+
+Verified (138): selftest suite 1 (151, at 135.9 s: the machine is slower again); plots, doors 2/2.
+
+## Whole-game round 129 (on Polish 138): 7 / 7
+
+Both: 8, 7, 7, 7, 7, 9. "NEW PAI" is gone. Highs: between waves five signposts, the flankers' line and its label
+"cover towers and roads" (A); desktop text 10 to 12 px in the panel, the chronicle and the name plate (A); the
+phone's field, sprites 20 to 27 pt (B). Bar NOT MET (258 reads: 254 at 7 or 7.5, four 8s).
