@@ -2397,3 +2397,10 @@ Verified (117): selftest 151 + 57; phone suite ses, i15h, maxh: 256 states, 0 fa
 Both: 8, 7, 7, 7, 7, 8. "Foes as tall as towers / no level shown" is in neither high list. Highs: desktop small
 print 10 to 13 px (A), between waves seven dark plot signs and the dashed line over the field, one sign behind the
 hero (B, second round running). Bar NOT MET (220 reads, all 7 or 7.5).
+
+## Polish cycle 118: the desktop panel's labels a point larger
+
+Labels 11.5 -> 12.5 px on a full desktop window. 13 px was tried first: the panel grew a few pixels wider, failed
+its near-side test against the tower and fell back to the far edge, partly over the citadel. Caught by looking,
+not by a test. OPEN: the far-edge fallback (cycle 59/61) can still stand over the citadel's left side when the
+near side fails; the near side's test is tight (a few px decide it). Needs a check in a regress suite.
