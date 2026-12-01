@@ -2250,3 +2250,12 @@ rail are clear. Cost, seen on Tushpa's Firepots and Dvin's Bolt-Thrower: it lies
 and can cover a neighbouring tower at the field's edge. This is the third position tried (beside the ring, cycle
 39; far edge, cycle 59; near edge now): if the reviewers now fault the ring, the trade is closed.
 The phone's side panel is unchanged (its near side would cover the tower's own tap zone in the pack's pose).
+
+Verified (109): selftest 151 + 57; padplace, plots, doors, probe, dance10 5/5.
+
+## Whole-game round 102 (on Polish 109): 7.5 / 7
+
+Both: 8, 7, 7, 7, 7, 9. The desktop panel: A now medium ("covers the lower-left field right next to the selected
+tower"), B still high but for the phone's. Both, high: the desktop result pages: the small mosaic "blown up to
+full screen as a dimmed, blurry, visibly low-resolution backdrop", text "straight on the busy brick pattern with
+no panel", boat figures cut at the foot. Also A: the phone's field at 60%. Bar NOT MET (204 reads, all 7 or 7.5).
