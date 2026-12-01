@@ -2558,3 +2558,12 @@ Bar NOT MET (240 reads: 238 at 7 or 7.5, two 8s).
 
 "Wave 1/10 ✓" on a desktop between waves; on a phone the tick is a badge on the counter's medal (as words it
 widened the header and cost the next wave's strip a chip: seen and avoided). The counter's text is unchanged.
+
+Verified (129): selftest 151 + 57; phone suite ses, i15h, maxh: 256 states, 0 fails; waves, live, doors 3/3.
+
+## Whole-game round 121 (on Polish 129): 7 / 8
+
+A: 8, 7, 7, 7, 7, 8, overall 7; one high: the tower panel over the field (closed trade, desktop and phone).
+B: 8, 8, 8, 8, 7, 9, overall 8, NO high fault: B's best reading yet (four categories at 8 or more).
+The wave counter is in neither list. Bar NOT MET (242 reads: 239 at 7 or 7.5, three 8s: rounds 111, 119, 121;
+three of the last eleven rounds, none before). Polish is 7 from both readers in every round.
