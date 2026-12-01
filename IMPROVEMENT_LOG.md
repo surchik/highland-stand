@@ -2460,3 +2460,10 @@ Both: 8, 7, 7, 7, 7, 8. "Units tiny on the desktop" is in neither list. Both, hi
 plates: "a coarse tile filter that clashes with the clean cartoon battle art", "crude" figures (the boxy camel,
 the blocky elephants), and the same picture "blown up" behind the end pages. Also the phone's field (B).
 Bar NOT MET (228 reads: 227 at 7 or 7.5, one 8).
+
+## Polish cycle 123: the leaf behind the desktop's end pages is out of focus
+
+Behind the plate the battlefield's leaf is a soft wash of its colours (blur 9 px, a little darker): sharp and
+enlarged its tiles were "coarse blocks" and its figures "crude". Seen on Sevan's victory and Mari's defeat at
+1600x900. This answers the END pages only. The plates themselves, on the chronicle, are unchanged: "a different art
+language" is the drawings, 17 of them, and belongs to the graphics phase.
