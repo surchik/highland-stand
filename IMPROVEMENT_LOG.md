@@ -2603,3 +2603,10 @@ the readers' own spread is about one point, and the bar is two points above thei
 A small plate at the line's head: "Assyrian Flankers · wave 6" (the unit's own name and the wave it first comes).
 Between waves only. First placed a third along, where a tower stood over it; moved to the head. Seen on Erebuni,
 desktop and phone.
+
+Verified (132): selftest 151 + 57; waves, live, cam, doors 4/4.
+
+## Whole-game round 124 (on Polish 132): 7 / 7
+
+Both: 8, 7, 7, 7, 7, 9. The dashed line is in neither list. Highs: the phone's panel bar across the field's foot
+hides the lower road (A); units small on a busy desktop field (B). Bar NOT MET (248 reads: 244 at 7 or 7.5, four 8s).
