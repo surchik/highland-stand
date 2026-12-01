@@ -3095,7 +3095,7 @@
   .wc-wide .wcRow:has(.wcMed.s-own) { background: linear-gradient(90deg, rgba(201,151,47,.22), rgba(201,151,47,.05)); }
   .wc-wide .wcMed.s-branch { opacity: .92; } .wc-wide .wcCap2.s-branch { color: #e3d6b3; }
   .wc-wide .wcRow:has(.wcMed.s-chapter), .wc-wide .wcRow:has(.wcMed.s-later) { background: rgba(8,5,2,.42); }
-  .wc-wide .wcMed.s-chapter, .wc-wide .wcMed.s-later { opacity: .5; } .wc-wide .wcCap2.s-chapter, .wc-wide .wcCap2.s-later { color: #a89a7c; }
+  .wc-wide .wcMed.s-chapter, .wc-wide .wcMed.s-later { opacity: .6; } .wc-wide .wcCap2.s-chapter, .wc-wide .wcCap2.s-later { color: #c6b896; }   /* (polish 107: "dim brown on brown, close to unreadable"; the lock and "From Chapter IV" still say closed) */
   @media (hover: hover) { .wc .wcMed:hover, .wc .btn:hover:not(:disabled) { filter: brightness(1.18); } }
   .wc .wcStrip { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "who take" "line take" "why take"; gap: 2px 14px; align-items: center;
     margin-top: 14px; padding: 10px 12px; border: 1px solid var(--bronze-sh); border-radius: 8px; background: rgba(20,13,7,.45); }
@@ -3155,6 +3155,8 @@
   .wc .wcCapL { color: #ffcf9a; font-weight: 700; font-size: 13px; white-space: nowrap; }
   .wc .wcCapBar { position: relative; height: 7px; border-radius: 4px; overflow: hidden; background: rgba(20,13,7,.6); box-shadow: inset 0 0 0 1px rgba(240,207,133,.45); }
   .wc .wcCapBar i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #c9913a, #ffd96a); }
+  .wc .wcCapH { margin: 0 0 1px; font: 700 12px/1.2 var(--face); letter-spacing: 1.6px; text-transform: uppercase; color: var(--bronze-hi); }
+  .wc-side .wcCapH { display: none; }   /* (a phone's list has its own title: the button that opens it) */
   .wc .wcCapNote { margin: 2px 0 0; font-size: 12.5px; font-style: italic; color: var(--parch-dk); }
   .wc-side .wcCapts { margin-top: 2px; gap: 5px; flex: 1 1 auto; min-height: 0; overflow: hidden; padding-right: 6px; }
   .wc-side .wcCap { grid-template-columns: 1fr auto; gap: 2px 8px; }
@@ -12547,12 +12549,12 @@ const COUNCIL = [
     { line: "Fire slot: foes slowed 2% more", fx: [["stat", ["fire"], "slow", "+", 0.02]] },
     { line: "Catapults and fires: masteries cost 15% less", fx: [["spec", ["catapult", "fire"], 0.85]] },
   ] },
-  { id: "captains", name: "Captains", about: "The drums, the posts and the age's own towers", icon: "crown", tiers: [
-    { line: "Drums slot: 3% more reach", fx: [["stat", ["drums"], "range", "x", 1.03]] },
-    { line: "Drums slot: towers in its reach hit 1% harder", fx: [["stat", ["drums"], "might", "+", 0.01]] },
+  { id: "captains", name: "Captains", about: "Rallying towers, guard posts and each age's own tower", icon: "crown", tiers: [
+    { line: "Rallying towers: 3% more reach", fx: [["stat", ["drums"], "range", "x", 1.03]] },
+    { line: "Rallying towers: towers in their reach hit 1% harder", fx: [["stat", ["drums"], "might", "+", 0.01]] },
     { line: "Garrison Post: men 10% stronger", needs: "post", fx: [["post", "men", 1.1]] },
     { line: "Men return 15% sooner; {age} cost 10% less", noAge: "Men return 15% sooner", needs: "post", fx: [["post", "back", 0.85], ["age", "cost", 0.9]] },
-    { line: "{age}: masteries cost 15% less", with: ["Drums", "posts"], noAge: "Drums and posts: masteries cost 15% less", needs: "post", fx: [["spec", ["drums", "post", "age"], 0.85]] },
+    { line: "{age}: masteries cost 15% less", with: ["Rallying towers", "posts"], noAge: "Rallying towers and posts: masteries cost 15% less", needs: "post", fx: [["spec", ["drums", "post", "age"], 0.85]] },
   ] },
   { id: "heralds", name: "Heralds", about: "The hero and the spells", icon: "horn", tiers: [
     { line: "Hero 5% stronger", fx: [["hero", "hp", 1.05]] },
@@ -12579,7 +12581,7 @@ function ageTowersNamed(first, short) {
   // (polish 59) three and more are told as a kind, not listed: the list ran a Council cell to seven lines and broke
   // its row (both reviewers, rounds 52 to 55). "Where an age has one" keeps the line from promising one everywhere
   // The full list stays in the line the Council reads out under the grid (the chosen tier's) and in its label
-  if (short && own.length > 2) { const f = (first || []).join(", "); return (f ? f + " and " : "") + "the ages' own towers (where an age has one)"; }
+  if (short && own.length > 2) { const f = (first || []).join(", "); return (f ? f + " and " : "") + "the special towers of some ages"; }
   const n = (first || []).concat(own);
   return n.length > 1 ? n.slice(0, -1).join(", ") + " and " + n[n.length - 1] : (n[0] || "");
 }
@@ -17277,7 +17279,7 @@ function renderCouncil(el, layAs) {
     (armed ? "Tap again to reset" : lay === "side" ? "Reset" : "Reset the Council") + "</button>";
   // the captains (4.4, 4.6): one line a chapter reached, its heroes, its level and the bar. Held sideways on a phone
   // they take the tree's place at a press of "Captains" (and "Council" brings the tree back)
-  const capts = '<div class="wcCapts" role="group" aria-label="The captains">' + CHAPTERS.map((C, ci) => {
+  const capts = '<div class="wcCapts" role="group" aria-label="The captains"><h4 class="wcCapH">Hero levels</h4>' + CHAPTERS.map((C, ci) => {
     if (ci > 0 && !levelOpen(C.levels[0])) return "";
     const xp = heroXp(ci), lv = heroLevelOf(xp), nx = heroNextXp(lv);
     return '<div class="wcCap" title="' + escapeHtml(nx == null ? "Level 5, the highest" : xp + " of " + nx + " experience to level " + (lv + 1)) + '"><span class="wcCapT">' +
@@ -96732,7 +96734,7 @@ function runSelftestPlay() {
     } finally { S.specs.a.stats.pay = was; }
     // the Council's line that lists the special towers has one "and", before its last (G7b review 5)
     const ct = COUNCIL.flatMap(B => B.tiers).find(T => T.with), cl = tierLine(ct);
-    if (!/^Drums, posts, the /.test(cl) || (cl.match(/ and /g) || []).length !== 1 || cl.indexOf("the " + TOWER_DEFS.stores.name) < 0) fail("the Council's line: " + cl);
+    if (!/^Rallying towers, posts, the /.test(cl) || (cl.match(/ and /g) || []).length !== 1 || cl.indexOf("the " + TOWER_DEFS.stores.name) < 0) fail("the Council's line: " + cl);
   }));
   check("stores: the one-time card on the chronicle; Dvin's line; no claim on Ani", guarded(() => {
     localStorage.setItem("hs_towers_seen", JSON.stringify(["post"]));

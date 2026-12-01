@@ -2205,3 +2205,12 @@ size, not the look). The scores did not move: 12 and 10 medium faults remain. Sh
 to bare nouns (closed trade, cycle 76), the phone briefing's 10 to 12 pages and tiny pips, the Council's jargon
 and faint states, the phone panel over the citadel (closed trade), poor build cards (closed trade), desktop end
 pages' text over the mosaic. Bar NOT MET (198 reads, all 7 or 7.5).
+
+## Polish cycle 107: the Council in plainer words
+
+- "Drums slot" -> "Rallying towers" (the slot holds a banner, a blessing, a workshop: never drums by name on most
+  fields); the branch's line -> "Rallying towers, guard posts and each age's own tower"; the cell's short form
+  "the ages' own towers (where an age has one)" -> "the special towers of some ages".
+  KITSET pin unchanged (eafbd976): words only.
+- "Hero levels" heads the three captains' lines on the desktop (both reviewers: "no heading").
+- Closed tiers: text #a89a7c -> #c6b896, medallion .5 -> .6 ("dim brown on brown, close to unreadable").
