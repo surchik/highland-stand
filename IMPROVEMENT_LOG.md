@@ -2290,3 +2290,12 @@ the bar at the field's foot (cycle 25's layout, kept in the code); the column re
 serve (a tower with masteries to choose, a narrow screen). In the pack's pose (Tushpa, tower at the left): the
 citadel, the whole road and the build cards stay in sight. The "bar or column" trade was closed as either-or; this
 is neither alone: the column where it hides nothing that matters, the bar where it would.
+
+Verified (111): selftest 151 + 57; phone suite six sizes, 529 states, 0 fails; padplace, probe, doors 3/3.
+
+## Whole-game round 104 (on Polish 111): 7 / 7
+
+Both: 8, 7, 7, 7, 7, 9. The citadel under the phone's panel is in neither list. Both, high, the bar itself:
+"cramped", the Upgrade plate's last line "sits on the bottom border", the three stats "bare icons with no
+labels". Also: foes as large as towers in one palette (A), the phone's daily card drops the rules line (B).
+Bar NOT MET (208 reads, all 7 or 7.5).
