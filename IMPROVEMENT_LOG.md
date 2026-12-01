@@ -2436,3 +2436,11 @@ Bar NOT MET (224 reads: 223 at 7 or 7.5, one 8).
 - The citadel's fires start under a third of its lives (was a quarter): at 6 of 20 it burns. Seen on Stepanakert
   1992 and Dvin. Suite 1 passes (its "leaks and the fall" checks hold).
 - Not done: the two commanders' shared crowned head (every commander wears it by design; a portrait each is 17 drawings).
+
+Verified (121): selftest 151 + 57; phone suite ses, i15h, maxh: 262 states, 0 fails; live, waves, vic, doors 4/4.
+
+## Whole-game round 113 (on Polish 121): 7 / 7
+
+Both: 8, 7, 7, 7, 7, 9. The elephant and the unburnt citadel are in neither list. Highs: units and towers tiny on
+the desktop field, "25 to 35 px tall", types not told apart (A); the mosaic plates "a different art language ...
+flat and crude" and blown up behind the end pages (B). Bar NOT MET (226 reads: 225 at 7 or 7.5, one 8).
