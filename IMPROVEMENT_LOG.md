@@ -2709,3 +2709,11 @@ phone's field, sprites 20 to 27 pt (B). Bar NOT MET (258 reads: 254 at 7 or 7.5,
 Larger text, but the larger panel no longer clears its tower on the near side at 1600x900 (Tushpa's pose) and
 falls back to the far edge, over the citadel's flank: the fault of rounds 97 to 103. Seen before commit and
 withdrawn. The panel's text and the panel's footprint are one trade; 12.5 px labels at zoom 1.12 stay.
+
+## Polish cycle 140: three small things both readers kept listing
+
+- The lone stud at the inner end of each header plaque is gone ("a stray dot after Wave x/y", rounds 94 to 129).
+- The dashed ring's tag reads "After upgrade" (was "Reach at level 3": "nothing to explain it").
+- The ambush card's last line: "The next wave's list is headed by a road mark when it comes." (was "A road sign
+  at the head of the next-wave row.": "developer shorthand").
+Seen enlarged: both headers, the ring's tag on Tushpa, the card on Sevan.
