@@ -2633,3 +2633,29 @@ The foot bar is back: the least faulted of the three. No fourth place exists on 
 shows a tower's numbers and three buttons covers something. Do not reopen.
 - The phone title's flag button is the "Chapter story" door (B took it for Town); the same flag means Campaign Map
   on four other screens. It wears an open book now (new symbol i-book), on the desktop's labelled button too.
+
+Verified (134, the branch as it stands): selftest 151 + 57; full quick regression 15/15; run-fixtures 8 of 8.
+
+## Whole-game round 126 (on Polish 134): 7 / 7
+
+Both: 8, 7, 7, 7, 7, 9. Both, high, the one fault: the phone's panel bar at the foot (closed: every place has now
+been faulted by both readers), and with it a point that CAN be answered: the bar drops "need 46 more".
+Bar NOT MET (252 reads: 248 at 7 or 7.5, four 8s).
+
+## Polish cycle 135: TRIED AND NOT KEPT: the shortfall on the phone's bar
+
+"130 −46" in the price pill widened the Upgrade plate; the bar answered by dropping the three stats' words
+(damage, range, reload) and wrapping the tower's name: the fault of rounds 104 to 106 back, to cure a smaller one.
+Withdrawn before commit. The bar's width holds either the words or the shortfall. A tap still says "Need 46 more gold".
+
+### Standing after 126 rounds (cycles 101 to 135)
+- Reads: 252. Overall 8 four times (rounds 111, 119, 121, 122), two from each reader, never both in one round;
+  everything else 7 or 7.5. Category floor is 7 (layout, clarity, mobile, polish vary 7 to 8; visual 8; story 8 to 9).
+- What moved readers to 8: the tower ranks and larger units on the field (117, 122, 128), the mosaic's painting
+  (127), the Council's words (107), the plate behind the end pages (110).
+- What no longer moves anything: the tower panel's place (desktop: 3 places; phone: 3 places; every one faulted),
+  poor-tile dimming, phone tile names, the side rails. All closed.
+- What a 9 would need, by the readers' own recurring words and not yet done: one art language across map, battle
+  and mosaic; a phone battlefield larger than 70% of the width (a different HUD design); 17 commander portraits;
+  a tutorial-grade explanation of plots. These are design projects, not polish cycles.
+- The branch is fully verified at cycle 134: selftest 151 + 57, regression 15/15, fixtures 8/8. NOT deployed.
