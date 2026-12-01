@@ -2610,3 +2610,10 @@ Verified (132): selftest 151 + 57; waves, live, cam, doors 4/4.
 
 Both: 8, 7, 7, 7, 7, 9. The dashed line is in neither list. Highs: the phone's panel bar across the field's foot
 hides the lower road (A); units small on a busy desktop field (B). Bar NOT MET (248 reads: 244 at 7 or 7.5, four 8s).
+
+## Polish cycle 133: the phone's panel bar hangs at the field's head, over the sky
+
+The bar sits under the header, over the sky and skyline (the foot only for a tower that stands under the head).
+On Tushpa with insets: the citadel, every road but the top road's far edge, and every tower stay in sight.
+A fourth place for this panel (column, foot bar, head bar): the trade was closed between the first two; the head
+is a place neither covers. If this too is faulted, the phone panel is done.

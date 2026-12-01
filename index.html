@@ -63007,7 +63007,10 @@ function placePanelBar(t, sx, sy, ins, m) {
   if (!fits()) { panelEl.classList.remove("bar", "barS", "barT"); panelEl.style.height = ""; acts.style.left = ""; return false; }
   const hud = $("topbar").getBoundingClientRect(), foot = H - ins.b - m - hgt, head = hud.bottom + m;
   const z = towerTapAxes(t, true), zBot = (z.y + z.ay) * scale + offY;
-  const top = zBot + 10 > foot ? head : foot;
+  // (polish 133) the bar hangs at the field's HEAD, over the sky and the skyline, where no road runs; at the foot
+  // it hid "the lower road and the towers on it" (A, high, rounds 104 to 124). The foot only for a tower under the head
+  const zTop = (z.y - z.ay) * scale + offY;
+  const top = zTop - 10 < head + hgt ? foot : head;
   panelEl.style.left = Math.round(lo + (hi - lo - w) / 2) + "px";
   panelEl.style.top = Math.round(top) + "px";
   panelEl.hsRoom = 0;
