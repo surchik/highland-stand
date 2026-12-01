@@ -52017,8 +52017,12 @@ function paintPlotSign(price, affordable, hot, lit, tab = true) {
     c.fillStyle = "#3a2612";
     // (polish 136) the tab says what the price buys in the game's own word for it: a pad to build on. "PLOT 150 ...
     // nothing explains what a plot is" (both reviewers, rounds 109 to 126)
-    if (tw2 >= 31) c.font = "bold 7px " + UI_FONT;
-    c.fillText(tw2 >= 31 ? "NEW PAD" : "PAD", tx + tw2 / 2, ty + th / 2 + 0.5);
+    // (the words are set to the tab's own width, measured: at a fixed 7 px the D was cut, "NEW PAI", both reviewers,
+    // high, round 128: mine, from cycle 137)
+    const word = tw2 >= 29 ? "NEW PAD" : "PAD";
+    let fpx = 7.6;
+    for (; fpx > 5.4; fpx -= 0.2) { c.font = "bold " + fpx.toFixed(1) + "px " + UI_FONT; if (c.measureText(word).width <= tw2 - 3.2) break; }
+    c.fillText(word, tx + tw2 / 2, ty + th / 2 + 0.5);
     c.font = "bold 12.5px " + UI_FONT;
     c.textAlign = "left";
   }

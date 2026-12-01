@@ -2680,3 +2680,18 @@ Bar NOT MET (254 reads: 250 at 7 or 7.5, four 8s).
 During a wave a lot that cannot be bought shows its pile of stores and nothing else (the dull coin of cycle 73 is
 gone); an affordable one keeps its gold coin and "New pad 150"; between waves every board is back. The board's
 words 6.7 -> 7 px. Seen on Erebuni in wave 1 at 1600x900: no discs.
+
+Verified (137): selftest 151 + 57; plots, padplace, live, doors 4/4; phone suite ses, i15h, maxh: 262 states, 0 fails.
+
+## Whole-game round 128 (on Polish 137): 7 / 7
+
+Both: 8, 7, 7, 7, 7, 9. Both, high, ONE fault, and it is MINE: the boards read "NEW PAI": the D cut by the tab's
+edge. Cycle 137 raised the words from 6.7 to 7 px and I looked at the mid-wave screen (where there are no boards),
+not at a board. The grey coins are in neither list. Bar NOT MET (256 reads: 252 at 7 or 7.5, four 8s).
+
+## Polish cycle 138: the board's words are set to its tab, measured
+
+The words take the largest size from 7.6 px down that fits the tab's own width. Seen at four times life size on
+the desktop and three on the phone: "NEW PAD", whole.
+Lesson (third time this stretch: cycles 130, 137): look at the thing changed, enlarged, on both devices, before
+committing; a round costs 25 minutes and a self-made high fault costs the round.
