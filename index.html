@@ -4269,6 +4269,16 @@
     <path d="M6.600 22.400h12.200c.4-5.200-.6-9.300-2.800-12.700-1.400-2.400-2.300-5-1.900-7.900-1.800.6-2.900 1.800-3.500 3.200C8 5.700 5.500 8.200 3.800 11.700c-.6 1.400-.2 2.700 1 3.200 1.500.6 2.800-.4 4.200-1.500 1.100 0 2.100-.4 3.100-1.100-.3 3.300-2.900 5.500-5.500 10.100z" fill="none" stroke="#1c140d" stroke-width="1.100" stroke-linejoin="round"/>
     <circle cx="8.500" cy="9.300" r="1.100" fill="#1c140d"/>
   </symbol>
+  <symbol id="i-r-elephant" viewBox="0 0 24 24">
+    <path d="M3.600 21.800v-9.400c0-3.600 2.600-6 6.200-6h4.600c1-.9 2.300-1.400 3.700-1.400 2.900 0 4.900 2.200 4.900 5.200v5.200c0 1.300-.5 2.300-1.500 2.900l-1.300-1.500c.5-.3.7-.8.700-1.400v-2.600c-.9.9-2 1.400-3.300 1.500v7.500h-3.600v-4.600H9.400v4.600z" fill="#b9b3a6" stroke="#1c140d" stroke-width="1.100" stroke-linejoin="round"/>
+    <path d="M14.400 6.400c-.9.800-1.400 2-1.400 3.400 0 2 1.200 3.500 2.900 3.800.7-1 1.100-2.200 1.100-3.500 0-1.500-.5-2.800-1.400-3.700z" fill="#8f897c" stroke="#1c140d" stroke-width="1" stroke-linejoin="round"/>
+    <path d="M6.200 6.900h6v5.300h-6z" fill="#c33a2e" stroke="#1c140d" stroke-width="1" stroke-linejoin="round"/>
+    <path d="M6.200 10.900h6v1.300h-6z" fill="#c9972f"/>
+    <path d="M7.200 6.900V3.600h4v3.300" fill="#f6dc9a" stroke="#1c140d" stroke-width="1" stroke-linejoin="round"/>
+    <path d="M18.600 12.300c1.400.9 2.900 1.100 4.400.6" fill="none" stroke="#1c140d" stroke-width="2.300" stroke-linecap="round"/>
+    <path d="M18.600 12.300c1.400.9 2.900 1.100 4.400.6" fill="none" stroke="#fff6dc" stroke-width="1.100" stroke-linecap="round"/>
+    <circle cx="19.400" cy="8.600" r=".9" fill="#1c140d"/>
+  </symbol>
   <symbol id="i-r-ram" viewBox="0 0 24 24">
     <path d="M1.400 9.600 9.200 3.400l7.800 6.200z" fill="#c33a2e" stroke="#1c140d" stroke-width="1.100" stroke-linejoin="round"/>
     <path d="M9.200 3.400l7.800 6.200h-7.800z" fill="#8a231b"/>
@@ -34975,7 +34985,7 @@ const FORT_WHOLE = { smoke: 0, fires: 0 }, HEARTHS_ALL = [0, 1, 2], HEARTHS_TWO 
 function drawFortDamage(sp, x, y, fs, time) {
   const share = fallen ? 0 : livesShare();
   if (share >= 0.5) return FORT_WHOLE;
-  const heavy = share < 0.25 && !celebration, hs = fortHearths(sp);
+  const heavy = share < 0.34 && !celebration, hs = fortHearths(sp);   // (polish 121: a third, was a quarter: at 6 of 20 the citadel "looks exactly like a healthy one", B, high, round 112)
   const flames = heavy && fortStyle() !== "hf_stepanakert23";
   const t = time * 0.001 * (reducedMotion() ? 0.35 : 1);
   const soot = glowSprite(heavy ? "34, 30, 27" : "60, 56, 52"), ash = glowSprite("124, 118, 112"), ember = glowSprite("255, 138, 48");
@@ -62251,6 +62261,9 @@ const FOE_ARMORED = 5;     // from this much armor a first archer loses close to
 // the next-wave row, the roster and the foe's card of every age
 function roleIcon(role, u) {
   const L = LEVELS[curLevel];
+  // (polish 121) a war elephant wears its own picture: it wore the siege party's roofed wagon ("a war elephant drawn
+  // as a siege wagon", A, rounds 94 and 112)
+  if (role === "ram" && /elephant/i.test(String((u || foeUnit(role)).name || ""))) return "r-elephant";
   if (!L || (L.year || 0) < 1900) return ROLE_ICON[role];
   const n = String((u || foeUnit(role)).name || "");
   if (/jet|drone|bayraktar|harop|aircraft|helicopter/i.test(n)) return "r-jet";

@@ -2429,3 +2429,10 @@ A: 8, 7, 7, 7, 7, 9. B: 8, 7, 7, 7, 7, 8. B's 8 of round 111 did NOT repeat: it 
 Highs: two foes share one icon (the War Elephant wears the siege party's wagon; two commanders one crowned head)
 (A); the citadel at 6 lives of 20 looks whole (B); phone units 25 to 35 pt, bars "15x4" (B).
 Bar NOT MET (224 reads: 223 at 7 or 7.5, one 8).
+
+## Polish cycle 121 (field art 3): the elephant's own picture; the citadel burns from a third
+
+- A War Elephant wears an elephant (new symbol i-r-elephant), not the siege party's wagon. Seen in the daily's roster.
+- The citadel's fires start under a third of its lives (was a quarter): at 6 of 20 it burns. Seen on Stepanakert
+  1992 and Dvin. Suite 1 passes (its "leaks and the fall" checks hold).
+- Not done: the two commanders' shared crowned head (every commander wears it by design; a portrait each is 17 drawings).
