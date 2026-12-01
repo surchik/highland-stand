@@ -2617,3 +2617,19 @@ The bar sits under the header, over the sky and skyline (the foot only for a tow
 On Tushpa with insets: the citadel, every road but the top road's far edge, and every tower stay in sight.
 A fourth place for this panel (column, foot bar, head bar): the trade was closed between the first two; the head
 is a place neither covers. If this too is faulted, the phone panel is done.
+
+Verified (133): selftest 151 + 57; phone suite six sizes, 529 states, 0 fails; probe, padplace 2/2.
+
+## Whole-game round 125 (on Polish 133): 7 / 7
+
+A: 8, 7, 7, 7, 7, 9. B: 8, 7, 7, 7, 7, 8. BOTH, high: the bar at the head "covers the whole top road and the
+enemies on it" and cuts off the NEXT WAVE tab. Also B: the phone title's flag means Town there and Campaign Map
+everywhere else. Bar NOT MET (250 reads: 246 at 7 or 7.5, four 8s).
+
+## Polish cycle 134: the head bar WITHDRAWN; the phone panel's place is CLOSED for good
+
+Column: both readers (covers the citadel). Foot bar: one reader in most rounds. Head bar: both readers at once.
+The foot bar is back: the least faulted of the three. No fourth place exists on a 393-point screen; a panel that
+shows a tower's numbers and three buttons covers something. Do not reopen.
+- The phone title's flag button is the "Chapter story" door (B took it for Town); the same flag means Campaign Map
+  on four other screens. It wears an open book now (new symbol i-book), on the desktop's labelled button too.
