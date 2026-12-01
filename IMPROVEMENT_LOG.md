@@ -2481,3 +2481,18 @@ Bar NOT MET (230 reads: 229 at 7 or 7.5, one 8).
 
 Between the two faults: at 3 px the picture is still a picture (the frame, the sun, the lake, the boats) and its
 tiles are softened to a weave. The trade is CLOSED here: sharp ("coarse blocks"), 9 px ("no picture"), 3 px.
+
+Verified (124): vic passes (2000x1250, 1440x900, touch).
+
+## Whole-game round 116 (on Polish 124): 7 / 7
+
+Both: 8, 7, 7, 7, 7, 9. Highs: the plot sign behind the hero, a faint "150" (A; rounds 109, 110, 114 too); the
+end pages' leaf "soft and blurry", with an empty band under the buttons (B; closed trade); the chronicle's
+pictures crude and stiff (B, third round). Bar NOT MET (232 reads: 231 at 7 or 7.5, one 8).
+
+## Polish cycle 125: no ghost of a plot board behind the hero; rank studs under a hurt tower's bar
+
+- The board the hero stands at is not drawn (was drawn at .3: "a ghosted smudge"). Its disc stays; under the
+  pointer the board is whole. Seen on Erebuni between waves, desktop and phone.
+- My defect from cycle 117, found in the same picture: the rank studs lay ON the blue bar of a hurt tower. They
+  stand under it now.
