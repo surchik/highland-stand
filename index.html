@@ -52777,7 +52777,7 @@ function flankPaths() {
       paths.push(pts);
     }
   }
-  flankCache = { key, routes: ROUTES, paths };
+  flankCache = { key, routes: ROUTES, paths, wave: paths ? (F.find(x => x >= waveIdx + (phase === "wave" ? 0 : 1)) || last) : 0 };
   return paths;
 }
 // the line: dots marching toward the walls, brighter while the field is quiet, and a chevron near its end
@@ -52817,6 +52817,22 @@ function drawFlankLines(time) {
       ctx.lineTo(v.x - Math.cos(ang + 0.6) * r, v.y - Math.sin(ang + 0.6) * r);
       ctx.strokeStyle = "rgba(24, 14, 6, " + (0.6 * a).toFixed(3) + ")"; ctx.lineWidth = 7 * lw; ctx.stroke();
       ctx.strokeStyle = "rgba(255, 236, 190, " + a.toFixed(3) + ")"; ctx.lineWidth = 3.5 * lw; ctx.stroke();
+    }
+    // (polish 132) between waves the line is named, a third of the way along: unnamed it read as a route preview
+    // that "leaves the dirt road ... cuts across the vineyard" (A, high, round 123; B, rounds 96, 97, 110, 116)
+    if (quiet && pts === P[0]) {
+      try {
+        const [ax, ay] = pts[0], [bx, by] = pts[1], q = proj(ax + (bx - ax) * 0.13, ay + (by - ay) * 0.13);
+        const u = eraUnit("flyer"), txt = (u && u.name ? u.name : "Outflankers") + " · wave " + ((flankCache && flankCache.wave) || "");
+        const px = trickPxPerUnit(), fs = Math.max(11, 12.5 / px);
+        ctx.setLineDash([]);
+        ctx.font = "700 " + fs + "px " + UI_FONT;
+        const tw = ctx.measureText(txt).width, w = tw + fs * 1.2, h = fs * 1.7, x = Math.max(6, q.x - w / 2), y = q.y - h - 9;
+        ctx.fillStyle = "rgba(24, 14, 6, .86)"; unitBarPlate(x, y, w, h, h / 2);
+        ctx.strokeStyle = "rgba(255, 236, 190, .7)"; ctx.lineWidth = Math.max(0.8, 1 / px); ctx.stroke();
+        ctx.fillStyle = "#ffecbe"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(txt, x + w / 2, y + h / 2 + 0.5);
+      } catch (err) {}
     }
   }
   ctx.restore();

@@ -2597,3 +2597,9 @@ A: 8, 7, 8, 7, 7, 9, overall 7; one high: between waves the dashed line "leaves 
 signs. B: 8, 7, 7, 7, 7, 9, overall 7, NO high fault and still 7.
 Bar NOT MET (246 reads: 242 at 7 or 7.5, four 8s). The same build class reads 7 or 8 from one round to the next:
 the readers' own spread is about one point, and the bar is two points above their floor.
+
+## Polish cycle 132: the outflankers' line is named between waves
+
+A small plate at the line's head: "Assyrian Flankers · wave 6" (the unit's own name and the wave it first comes).
+Between waves only. First placed a third along, where a tower stood over it; moved to the head. Seen on Erebuni,
+desktop and phone.
