@@ -2193,3 +2193,15 @@ only terrain was ever tried, in five shades (cycles 43, 49, 68, 77, 97). Both re
 "dimmed, blurred copies of the map", "a smeared frame". A phone held sideways now draws the desktop's walnut and
 bronze fillet. Seen at 734x343, 852x393 and 932x430 with insets, on Erebuni, Dvin and Stepanakert 1992.
 The field's size is unchanged: this answers "smeared", not "70% of the width".
+
+Verified (106): selftest 151 + 57; phone suite six sizes, 529 states, 0 fails; maplife, padplace, plots pass; cam
+timed out once on its desktop run under load and passed alone (13 checks).
+
+## Whole-game round 99 (on Polish 106): 7 / 7
+
+Both: 8, 7, 7, 7, 7, 9. A lists NO high fault (first time since round 61); B one: foes, towers and scenery share
+size and palette. The phone's bands are gone from the high lists (A: medium, "boxed in ... 70% of the width", the
+size, not the look). The scores did not move: 12 and 10 medium faults remain. Shared mediums: phone tower names cut
+to bare nouns (closed trade, cycle 76), the phone briefing's 10 to 12 pages and tiny pips, the Council's jargon
+and faint states, the phone panel over the citadel (closed trade), poor build cards (closed trade), desktop end
+pages' text over the mosaic. Bar NOT MET (198 reads, all 7 or 7.5).
