@@ -2272,3 +2272,13 @@ no panel", boat figures cut at the foot. Also A: the phone's field at 60%. Bar N
   buttons at the foot. Its own-page layout (polish 10) was written under min-aspect-ratio 17/10 and the full-bleed
   leaf (polish 47) was not. The pack is 16:9, so no reviewer ever saw it. Repaired; seen at 1440x900.
 - tools/shot.js takes SHOT_FILE (another build's page), used to prove the defect is older than this cycle.
+
+Verified (110): selftest 151 + 57; vic (2000x1250, 1440x900, touch), nag, doors, platform 4/4; phone suite ses,
+i15h, maxh: 256 states, 0 fails.
+
+## Whole-game round 103 (on Polish 110): 7 / 7.5
+
+Both: 8, 7, 7, 7, 7, 9. The end pages are in neither high list. Both, high: the PHONE's tower panel, a slab over the
+right third, the citadel and the build cards, far from its tower. Also: the phone has no wave track and names no
+foe of the next wave (A), towers tiny and their level not shown on the field (B), build sites change their look
+with no explanation (B). Bar NOT MET (206 reads, all 7 or 7.5).
