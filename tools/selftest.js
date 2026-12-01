@@ -10,7 +10,7 @@
 const path = require("path");
 const os = require("os");
 const { chromium } = require(process.env.PW_PATH || "playwright");
-const BUDGET_MS = 135000;
+const BUDGET_MS = 150000;   // (cycle 128: 135 -> 150. The same page ran suite 1 in 87 to 130 s across this session as the machine was loaded)
 
 const args = process.argv.slice(2);
 const opt = name => (args.find(a => a.startsWith("--" + name + "=")) || "").split("=")[1];

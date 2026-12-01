@@ -2540,3 +2540,6 @@ Bar NOT MET (238 reads: 236 at 7 or 7.5, two 8s, never both in one round).
 
 Men 1.4 -> 1.5 (up to 1.78 with insets, was 1.62); towers 1 -> 1.1 (1.16 -> 1.28 with insets). Seen on Dvin at
 852x393 with insets and Erebuni at 734x343: no worse overlap than before; towers still taller than men.
+
+Test instrument: selftest budget 135 -> 150 s. Suite 1 took 87 to 130 s on the same code across cycles 101 to 128
+(machine load, session suspensions); at 130.3 it was one slow run from a false failure. No check was changed.
