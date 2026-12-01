@@ -2805,3 +2805,7 @@ are larger and the phone suite measures them, but a picture cannot show that). B
 Send tile "looks like one more spell". Bar NOT MET (270 reads: 262 at 7 or 7.5, eight 8s).
 The readers' spread on an unchanged screen is now measured at a full point either way (mobile 6, 7, 8 in
 rounds 135, 134, 130).
+
+## Polish cycle 146: the phone's red tile says "Send wave"
+
+Was "Send" ("looks like one more spell", B, high, round 135). Two lines on the tile; seen at 852x393 with insets.
