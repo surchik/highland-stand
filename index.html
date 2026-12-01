@@ -52007,7 +52007,7 @@ function paintPlotSign(price, affordable, hot, lit, tab = true) {
   // (polish 16: not on a phone's board at rest, where the word was 5 px of noise on eight boards; a board under the
   // finger or with a tower in hand wears it there too)
   if (tab) {
-    const tw2 = 25, th = 8.6, tx = x0 + 1.5, ty = y0 - th + 1.2;
+    const tw2 = Math.min(bw - 3, 39), th = 8.6, tx = x0 + 1.5, ty = y0 - th + 1.2;   // (polish 136: wide enough for "NEW PAD")
     polyPath([tx, ty + 0.6, tx + tw2 - 0.6, ty, tx + tw2, ty + th, tx + 0.4, ty + th]);
     c.fillStyle = affordable ? "#f3e2bc" : "#cfc5b0";
     c.fill();
@@ -52015,7 +52015,10 @@ function paintPlotSign(price, affordable, hot, lit, tab = true) {
     c.font = "bold 7.6px " + UI_FONT;
     c.textAlign = "center"; c.textBaseline = "middle";
     c.fillStyle = "#3a2612";
-    c.fillText("PLOT", tx + tw2 / 2, ty + th / 2 + 0.5);
+    // (polish 136) the tab says what the price buys in the game's own word for it: a pad to build on. "PLOT 150 ...
+    // nothing explains what a plot is" (both reviewers, rounds 109 to 126)
+    if (tw2 >= 31) c.font = "bold 6.7px " + UI_FONT;
+    c.fillText(tw2 >= 31 ? "NEW PAD" : "PAD", tx + tw2 / 2, ty + th / 2 + 0.5);
     c.font = "bold 12.5px " + UI_FONT;
     c.textAlign = "left";
   }

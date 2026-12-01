@@ -2659,3 +2659,9 @@ Withdrawn before commit. The bar's width holds either the words or the shortfall
   and mosaic; a phone battlefield larger than 70% of the width (a different HUD design); 17 commander portraits;
   a tutorial-grade explanation of plots. These are design projects, not polish cycles.
 - The branch is fully verified at cycle 134: selftest 151 + 57, regression 15/15, fixtures 8/8. NOT deployed.
+
+## Polish cycle 136: the plot boards say NEW PAD
+
+"PLOT 150 ... nothing explains what a plot is" (one or both readers, rounds 109 to 126). The board's tab reads
+"NEW PAD" (a pad is what every tower stands on, and the word the game uses), "PAD" where the board is narrow.
+Seen on Erebuni between waves, desktop and phone.
