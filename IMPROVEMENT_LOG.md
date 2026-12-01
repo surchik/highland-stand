@@ -2467,3 +2467,17 @@ Behind the plate the battlefield's leaf is a soft wash of its colours (blur 9 px
 enlarged its tiles were "coarse blocks" and its figures "crude". Seen on Sevan's victory and Mari's defeat at
 1600x900. This answers the END pages only. The plates themselves, on the chronicle, are unchanged: "a different art
 language" is the drawings, 17 of them, and belongs to the graphics phase.
+
+Verified (123): selftest 151 + 57; vic, nag, doors 3/3.
+
+## Whole-game round 115 (on Polish 123): 7 / 7
+
+Both: 8, 7, 7, 7, 7, 9. The trade showed at once: A, high: the desktop's end pages are now "a plain dark box on a
+blurred background, with no picture", where the phone shows the mosaic. B's high list no longer has the end pages;
+B: phone battle buttons under 44 pt (spells about 40, pause and speed about 36).
+Bar NOT MET (230 reads: 229 at 7 or 7.5, one 8).
+
+## Polish cycle 124: the leaf behind the end pages at 3 px of blur, not 9
+
+Between the two faults: at 3 px the picture is still a picture (the frame, the sun, the lake, the boats) and its
+tiles are softened to a weave. The trade is CLOSED here: sharp ("coarse blocks"), 9 px ("no picture"), 3 px.
