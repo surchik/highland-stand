@@ -52305,7 +52305,7 @@ function drawTower(t, time) {
   const spec = t.spec ? (t.spec === "b" ? "b" : "a") : null;
   // (polish 85) a full desktop window's towers stand a tenth taller, as its men do a sixth (polish 74): with the men
   // alone enlarged "towers are the smallest and quietest things on the field" (a high fault of rounds 75 and 78)
-  const k = s * STRUCT_K * ((art && art.scale) || TOWER_SCALE[type] || 1) * (isPhone() ? (PHONE_UNIT_K > 1.55 ? 1.28 : 1.1) : PHONE_UNIT_K > 1 ? 1.22 : 1);   // (polish 96: and on a phone narrowed by its safe areas, with its men)
+  const k = s * STRUCT_K * ((art && art.scale) || TOWER_SCALE[type] || 1) * (isPhone() ? (PHONE_UNIT_K > 1.55 ? 1.28 : 1.1) : PHONE_UNIT_K > 1 ? 1.32 : 1);   // (polish 96: and on a phone narrowed by its safe areas, with its men)
   const aim = isFinite(t.aim) ? t.aim : -0.5;
 
   // the static body, night lighting included, is a sprite baked for this type, rank, map and on-screen size
@@ -53219,7 +53219,7 @@ function drawEnemy(e, p) {
 
   // the health bar and status marks are painted after the night light-map, so the dark never dims them
   e.markX = sp.x; e.markY = headY; e.markK = k;
-  e.markW = (look.barW || 16) * (isPhone() ? 1.6 : 1.35);   // (polish 120: a phone's bars a fifth wider)   // (polish 35: a third wider and taller: "slivers a few pixels high" at 1600 x 900)
+  e.markW = (look.barW || 16) * (isPhone() ? 1.6 : PHONE_UNIT_K > 1 ? 1.6 : 1.35);   // (polish 147: a full desktop window's bars as wide as a phone's)   // (polish 120: a phone's bars a fifth wider)   // (polish 35: a third wider and taller: "slivers a few pixels high" at 1600 x 900)
   // where the figure stands on screen this frame, for a tower in front of it to see (towerVeil)
   e.seenAt = drawStamp; e.seenY = sp.y; e.seenH = Math.max(1, top * k); e.seenHalf = Math.max(1, look.shadow * k);
 }
@@ -53240,7 +53240,7 @@ let PHONE_UNIT_K = 1;
 function syncPhoneUnitK() {
   let k = 1;
   if (isPhone()) { k = 1.5; try { const i = safeInsets(); if (phoneWide() && i.l + i.r > 40) k = Math.min(1.78, 1.5 * innerWidth / (innerWidth - i.l - i.r) * 0.98); } catch (err) {} }   // (polish 128: 1.4 -> 1.5 and 1.62 -> 1.78, the towers with them: "too small for a 6.1 inch phone", A, high, round 119)
-  else if (document.body.classList.contains("hudBig")) k = 1.3;   // (polish 122: 1.17 -> 1.3, with the towers: "units and towers are tiny compared with the field", A, high, round 113)
+  else if (document.body.classList.contains("hudBig")) k = 1.42;   /* (polish 147: 1.3 -> 1.42, towers 1.22 -> 1.32) */   // (polish 122: 1.17 -> 1.3, with the towers: "units and towers are tiny compared with the field", A, high, round 113)
   PHONE_UNIT_K = k;
 }   // (polish 39: 1.4; at 1.25 round 37 found them "too small to read", at 1.55 "taller than the towers")
 syncPhoneUnitK();   // (resize() ran before this line was reached: the first size is taken here)
