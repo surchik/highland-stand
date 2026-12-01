@@ -2224,3 +2224,11 @@ A: 8, 7, 7, 8, 7, 9 (mobile 8: the first since the insets went into the pack). B
 in neither high list. Highs: desktop text undersized (A), foes, towers and scenery share one palette and scale (B,
 third round running), the phone's field boxed in at 70% of the width (B).
 Bar NOT MET (200 reads, all 7 or 7.5).
+
+## Polish cycle 108: a commander's wave is a crown on the desktop's wave track
+
+The track's red-outlined diamonds ("unexplained", A rounds 94 and 100, B rounds 94 and 96) are small crowns: red
+ahead, dark red behind, pale gold now. Studs 9 -> 10 px; the track's title says what a crown is.
+Tried and NOT kept in this cycle: a stronger ground wash (.26 -> .5) to lift foes off the terrain. On Dvin the
+difference in a foe's legibility was marginal and the field lost its warmth. "Foes, towers and scenery share one
+palette and scale" (B, three rounds) is an art-direction fault: it belongs to the graphics phase the user queued.
