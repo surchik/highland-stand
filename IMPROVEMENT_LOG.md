@@ -2336,3 +2336,12 @@ and as a bar (covers the foot): the POSITION trade is closed. What is left is th
 
 The 90 px bar sets its three numbers in one column, each with its word (damage, range, reload), and the Upgrade
 plate's figures at 12.5 px. Seen on Tushpa's Bowmen at 852x393 with insets: the name on one line, no clipping.
+
+Verified (114): selftest 151 + 57; phone suite six sizes, 529 states, 0 fails; probe, padplace 2/2.
+
+## Whole-game round 107 (on Polish 114): 7 / 7.5
+
+A: 8, 7, 7, 7, 7, 9. B: 8, 7, 8, 7, 7, 9. The phone's panel is in neither high list. Highs: the phone rail's
+shortened names and heavy grey on poor cards (A, both closed trades), one palette and size for foes, hero and
+towers (A), map labels colliding on the phone's title (B), the phone briefing's ten pages (B).
+Bar NOT MET (214 reads, all 7 or 7.5).
