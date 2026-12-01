@@ -2574,3 +2574,16 @@ three of the last eleven rounds, none before). Polish is 7 from both readers in 
   same emblem with the age's name): "an unlabelled round button" to one or both reviewers since round 94. The
   key, the chips and the Council button centre under the roster.
 - A phone's plot boards carry the PLOT tab at rest, as the desktop's.
+
+Verified (130): selftest 151 + 57; phone suite ses, i15h, maxh: 256 states, 0 fails; plots, doors, nag, platform 4/4.
+
+## Whole-game round 122 (on Polish 130): 8 / 7
+
+A: 8, 7, 8, 8, 7, 9, overall 8, NO high fault. B: 8, 7, 7, 7, 7, 9, overall 7, ONE high, and it is MINE: the
+emblem removed in cycle 130 came back on the chronicle's page 2 (the rule hung on the plan's page), over the
+"Tower hunters" chip. I looked at page 1 and the daily, not at page 2: the pack has a page-2 screen for exactly this.
+Bar NOT MET (244 reads: 240 at 7 or 7.5, four 8s: rounds 111, 119, 121, 122; each reader has now given two).
+
+## Polish cycle 131: the emblem is gone from every page of the desktop leaf
+
+The rule hangs on the roster, not on the plan's page. Seen on Ani's pages 1, 2 and 4 at 1600x900.
