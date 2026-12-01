@@ -2321,3 +2321,13 @@ The line of cycle 112 is withdrawn. On a phone the card's head reads "Daily · D
 that changes how a player builds, at no cost in height. The leaf is as it was before cycle 112 (host at full
 size at 852x393 with insets; left leaf and plan 0 px over at 852, 932 and 844).
 Lesson, again: a line added to a full page is paid for somewhere; measure the neighbour, not only the overflow.
+
+Verified (113): selftest 151 + 57; phone suite ses, i15h, maxh: 256 states, 0 fails; platform passes.
+
+## Whole-game round 106 (on Polish 113): 7 / 7.5
+
+A: 8, 7, 7, 7, 7, 8. B: 8, 7, 7, 7, 7, 9. The daily's roster is in neither list. Both, high: the phone's panel
+bar: "a full-width slab over the bottom quarter", stats "bare icons with no words", the upgrade line the smallest
+text. Also the phone rail's shortened tower names (A, closed trade), scale on the field (B).
+Bar NOT MET (212 reads, all 7 or 7.5). The phone's panel has now been faulted as a column (covers the citadel)
+and as a bar (covers the foot): the POSITION trade is closed. What is left is the bar's own content.
