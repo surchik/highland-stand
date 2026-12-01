@@ -2353,3 +2353,12 @@ on the fort and the missing banner say it; "Best: wave N" and a won field's star
 units tall, not 31. The Sevan castle is clear of Tashir's plate (B, high, round 107). Seen on chapters II, III
 and V at 852x393 with insets and II at 734x343. Not solved: the wide "Sevan Shores" plate still meets the range
 at the map's right edge.
+
+Verified (115): selftest 151 + 57; phone suite six sizes, 529 states, 0 fails; maplife, doors, platform 3/3.
+
+## Whole-game round 108 (on Polish 115): 7.5 / 7
+
+Both: 8, 7, 7, 7, 7, 9. The phone's map labels are in neither list. Both, high: the tower panel over play (closed
+trade), with one new point from both: Upgrade costs 130 with 84 in hand and "is only marked by a reddish price
+pill". Also the phone HUD's losses against the desktop (both): no wave track, unnamed next-wave icons; the phone's
+field at 55% (A); foes as tall as towers (B). Bar NOT MET (216 reads, all 7 or 7.5).
