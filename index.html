@@ -52677,7 +52677,7 @@ function drawTowerCracks(t, x, y, k, fit, failing) {
 function drawTowerRank(t, x, y, k) {
   const lv = (t.level | 0) + 1;
   if ((lv < 2 && !t.spec) || t.wreck || !TOWER_DEFS[t.type]) return;
-  const px = trickPxPerUnit(), r = Math.max(3 * k, 3.4 / px), gap = r * 2.6, n = t.spec ? 1 : lv;
+  const px = trickPxPerUnit(), r = isPhone() ? Math.max(2.2 * k, 2.5 / px) : Math.max(3 * k, 3.4 / px), gap = r * 2.6   /* (polish 120: a phone's studs smaller: at 3.4 px they lay over the pads) */, n = t.spec ? 1 : lv;
   const y0 = y + 6.5 * k + (towerHpFrac(t) < 0.999 ? Math.max(3, 4 / px) + 5 : 0), x0 = x - (n - 1) * gap / 2;
   ctx.save();
   for (let i = 0; i < n; i++) {
@@ -53153,7 +53153,7 @@ function drawEnemy(e, p) {
 
   // the health bar and status marks are painted after the night light-map, so the dark never dims them
   e.markX = sp.x; e.markY = headY; e.markK = k;
-  e.markW = (look.barW || 16) * 1.35;   // (polish 35: a third wider and taller: "slivers a few pixels high" at 1600 x 900)
+  e.markW = (look.barW || 16) * (isPhone() ? 1.6 : 1.35);   // (polish 120: a phone's bars a fifth wider)   // (polish 35: a third wider and taller: "slivers a few pixels high" at 1600 x 900)
   // where the figure stands on screen this frame, for a tower in front of it to see (towerVeil)
   e.seenAt = drawStamp; e.seenY = sp.y; e.seenH = Math.max(1, top * k); e.seenHalf = Math.max(1, look.shadow * k);
 }
@@ -53270,7 +53270,7 @@ function drawEnemyMarks(e) {
     // sides wear the same green, and the bars were the same too)
     ctx.fillStyle = "rgba(168, 30, 22, .96)";   // (polish 17: the rim is crimson in fact, as the comment above always said)
     // (polish 96) a phone's bars are half again as thick: at its scale 4.2 units were "hairlines about 2 points high"
-    const hb = isPhone() ? 6.4 : PHONE_UNIT_K > 1 ? 5.6 : 4.2;   // (polish 117: and a full desktop window's a third: "tiny 20-pixel slivers", both reviewers, rounds 99 to 108)
+    const hb = isPhone() ? 8 : PHONE_UNIT_K > 1 ? 5.6 : 4.2;   /* (polish 120: a phone's 6.4 -> 8: "about 3 pt thick", A, high, round 111) */   // (polish 117: and a full desktop window's a third: "tiny 20-pixel slivers", both reviewers, rounds 99 to 108)
     unitBarPlate(bx - 1.5, by - 2.7 - (hb - 4.2), bw + 3, hb + 3, 2);
     ctx.fillStyle = "#2a1410";
     ctx.fillRect(bx, by - 1.2 - (hb - 4.2), bw, hb);

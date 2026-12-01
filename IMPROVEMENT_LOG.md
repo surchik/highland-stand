@@ -2414,3 +2414,9 @@ A: 8, 7, 7, 7, 7, 9, overall 7. B: 8, 8, 7, 8, 7, 9, overall 8, with NO high fau
 A's highs: the phone's field at desktop scale between two rails (units 15 to 20 pt, bars 3 pt), the phone's panel
 bar over the foot (closed trade) without the "need 46 more" words.
 Bar NOT MET (9 overall from both, no category under 8). One reader's 8 is one reading: it has to repeat.
+
+## Polish cycle 120 (field art 2): a phone's bars thicker and wider; its rank studs smaller
+
+Phone health bars 6.4 -> 8 units thick and a fifth wider (A, high, round 111: "about 3 pt thick"). The rank studs
+of cycle 117 were 3.4 px at least on every screen: on a phone they lay over the pads; now 2.5 px there.
+Seen on Stepanakert 1992 at 852x393 with insets.
