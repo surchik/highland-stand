@@ -2748,3 +2748,12 @@ the last ten rounds).
 A board the purse cannot pay for: small (.92), a dull coin and the price, no words. A board it can pay for: full
 size (1.12), gold coin, "NEW PAD". Under the pointer or with a tower in hand any board is whole with its words.
 The harness takes &gold=N. Seen both states on the desktop, the rich state on the phone.
+
+Verified (142): selftest 151 + 57; plots, padplace, doors 3/3.
+
+## Whole-game round 132 (on Polish 142): 7 / 8
+
+A: 8, 7, 7, 7, 7, 8, overall 7. B: 8, 7, 8, 8, 7, 9, overall 8. The plot boards are in NEITHER high list.
+Highs: foes "melt into the terrain" on Dvin's dusk and Tushpa's ochre, apart from their rings and bars (A);
+the end pages' enlarged leaf (B, closed); friend and foe alike on the winter field but for thin rings (B).
+Bar NOT MET (264 reads: 257 at 7 or 7.5, seven 8s; one reader at 8 in five of the last eleven rounds).
