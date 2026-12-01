@@ -317,6 +317,13 @@
   /* a muster too tall for the band (eight kinds in a short window) drops the names before it drops a foe */
   body.wRail #waveInfo.tight .chip:not(.boss):not(.warn) .cn { display: none; }
   body.wRail #waveTrack:not(:empty) { display: flex; align-items: center; justify-content: center; gap: 10px; height: 16px; }
+  #waveNum.done::after { content: " \2713"; color: #9fe07a; font-weight: 700; }
+  /* (a phone's header has no width to give: there the tick is a badge on the counter's medal, so the next wave's strip keeps every chip) */
+  @media (max-height: 500px) and (hover: none) {
+    #waveNum.done::after { content: none; }
+    .stat:has(#waveNum.done) .medal { position: relative; }
+    .stat:has(#waveNum.done) .medal::after { content: "\2713"; position: absolute; right: -5px; bottom: -4px; width: 15px; height: 15px; border-radius: 50%; font: 700 11px/15px var(--face); text-align: center; color: #10240a; background: #9fe07a; box-shadow: 0 0 0 1.5px #17100a; }
+  }
   #waveTrack .wtL { font: 700 13px/1 var(--face); letter-spacing: 1.1px; text-transform: uppercase; color: var(--bronze-hi); white-space: nowrap; }
   #waveTrack .wtL b { color: #fff3d6; }
   #waveTrack .wtP { display: flex; align-items: center; gap: 4px; }
@@ -15976,6 +15983,9 @@ function syncHud() {
   const low = (lives > 0 || !!fallen) && livesShare() < 0.34;
   if (hudCache.livesLow !== low) { livesEl.parentElement.classList.toggle("low", low); document.body.classList.toggle("lastStand", low); hudCache.livesLow = low; }
   setHudText(waveNumEl, "wave", endless ? "Wave " + waveIdx + " ∞" : "Wave " + waveIdx + "/" + totalWaves());
+  // (polish 129) between waves the counter wears a tick: the wave it names is done ("the toast says 'Wave 1
+  // repelled!', but the HUD still reads 'Wave 1/10'", B, rounds 99, 110 and 120). The words are unchanged
+  try { waveNumEl.classList.toggle("done", waveIdx > 0 && phase !== "wave" && !gameOver); } catch (err) {}
   const chips = waveIdx >= totalWaves() && !endless ? "" : waveChipsHtml(waveIdx + 1);
   if (chips !== hudCache.chips) { waveInfoEl.innerHTML = chips; hudCache.chips = chips; refreshFoeCardChip(); fitWaveChips(); }
   updateWaveBtn();

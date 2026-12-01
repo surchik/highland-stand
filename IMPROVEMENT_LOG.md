@@ -2553,3 +2553,8 @@ Highs: three art styles (map, battle, mosaic) that do not match, the end pages' 
 battle's low contrast (A); between waves the header still reads "Wave 1/10" after "Wave 1 repelled!" (B; medium
 in rounds 99 and 110 too); units share the field's palette on Dvin (B).
 Bar NOT MET (240 reads: 238 at 7 or 7.5, two 8s).
+
+## Polish cycle 129: between waves the wave counter wears a tick
+
+"Wave 1/10 ✓" on a desktop between waves; on a phone the tick is a badge on the counter's medal (as words it
+widened the header and cost the next wave's strip a chip: seen and avoided). The counter's text is unchanged.
