@@ -2232,3 +2232,11 @@ ahead, dark red behind, pale gold now. Studs 9 -> 10 px; the track's title says 
 Tried and NOT kept in this cycle: a stronger ground wash (.26 -> .5) to lift foes off the terrain. On Dvin the
 difference in a foe's legibility was marginal and the field lost its warmth. "Foes, towers and scenery share one
 palette and scale" (B, three rounds) is an art-direction fault: it belongs to the graphics phase the user queued.
+
+Verified (108): selftest 151 + 57; waves, live, doors 3/3.
+
+## Whole-game round 101 (on Polish 108): 7 / 7
+
+Both: 8, 7, 7, 7, 7, 9. Both, high: the open tower panel "hides the thing being defended" (the citadel), on the
+phone and the desktop. Also: desktop battle text small (A; the crowns read, but "tiny"), the phone's field at 60%
+(B), unexplained field marks (B). Bar NOT MET (202 reads, all 7 or 7.5).
