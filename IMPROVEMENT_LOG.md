@@ -2214,3 +2214,13 @@ pages' text over the mosaic. Bar NOT MET (198 reads, all 7 or 7.5).
   KITSET pin unchanged (eafbd976): words only.
 - "Hero levels" heads the three captains' lines on the desktop (both reviewers: "no heading").
 - Closed tiers: text #a89a7c -> #c6b896, medallion .5 -> .6 ("dim brown on brown, close to unreadable").
+
+Verified (107): selftest 151 + 57; phone suite ses, i15h, maxh: 262 states, 0 fails; platform, doors 2/2;
+run-fixtures 8 of 8.
+
+## Whole-game round 100 (on Polish 107): 7.5 / 7
+
+A: 8, 7, 7, 8, 7, 9 (mobile 8: the first since the insets went into the pack). B: 8, 7, 7, 7, 7, 9. The Council is
+in neither high list. Highs: desktop text undersized (A), foes, towers and scenery share one palette and scale (B,
+third round running), the phone's field boxed in at 70% of the width (B).
+Bar NOT MET (200 reads, all 7 or 7.5).
