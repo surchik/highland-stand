@@ -69776,7 +69776,7 @@ let leafArtUrl = "";
 const LEAF_PLAN = "\u0001";
 function leafIsPlan(t) { return typeof t === "string" && t.charAt(0) === LEAF_PLAN; }
 function leafHtmlOf(text, first) {
-  if (leafIsPlan(text)) return (leafArtUrl ? '<img class="leafArt" alt="" src="' + leafArtUrl + '">' : "") + text.slice(1);
+  if (leafIsPlan(text)) return (leafArtUrl && text.indexOf("leafPlan lpWide") < 0 ? '<img class="leafArt" alt="" src="' + leafArtUrl + '">' : "") + text.slice(1);
   if (!first) return escapeHtml(text);
   return leafHtmlOf0(text);
 }
@@ -69823,6 +69823,10 @@ function briefPlanPage() {
       const rest = rest0 ? "<h4>The stand, continued</h4>" + rest0 : "";   // (polish 86: the second page opened on an orphaned line with no heading)
       const first = pg("<h4>The stand</h4>" + lines.slice(0, n).map(row).join(""));
       // (a short phone's window holds the rest OR the towers, not both)
+      // (polish 104) a phone 380 points tall and more sets all four lines on the first page, at the leaf's full width,
+      // and the picture goes to the towers' page: "'The Stand' breaks mid-list onto a 'continued' page", every round
+      // from 86 to 96, both reviewers
+      if (n === 3 && rest0) return [LEAF_PLAN + '<div class="leafPlan lpWide"><h4>The stand</h4>' + lines.slice(0, 4).map(row).join("") + "</div>", pg(kitHtml())];
       return n === 3 ? [first, pg(rest + kitHtml())] : rest ? [first, pg(rest), pg(kitHtml())] : [first, pg(kitHtml())];
     }
     return LEAF_PLAN + '<div class="leafPlan"><h4>The stand</h4>' + lines.slice(0, !isPhone() ? 4 : innerHeight >= 380 ? 3 : 2).map(l => "<p>" + icon(l[0]) + "<span>" + l[1] + "</span></p>").join("") + kit +

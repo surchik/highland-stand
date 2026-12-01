@@ -2147,3 +2147,10 @@ A: 8, 7, 7, 7, 7, 8. B: 8, 7, 7, 7, 7, 9. The tab's collisions and the bare pip 
 Highs: tower panel over the citadel (A, closed trade), the phone briefing's ten pages and "The Stand" broken
 mid-list (A), foes as large as towers (B), unexplained field markers: grey discs, blue bars, the dashed line (B).
 Bar NOT MET (192 reads, all 7 or 7.5).
+
+## Polish cycle 104: a phone's first plan page holds all four lines
+
+On a phone 380 points tall and more the plan's first page is set at the leaf's full width with no picture, and all
+four lines stand on it; the picture goes to the second page, beside "Your towers". No "The stand, continued".
+Measured, 17 fields, with insets at 852x393, 932x430, 844x390 and 932x380: the page fits at zoom 1 on every one.
+Shorter phones (under 380) keep the old split.
