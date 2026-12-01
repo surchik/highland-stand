@@ -23,7 +23,7 @@ const { chromium } = require(process.env.PW_PATH || "playwright");
   }
   const errs = [];
   page.on("pageerror", e => errs.push(e.message));
-  await page.goto("file://" + path.resolve(__dirname, "..", "index.html") + "?" + query);
+  await page.goto("file://" + (process.env.SHOT_FILE || path.resolve(__dirname, "..", "index.html")) + "?" + query);
   await page.waitForFunction(() => /^PHOTO_/.test(document.title), null, { timeout: 120000 });
   const title = await page.title();
   await page.screenshot(/\.jpe?g$/i.test(out) ? { path: out, type: "jpeg", quality: 88 } : { path: out });

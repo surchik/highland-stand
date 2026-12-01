@@ -913,7 +913,30 @@
          the dark lies behind the words, not over the whole page */
       background: radial-gradient(ellipse 52% 54% at 50% 50%, rgba(10,6,3,.9), rgba(10,6,3,.84) 55%, rgba(10,6,3,.3) 100%), linear-gradient(180deg, rgba(10,6,3,.35), rgba(10,6,3,0) 22%, rgba(10,6,3,0) 80%, rgba(10,6,3,.4));
     }
+    /* (the defeat's page kept the side picture's uneven padding, 44 and 62: its words stood 31 px left of centre) */
+    #overlay.fallArt:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) { padding-right: 0; }
+    /* (polish 110) the result stands on a plate of the frame's own walnut, and the leaf shows clear at its sides:
+       the words lay "straight on the busy brick pattern with no panel" (both reviewers, high, round 102; the third
+       dress of this page after the dim of cycle 47 and the vignette of cycle 58) */
+    #overlay.victory.hasArt:not(.dailyEnd)::after, #overlay.fallArt:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past))::after {
+      inset: auto; left: 50%; top: var(--plT, 14vh); width: var(--plW, min(1020px, 68vw)); height: var(--plH, 72vh); transform: translateX(-50%); border-radius: 8px;
+      background: linear-gradient(180deg, rgba(34,24,14,.96), rgba(20,13,8,.97));
+      border: 1px solid var(--bronze); box-shadow: 0 0 0 5px rgba(14,9,5,.82), 0 0 0 6px rgba(185,138,62,.45), 0 24px 70px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,226,160,.12);
+    }
     #overlay.victory.hasArt:not(.dailyEnd) > :is(#ovPage, .ovFoot, .ovRule, .chapterBar), #overlay.fallArt:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) > :is(#ovPage, .ovFoot, .ovRule, .chapterBar) { position: relative; z-index: 1; }
+  }
+  /* (polish 110) the defeat's own page (polish 10) was written for windows 17:10 and wider only. A 16:10 screen
+     (1440x900, every MacBook; 1920x1200) kept the map page's rows under the full-bleed leaf of polish 47: the
+     report at the head, the chapters' bar under it, an empty middle and the buttons at the foot. Found while
+     measuring the plate; on the live site since cycle 47 */
+  @media (min-width: 1400px) and (min-height: 760px) and (max-aspect-ratio: 1699/1000) {
+    #overlay.fallArt:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) { justify-content: center; gap: 22px; }
+    #overlay.fallArt:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) :is(#worldMap, .chapterBar, #dailyBtn, #nardiBtn, #townBtn) { display: none !important; }
+    #overlay.fallArt:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) #ovPage { flex: none; }
+    #overlay.fallArt:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) .ovFoot { flex: none; width: min(520px, 100%); margin: 0 auto; }
+    #overlay.fallArt:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) .bigRow { display: flex; flex-direction: column; }
+    #overlay.fallArt:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) #dbMapBtn { display: flex !important; order: 2; justify-content: center; }
+    #overlay.fallArt:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) #ovSub { font-size: 18px; line-height: 1.5; }
   }
   /* (polish 16) a phone held sideways shows it too, beside the words: sixteen rounds of review called the phone's
      victory "the plainest page in the game" */
@@ -69816,6 +69839,22 @@ function fitBriefArt() {
   }
 }
 addEventListener("resize", () => { try { fitBriefArt(); } catch (err) {} });
+// (polish 110) the end pages' plate is cut to what stands on it: from 46 px above the page's head to 46 px under its
+// last button, and 60 px wider than the widest of them (the plate is the overlay's ::after; it reads these)
+function fitEndPlate() {
+  try {
+    let t = 1e9, bt = 0, l = 1e9, r = 0;
+    for (const c of overlayEl.querySelectorAll("#ovPage, .ovFoot")) {
+      if (!c.offsetWidth) continue;
+      const q = c.getBoundingClientRect(); t = Math.min(t, q.top); bt = Math.max(bt, q.bottom); l = Math.min(l, q.left); r = Math.max(r, q.right);
+    }
+    if (bt <= t) return;
+    const st = overlayEl.style, T = Math.max(8, t - 46), H = Math.min(innerHeight - 8, bt + 46) - T;
+    st.setProperty("--plT", Math.round(T) + "px"); st.setProperty("--plH", Math.round(H) + "px");
+    st.setProperty("--plW", Math.round(Math.min(innerWidth - 120, Math.max(820, r - l + 120))) + "px");
+  } catch (err) {}
+}
+try { const ro = new ResizeObserver(() => fitEndPlate()); ro.observe($("ovPage")); ro.observe(overlayEl); new MutationObserver(() => requestAnimationFrame(fitEndPlate)).observe(overlayEl, { attributes: true, attributeFilter: ["class"] }); } catch (err) {}
 // ---- the leaf's pages ----
 // A chronicle (LEVELS[i].chronicle) or a chapter's story (CHAPTERS[c].intro) is read page by page: beads
 // and arrows under the text, and the arrow keys. The first page opens on a versal; the text block keeps the

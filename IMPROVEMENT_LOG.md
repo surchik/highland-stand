@@ -2259,3 +2259,16 @@ Both: 8, 7, 7, 7, 7, 9. The desktop panel: A now medium ("covers the lower-left 
 tower"), B still high but for the phone's. Both, high: the desktop result pages: the small mosaic "blown up to
 full screen as a dimmed, blurry, visibly low-resolution backdrop", text "straight on the busy brick pattern with
 no panel", boat figures cut at the foot. Also A: the phone's field at 60%. Bar NOT MET (204 reads, all 7 or 7.5).
+
+## Polish cycle 110: the desktop's end pages stand on a plate; a 16:10 defeat page repaired
+
+- The result (victory, defeat) stands on a walnut plate with a bronze rule; the leaf shows clear round it. The plate
+  is cut to its content by fitEndPlate (46 px above the head, 46 under the last button), measured on three
+  victories and three defeats at 1400x760, 1440x800, 1600x900, 1920x1080, 2000x1250: 46 / 46 on every one.
+  Third dress of this page (dim, cycle 47; vignette, cycle 58; plate now).
+- The defeat's words stood 31 px left of centre (padding 44 / 62 kept from the side-picture layout). Centred.
+- FOUND, on the live site since cycle 47: on a 16:10 window of 1400 px and more (1440x900, every MacBook;
+  1920x1200) the defeat page was broken: the report at the head, the chapters' bar under it, an empty middle, the
+  buttons at the foot. Its own-page layout (polish 10) was written under min-aspect-ratio 17/10 and the full-bleed
+  leaf (polish 47) was not. The pack is 16:9, so no reviewer ever saw it. Repaired; seen at 1440x900.
+- tools/shot.js takes SHOT_FILE (another build's page), used to prove the defect is older than this cycle.
