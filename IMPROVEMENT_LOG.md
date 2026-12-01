@@ -2674,3 +2674,9 @@ Both: 8, 7, 7, 7, 7, 9. B lists NO high fault and gives 7. A, high: units tiny b
 circles scattered near the roads that are never explained" (the put-away plot's coin: rounds 96, 97, 99, 103, 117,
 121 too); between waves five NEW PAD signs at once, the words "about 6 px".
 Bar NOT MET (254 reads: 250 at 7 or 7.5, four 8s).
+
+## Polish cycle 137: no grey coin on a lot the purse cannot pay for
+
+During a wave a lot that cannot be bought shows its pile of stores and nothing else (the dull coin of cycle 73 is
+gone); an affordable one keeps its gold coin and "New pad 150"; between waves every board is back. The board's
+words 6.7 -> 7 px. Seen on Erebuni in wave 1 at 1600x900: no discs.
