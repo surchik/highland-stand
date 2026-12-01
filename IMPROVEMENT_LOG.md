@@ -2665,3 +2665,12 @@ Withdrawn before commit. The bar's width holds either the words or the shortfall
 "PLOT 150 ... nothing explains what a plot is" (one or both readers, rounds 109 to 126). The board's tab reads
 "NEW PAD" (a pad is what every tower stands on, and the word the game uses), "PAD" where the board is narrow.
 Seen on Erebuni between waves, desktop and phone.
+
+Verified (136): selftest 151 + 57; plots, padplace, doors 3/3.
+
+## Whole-game round 127 (on Polish 136): 7 / 7
+
+Both: 8, 7, 7, 7, 7, 9. B lists NO high fault and gives 7. A, high: units tiny beside busy terrain and "small grey
+circles scattered near the roads that are never explained" (the put-away plot's coin: rounds 96, 97, 99, 103, 117,
+121 too); between waves five NEW PAD signs at once, the words "about 6 px".
+Bar NOT MET (254 reads: 250 at 7 or 7.5, four 8s).
