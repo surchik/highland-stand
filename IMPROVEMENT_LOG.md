@@ -2450,3 +2450,13 @@ flat and crude" and blown up behind the end pages (B). Bar NOT MET (226 reads: 2
 Men 1.17 -> 1.3, towers 1.1 -> 1.22 (both, so the men do not outgrow the towers). Seen on Erebuni and Stepanakert
 1992 at 1600x900: a T-72, a BMP and a rifleman are told apart at a glance; no overlap worse than before.
 Risk: phone at 1.55 was once "taller than the towers" (cycle 39); the towers grow here with the men.
+
+Verified (122): selftest 151 + 57 (suite 1 at 129 s of 135 on a slow machine: the budget is near again); padplace,
+plots, probe, live, waves, doors, dance10, cam 8/8.
+
+## Whole-game round 114 (on Polish 122): 7 / 7
+
+Both: 8, 7, 7, 7, 7, 8. "Units tiny on the desktop" is in neither list. Both, high, the same fault: the mosaic
+plates: "a coarse tile filter that clashes with the clean cartoon battle art", "crude" figures (the boxy camel,
+the blocky elephants), and the same picture "blown up" behind the end pages. Also the phone's field (B).
+Bar NOT MET (228 reads: 227 at 7 or 7.5, one 8).
