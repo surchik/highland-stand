@@ -2788,3 +2788,9 @@ A: 8, 7, 8, 7, 7, 9, overall 8. B: 8, 7, 7, 7, 7, 9, overall 7. The boards and t
 Highs: the phone's seven-tower tray, cards "about 38 points" tall (A); desktop text small: rail names 12 px, panel
 10 px, the daily's footnote (B). Bar NOT MET (268 reads: 260 at 7 or 7.5, eight 8s; one reader at 8 in six of the
 last thirteen rounds, never both).
+
+## Polish cycle 145: the desktop daily card's lines a size up
+
+Rules line 12 -> 14 px, head 11.5 -> 12.5 px on a full desktop window. Fits its card on one line (seen).
+Checked and NOT a fault: A's "phone tray cards about 38 points": measured 66x50 (852x393), 66x48 (734x343),
+66x45 (667x320) with seven towers: all over 44.
