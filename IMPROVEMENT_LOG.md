@@ -2703,3 +2703,9 @@ Verified (138): selftest suite 1 (151, at 135.9 s: the machine is slower again);
 Both: 8, 7, 7, 7, 7, 9. "NEW PAI" is gone. Highs: between waves five signposts, the flankers' line and its label
 "cover towers and roads" (A); desktop text 10 to 12 px in the panel, the chronicle and the name plate (A); the
 phone's field, sprites 20 to 27 pt (B). Bar NOT MET (258 reads: 254 at 7 or 7.5, four 8s).
+
+## Polish cycle 139: TRIED AND NOT KEPT: the desktop panel at zoom 1.22
+
+Larger text, but the larger panel no longer clears its tower on the near side at 1600x900 (Tushpa's pose) and
+falls back to the far edge, over the citadel's flank: the fault of rounds 97 to 103. Seen before commit and
+withdrawn. The panel's text and the panel's footprint are one trade; 12.5 px labels at zoom 1.12 stay.
