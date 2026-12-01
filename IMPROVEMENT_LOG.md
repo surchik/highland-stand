@@ -2717,3 +2717,12 @@ withdrawn. The panel's text and the panel's footprint are one trade; 12.5 px lab
 - The ambush card's last line: "The next wave's list is headed by a road mark when it comes." (was "A road sign
   at the head of the next-wave row.": "developer shorthand").
 Seen enlarged: both headers, the ring's tag on Tushpa, the card on Sevan.
+
+Verified (140): selftest 151 + 57; phone suite ses, i15h, maxh: 256 states, 0 fails; doors, probe, live 3/3.
+
+## Whole-game round 130 (on Polish 140): 7 / 8
+
+A: 8, 7, 7, 7, 7, 9, overall 7. B: 8, 7, 8, 8, 7, 9, overall 8, NO high fault. The studs, the ring's tag and the
+card's line are in neither list. A's highs: between waves six signposts, the flankers' line and its tag "sit on
+top of paths and towers" (third round); desktop texts "about 9 to 11 px".
+Bar NOT MET (260 reads: 255 at 7 or 7.5, five 8s: rounds 111, 119, 121, 122, 130).
