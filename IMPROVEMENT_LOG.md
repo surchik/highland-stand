@@ -2510,3 +2510,11 @@ Bar NOT MET (234 reads: 233 at 7 or 7.5, one 8).
 
 Where the studs would pass the field's foot they stand on the pad's lip, over the bar. Seen on Erebuni's bottom
 watchtower at 852x393 with insets.
+
+Verified (126): selftest suite 1 (151); live, padplace 2/2.
+
+## Whole-game round 118 (on Polish 126): 7 / 7
+
+Both: 8, 7, 7, 7, 7, 9. The studs below the field are in neither list. Highs: the mosaic plates' "heavy brick
+tile filter ... reads as a low-resolution dither" (A; B in rounds 113, 114, 116); the phone's field at 70% of the
+width, units 18 to 20 pt (B). Bar NOT MET (236 reads: 235 at 7 or 7.5, one 8).
