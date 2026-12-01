@@ -2049,3 +2049,14 @@ closed), the phone briefing's pages (B), the tower panel over the citadel (B). B
 
 Where the safe areas make a band wider than 110 px its outer end is .9 dark (was .34): a vignette, not a pale copy.
 Viewed with the insets on Avarayr and Stepanakert 1992.
+
+Verified (97): selftest 151 + 57; regress iphone, cam 2/2.
+
+## Whole-game round 91 (on Polish 97): 7 / 7
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. The phone's band seam is in neither high list.
+Both, high: a real bug on the phone's daily briefing: the guard's bow badge was drawn at the DISC's size and lay
+over the foe's name ("…sanian Shieldmen"). Also the phone briefing's pages (both), desktop small text (A), the
+phone boxed in (B). Bar NOT MET (182 reads, all 7 or 7.5).
+
+## Polish cycle 98: the guard's badge keeps its 13 px on a phone's leaf (the bow no longer covers the name).
