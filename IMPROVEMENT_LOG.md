@@ -2518,3 +2518,10 @@ Verified (126): selftest suite 1 (151); live, padplace 2/2.
 Both: 8, 7, 7, 7, 7, 9. The studs below the field are in neither list. Highs: the mosaic plates' "heavy brick
 tile filter ... reads as a low-resolution dither" (A; B in rounds 113, 114, 116); the phone's field at 70% of the
 width, units 18 to 20 pt (B). Bar NOT MET (236 reads: 235 at 7 or 7.5, one 8).
+
+## Polish cycle 127 (art): the finished mosaic takes its cartoon's drawing back
+
+The finished leaf is the mosaic with its own painting laid over it at .46 (MOSAIC_PAINT): lines, windows and
+figures are whole, the stones are a texture. All 17 plates at once, no redrawing. Seen on Ani's (Dvin's) plate
+at 1600x900 beside the old: the church, the gate and the camel read cleanly. The laying animation is unchanged;
+its last frame gives way to the blended leaf.

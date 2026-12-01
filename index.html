@@ -69439,6 +69439,7 @@ let briefMosaic = null, briefPainting = null, briefPaintingLevel = -1;
 // the big and middle stones are 2.1 times finer than the first floor's (22 px cells): 10.5 and 5.2 px; the
 // finest stay at 2.6 px, about the smallest a stone can be and still show its grout on a retina screen
 const MOSAIC_CELL = 22 / 2.1, MOSAIC_SPLIT = [12, 16, 55], MOSAIC_SHARP = 0.8, MOSAIC_GAP = 2.2 / 2.1, MOSAIC_LAY = 3.9, MOSAIC_FLY = 1.15, MOSAIC_SHEEN = 1.5;
+const MOSAIC_PAINT = 0.46;
 const mosaicFinal = new Map();   // level -> finished mosaic leaf, so a reopened chronicle need not recut its stones
 function mosaicEase(t) { return 1 - Math.pow(1 - t, 3); }
 // one stone: an irregular quad in its own colour, a lit upper-left edge and a shaded lower-right,
@@ -69724,6 +69725,10 @@ function startBriefMosaic(lvl) {
       const f = fin.getContext("2d");
       f.drawImage(bed, 0, 0);
       f.drawImage(laid, 0, 0);
+      // (polish 127) the finished floor takes the cartoon's own drawing back through its stones: the painting laid
+      // over the mosaic at a little under half. Its lines and faces are whole again and the stones are a texture,
+      // not a filter ("reads as a low-resolution dither", "crude, stiff figures", both reviewers, rounds 113 to 118)
+      f.save(); briefArchPath(f, x0, y0, x1, y1); f.clip(); f.globalAlpha = MOSAIC_PAINT; f.drawImage(briefPainting, 0, 0); f.restore();
       mosaicFinal.set(level, fin);
     }
     c.setTransform(1, 0, 0, 1, 0, 0);
