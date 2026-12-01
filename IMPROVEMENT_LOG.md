@@ -2726,3 +2726,9 @@ A: 8, 7, 7, 7, 7, 9, overall 7. B: 8, 7, 8, 8, 7, 9, overall 8, NO high fault. T
 card's line are in neither list. A's highs: between waves six signposts, the flankers' line and its tag "sit on
 top of paths and towers" (third round); desktop texts "about 9 to 11 px".
 Bar NOT MET (260 reads: 255 at 7 or 7.5, five 8s: rounds 111, 119, 121, 122, 130).
+
+## Polish cycle 141: the plot boards a size smaller at rest
+
+At rest a board the purse cannot pay for is drawn at .92 (was 1.12), an affordable one at 1.04; under the pointer
+or with a tower in hand a board is whole. A first try at .74 on a phone made "NEW PAD" unreadable: seen and
+corrected before commit. Seen on Erebuni between waves, desktop and phone, enlarged: the words read on both.
