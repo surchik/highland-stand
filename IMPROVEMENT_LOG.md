@@ -2368,3 +2368,18 @@ field at 55% (A); foes as tall as towers (B). Bar NOT MET (216 reads, all 7 or 7
 Desktop panel (and the phone's column): the price reads "130 · need 46 more", the plate's icon and name are dimmed.
 The phone's bar has no room for the words (tried: the pill wrapped, the stats lost their labels, the last line met
 the border again): there the poor plate takes a red inner rule; a tap still answers "Need 46 more gold".
+
+Verified (116): selftest 151 + 57; phone suite six sizes, 529 states, 0 fails; probe, padplace, live, doors 4/4.
+
+## Whole-game round 109 (on Polish 116): 7 / 7
+
+A: 8, 7, 7, 7, 7, 8. B: 8, 7, 7, 7, 7, 9. One high each: the phone's panel bar over the field's foot (A, closed
+trade), the plot signs unexplained and one behind the hero (B). The unaffordable Upgrade is in neither list.
+Bar NOT MET (218 reads, all 7 or 7.5).
+
+### Standing after 109 rounds
+Sixteen cycles in this stretch (101 to 116) each removed the fault it aimed at from the high lists; the overall
+never left 7 to 7.5, and the category scores moved once each for one reader (mobile 8 in round 100, clarity 8 in
+rounds 105 and 107). Each round the reviewers find the next two or three things. Layout and wording polish does
+not move the number. What recurs and has NOT been addressed is the field's art: foes as tall as towers, one warm
+palette for foes, towers and scenery, thin bars, no sign of a tower's level on the field. Next cycles go there.
