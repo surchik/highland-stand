@@ -2732,3 +2732,19 @@ Bar NOT MET (260 reads: 255 at 7 or 7.5, five 8s: rounds 111, 119, 121, 122, 130
 At rest a board the purse cannot pay for is drawn at .92 (was 1.12), an affordable one at 1.04; under the pointer
 or with a tower in hand a board is whole. A first try at .74 on a phone made "NEW PAD" unreadable: seen and
 corrected before commit. Seen on Erebuni between waves, desktop and phone, enlarged: the words read on both.
+
+Verified (141): selftest 151 + 57; plots, padplace, doors 3/3.
+
+## Whole-game round 131 (on Polish 141): 8 / 7
+
+A: 8, 8, 8, 7, 7, 9, overall 8, NO high fault (the smaller boards answered A). B: 8, 7, 7, 7, 7, 9, overall 7:
+the smaller boards' words "can't be read" and "'New pad' is developer wording"; phone units 15 to 20 pt.
+The two readers pull the boards opposite ways: large covers the field (A), small cannot be read (B).
+Bar NOT MET (262 reads: 256 at 7 or 7.5, six 8s; the last three rounds 7/8, 7/8... one reader at 8 in four of
+the last ten rounds).
+
+## Polish cycle 142: the board's words only where they can be read
+
+A board the purse cannot pay for: small (.92), a dull coin and the price, no words. A board it can pay for: full
+size (1.12), gold coin, "NEW PAD". Under the pointer or with a tower in hand any board is whole with its words.
+The harness takes &gold=N. Seen both states on the desktop, the rich state on the phone.
