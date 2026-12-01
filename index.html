@@ -1466,6 +1466,11 @@
   /* the host: the invader's emblem on its era's field, then one medallion for every kind of foe */
   .briefHost { display: flex; align-items: flex-start; gap: 2px; min-height: 68px; padding-left: 70px; }
   .briefHost .foe { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .briefHost.nmAuto .foe { flex: 1 1 auto; }
+  /* (where no size of name keeps the row's names apart, the host stands in two rows) */
+  .briefHost.nmWrap { flex-wrap: wrap; justify-content: center; row-gap: 6px; }
+  .briefHost.nmWrap .foe { flex: 0 0 25%; padding: 0 4px; box-sizing: border-box; }
+  .briefHost.nmWrap .nm { max-width: 100%; }
   .briefHost .disc {
     position: relative; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; flex: none;
     background: radial-gradient(circle at 36% 30%, #6a5235, #33271a 62%, #1c140d);
@@ -1623,6 +1628,16 @@
     #overlay.brief .briefTricks .tbg { font-size: 13px; }
     #overlay.brief .briefKit .bkLbl { font-size: 12.5px; }
     #overlay.brief .sub { font-size: 18px; }
+    /* (polish 105) the length's line leaves the left page here: the plan's first line on the right says the same
+       ("11 waves. The Caliph's General leads wave 6 and wave 11"), and its room goes to larger names and a larger key
+       ("the left page is cluttered and its text is tiny", A, rounds 94 and 97; B, round 94) */
+    #overlay.brief:has(.leafPlan) #briefLen { display: none; }
+    #overlay.brief .briefHost .nm { font-size: 13.5px; letter-spacing: -.35px; line-height: 1.12; }
+    #overlay.brief .briefHost .foe { flex: 1 1 auto; }   /* (a long name takes the room a short one leaves) */
+    #overlay.brief .briefHost { gap: 9px; padding-left: 0; }
+    #overlay.brief .briefKey:not(:empty) { padding-left: 70px; box-sizing: border-box; }   /* (clear of the emblem at the page's corner) */
+    #overlay.brief .briefKey:not(:empty) { font-size: 14px; gap: 3px 16px; }
+    #overlay.brief .briefTricks .tbg { font-size: 13.5px; }
   }
   /* a narrow window stacks the spread: miniature and host first, then the text */
   @media (max-width: 860px) {
@@ -17371,6 +17386,24 @@ function airBriefLeft() {
     const e = document.querySelector("#ovPage .briefLeft");
     if (!e) return;
     const over = () => e.scrollHeight - e.clientHeight;
+    // (polish 105) a desktop's larger names step down a size where two of them would stand closer than 6 px
+    // (Musa Dagh's "Gendarmerie" touched "Mounted Gendarme" at 13.5 px)
+    if (!isPhone()) {
+      const hostEl = e.querySelector(".briefHost");
+      if (hostEl) {
+        const gap = () => { const r = [...hostEl.querySelectorAll(".nm")].map(n => { const g = document.createRange(); g.selectNodeContents(n); return g.getBoundingClientRect(); });
+          let m = 99; for (let i = 1; i < r.length; i++) m = Math.min(m, r[i].left - r[i - 1].right); return m; };
+        const nms = [...hostEl.querySelectorAll(".nm")];
+        for (const n of nms) n.style.fontSize = "";
+        hostEl.classList.remove("nmAuto", "nmWrap");
+        if (nms.length && gap() < 6) {
+          hostEl.classList.add("nmAuto");   // (a long name takes the room a short one leaves, on every desktop size)
+          const f0 = parseFloat(getComputedStyle(nms[0]).fontSize) || 12;
+          for (const d of [0, .5, 1, 1.5]) { if (f0 - d < 10.5) break; for (const n of nms) n.style.fontSize = d ? (f0 - d) + "px" : ""; if (gap() >= 6) break; }
+          if (gap() < 4) { for (const n of nms) n.style.fontSize = ""; hostEl.classList.remove("nmAuto"); hostEl.classList.add("nmWrap"); try { fitBriefArt(); } catch (err) {} }
+        }
+      }
+    }
     e.style.setProperty("--bl-air", "1px");
     // (polish 88) a phone whose safe areas narrow the leaf (an iPhone 15 from the Home Screen: 59 points a side) had
     // its host cut at the foot, the commander's medallion first ("the boss is the one enemy a player most needs",

@@ -2164,3 +2164,14 @@ mobile stays 7. Highs, all desktop: the side rails waste width (A, closed trade)
 closed trade), the briefing's left page small and cluttered (A), plots as bare discs mid-wave (B, closed trade),
 three unexplained marks between waves: blue bars, the dashed line, the ghosted plot sign (B).
 Bar NOT MET (194 reads, all 7 or 7.5).
+
+## Polish cycle 105: the desktop briefing's left page: larger names and key, no doubled line
+
+- At 1400x820 and more: names 13 -> 13.5 px with cells sized by their names, key 13 -> 14 px, chips 13.5 px; the
+  line "11 waves. A commander leads..." leaves the left page (the plan's first line says it); the key stands clear of
+  the emblem. Min gap between names, 17 fields at 1600x900, 1440x900, 1920x1080: 6 px or more (a field whose names
+  stand closer steps down by half points).
+- Found while measuring: at 1366x768 and 1280x720 names OVERLAPPED on the live build (down to -6 px, Musa Dagh's
+  "Gendarmerie" over "Mounted Gendarme"). Where no size keeps them apart the host now stands in two rows of four
+  and three; the picture gives the height (fitBriefArt). Seen on Musa Dagh at 1366x768 and Sevan at 1280x720.
+- Tried and withdrawn inside the cycle: breaking long words ("Irregul/ar", "Infantrym/an").
