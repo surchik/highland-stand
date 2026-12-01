@@ -2299,3 +2299,9 @@ Both: 8, 7, 7, 7, 7, 9. The citadel under the phone's panel is in neither list. 
 "cramped", the Upgrade plate's last line "sits on the bottom border", the three stats "bare icons with no
 labels". Also: foes as large as towers in one palette (A), the phone's daily card drops the rules line (B).
 Bar NOT MET (208 reads, all 7 or 7.5).
+
+## Polish cycle 112: the phone bar's Upgrade plate holds its lines; the phone's daily card says its rules
+
+- The bar grows to 90 px where a plate's lines run past its foot (was 72: the fourth line sat on the border).
+- A phone's daily card carries one short line: "No Council · the same battle for everyone" (the desktop's rules
+  line was hidden there). Fits at 852x393, 932x430 and 844x390 with insets (left leaf and plan: 0 px over).

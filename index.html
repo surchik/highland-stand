@@ -3274,11 +3274,15 @@
   #ovDaily .dlyT { font-size: 16px; }
   #ovDaily .dlyT b { color: #5a1a10; }
   #ovDaily .dlyS { font-size: 12px; color: #5a4020; font-style: italic; }
+  #ovDaily .dlyS2 { display: none; }
   @media (max-height: 500px) {
     #ovDaily { margin: 4px 0 0; }
     #overlay.brief #ovDaily.on { grid-column: 1; grid-row: 5; align-self: center; }
     #ovDaily .dlyCard { flex-direction: row; flex-wrap: wrap; justify-content: center; column-gap: 6px; padding: 2px 10px; }
     #ovDaily .dlyT { font-size: 13px; } #ovDaily .dlyK { font-size: 11px; letter-spacing: 0; text-transform: none; } #ovDaily .dlyS { display: none; }
+    /* (polish 112) a phone's card says the two rules a player must know, in one short line ("never told their Council
+       upgrades are off or that the run is shared", B, high, round 104) */
+    #ovDaily .dlyS2 { display: block; flex: 0 0 100%; font-size: 11px; line-height: 1.15; font-style: italic; color: #5a4020; }
   }
 
   /* ================= platform (docs/specs/platform.final.md) =================
@@ -17550,7 +17554,7 @@ function dailyCardHtml() {
   const nm = twistName(D.twist, curLevel), ln = twistLine(D.twist, curLevel);
   const twist = ln.startsWith(nm) ? "<b>" + escapeHtml(ln) + "</b>" : "<b>" + escapeHtml(nm) + ".</b> " + escapeHtml(ln);
   return '<div class="dlyCard"><span class="dlyK">' + icon("horn") + escapeHtml("Today's challenge · " + dailyDateWords(D.day)) + "</span>" +
-    '<span class="dlyT">' + twist + '</span><span class="dlyS">Normal · ' + DAILY_WAVES + " waves · Every tower, no Council, hero at level 1 · The same for everyone</span></div>";
+    '<span class="dlyT">' + twist + '</span><span class="dlyS">Normal · ' + DAILY_WAVES + ' waves · Every tower, no Council, hero at level 1 · The same for everyone</span><span class="dlyS2">No Council · the same battle for everyone</span></div>';
 }
 // The daily's door on the map (buildMenu): shown once Erebuni has been fought (the coached first stand comes first, as
 // the platform's daily tab asks too), with today's battlefield and twist in its title. Until the platform's daily (P6)
@@ -62912,11 +62916,14 @@ function placePanelBar(t, sx, sy, ins, m) {
   const fits = () => acts.scrollWidth <= acts.clientWidth + 1 && acts.scrollHeight <= acts.clientHeight + 1 && info.scrollHeight <= info.clientHeight + 1 &&
     acts.clientWidth >= 84 * acts.children.length;
   lay();
+  // (polish 112) a plate whose lines run past its foot (the Upgrade's four) makes the bar taller, not the lines
+  // tighter: "the last one ('152 → 182') sits on the panel's bottom border" (both reviewers, high, round 104)
+  if ([...acts.children].some(x => x.scrollHeight > x.clientHeight + 1)) { hgt = 90; panelEl.style.height = hgt + "px"; lay(); }
   // a narrower screen drops the numbers' captions (their icons stay) before it gives the bar up
   if (!fits()) { panelEl.classList.add("barS"); lay(); }
   // and then the step's figures on the Upgrade plate (the price stays; the panel's numbers are beside it)
   if (!fits()) { panelEl.classList.add("barT"); lay(); }
-  if (!fits()) { hgt = 78; panelEl.classList.remove("barS", "barT"); panelEl.style.height = hgt + "px"; lay(); if (!fits()) { panelEl.classList.add("barS"); lay(); } if (!fits()) { panelEl.classList.add("barT"); lay(); } }
+  if (!fits()) { hgt = Math.max(hgt, 78); panelEl.classList.remove("barS", "barT"); panelEl.style.height = hgt + "px"; lay(); if (!fits()) { panelEl.classList.add("barS"); lay(); } if (!fits()) { panelEl.classList.add("barT"); lay(); } }
   if (!fits()) { panelEl.classList.remove("bar", "barS", "barT"); panelEl.style.height = ""; acts.style.left = ""; return false; }
   const hud = $("topbar").getBoundingClientRect(), foot = H - ins.b - m - hgt, head = hud.bottom + m;
   const z = towerTapAxes(t, true), zBot = (z.y + z.ay) * scale + offY;
