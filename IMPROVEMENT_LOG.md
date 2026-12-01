@@ -2074,3 +2074,7 @@ pages (both), the phone boxed in (B), the tower panel over play (B). Bar NOT MET
 
 Measured: on an iPhone 15 (852x393) the leaf of cycle 58 overlapped the Easy/Normal/Hard row by 3 px on every
 field (my own defect, on the live site since the first publish of it). Now 11 px clear; the Pro Max unchanged.
+
+Verified (99): phone suite ses, i15s, i15h, maxh: 351 states, 0 fails.
+
+## Polish cycle 100: a phone's daily card stands 8 px off the leaf's border (it sat on the red rule).
