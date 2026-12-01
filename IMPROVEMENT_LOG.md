@@ -2175,3 +2175,13 @@ Bar NOT MET (194 reads, all 7 or 7.5).
   "Gendarmerie" over "Mounted Gendarme"). Where no size keeps them apart the host now stands in two rows of four
   and three; the picture gives the height (fitBriefArt). Seen on Musa Dagh at 1366x768 and Sevan at 1280x720.
 - Tried and withdrawn inside the cycle: breaking long words ("Irregul/ar", "Infantrym/an").
+
+Verified (105): selftest 151 + 57; phone suite ses, i15h, maxh: 262 states, 0 fails; doors, nag, platform,
+dance10 4/4.
+
+## Whole-game round 98 (on Polish 105): 7 / 7.5
+
+Both: 8, 7, 7, 7, 7, 9. The desktop briefing's left page is in neither high list. Both, high: the phone's field
+"flanked by dimmed, blurred copies of the map under the rails" (the side bands, a closed trade, now both
+reviewers' first fault). One each: desktop HUD text small (A), towers hard to tell from scenery (B).
+Bar NOT MET (196 reads, all 7 or 7.5).
