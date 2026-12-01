@@ -2098,3 +2098,43 @@ the phone briefing's 10 to 12 pages (B). Bar NOT MET (186 reads, all 7 or 7.5).
   chip stands on a slim line of its own (class trk3) and the leaf fits with the host at .7. Still small names
   (about 8 px): the 271 px leaf cannot hold seven foes, a key and three chips at full size. Not solved, only unclipped.
 - Open: Pro Max with insets, fields 5 and 6: left leaf 9 px over (pre-existing, not yet looked at).
+
+Verified (101): selftest 151 + 57; phone suite six sizes, 529 states, 0 fails; film, doors, vic, nag, platform 5/5.
+
+## Whole-game round 94 (on Polish 101): 7 / 7
+
+Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. The daily leaf's overflow is in neither list.
+Both, high: the phone briefing's 10 to 11 pages and the plan split over two; the phone's next-wave chips carry no
+"next wave" words; the desktop briefing's cramped left column. One each: desktop HUD type small, build sites hard
+to read, the phone's side bands (closed trade), map labels colliding, foes taller than towers.
+Bar NOT MET (188 reads, all 7 or 7.5).
+
+## Polish cycle 102: the phone's wave strip is named; an empty row no longer shrinks the host
+
+- The strip that gave up its "NEXT WAVE" words for its foes (cycle 90), and every phone under 800 points (which never
+  had them), now hangs the words as a tab under the strip. Seen at 667, 734, 852 with insets, 932 (keeps them inline).
+- A real cause found behind the small rosters: the Council chip's row, emptied when the chip steps aside, stayed in
+  the column with its margin and the gap, 9 to 11 px past the leaf's foot. airBriefLeft answered an overflow no
+  smaller host could cure by setting the host to .66. The row now leaves with its chip (class bkGone).
+  Host zoom, 17 fields, before -> after: 852x393 with insets, fields 5 to 8: .66 (5 clipped) -> .76/.7; 932x430 with
+  insets: .82 -> .88, fields 5, 6 .66 clipped -> .7; 734x343: .76 -> .82; 932x380: fields 6 to 8 .82 -> .88.
+- NOT solved: a 667x320 phone still has the left leaf 3 to 42 px over on 12 of 17 fields (it scrolls); 734x343 on
+  Sevan 19 px. Before this cycle those were 5 to 52 px and 29 px. The leaf cannot hold seven foes with two-line
+  names, a key and three chips in 190 px of height at a readable size.
+
+Verified (102): selftest 151 + 57; phone suite six sizes, 529 states, 0 fails; waves, live, doors, padplace 4/4.
+
+## Whole-game round 95 (on Polish 102): 7 / 7.5
+
+A: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 8. B: 8, 7, 7, 7, 7, 9. The unnamed wave chips are in
+neither list. New, B, high: my tab collided with the toast ("slices off the bottom of its lettering"), the
+commander's ribbon and the trick card. Other highs: foes as tall as towers (A), the phone briefing's pages (A),
+the Council's jargon and dim locked rows (A), the phone's side bands (B, closed trade).
+Bar NOT MET (190 reads, all 7 or 7.5).
+
+## Polish cycle 103: the tab steps aside; the pip carries its count
+
+- The "Next wave" tab hides while a toast shows, while the wave's ribbon hangs (body.wvRibbon, set where the ribbon
+  is drawn) and under a trick's card. Seen on all three posed screens at 852x393 with insets.
+- The red pip on the star tally and on the Hall button shows its number (stars to spend plus the daily unplayed,
+  "9+" above nine). Both reviewers of round 94 called the bare dot unexplained.

@@ -2435,6 +2435,9 @@
       font: 700 11px/12px var(--face); letter-spacing: .8px; text-transform: uppercase; color: var(--bronze-hi);
       border: 1px solid var(--bronze-sh); border-top: 0; border-radius: 0 0 9px 9px; background: rgba(28,20,13,.88);
     }
+    /* (polish 103) the tab steps aside for what hangs in its place: a toast, the wave's ribbon, a trick's card
+       (round 95: "the toast sits on the tab and slices off the bottom of its lettering") */
+    body:has(#toast.show) .trayCap.right::after, body.wvRibbon .trayCap.right::after, body:has(#trickCard.on) .trayCap.right::after { display: none !important; }
     #waveInfo .chip.moreChip .ic { width: 16px; height: 16px; color: #ffe9a8; }
     #waveInfo .chip.moreChip, #waveInfo:has(.chip:nth-child(8)) .chip.moreChip {
       min-width: 38px; height: 36px; justify-content: center; padding: 0 6px; border: 1px solid var(--bronze); border-radius: 18px; cursor: pointer; box-sizing: border-box;
@@ -3253,8 +3256,9 @@
   @media (hover: hover) { #ovStars.door:hover { filter: brightness(1.2); } }
   /* something waits behind the door (a tab's badge is above zero): one crimson pip on the plaque's shoulder */
   #ovStars.door.pip::after {
-    content: ""; position: absolute; top: -3px; right: -1px; width: 12px; height: 12px; border-radius: 50%;
-    background: radial-gradient(circle at 38% 34%, #ff8b76, #d0402f 55%, #8a1f17); border: 1.5px solid #17100a;
+    content: attr(data-pip); position: absolute; top: -7px; right: -6px; min-width: 16px; height: 16px; padding: 0 3px; box-sizing: border-box; border-radius: 9px;
+    font: 700 11px/13px var(--face); letter-spacing: 0; text-align: center; color: #fff6e4; text-shadow: 0 1px 0 rgba(60,10,6,.8);
+    background: radial-gradient(circle at 38% 34%, #f0705c, #c8382a 55%, #8a1f17); border: 1.5px solid #17100a;
     box-shadow: 0 0 0 1px rgba(240,207,133,.55);
   }
   /* Settings: the account's row, on the menu pages only and only while the platform is on (body.pfOn) */
@@ -3759,8 +3763,9 @@
     #shareSheet .shBtns .btn:last-child:nth-child(odd) { grid-column: auto; }
   }
   #overlay #hallBtn.pip::after {
-    content: ""; position: absolute; top: -3px; right: -1px; width: 12px; height: 12px; border-radius: 50%;
-    background: radial-gradient(circle at 38% 34%, #ff8b76, #d0402f 55%, #8a1f17); border: 1.5px solid #17100a;
+    content: attr(data-pip); position: absolute; top: -7px; right: -6px; min-width: 16px; height: 16px; padding: 0 3px; box-sizing: border-box; border-radius: 9px;
+    font: 700 11px/13px var(--face); letter-spacing: 0; text-align: center; color: #fff6e4; text-shadow: 0 1px 0 rgba(60,10,6,.8);
+    background: radial-gradient(circle at 38% 34%, #f0705c, #c8382a 55%, #8a1f17); border: 1.5px solid #17100a;
   }
   /* the Leaderboards tab: the controls over the list on a desktop, an iPad and an upright phone */
   #hall .lbTab { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px 16px; }
@@ -13886,6 +13891,7 @@ let plots = [], plotsBought = 0;
 let corpses = [];
 let sheep = [];
 let waveBannerT = 0, waveBannerMain = "", waveBannerSub = "";
+let waveRibbonOn = false;   // (the body's class wvRibbon follows the ribbon: a phone's "Next wave" tab hides under it)
 let paused = false;
 
 // the sun crosses the sky over the battle's waves; endless nights keep cycling, a night every battle's length
@@ -61284,6 +61290,7 @@ function drawHoverRange() {
 // bannered wave announcements
 let waveBannerHang = 214;   // (where the ribbon hung last, in field units: the phone audit reads it)
 function drawWaveBanner() {
+  if ((waveBannerT > 0) !== waveRibbonOn) { waveRibbonOn = waveBannerT > 0; document.body.classList.toggle("wvRibbon", waveRibbonOn); }
   if (waveBannerT <= 0 || !overlayEl.classList.contains("hidden")) return;
   const a = Math.min(1, waveBannerT / 0.5) * Math.min(1, (2.6 - waveBannerT) / 0.35);
   const rise = (1 - Math.min(1, (2.6 - waveBannerT) / 0.35)) * 14;
@@ -86482,6 +86489,9 @@ function syncHallDoors() {
   const tabs = hallTabs(), el = $("ovStars"), door = tabs.length > 0;
   el.classList.toggle("door", door);
   el.classList.toggle("pip", door && tabs.some(t => hallBadge(t) > 0));
+  // (polish 103) the pip carries its count (the stars to spend, the daily unplayed): a bare red dot was "unexplained"
+  // to both reviewers of round 94
+  { const n = door ? tabs.reduce((k, t) => k + hallBadge(t), 0) : 0; el.dataset.pip = n > 9 ? "9+" : n > 0 ? String(n) : ""; }
   if (door) { el.removeAttribute("role"); el.removeAttribute("tabindex"); el.setAttribute("aria-haspopup", "dialog"); }
   else { el.setAttribute("role", "img"); el.setAttribute("tabindex", "-1"); el.removeAttribute("aria-haspopup"); }
   // a door says where it leads: the tally's own words (syncChapterBar writes them), and ". Open the Hall" after
@@ -90510,6 +90520,7 @@ function syncHallBtn() {
   b.style.top = Math.round(r.top + (r.height - 44) / 2) + "px";
   const d = hallTabs().find(x => x.id === "daily");
   b.classList.toggle("pip", !!d && hallBadge(d) > 0);
+  { const n = d ? hallBadge(d) : 0; b.dataset.pip = n > 9 ? "9+" : n > 0 ? String(n) : ""; }
 }
 const syncHallBtnSoon = () => { if (!pfHallBtnQ) pfHallBtnQ = requestAnimationFrame(syncHallBtn); };
 if (PF_ON) {
