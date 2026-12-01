@@ -2757,3 +2757,8 @@ A: 8, 7, 7, 7, 7, 8, overall 7. B: 8, 7, 8, 8, 7, 9, overall 8. The plot boards 
 Highs: foes "melt into the terrain" on Dvin's dusk and Tushpa's ochre, apart from their rings and bars (A);
 the end pages' enlarged leaf (B, closed); friend and foe alike on the winter field but for thin rings (B).
 Bar NOT MET (264 reads: 257 at 7 or 7.5, seven 8s; one reader at 8 in five of the last eleven rounds).
+
+## Polish cycle 143 (field art 6): the foe's disc fuller, its ring heavier
+
+Disc .34 -> .5, ring 1.6 -> 2.2 wide over a dark line, a brighter red. Seen on Dvin at dusk beside the old:
+each foe stands on a plain red base. The garrison's blue is unchanged.
