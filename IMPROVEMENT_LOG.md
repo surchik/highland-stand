@@ -2762,3 +2762,20 @@ Bar NOT MET (264 reads: 257 at 7 or 7.5, seven 8s; one reader at 8 in five of th
 
 Disc .34 -> .5, ring 1.6 -> 2.2 wide over a dark line, a brighter red. Seen on Dvin at dusk beside the old:
 each foe stands on a plain red base. The garrison's blue is unchanged.
+
+Verified (143): selftest 151 + 57; live, waves, cam, doors 4/4.
+
+## Whole-game round 133 (on Polish 143): 7 / 7
+
+A: 8, 7, 7, 7, 7, 9. B: 8, 7, 7, 7, 7, 8. Foes melting into the ground: in neither list. Highs: the wordless
+"150" boards, "nothing on screen says what they are" (A: the third face of the same boards in three rounds);
+phone units small (A); the flankers' dashed line "runs straight across built towers" at the boards' weight (B).
+Bar NOT MET (266 reads: 259 at 7 or 7.5, seven 8s).
+
+## Polish cycle 144: no board on a lot the purse cannot pay for; the flankers' line lighter
+
+- At rest an unaffordable lot shows its pile of stores and no board, between waves as during them. The board comes
+  whole when the gold is there, under the pointer, or with a tower in hand. The boards are now CLOSED: large,
+  small, wordless and absent have all been shown.
+- The flankers' line between waves .9 -> .72.
+Seen on Erebuni between waves at 109 gold (no boards) and 400 (gold boards with NEW PAD).
