@@ -2587,3 +2587,13 @@ Bar NOT MET (244 reads: 240 at 7 or 7.5, four 8s: rounds 111, 119, 121, 122; eac
 ## Polish cycle 131: the emblem is gone from every page of the desktop leaf
 
 The rule hangs on the roster, not on the plan's page. Seen on Ani's pages 1, 2 and 4 at 1600x900.
+
+Verified (131): selftest suite 1 (151); doors, nag 2/2.
+
+## Whole-game round 123 (on Polish 131): 7 / 7
+
+A: 8, 7, 8, 7, 7, 9, overall 7; one high: between waves the dashed line "leaves the dirt road" across the vineyard
+(it is the outflankers' way, drawn on purpose; unnamed, it reads as a broken route preview), and the six plot
+signs. B: 8, 7, 7, 7, 7, 9, overall 7, NO high fault and still 7.
+Bar NOT MET (246 reads: 242 at 7 or 7.5, four 8s). The same build class reads 7 or 8 from one round to the next:
+the readers' own spread is about one point, and the bar is two points above their floor.
