@@ -2535,3 +2535,8 @@ B: 8, 7, 7, 7, 7, 8, overall 7. The mosaic plates are in NEITHER high list, for 
 Highs: phone field elements small: sprites 18 to 22 pt, bars 3 pt, plots 30 to 35 pt (A); between waves six
 "150" signposts and a dashed line with nothing to say what a plot is (B).
 Bar NOT MET (238 reads: 236 at 7 or 7.5, two 8s, never both in one round).
+
+## Polish cycle 128 (field art 5): a phone's men and towers a size up
+
+Men 1.4 -> 1.5 (up to 1.78 with insets, was 1.62); towers 1 -> 1.1 (1.16 -> 1.28 with insets). Seen on Dvin at
+852x393 with insets and Erebuni at 734x343: no worse overlap than before; towers still taller than men.
