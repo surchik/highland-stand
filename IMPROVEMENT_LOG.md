@@ -2138,3 +2138,12 @@ Bar NOT MET (190 reads, all 7 or 7.5).
   is drawn) and under a trick's card. Seen on all three posed screens at 852x393 with insets.
 - The red pip on the star tally and on the Hall button shows its number (stars to spend plus the daily unplayed,
   "9+" above nine). Both reviewers of round 94 called the bare dot unexplained.
+
+Verified (103): selftest 151 + 57; phone suite six sizes, 529 states, 0 fails; platform, doors, vic 3/3.
+
+## Whole-game round 96 (on Polish 103): 7 / 7
+
+A: 8, 7, 7, 7, 7, 8. B: 8, 7, 7, 7, 7, 9. The tab's collisions and the bare pip are in neither list.
+Highs: tower panel over the citadel (A, closed trade), the phone briefing's ten pages and "The Stand" broken
+mid-list (A), foes as large as towers (B), unexplained field markers: grey discs, blue bars, the dashed line (B).
+Bar NOT MET (192 reads, all 7 or 7.5).
