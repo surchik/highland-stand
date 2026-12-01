@@ -2525,3 +2525,13 @@ The finished leaf is the mosaic with its own painting laid over it at .46 (MOSAI
 figures are whole, the stones are a texture. All 17 plates at once, no redrawing. Seen on Ani's (Dvin's) plate
 at 1600x900 beside the old: the church, the gate and the camel read cleanly. The laying animation is unchanged;
 its last frame gives way to the blended leaf.
+
+Verified (127): selftest 151 + 57; vic, film, doors, nag 4/4.
+
+## Whole-game round 119 (on Polish 127): 8 / 7
+
+A: 8, 8, 8, 7, 7, 9, overall 8 (the second 8 in 238 reads, from the other reader than round 111's).
+B: 8, 7, 7, 7, 7, 8, overall 7. The mosaic plates are in NEITHER high list, for the first time since round 112.
+Highs: phone field elements small: sprites 18 to 22 pt, bars 3 pt, plots 30 to 35 pt (A); between waves six
+"150" signposts and a dashed line with nothing to say what a plot is (B).
+Bar NOT MET (238 reads: 236 at 7 or 7.5, two 8s, never both in one round).
