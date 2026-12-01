@@ -62811,8 +62811,10 @@ function placePanelPhone(t, sx, sy) {
   panelEl.style.zoom = "";
   document.body.classList.remove("pSideR", "pSideL");
   acts.style.maxHeight = acts.style.overflowY = acts.style.left = "";
-  if (phoneWide() && placePanelSide(t, sx, sy, ins, m, hud)) return;
+  if (phoneWide() && placePanelSide(t, sx, sy, ins, m, hud, true)) return;
   if (phoneWide() && placePanelBar(t, sx, sy, ins, m)) return;
+  panelEl.classList.remove("bar", "barS", "barT"); panelEl.style.width = panelEl.style.height = ""; acts.style.left = "";
+  if (phoneWide() && placePanelSide(t, sx, sy, ins, m, hud)) return;
   let left, top, w, room, fill = true, overCap = false;
   // the columns' own heights: measured with the sheet at no height, so neither column is stretched to it
   const need = () => { panelEl.style.height = "0px"; const n = Math.max(acts.scrollHeight, info.scrollHeight) + 20; return n; };
@@ -62865,7 +62867,7 @@ function placePanelPhone(t, sx, sy) {
 // tower rail, or over the spells), one column from under the header to the foot, as the desktop's stands at the
 // field's edge. The bar across the foot "covers the lower fifth of the battlefield ... and drops the trait and the
 // kills line" (both reviewers, high, rounds 52 to 57). Where it would have to shrink below .8 the bar stays
-function placePanelSide(t, sx, sy, ins, m, hud) {
+function placePanelSide(t, sx, sy, ins, m, hud, spareFort) {
   const W = innerWidth, H = innerHeight, top0 = hud.bottom + m, room = H - ins.b - m - top0;
   panelEl.classList.remove("sheet");
   panelEl.classList.add("side");
@@ -62876,6 +62878,14 @@ function placePanelSide(t, sx, sy, ins, m, hud) {
   const zone = towerTapAxes(t, true), zx = zone.x * scale + offX, zr = zone.ax * scale;
   // (a button is never under 44 px to a finger: the panel shrinks by a twentieth at most, else the bar serves)
   if (z < 0.957 || (onRight ? zx + zr > left - 6 : zx - zr < left + w * z + 6)) { panelEl.classList.remove("side"); panelEl.classList.add("sheet"); return false; }
+  // (polish 111) asked to spare the citadel, the column gives way where it would stand over it: the bar at the
+  // field's foot is tried next ("hides the citadel ... while the wave is still running", both, high, round 103)
+  if (spareFort) {
+    try {
+      const fp = proj(FORT.x, FORT.y), fx = fp.x * scale + offX, fr = 60 * fp.s * scale;
+      if (fx + fr > left && fx - fr < left + w * z) { panelEl.classList.remove("side"); panelEl.classList.add("sheet"); return false; }
+    } catch (err) {}
+  }
   panelEl.style.zoom = z;
   panelEl.style.left = Math.round(left / z) + "px";
   panelEl.style.top = Math.round(top0 / z) + "px";

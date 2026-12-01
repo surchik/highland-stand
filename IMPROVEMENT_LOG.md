@@ -2282,3 +2282,11 @@ Both: 8, 7, 7, 7, 7, 9. The end pages are in neither high list. Both, high: the 
 right third, the citadel and the build cards, far from its tower. Also: the phone has no wave track and names no
 foe of the next wave (A), towers tiny and their level not shown on the field (B), build sites change their look
 with no explanation (B). Bar NOT MET (206 reads, all 7 or 7.5).
+
+## Polish cycle 111: a phone's panel spares the citadel
+
+The phone's column (cycle 61) stands across from its tower. Where that side holds the citadel it now gives way to
+the bar at the field's foot (cycle 25's layout, kept in the code); the column returns only where the bar cannot
+serve (a tower with masteries to choose, a narrow screen). In the pack's pose (Tushpa, tower at the left): the
+citadel, the whole road and the build cards stay in sight. The "bar or column" trade was closed as either-or; this
+is neither alone: the column where it hides nothing that matters, the bar where it would.
