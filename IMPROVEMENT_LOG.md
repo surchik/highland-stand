@@ -2794,3 +2794,14 @@ last thirteen rounds, never both).
 Rules line 12 -> 14 px, head 11.5 -> 12.5 px on a full desktop window. Fits its card on one line (seen).
 Checked and NOT a fault: A's "phone tray cards about 38 points": measured 66x50 (852x393), 66x48 (734x343),
 66x45 (667x320) with seven towers: all over 44.
+
+Verified (145, the branch as it stands): selftest 151 + 57; full quick regression 15/15; run-fixtures 8 of 8.
+
+## Whole-game round 135 (on Polish 145): 7 / 7
+
+A: 8, 7, 7, 6, 7, 8 (mobile 6, a new low for a build whose phone screens did not change since round 134's 7):
+"pads about 25x13 points, towers 20 across ... far below a 44-point touch target" (the drawn size; the tap zones
+are larger and the phone suite measures them, but a picture cannot show that). B: 8, 7, 7, 7, 7, 9: the phone's
+Send tile "looks like one more spell". Bar NOT MET (270 reads: 262 at 7 or 7.5, eight 8s).
+The readers' spread on an unchanged screen is now measured at a full point either way (mobile 6, 7, 8 in
+rounds 135, 134, 130).
