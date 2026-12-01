@@ -62755,6 +62755,18 @@ function placePanel(t) {
         else { const up = 66, dn = floor - h; top = !hits(left, up) ? up : !hits(left, dn) ? dn : (Math.abs(fy - up) > Math.abs(fy - dn) ? up : dn); }
       }
     } catch (err) {}
+    // (polish 109) first choice: the edge on the TOWER's own side, where the panel clears the tower and the citadel.
+    // It then covers the outer part of the ring, toward the field's edge, and stands by what it describes ("opens
+    // far from the tower ... hides the thing being defended", both reviewers, rounds 97 and 101)
+    try {
+      const fp = proj(FORT.x, FORT.y), fx = fp.x * scale + offX, fy = (fp.y - 30 * fp.s) * scale + offY, fr = 95 * fp.s * scale;
+      const hitsFort = (l, tp) => fx + fr > l && fx - fr < l + w && fy + fr > tp && fy - fr < tp + h;
+      const tw = 46 * pp.s * scale, hitsTower = (l, tp) => sx + tw > l - 8 && sx - tw < l + w + 8 && sy + tw * 0.8 > tp - 8 && sy - tw * 1.5 < tp + h + 8;
+      const near = sx < window.innerWidth / 2 ? lo : hi - w, up = 66, dn = floor - h;
+      for (const tp of [Math.max(up, Math.min(dn, sy - h / 2)), up, dn]) {
+        if (!hitsTower(near, tp) && !hitsFort(near, tp)) { left = near; top = tp; onRight = near > sx; break; }
+      }
+    } catch (err) {}
   }
   panelEl.style.left = left / pz + "px";
   panelEl.classList.toggle("far", Math.abs((onRight ? left : left + w) - sx) > gap + 8);

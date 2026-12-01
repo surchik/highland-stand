@@ -2240,3 +2240,13 @@ Verified (108): selftest 151 + 57; waves, live, doors 3/3.
 Both: 8, 7, 7, 7, 7, 9. Both, high: the open tower panel "hides the thing being defended" (the citadel), on the
 phone and the desktop. Also: desktop battle text small (A; the crowns read, but "tiny"), the phone's field at 60%
 (B), unexplained field marks (B). Bar NOT MET (202 reads, all 7 or 7.5).
+
+## Polish cycle 109: the desktop's panel docks on the tower's own side
+
+A wide desktop window first tries the field's edge on the TOWER's side (level with the tower, else that edge's top,
+else its foot) wherever the panel clears the tower and the citadel; only then the far edge of cycle 59. On Tushpa
+(the pack's pose) the panel stands at the left by its tower; the citadel, the right-hand road and the next-wave
+rail are clear. Cost, seen on Tushpa's Firepots and Dvin's Bolt-Thrower: it lies over the outer part of the ring
+and can cover a neighbouring tower at the field's edge. This is the third position tried (beside the ring, cycle
+39; far edge, cycle 59; near edge now): if the reviewers now fault the ring, the trade is closed.
+The phone's side panel is unchanged (its near side would cover the tower's own tap zone in the pack's pose).
