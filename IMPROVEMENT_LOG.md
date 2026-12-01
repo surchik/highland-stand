@@ -2822,3 +2822,22 @@ Bar NOT MET (272 reads: 264 at 7 or 7.5, eight 8s).
 
 Men 1.3 -> 1.42, towers 1.22 -> 1.32, bars as wide as a phone's (1.35 -> 1.6). Seen on Avarayr and Stepanakert
 1992 at 1600x900: towers still stand over the men; no pile-ups on the roads in either pose.
+
+Verified (147): selftest 151 + 57; padplace, probe, plots, live, waves, cam, dance10 7/7.
+
+## Whole-game round 137 (on Polish 147): 7 / 8
+
+A: 8, 7, 7, 7, 7, 8, overall 7, with NO high fault at all. B: 8, 7, 8, 7, 7, 9, overall 8, one high: the phone's
+field at desktop scale, pads "about 23x12 pt" (closed: the drawn size, not the tap zone).
+Desktop unit size is in neither list. Bar NOT MET (274 reads: 265 at 7 or 7.5, nine 8s).
+
+### Standing after 137 rounds
+- A reader with no high fault to name still gives 7 (A here; B in rounds 123 and 127). The readers' 7 is not a
+  count of faults: it is their reading of the game's class. Removing faults has moved the top of the range from
+  7.5 to 8 and no further in 37 rounds (101 to 137).
+- 8 from one reader in 7 of the last 16 rounds; both at 8: never; 9: never.
+- Open and answerable by polish: nothing either reader names as high on the desktop. On the phone: only the
+  field's size and the panel, both closed.
+- What is left is design: the phone battlefield (zoom or pan, a HUD that folds away), one art language, the
+  Council's small percentages (a balance design), commander portraits. Each is a project with its own risks to
+  the tested build, and the first changes how the game plays on a phone: the owner's call.
