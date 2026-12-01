@@ -2543,3 +2543,13 @@ Men 1.4 -> 1.5 (up to 1.78 with insets, was 1.62); towers 1 -> 1.1 (1.16 -> 1.28
 
 Test instrument: selftest budget 135 -> 150 s. Suite 1 took 87 to 130 s on the same code across cycles 101 to 128
 (machine load, session suspensions); at 130.3 it was one slow run from a false failure. No check was changed.
+
+Verified (128): selftest 151 + 57; phone suite six sizes, 529 states, 0 fails; padplace, probe, plots, live 4/4.
+
+## Whole-game round 120 (on Polish 128): 7 / 7
+
+A: 8, 7, 7, 7, 7, 9. B: 8, 7, 7, 7, 7, 8. A's 8 of round 119 did not repeat. Phone unit size is in neither list.
+Highs: three art styles (map, battle, mosaic) that do not match, the end pages' blurred leaf (A); the winter
+battle's low contrast (A); between waves the header still reads "Wave 1/10" after "Wave 1 repelled!" (B; medium
+in rounds 99 and 110 too); units share the field's palette on Dvin (B).
+Bar NOT MET (240 reads: 238 at 7 or 7.5, two 8s).
