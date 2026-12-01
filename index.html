@@ -52688,7 +52688,11 @@ function drawTowerRank(t, x, y, k) {
   const lv = (t.level | 0) + 1;
   if ((lv < 2 && !t.spec) || t.wreck || !TOWER_DEFS[t.type]) return;
   const px = trickPxPerUnit(), r = isPhone() ? Math.max(2.2 * k, 2.5 / px) : Math.max(3 * k, 3.4 / px), gap = r * 2.6   /* (polish 120: a phone's studs smaller: at 3.4 px they lay over the pads) */, n = t.spec ? 1 : lv;
-  const y0 = towerHpFrac(t) < 0.999 ? y + 12 * k + Math.max(3, 4 / px) + r + 4 : y + 6.5 * k, x0 = x - (n - 1) * gap / 2;   // (under a hurt tower's bar, never on it)
+  let y0 = towerHpFrac(t) < 0.999 ? y + 12 * k + Math.max(3, 4 / px) + r + 4 : y + 6.5 * k;
+  // (polish 126) a tower on the field's last row keeps its studs on the field: over its bar, on the pad's lip
+  // ("a row of pips hangs below the field edge", B, high, round 117: mine, from cycle 125)
+  if (y0 + r + 1 > VH) y0 = y + 4 * k;
+  const x0 = x - (n - 1) * gap / 2;   // (under a hurt tower's bar, never on it)
   ctx.save();
   for (let i = 0; i < n; i++) {
     const cx = x0 + i * gap;

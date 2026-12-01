@@ -2496,3 +2496,17 @@ pictures crude and stiff (B, third round). Bar NOT MET (232 reads: 231 at 7 or 7
   pointer the board is whole. Seen on Erebuni between waves, desktop and phone.
 - My defect from cycle 117, found in the same picture: the rank studs lay ON the blue bar of a hurt tower. They
   stand under it now.
+
+Verified (125): selftest 151 + 57; plots, padplace, live, doors 4/4; phone suite ses, i15h, maxh: 256 states, 0 fails.
+
+## Whole-game round 117 (on Polish 125): 7 / 7
+
+Both: 8, 7, 7, 7, 7, 9. The ghosted plot board is in neither list. Highs: phone units tiny, alike within an era
+(A); phone buttons under 44 pt (A; the stylesheet and the phone suite say 44: the reviewer measures the picture);
+MINE (B): the rank studs of the bottom tower hung below the field's edge into the home indicator's band.
+Bar NOT MET (234 reads: 233 at 7 or 7.5, one 8).
+
+## Polish cycle 126: a last-row tower keeps its studs on the field
+
+Where the studs would pass the field's foot they stand on the pad's lip, over the bar. Seen on Erebuni's bottom
+watchtower at 852x393 with insets.
