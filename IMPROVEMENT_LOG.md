@@ -2809,3 +2809,11 @@ rounds 135, 134, 130).
 ## Polish cycle 146: the phone's red tile says "Send wave"
 
 Was "Send" ("looks like one more spell", B, high, round 135). Two lines on the tile; seen at 852x393 with insets.
+
+Verified (146): selftest 151 + 57; phone suite six sizes, 529 states, 0 fails; waves, doors 2/2.
+
+## Whole-game round 136 (on Polish 146): 7 / 7
+
+A: 8, 7, 7, 7, 7, 8. B: 8, 7, 7, 7, 7, 9. The Send tile is in neither list. Highs, all structural: units "about
+35 to 45 px tall" on the desktop, bars 20x5 (A); the phone's field at 60% (A, closed); the phone's panel bar (B, closed).
+Bar NOT MET (272 reads: 264 at 7 or 7.5, eight 8s).
