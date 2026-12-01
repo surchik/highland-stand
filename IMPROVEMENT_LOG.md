@@ -2567,3 +2567,10 @@ A: 8, 7, 7, 7, 7, 8, overall 7; one high: the tower panel over the field (closed
 B: 8, 8, 8, 8, 7, 9, overall 8, NO high fault: B's best reading yet (four categories at 8 or more).
 The wave counter is in neither list. Bar NOT MET (242 reads: 239 at 7 or 7.5, three 8s: rounds 111, 119, 121;
 three of the last eleven rounds, none before). Polish is 7 from both readers in every round.
+
+## Polish cycle 130: the lone emblem leaves the desktop briefing; a phone's plot board says PLOT
+
+- The age's round emblem at the left page's corner is gone on the full desktop briefing (the date line carries the
+  same emblem with the age's name): "an unlabelled round button" to one or both reviewers since round 94. The
+  key, the chips and the Council button centre under the roster.
+- A phone's plot boards carry the PLOT tab at rest, as the desktop's.
