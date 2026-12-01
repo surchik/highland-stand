@@ -2779,3 +2779,12 @@ Bar NOT MET (266 reads: 259 at 7 or 7.5, seven 8s).
   small, wordless and absent have all been shown.
 - The flankers' line between waves .9 -> .72.
 Seen on Erebuni between waves at 109 gold (no boards) and 400 (gold boards with NEW PAD).
+
+Verified (144): selftest 151 + 57; plots, padplace, doors, live 4/4; phone suite ses, i15h, maxh: 256 states, 0 fails.
+
+## Whole-game round 134 (on Polish 144): 8 / 7
+
+A: 8, 7, 8, 7, 7, 9, overall 8. B: 8, 7, 7, 7, 7, 9, overall 7. The boards and the dashed line are in NEITHER list.
+Highs: the phone's seven-tower tray, cards "about 38 points" tall (A); desktop text small: rail names 12 px, panel
+10 px, the daily's footnote (B). Bar NOT MET (268 reads: 260 at 7 or 7.5, eight 8s; one reader at 8 in six of the
+last thirteen rounds, never both).
