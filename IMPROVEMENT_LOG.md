@@ -2404,3 +2404,13 @@ Labels 11.5 -> 12.5 px on a full desktop window. 13 px was tried first: the pane
 its near-side test against the tower and fell back to the far edge, partly over the citadel. Caught by looking,
 not by a test. OPEN: the far-edge fallback (cycle 59/61) can still stand over the citadel's left side when the
 near side fails; the near side's test is tight (a few px decide it). Needs a check in a regress suite.
+
+Verified (117 to 119, the branch as it stands): selftest 151 + 57; full quick regression 15/15 (ten suites before a
+container restart, platform, music, film, cam, maplife after it); run-fixtures 8 of 8.
+
+## Whole-game round 111 (on Polish 119): 7 / 8
+
+A: 8, 7, 7, 7, 7, 9, overall 7. B: 8, 8, 7, 8, 7, 9, overall 8, with NO high fault: the first 8 in 222 reads.
+A's highs: the phone's field at desktop scale between two rails (units 15 to 20 pt, bars 3 pt), the phone's panel
+bar over the foot (closed trade) without the "need 46 more" words.
+Bar NOT MET (9 overall from both, no category under 8). One reader's 8 is one reading: it has to repeat.
