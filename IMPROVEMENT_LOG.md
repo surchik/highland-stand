@@ -2305,3 +2305,19 @@ Bar NOT MET (208 reads, all 7 or 7.5).
 - The bar grows to 90 px where a plate's lines run past its foot (was 72: the fourth line sat on the border).
 - A phone's daily card carries one short line: "No Council · the same battle for everyone" (the desktop's rules
   line was hidden there). Fits at 852x393, 932x430 and 844x390 with insets (left leaf and plan: 0 px over).
+
+Verified (112): selftest 151 + 57; phone suite six sizes, 529 states, 0 fails; doors, nag 2/2.
+
+## Whole-game round 105 (on Polish 112): 7 / 7.5
+
+A: 8, 7, 7, 7, 7, 9. B: 8, 7, 8, 7, 7, 9 (clarity 8, the first). Both, high: MY regression of cycle 112: the
+daily card's new line took 14 px from the phone's left leaf and the roster was set smaller ("roughly 7 pt", a
+badge over its label). Also the phone briefing's ten pages (A), the panel bar over the field's foot with bare
+icons (A), the phone's field at half the screen (B). Bar NOT MET (210 reads, all 7 or 7.5).
+
+## Polish cycle 113: the daily card's rule rides in its head line
+
+The line of cycle 112 is withdrawn. On a phone the card's head reads "Daily · December 1 · no Council": the rule
+that changes how a player builds, at no cost in height. The leaf is as it was before cycle 112 (host at full
+size at 852x393 with insets; left leaf and plan 0 px over at 852, 932 and 844).
+Lesson, again: a line added to a full page is paid for somewhere; measure the neighbour, not only the overflow.
