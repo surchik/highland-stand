@@ -2628,6 +2628,10 @@
     #panel.sheet.bar .actions .btn.up { flex: 2.1 1 0; }
     #panel.sheet.bar .actions .btn.sell { flex: .9 1 0; }
     #panel.sheet.bar .actions .btn .dl { justify-content: center; }
+    /* (polish 114) the taller bar sets its numbers in one column of three, each with its word ("bare icons with no
+       words", both reviewers, rounds 104 to 106), and its Upgrade figures a size up */
+    #panel.sheet.bar.barH .stats { grid-template-rows: repeat(3, auto); gap: 2px 12px; }
+    #panel.sheet.bar.barH .actions .btn .dl { font-size: 12.5px; }
     #panel.sheet.bar.barS .st span { display: none; }
     #panel.sheet.bar.barS .phead { max-width: 150px; }
     #panel.sheet.bar.barT .btn .dl { display: none; }
@@ -62812,7 +62816,7 @@ function placePanel(t) {
 function placePanelPhone(t, sx, sy) {
   const ins = safeInsets(), W = innerWidth, H = innerHeight, m = 4;
   const acts = $("pActions"), hud = $("topbar").getBoundingClientRect(), info = panelEl.querySelector(".pInfo");
-  panelEl.classList.remove("tight", "squeeze", "squeeze2", "ptr-right", "bar", "barS", "barT", "side");
+  panelEl.classList.remove("tight", "squeeze", "squeeze2", "ptr-right", "bar", "barS", "barT", "barH", "side");
   panelEl.style.zoom = "";
   document.body.classList.remove("pSideR", "pSideL");
   acts.style.maxHeight = acts.style.overflowY = acts.style.left = "";
@@ -62919,7 +62923,7 @@ function placePanelBar(t, sx, sy, ins, m) {
   lay();
   // (polish 112) a plate whose lines run past its foot (the Upgrade's four) makes the bar taller, not the lines
   // tighter: "the last one ('152 → 182') sits on the panel's bottom border" (both reviewers, high, round 104)
-  if ([...acts.children].some(x => x.scrollHeight > x.clientHeight + 1)) { hgt = 90; panelEl.style.height = hgt + "px"; lay(); }
+  if ([...acts.children].some(x => x.scrollHeight > x.clientHeight + 1)) { hgt = 90; panelEl.style.height = hgt + "px"; panelEl.classList.add("barH"); lay(); }
   // a narrower screen drops the numbers' captions (their icons stay) before it gives the bar up
   if (!fits()) { panelEl.classList.add("barS"); lay(); }
   // and then the step's figures on the Upgrade plate (the price stays; the panel's numbers are beside it)

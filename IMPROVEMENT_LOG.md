@@ -2331,3 +2331,8 @@ bar: "a full-width slab over the bottom quarter", stats "bare icons with no word
 text. Also the phone rail's shortened tower names (A, closed trade), scale on the field (B).
 Bar NOT MET (212 reads, all 7 or 7.5). The phone's panel has now been faulted as a column (covers the citadel)
 and as a bar (covers the foot): the POSITION trade is closed. What is left is the bar's own content.
+
+## Polish cycle 114: the phone bar names its numbers
+
+The 90 px bar sets its three numbers in one column, each with its word (damage, range, reload), and the Upgrade
+plate's figures at 12.5 px. Seen on Tushpa's Bowmen at 852x393 with insets: the name on one line, no clipping.
