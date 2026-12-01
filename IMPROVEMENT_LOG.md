@@ -2154,3 +2154,13 @@ On a phone 380 points tall and more the plan's first page is set at the leaf's f
 four lines stand on it; the picture goes to the second page, beside "Your towers". No "The stand, continued".
 Measured, 17 fields, with insets at 852x393, 932x430, 844x390 and 932x380: the page fits at zoom 1 on every one.
 Shorter phones (under 380) keep the old split.
+
+Verified (104): selftest 151 + 57; phone suite six sizes, 529 states, 0 fails; doors, nag, film 3/3.
+
+## Whole-game round 97 (on Polish 104): 7.5 / 7
+
+Both: 8, 7, 7, 7, 7, 9. No phone screen is in either high list (the briefing's split is gone from both), yet
+mobile stays 7. Highs, all desktop: the side rails waste width (A, closed trade), panel far from its tower (A,
+closed trade), the briefing's left page small and cluttered (A), plots as bare discs mid-wave (B, closed trade),
+three unexplained marks between waves: blue bars, the dashed line, the ghosted plot sign (B).
+Bar NOT MET (194 reads, all 7 or 7.5).
