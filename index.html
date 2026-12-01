@@ -1245,6 +1245,10 @@
     /* three trick chips in the narrowed leaf stand two to a row, not three columns of four-line words */
     #overlay.brief.noFact #ovPage .briefLeft .briefTricks { flex-wrap: wrap; row-gap: 4px; }
     #overlay.brief.noFact #ovPage .briefLeft .briefTricks .tbg { flex: 1 1 42%; }
+    /* (polish 101) ... and where even that does not fit, the third stands on a slim line of its own under the pair */
+    #overlay.brief.noFact.trk3 #ovPage .briefLeft .briefTricks { row-gap: 3px; }
+    #overlay.brief.noFact.trk3 #ovPage .briefLeft .briefTricks .tbg { min-height: 32px; }
+    #overlay.brief.noFact.trk3 #ovPage .briefLeft .briefTricks .tbg:nth-child(3) { flex: 0 1 auto; min-height: 24px; white-space: nowrap; }
   }
   /* (the key keeps to its column and wraps there: it stood 4 px past each side and its last word was cut) */
   @media (max-height: 500px) { #overlay.brief #ovPage .briefLeft .briefKey:not(:empty) { flex: 0 0 auto; width: 100%; max-width: 100%; box-sizing: border-box; margin-left: 0; margin-right: 0; padding: 0 4px; } }
@@ -1255,6 +1259,7 @@
   #overlay.brief .ovFact b { font-style: normal; font-variant: small-caps; letter-spacing: .5px; color: var(--crimson); margin-right: 6px; }
   #overlay.brief .pgBtn { width: 28px; height: 28px; font-size: 20px; }
   .leafPlan { text-align: left; }
+  .leafPlan > p:last-child { margin-bottom: 0; }
   .leafPlan h4 { margin: 0 0 8px; font: 700 13px/1 var(--face); letter-spacing: 2px; text-transform: uppercase; color: #8a2a1f; }
   .leafPlan p { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 9px; line-height: 1.4; }
   .leafPlan p .ic { flex: none; width: 20px; height: 20px; margin-top: 3px; color: #8a2a1f; filter: brightness(.62) contrast(1.35) saturate(1.3); }
@@ -17356,9 +17361,12 @@ function airBriefLeft() {
     // both reviewers, high, round 81, the first round pictured with the insets). The fact gives its line up first,
     // then the host is set smaller, until every foe of it stands whole
     const host = e.querySelector(".briefHost"), ov = overlayEl;
-    ov.classList.remove("noFact"); if (host) host.style.zoom = "";
+    ov.classList.remove("noFact", "trk3"); if (host) host.style.zoom = "";
     if (isPhone() && phoneWide() && over() > 1) {
       ov.classList.add("noFact");
+      // (polish 101) three trick chips that still do not fit are set closer (the third on a slim line of its own)
+      // before the host is set smaller: Sevan's host stood at two thirds, and its third chip was still cut at the foot
+      if (over() > 1 && e.querySelectorAll(".briefTricks > *").length === 3) ov.classList.add("trk3");
       if (host) for (const z of [0.94, 0.88, 0.82, 0.76, 0.7, 0.66]) { if (over() <= 1) break; host.style.zoom = z; }
     }
     const base = Math.max(0, over());
@@ -69878,6 +69886,10 @@ function showLeafPage(k) {
     if (pl && isPhone() && phoneWide()) {
       // (the plan's own foot against the leaf's: the picture floated beside it may stand a few pixels past the leaf by itself)
       const fits = () => pl.getBoundingClientRect().bottom <= sub.getBoundingClientRect().bottom + 1;
+      // (polish 101) the picture beside the plan is no taller than the leaf: on a daily's chronicle, whose card takes
+      // a row of the page, its frame was cut at the foot and the leaf showed a scrollbar (both reviewers, high, round 93)
+      const art = sub.querySelector(".leafArt");
+      if (art) { art.style.height = ""; const room = sub.clientHeight - 8; if (room > 60 && art.offsetHeight > room) art.style.height = room + "px"; }
       for (const z of [0.94, 0.88, 0.82, 0.76, 0.7, 0.64]) { if (fits()) break; pl.style.zoom = z; }
     }
   } catch (err) {}
