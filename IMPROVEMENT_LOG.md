@@ -2069,3 +2069,8 @@ restart, film, cam, maplife after it); run-fixtures 8 of 8.
 Both: visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9. The badge over the name is gone from both.
 Highs: the phone defeat's mosaic touching the difficulty pills (A), the phone briefing's left column and its ten
 pages (both), the phone boxed in (B), the tower panel over play (B). Bar NOT MET (184 reads, all 7 or 7.5).
+
+## Polish cycle 99: the phone defeat's leaf no longer stands into the difficulty row
+
+Measured: on an iPhone 15 (852x393) the leaf of cycle 58 overlapped the Easy/Normal/Hard row by 3 px on every
+field (my own defect, on the live site since the first publish of it). Now 11 px clear; the Pro Max unchanged.
