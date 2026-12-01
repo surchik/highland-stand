@@ -2185,3 +2185,11 @@ Both: 8, 7, 7, 7, 7, 9. The desktop briefing's left page is in neither high list
 "flanked by dimmed, blurred copies of the map under the rails" (the side bands, a closed trade, now both
 reviewers' first fault). One each: desktop HUD text small (A), towers hard to tell from scenery (B).
 Bar NOT MET (196 reads, all 7 or 7.5).
+
+## Polish cycle 106: a phone's side bands are the frame's walnut rails (the trade REOPENED)
+
+The "side bands" trade was closed on the DESKTOP (terrain and walnut both tried; walnut kept, cycle 62). On the phone
+only terrain was ever tried, in five shades (cycles 43, 49, 68, 77, 97). Both reviewers of round 98 put it first:
+"dimmed, blurred copies of the map", "a smeared frame". A phone held sideways now draws the desktop's walnut and
+bronze fillet. Seen at 734x343, 852x393 and 932x430 with insets, on Erebuni, Dvin and Stepanakert 1992.
+The field's size is unchanged: this answers "smeared", not "70% of the width".
