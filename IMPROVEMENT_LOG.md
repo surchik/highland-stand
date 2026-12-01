@@ -2383,3 +2383,9 @@ never left 7 to 7.5, and the category scores moved once each for one reader (mob
 rounds 105 and 107). Each round the reviewers find the next two or three things. Layout and wording polish does
 not move the number. What recurs and has NOT been addressed is the field's art: foes as tall as towers, one warm
 palette for foes, towers and scenery, thin bars, no sign of a tower's level on the field. Next cycles go there.
+
+## Polish cycle 117 (field art 1): a tower's rank shows on the field; desktop bars a third thicker
+
+- Gold studs at a tower's foot: two at level 2, three at level 3, a star with its mastery, none at level 1.
+  Seen on Dvin at 1600x900 and 852x393 with insets: a row of towers now reads as ranks at a glance.
+- A full desktop window's health bars are 5.6 units thick (4.2): "tiny 20-pixel slivers".

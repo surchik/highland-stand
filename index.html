@@ -52478,6 +52478,7 @@ function drawTower(t, time) {
   }
 
   if (t.hp != null) drawTowerHpBar(t, x, y, k);
+  drawTowerRank(t, x, y, k);
   if (selected === t) { drawRange(x, y, getStats(t).range, "rgba(255, 210, 122, .5)", s); drawWatchReach(t, x, y, s); }
 }
 
@@ -52667,6 +52668,25 @@ function drawTowerCracks(t, x, y, k, fit, failing) {
   }
 }
 // a small strength bar under a tower that has lost some
+// (polish 117) a tower's rank shows on the field: gold studs at its foot, one for each rank it holds (two at level
+// 2, three at level 3), and a star where it has its mastery. A level-1 tower carries none, so a new build reads as
+// new. "Nothing on the field shows a tower's level" (B, high, round 103; A, rounds 99 and 107)
+function drawTowerRank(t, x, y, k) {
+  const lv = (t.level | 0) + 1;
+  if ((lv < 2 && !t.spec) || t.wreck || !TOWER_DEFS[t.type]) return;
+  const px = trickPxPerUnit(), r = Math.max(3 * k, 3.4 / px), gap = r * 2.6, n = t.spec ? 1 : lv;
+  const y0 = y + 6.5 * k + (towerHpFrac(t) < 0.999 ? Math.max(3, 4 / px) + 5 : 0), x0 = x - (n - 1) * gap / 2;
+  ctx.save();
+  for (let i = 0; i < n; i++) {
+    const cx = x0 + i * gap;
+    ctx.beginPath();
+    if (t.spec) { const R = r * 1.9; for (let j = 0; j < 10; j++) { const a = -Math.PI / 2 + j * Math.PI / 5, q = j % 2 ? R * 0.45 : R; ctx[j ? "lineTo" : "moveTo"](cx + Math.cos(a) * q, y0 + Math.sin(a) * q); } ctx.closePath(); }
+    else ctx.arc(cx, y0, r, 0, Math.PI * 2);
+    ctx.fillStyle = "#f2c95a"; ctx.fill();
+    ctx.lineWidth = Math.max(0.9, 1.1 / px); ctx.strokeStyle = "#3a2408"; ctx.stroke();
+  }
+  ctx.restore();
+}
 function drawTowerHpBar(t, x, y, k) {
   const f = towerHpFrac(t);
   if (f >= 0.999 || t.wreck) return;
@@ -53247,7 +53267,7 @@ function drawEnemyMarks(e) {
     // sides wear the same green, and the bars were the same too)
     ctx.fillStyle = "rgba(168, 30, 22, .96)";   // (polish 17: the rim is crimson in fact, as the comment above always said)
     // (polish 96) a phone's bars are half again as thick: at its scale 4.2 units were "hairlines about 2 points high"
-    const hb = isPhone() ? 6.4 : 4.2;
+    const hb = isPhone() ? 6.4 : PHONE_UNIT_K > 1 ? 5.6 : 4.2;   // (polish 117: and a full desktop window's a third: "tiny 20-pixel slivers", both reviewers, rounds 99 to 108)
     unitBarPlate(bx - 1.5, by - 2.7 - (hb - 4.2), bw + 3, hb + 3, 2);
     ctx.fillStyle = "#2a1410";
     ctx.fillRect(bx, by - 1.2 - (hb - 4.2), bw, hb);
