@@ -3196,12 +3196,14 @@
   #hall .hlCard:has(.wc-wide)::before { left: 7px; top: 7px; border-right: 0; border-bottom: 0; border-radius: 9px 0 0 0; box-shadow: inset 3px 3px 0 -1px rgba(240,207,133,.35); }
   #hall .hlCard:has(.wc-wide)::after { right: 7px; bottom: 7px; border-left: 0; border-top: 0; border-radius: 0 0 9px 0; box-shadow: inset -3px -3px 0 -1px rgba(240,207,133,.35); }
   .wc-wide .wcHead { padding: 4px 0 10px; border-bottom: 1px solid rgba(185,138,62,.4); }
+  .wc-side .wcKey { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 12px 0 0; font-size: 14px; color: #e3d6b3; }
+  .wc-side .wcKey i.k:first-child { margin-left: 0; }
   .wc-wide .wcKey { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; margin-right: 18px; font-size: 13px; color: #e3d6b3; }
-  .wc-wide .wcKey .k { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; margin-left: 10px; box-sizing: border-box; }
-  .wc-wide .wcKey .k.own { background: radial-gradient(circle at 40% 35%, #ffe7a0, #d6a640); box-shadow: 0 0 0 1px #6b4a18; }
-  .wc-wide .wcKey .k.can { border: 2px solid #f0cf85; box-shadow: 0 0 6px rgba(240,207,133,.5); }
-  .wc-wide .wcKey .k.lock { border: 2px solid #6b5636; }
-  .wc-wide .wcKey .k.lock .ic { width: 9px; height: 9px; color: #b8a27a; }
+  .wc .wcKey .k { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; margin-left: 10px; box-sizing: border-box; }
+  .wc .wcKey .k.own { background: radial-gradient(circle at 40% 35%, #ffe7a0, #d6a640); box-shadow: 0 0 0 1px #6b4a18; }
+  .wc .wcKey .k.can { border: 2px solid #f0cf85; box-shadow: 0 0 6px rgba(240,207,133,.5); }
+  .wc .wcKey .k.lock { border: 2px solid #6b5636; }
+  .wc .wcKey .k.lock .ic { width: 9px; height: 9px; color: #b8a27a; }
   .wc-wide .wcHead h2 { font-size: 26px; letter-spacing: 1.5px; text-transform: uppercase; background: linear-gradient(180deg, #ffe7a8, #c9972f); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
   .wc-wide .wcHead h2::before { content: "\2605"; margin-right: 10px; color: #f0cf85; -webkit-text-fill-color: #f0cf85; }
   .wc-wide .wcTree { gap: 0 10px; }
@@ -17520,9 +17522,29 @@ function renderCouncil(el, layAs) {
     (lay === "side" ? "" : reset) + "</div>";
   const box = document.createElement("div");
   box.className = "wc wc-" + lay + (names ? "" : " noNames");
-  box.innerHTML = lay === "side" ? '<div class="wcMain">' + head + (capOn ? capts : tree) + "</div>" + strip : head + tree + strip + capts +
+  box.innerHTML = lay === "side" ? '<div class="wcMain">' + head + (capOn ? capts : tree +
+    // (polish 183) the phone's Council says what its discs mean too, in the band under the grid ("the phone council has
+    // no Taken / Can take / Opens later legend", A, round 155)
+    '<span class="wcKey" aria-hidden="true"><i class="k own"></i>Taken<i class="k can"></i>Can take<i class="k lock">' + icon("lock") + "</i>Opens later</span>") + "</div>" + strip : head + tree + strip + capts +
     '<p class="wcNote">Stars come from victories: one to three for the defenders you never lost, and one more for a victory on Hard. Reset is free, at any time outside a battle.</p>';
   el.appendChild(box);
+  // (polish 183) the phone's star hint shows whole or in its short form, never cut mid-sentence: at 667 points it
+  // read "Stars come from victories: one to three for the" and stopped
+  const fitHint = () => {
+    // the key under the grid stands only where the grid leaves it room (a 560 x 280 box has none)
+    const k = box.querySelector(".wcMain .wcKey"), m = box.querySelector(".wcMain");
+    if (k && m && m.offsetParent) { k.style.display = ""; if (k.getBoundingClientRect().bottom > m.getBoundingClientRect().bottom + 0.5 || m.scrollHeight > m.clientHeight + 1) k.style.display = "none"; }
+    const h = box.querySelector(".wcHint");
+    if (!h || !h.offsetParent) return;
+    h.style.display = "";
+    for (const t of ["Stars come from victories: one to three for the defenders you never lost, and one more for a victory on Hard. Reset is free, at any time outside a battle.",
+      "Stars come from victories. Reset is free outside a battle.", "Victories earn stars. Reset is free."]) {
+      h.textContent = t;
+      if (h.scrollHeight <= h.clientHeight + 1) return;
+    }
+    h.style.display = "none";
+  };
+  if (lay === "side") { fitHint(); requestAnimationFrame(fitHint); }
   // (polish 33) the wide card's rows keep one height a tier across the five branches: a long line in one column
   // (the Captains' fourth) pushed its fifth below the others'
   if (lay === "wide") {

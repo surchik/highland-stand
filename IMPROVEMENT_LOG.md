@@ -3271,3 +3271,13 @@ turret, the thin 30 mm gun and the launcher tube. Seen at 40 and 80 px beside th
 different outlines. "Captain of Shirak" (A, 156) stays: the defender is anonymous on purpose (ANONYMOUS list), and
 naming him would be invention.
 Verified (182): selftest 151 + 57; film, live.
+
+## Polish cycle 183: the phone's War Council gets its key; the star hint is never cut mid-sentence
+
+The phone's Council had no "Taken / Can take / Opens later" key (A, round 155); the wide card has had one since 164.
+It now stands in the empty band under the phone's grid, and only where the grid leaves it room (suite 2's 560 x 280
+box has none, and hides it). Found on the way: at 667 x 375 the star hint under "Take it" was cut to "Stars come
+from victories: one to three for the" (it was so before this cycle). It now shows whole in one of three lengths
+(the full sentence, "Stars come from victories. Reset is free outside a battle.", "Victories earn stars. Reset is
+free.") or not at all. Seen at 667, 852 and 932: full key at all three, the full hint at 852 and 932, the shortest at 667.
+Verified (183): selftest 151 + 57; iphone, platform.
