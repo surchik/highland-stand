@@ -65063,7 +65063,9 @@ function drawMapPlate(m, cx, top, name, hy, status, look) {
   }
   const lo = look.lo === undefined ? 16 : look.lo, hi = look.hi === undefined ? MAP_W - 16 : look.hi;
   m.font = "700 13.5px " + UI_FONT;
-  const nameW = m.measureText(name).width;
+  // (polish 166) a locked site's name wears a small padlock: a phone's plate has no "Locked" line ("a locked battle
+  // and a selectable one look alike", both, rounds 139 to 143)
+  const lockW = look.locked ? 13 : 0, nameW = m.measureText(name).width + lockW;
   const recW = look.rec ? mapRecordWidth(m, look.rec) : 0;
   m.font = "600 11px " + HY_FONT;
   const hyW = hy ? m.measureText(hy).width : 0, dy = hy ? 12 : 0;
@@ -65080,13 +65082,18 @@ function drawMapPlate(m, cx, top, name, hy, status, look) {
   if (look.edge || x !== P.x0) cx = x + w / 2;
   m.lineJoin = "miter";
   if (look.locked) {
-    m.fillStyle = "#ecdfba";
+    // (polish 166) a closed road's plate is finished work, not a wireframe: a solid, duller parchment under a fine
+    // double rule ("plain dashed-outline boxes that look like wireframe placeholders", A, B, rounds 139 to 143)
+    m.fillStyle = "rgba(48, 30, 10, .22)";
+    m.fillRect(x + 1.2, top + 1.5, w, h);
+    m.fillStyle = "#e2d3a8";
     m.fillRect(x, top, w, h);
-    m.setLineDash([3.2, 2.4]);
-    m.strokeStyle = "rgba(110, 84, 48, .62)";
+    m.strokeStyle = "rgba(110, 84, 48, .7)";
     m.lineWidth = 0.9;
     m.strokeRect(x + 0.5, top + 0.5, w - 1, h - 1);
-    m.setLineDash([]);
+    m.strokeStyle = "rgba(110, 84, 48, .35)";
+    m.lineWidth = 0.6;
+    m.strokeRect(x + 2.5, top + 2.5, w - 5, h - 5);
   } else {
     m.fillStyle = "rgba(48, 30, 10, .36)";
     m.fillRect(x + 1.4, top + 1.8, w, h);
@@ -65108,7 +65115,13 @@ function drawMapPlate(m, cx, top, name, hy, status, look) {
   m.textAlign = "center";
   m.font = "700 13.5px " + UI_FONT;
   m.fillStyle = look.locked ? "rgba(92, 68, 38, .78)" : "#2c1e10";
-  m.fillText(name, cx, top + 14.2);
+  m.fillText(name, cx + lockW / 2, top + 14.2);
+  if (lockW) {
+    const lx = cx - nameW / 2 + 4, ly = top + 6.4;
+    m.strokeStyle = "rgba(92, 68, 38, .85)"; m.lineWidth = 1.3;
+    m.beginPath(); m.arc(lx + 3.2, ly + 3.4, 2.4, Math.PI, 0); m.stroke();
+    m.fillStyle = "rgba(92, 68, 38, .85)"; m.fillRect(lx, ly + 3.4, 6.4, 5.2);
+  }
   if (hy) {
     m.font = "600 11px " + HY_FONT;
     m.fillStyle = look.locked ? "rgba(120, 70, 44, .72)" : "#8a3524";
