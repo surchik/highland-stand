@@ -3235,3 +3235,11 @@ pictures), the desktop panel's place and HUD size (closed), the phone rail's sho
 density and percentages (owner's), the chronicle art (graphics phase). B notes the phone's summed toast drops the
 word "interest" (177's trade).
 Bar NOT MET (310 reads: 289 at 7 or 7.5, nineteen 8s). Rounds 150 to 155: 7/8, 7/7, 7/7, 8/7, 7/7, 7/7.
+
+## Checked and closed: a phone's default zoom (the review's "units tiny on the phone")
+
+Could a phone battle open zoomed in and still show everything that matters? Measured on all 17 battlefields: the
+box round every road (sampled every 20 world px), every pad and the citadel, with a 40 px margin. Horizontally it
+needs 0.58 to 1.16 of the field's width: only Tushpa (1.03), Halidzor (1.07), Stepanakert 1992 (1.05) and Sevan (1.16)
+could zoom at all without hiding road, and none past 1.16 (the roads run to and beyond the field's edges). A closer
+default hides where foes enter on 13 of 17 fields: the default stays 1x; the player's zoom (173) is the answer.
