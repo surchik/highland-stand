@@ -3408,3 +3408,18 @@ Bar NOT MET (322 reads).
    1600 x 900 (victory and defeat): about 480 px tall at 1600, 8 px clear of the plate at 1400 before the 26% rule,
    about 30 px after.
 Verified (191): selftest 151 + 57; vic, iphone, platform 3/3.
+
+## Whole-game round 162 (on Polish 191): 7 / 7, and where the loop stands
+
+A: 8, 7, 7, 7, 7, 9 = 7. B: 8, 7, 7, 7, 7, 9 = 7. The plural titles and the Sevan line are not named again; the
+victory page is down to lows. Rounds 155 to 162: 7/7, 7/8, 7/8, 7/8, 8/7, 7/7, 7/7, 7/7 (326 reads, no 9).
+Every high and most mediums in the last eight rounds are one of:
+- the desktop tower panel over the citadel (closed trade, polish 143 and after);
+- the phone's field share, touch sizes (measured 44 pt; the readers measure 38 to 41) and the panel's band;
+- the phone's one-word tower names and its 10-page briefing (design-level: the phone layout);
+- desktop HUD text size (bound by the seven-tile bar; 1.22 tried and withdrawn, 175);
+- the Council's density and small percentages (the owner's balance call);
+- the art itself: unit scale, muted palettes, the mosaic leaves, the modern fields' tone (the graphics phase the owner
+  queued after this goal).
+Cycles 181 to 191 answered every answerable new note; the average has not moved. The next step up needs one of the
+decisions above.
