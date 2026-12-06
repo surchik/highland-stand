@@ -3262,3 +3262,12 @@ Bar NOT MET (312 reads).
 interest mechanic the Council sells". The phone toast now reads "Wave N held · +B +I interest" (and "+S stores"
 when the Stores pay), as the desktop does. Fits at 667 and 932 wide.
 Verified (181): selftest 151 + 57; iphone (i15s, i15h, ses, maxc), live.
+
+## Polish cycle 182: the BMP wears its own mark in the lists
+
+The BMP-2 and BMP-3 shared the BRDM scout car's wheeled icon in the next-wave list, the roster and the foe card
+("T-72, BMP-2 and BRDM icons look alike", B, 156). New `i-r-ifv`: a low tracked hull with the knife nose, a small
+turret, the thin 30 mm gun and the launcher tube. Seen at 40 and 80 px beside the car, the tank and the gun: four
+different outlines. "Captain of Shirak" (A, 156) stays: the defender is anonymous on purpose (ANONYMOUS list), and
+naming him would be invention.
+Verified (182): selftest 151 + 57; film, live.
