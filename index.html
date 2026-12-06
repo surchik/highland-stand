@@ -652,6 +652,42 @@
   .nudge { animation: nudge .8s ease-in-out 3; box-shadow: 0 0 0 3px rgba(255, 210, 122, .9), 0 0 22px rgba(255, 170, 60, .8) !important; }
   #speedBtn.secret { color: #ffd27a; text-shadow: 0 0 6px rgba(255, 120, 60, .9); }
   #panel { position: fixed; z-index: 20; width: 250px; padding: 16px 12px 18px; display: none; }
+  /* (polish 198) a wide desktop docks the panel over the tower tray, as one row: the field stays whole ("covers the
+     citadel and the last stretch of road", A, high, most rounds since 37; every place on the field drew it). placePanel */
+  #panel.dock { display: flex !important; padding: 7px 12px; box-sizing: border-box; flex-direction: row; align-items: stretch; gap: 12px; }
+  #panel.dock .ptr, #panel.dock .pMast { display: none; }
+  #panel.dock[style*="display: none"] { display: none !important; }
+  #panel.dock .pInfo { display: flex; align-items: center; gap: 14px; flex: none; min-width: 0; }
+  #panel.dock .phead { margin: 0; flex: none; max-width: 230px; }
+  #panel.dock .stats { margin: 0; display: grid; grid-template-columns: none; grid-auto-flow: column; grid-template-rows: repeat(3, auto); gap: 2px 16px; padding: 5px 12px; }
+  #panel.dock .st { white-space: nowrap; }
+  #panel.dock .actions { display: flex; flex-direction: row; flex: 1 1 auto; gap: 7px; align-items: stretch; margin: 0; min-width: 0; }
+  #panel.dock .actions .btn { flex: 1 1 0; min-width: 0; margin: 0; padding-top: 4px; padding-bottom: 4px; }
+  #panel.dock .actions .btn.up { flex: 2 1 0; }
+  #panel.dock .actions .btn.sell { flex: .8 1 0; }
+  #panel.dock .actions > .btn:not(.up):not(.sell) { flex: .65 1 0; }
+  #panel.dock .btn.poor .coin[data-need]:not([data-need=""])::after { content: " · need " attr(data-need) !important; font-size: .86em; }
+  #panel.dock { padding: 5px 10px; }
+  #panel.dock .stats { gap: 1px 14px; padding: 4px 10px; }
+  #panel.dock .actions .btn { gap: 1px 6px; }
+  /* the Upgrade's words and price on one line, its four figures two to a line under them */
+  #panel.dock .actions .btn.up { flex-direction: row; flex-wrap: wrap; justify-content: center; align-content: center; column-gap: 8px; row-gap: 0; }
+  #panel.dock .btn .dl { flex-basis: 100%; flex-wrap: wrap; justify-content: center; gap: 0 10px; font-size: 13px; line-height: 1.2; }
+  body.hudBig #panel.dock .btn .dl { font-size: 13px; }
+  #panel.dock .btn .dl i.dps { display: none; }
+  #panel.dock .actions .btn.up, #panel.dock .actions .btn.spec { flex-direction: row; flex-wrap: wrap; justify-content: center; align-content: center; column-gap: 8px; row-gap: 0; }
+  #panel.dock .actions .btn.spec { flex: 1.6 1 0; }
+  /* the plain buttons keep a button's width; the Upgrade and a mastery's choices take the room */
+  #panel.dock .actions { justify-content: flex-end; }
+  #panel.dock .actions > .btn:not(.up):not(.spec) { flex: 0 1 124px; }
+  #panel.dock .actions > .btn.spec { font-size: 12.5px; column-gap: 6px; }
+  #panel.dock .actions > .btn.spec .dl { font-size: 12px; gap: 0 8px; }
+  #panel.dock .actions > .btn.up { flex: 0 1 380px; }
+  #panel.dock .actions > .btn.spec { flex: 1 1 0; max-width: 380px; }
+  #panel.dock .actions .btn.spec .small { flex-basis: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; line-height: 1.25; }
+  #panel.dock .stats { grid-template-rows: repeat(3, auto); }
+  /* a mastery's choice wants the room: the portrait and the tally of kills give theirs */
+  #panel.dock:has(.btn.spec) .pport, #panel.dock:has(.btn.spec) .st.rec { display: none; }
   #panel .ptr {
     position: absolute; left: -9px; top: 40px; width: 14px; height: 14px; transform: rotate(45deg);
     background: #35281b; border: 2px solid var(--bronze-sh); border-top: none; border-right: none;
@@ -63155,6 +63191,7 @@ function placePanel(t) {
   panelEl.classList.toggle("sheet", isPhone());
   if (isPhone()) { placePanelPhone(t, sx, sy); return; }
   panelEl.style.width = panelEl.style.height = "";
+  if (placePanelDock()) return;
   const acts = $("pActions"), floor = window.innerHeight - $("shop").getBoundingClientRect().height - 10, room = floor - 60;
   panelEl.classList.remove("tight");
   acts.style.maxHeight = "";
@@ -63228,6 +63265,37 @@ function placePanel(t) {
 // down to the foot of the screen. The sheet never lies over the tower's tap zone, and its buttons never leave it:
 // when they do not fit, the Masteries give their lines to the head's column (.squeeze) and the stats scroll there,
 // then the buttons drop their numbers (.squeeze2), and only past that do the buttons scroll in their own column
+// (polish 198) a wide desktop's panel, docked over the tower tray as one row, where its row fits there; else false
+// (a mastery's choice, two specs with their lines, keeps the panel of old) and the panel stands on the field as before
+function placePanelDock() {
+  panelEl.classList.remove("dock");
+  document.body.classList.remove("panelDock");
+  if (innerWidth < 1400 || isPhone()) return false;
+  const pz = document.body.classList.contains("hudBig") ? 1.12 : 1;   // (the big HUD's panel is zoomed: placed in its own units)
+  const cards = [...document.querySelectorAll("#shop .card")].map(c => c.getBoundingClientRect()).filter(r => r.width);
+  if (!cards.length) return false;
+  // (the whole bar, its name plate and its wave count with the tiles: a mastery's choice and a tower of nine lines need the room)
+  // (never over the wave's plate at the bar's right end: Send Wave stays in reach while a tower is open; the waves
+  // suite caught the first dock over it)
+  const sh = $("shop").getBoundingClientRect(), cap = document.querySelector(".trayCap.right"), capL = cap && cap.offsetWidth ? cap.getBoundingClientRect().left : Infinity;
+  const L = Math.max(sh.left + 8, 6), R = Math.min(sh.right - 8, innerWidth - 6, capL - 6);
+  const T = Math.min(...cards.map(r => r.top)) - 3, B = Math.min(innerHeight - 2, Math.max(...cards.map(r => r.bottom)) + 3);
+  panelEl.classList.remove("tight", "ptr-right");
+  $("pActions").style.maxHeight = "";
+  panelEl.classList.add("dock");
+  Object.assign(panelEl.style, { display: "block", left: Math.round(L / pz) + "px", top: Math.round(T / pz) + "px", width: Math.round((R - L) / pz) + "px", height: Math.round((B - T) / pz) + "px" });
+  const acts = $("pActions"), info = panelEl.querySelector(".pInfo");
+  const inner = () => [...acts.children].every(b => b.scrollHeight <= b.clientHeight + 2 && b.scrollWidth <= b.clientWidth + 2);
+  const ok = () => acts.scrollWidth <= acts.clientWidth + 1 && acts.scrollHeight <= acts.clientHeight + 2 && inner() &&
+    info.scrollHeight <= info.clientHeight + 2 && panelEl.scrollWidth <= panelEl.clientWidth + 1 && acts.clientWidth >= 96 * acts.children.length;
+  // a taller row (a mastery's two choices, a tower of many lines) rises over the field's foot, up to 56 px, before it gives up
+  let up = 0;
+  while (!ok() && up < 56) { up += 8; panelEl.style.top = Math.round((T - up) / pz) + "px"; panelEl.style.height = Math.round((B - T + up) / pz) + "px"; }
+  const fits = ok();
+  if (!fits) { panelEl.classList.remove("dock"); Object.assign(panelEl.style, { display: "block", width: "", height: "" }); return false; }
+  document.body.classList.add("panelDock");
+  return true;
+}
 function placePanelPhone(t, sx, sy) {
   const ins = safeInsets(), W = innerWidth, H = innerHeight, m = 4;
   const acts = $("pActions"), hud = $("topbar").getBoundingClientRect(), info = panelEl.querySelector(".pInfo");
@@ -63935,8 +64003,8 @@ let panelHurt = "";
 
 let sellAskT = 0;
 function hidePanel() {
-  panelEl.style.display = "none";
-  document.body.classList.remove("panelUp", "pSideR", "pSideL");
+  panelEl.style.display = "none"; panelEl.classList.remove("dock");
+  document.body.classList.remove("panelUp", "pSideR", "pSideL", "panelDock");
   panelEl.classList.remove("settling");
   if (rallyBubble) closeRallyBubble();
   selected = null;
