@@ -3114,3 +3114,29 @@ Bar NOT MET (298 reads: 279 at 7 or 7.5, seventeen 8s).
   had "need N more" (measured at 667, 852 and 932 wide: fits in every case).
 - Tray names keep 4 px from the tile's edges (both, rounds 145 to 149: "edge to edge, no padding"). Cost: the two
   longest Avarayr names set at 11.9 px at 1600 (were 13.5); 6 px was tried first and set them at 11.3: withdrawn.
+
+Verified (172): selftest 151 + 57; regression 15/15; fixtures 8/8.
+
+## Whole-game round 150 (on Polish 172): 7 / 8
+
+A: 8, 7, 7, 7, 7, 9 = 7. B: 8, 7, 8, 8, 7, 9 = 8. 172's two items are gone from both lists.
+
+## Standing after 150 rounds (cycles 148 to 172 this stretch)
+
+300 reads: 280 at 7 or 7.5, eighteen 8s, never a 9. Rounds 142 and 144 had both at 8; no round has had a 9.
+Every round since 141 has given 7 for polish and 7 for layout or mobile from at least one reader.
+
+What the last ten rounds still name, and why polish cannot answer them:
+1. Phone battlefield scale (units 15 to 25 pt, health bars 3 pt, plots under 44 pt; the panel band over a third
+   of the field). The field is the desktop's 1280x720 drawn into about 790 pt: a phone layout (zoom and pan, or a
+   folding HUD, or a phone-specific field) is a redesign. OWNER'S DECISION.
+2. The chronicle and result art (mosaic texture, a pale horizon band, stiff figures) against the battle art: the
+   queued graphics phase. OWNER'S DECISION (queued: "after this goal is done").
+3. The desktop result pages' backdrop: closed trade (sharp, 9 px, 3 px of blur all faulted). Answer depends on 2.
+4. The desktop tower panel over the citadel: closed trade (three places tried).
+5. The phone briefing's ten pages: follows from 1 (the phone's leaf holds a third of the desktop's).
+6. Council perks of 1 to 3%: balance design. OWNER'S DECISION.
+Remaining small items rotate between rounds and readers; the readers' spread on unchanged screens is about a point.
+
+Honest score: 7.5 to 8 out of 10, by both readers and by me. The 9 bar is not reachable by more polish: it needs
+the decisions above.
