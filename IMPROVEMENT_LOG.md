@@ -3207,3 +3207,13 @@ Bar NOT MET (306 reads: 285 at 7 or 7.5, nineteen 8s).
 
 A phone's wave-cleared toast: "Wave 1 held · +31 gold" (the pay, interest and stores summed), was "Wave 1 repelled!
 +28 gold · +3 interest" across the field's top row. The desktop's line is unchanged (the suites read it).
+Verified (177): selftest 151 + 57; iphone, live, waves 3/3.
+
+## Whole-game round 154 (on Polish 177): 7 / 7
+
+A: 8, 7, 7, 7, 7, 8. B: 8, 7, 8, 7, 7, 9. Both, low: 177 left the same moment worded two ways ("repelled" on the
+desktop, "held" on the phone): 178 makes the desktop's "Wave 1 held · +28 gold · +3 interest" (the self-tests'
+patterns follow; both pass). A, high: the phone rail's one-word names (closed trade since polish 80: the whole names
+over the pictures were ranked high by both in round 76). Everything else is a closed trade, the graphics phase, or a
+measurement that does not hold (phone controls 44 pt read as 38 to 40).
+Bar NOT MET (308 reads: 287 at 7 or 7.5, nineteen 8s). Rounds 150 to 154: 7/8, 7/7, 7/7, 8/7, 7/7.
