@@ -3098,3 +3098,19 @@ Bar NOT MET (296 reads: 277 at 7 or 7.5, seventeen 8s, and one 7.5 counted with 
   Shelter). Now every name is on one line at all three sizes.
 - Six-tile bars use the compact plate up to 1680 px (name and Armenian name, no date), as seven do.
 - The wave-status pill has 12 / 14 px of side padding.
+
+Verified (171): selftest 151 + 57; iphone, padplace, plots, doors, live 5/5.
+
+## Whole-game round 149 (on Polish 171): 7 / 7
+
+A: 8, 7, 7, 7, 7, 8. B: 8, 7, 8, 7, 7, 8. The three items of 171 are off both lists. Highs: the phone's next-wave
+strip hiding kinds behind "+N" (A), the desktop panel over the citadel (B, closed trade), the phone's units small
+(B, design-level). The spread holds at about a point on unchanged screens (148 gave 7.5 / 8).
+Bar NOT MET (298 reads: 279 at 7 or 7.5, seventeen 8s).
+
+## Polish cycle 172
+
+- A phone's panel bar shows the shortfall beside an unaffordable price ("130 · need 110"); wider phone panels already
+  had "need N more" (measured at 667, 852 and 932 wide: fits in every case).
+- Tray names keep 4 px from the tile's edges (both, rounds 145 to 149: "edge to edge, no padding"). Cost: the two
+  longest Avarayr names set at 11.9 px at 1600 (were 13.5); 6 px was tried first and set them at 11.3: withdrawn.
