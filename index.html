@@ -1387,6 +1387,15 @@
   #overlay .big:hover { transform: scale(1.04); filter: brightness(1.1); }
   #overlay .bigRow { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
   #overlay #resumeBtn { background: linear-gradient(180deg, #75a652, var(--green) 50%, #33552a); text-shadow: 0 1px 0 rgba(20,45,10,.9); }
+  /* (polish 173) the phone field's zoom: a round button in the field's lower right corner */
+  #pzBtn { display: none; }
+  @media (max-height: 500px) and (hover: none) {
+    body:not(.onMenu) #pzBtn { display: flex; position: fixed; z-index: 9; left: calc(var(--fl) + var(--fw) - 50px); top: calc(var(--ft) + min(var(--fh), 100vh - var(--ft)) - 54px);
+      width: 44px; height: 44px; padding: 0; align-items: center; justify-content: center; border-radius: 50%; border: 2px solid var(--bronze);
+      background: radial-gradient(circle at 40% 35%, rgba(70,52,32,.92), rgba(28,20,12,.92)); color: #ffe7a8; box-shadow: 0 2px 8px rgba(0,0,0,.6); }
+    body:not(.onMenu) #pzBtn .ic { width: 22px; height: 22px; }
+    body:has(#panel[style*="display: block"]) #pzBtn, body:has(#trickCard.on) #pzBtn { display: none; }
+  }
   #endHint { margin: 8px 0 0; text-align: center; font-style: italic; font-size: 13.5px; color: #e6d6b0; }
   #endHint[hidden] { display: none; }
   #overlay #endlessBtn { background: linear-gradient(180deg, #a57a34, #7a5622 50%, #523815); text-shadow: 0 1px 0 rgba(50,30,5,.9); }
@@ -4343,6 +4352,8 @@
     <path d="M6.600 22.400h12.200c.4-5.200-.6-9.300-2.800-12.700-1.400-2.400-2.300-5-1.900-7.900-1.800.6-2.900 1.800-3.500 3.200C8 5.700 5.500 8.200 3.800 11.700c-.6 1.400-.2 2.700 1 3.200 1.500.6 2.800-.4 4.200-1.500 1.100 0 2.100-.4 3.100-1.100-.3 3.300-2.900 5.500-5.500 10.100z" fill="none" stroke="#1c140d" stroke-width="1.100" stroke-linejoin="round"/>
     <circle cx="8.500" cy="9.300" r="1.100" fill="#1c140d"/>
   </symbol>
+  <symbol id="i-pzin" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15 15l6 6M7 10h6M10 7v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="i-pzout" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15 15l6 6M7 10h6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.200C9.800 4.600 6.600 4.200 3 4.800v13.400c3.600-.6 6.800-.2 9 1.400 2.200-1.600 5.400-2 9-1.400V4.800c-3.600-.6-6.800-.2-9 1.400z" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round"/><path d="M12 6.200v13.400M6 8.600c1.400-.1 2.700.1 3.800.6M6 11.800c1.400-.1 2.700.1 3.800.6M18 8.600c-1.400-.1-2.700.1-3.800.6M18 11.800c-1.400-.1-2.700.1-3.800.6" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round"/></symbol>
   <symbol id="i-r-elephant" viewBox="0 0 24 24">
     <path d="M3.600 21.800v-9.400c0-3.600 2.600-6 6.200-6h4.600c1-.9 2.300-1.400 3.700-1.400 2.900 0 4.900 2.200 4.900 5.200v5.200c0 1.300-.5 2.300-1.500 2.900l-1.300-1.500c.5-.3.7-.8.700-1.400v-2.600c-.9.9-2 1.400-3.300 1.500v7.500h-3.600v-4.600H9.400v4.600z" fill="#b9b3a6" stroke="#1c140d" stroke-width="1.100" stroke-linejoin="round"/>
@@ -4698,6 +4709,7 @@
   <!-- town icons END -->
 </svg>
 <canvas id="game"></canvas>
+<button type="button" id="pzBtn" aria-label="Zoom the field in" title="Zoom in: drag to look around, pinch to zoom"><svg class="ic"><use href="#i-pzin"/></svg></button>
 
 <div id="topbar">
   <div class="hudPlaque left">
@@ -5209,6 +5221,30 @@ const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 const VW = 1280, VH = 720;
 let scale = 1, offX = 0, offY = 0, DPR = 1;
+// (polish 173) a phone's field zoom: the field drawn larger inside its box and panned, so men, bars and plots grow
+// ("units 15 to 25 pt, health bars 3 pt, plots under 44 pt", both readers, every round from 111 to 150). At 1 the
+// phone is exactly as before. The box (phoneBox) is the field's place on the screen; the HUD keeps to it
+const PZ = { z: 1, cx: 640, cy: 360 };
+let phoneBox = null;
+function applyPhoneZoom() {
+  if (!phoneBox) return;
+  const B = phoneBox, z = Math.max(1, Math.min(2.2, PZ.z));
+  PZ.z = z;
+  scale = B.s * z;
+  const fw = VW * scale, fh = VH * scale;
+  // the centre held so the field always covers its box
+  const hx = B.w / 2 / scale, hy = B.h / 2 / scale;
+  PZ.cx = Math.max(hx, Math.min(VW - hx, PZ.cx)); PZ.cy = Math.max(hy, Math.min(VH - hy, PZ.cy));
+  offX = z > 1 ? B.x + B.w / 2 - PZ.cx * scale : B.x0;
+  offY = z > 1 ? B.y + B.h / 2 - PZ.cy * scale : B.y0;
+  document.body.classList.toggle("pzOn", z > 1);
+}
+function setPhoneZoom(z, cx, cy) {
+  if (!isPhone() || !phoneBox) return;
+  PZ.z = z; if (cx != null) { PZ.cx = cx; PZ.cy = cy; }
+  applyPhoneZoom();
+  try { if (selected && panelEl.style.display === "block") showPanel(selected); } catch (err) {}
+}
 // the backing store's density: the screen's own, at most 2, lowered by the frame governor below on a
 // device that cannot fill that many pixels every frame (it never acts on a machine that keeps up)
 let dprCap = 2;
@@ -5325,6 +5361,9 @@ function resizePhone(w, h) {
   const st = document.documentElement.style;
   st.setProperty("--fl", offX + "px"); st.setProperty("--ft", offY + "px");
   st.setProperty("--fw", VW * scale + "px"); st.setProperty("--fh", VH * scale + "px");
+  // (polish 173) the field's box: what shows of it is clipped here at any zoom
+  phoneBox = { x0: offX, y0: offY, s: scale, x: Math.max(0, offX), y: Math.max(0, offY), w: Math.min(w, offX + VW * scale) - Math.max(0, offX), h: Math.min(h, offY + VH * scale) - Math.max(0, offY) };
+  applyPhoneZoom();
 }
 window.addEventListener("resize", resize);
 // (cycle 8) a phone held sideways hangs the next wave's chips between the header's two plaques: their inner edges
@@ -15965,6 +16004,7 @@ function resumeRun() {
 // the gold a battle begins with: the difficulty's, the age's, the battlefield's economy and the Stewards' first tier
 function startPurse() { return DIFFS[curDiff].gold + 15 * LEVELS[curLevel].era + (trickEcon("gold") || 0) + kitNow().purse; }
 function resetGame() {
+  if (PZ.z > 1) { PZ.z = 1; PZ.cx = 640; PZ.cy = 360; applyPhoneZoom(); try { syncPzBtn(); } catch (err) {} }   // (polish 173: each battle opens on the whole field)
   stopTutorial();
   dropTrickCards();
   tutGentle = false;
@@ -29828,7 +29868,13 @@ function draw(time) {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.fillStyle = "#191410";
   ctx.fillRect(0, 0, w, h);
-  drawFieldBands(w, h);
+  const pzOn = PZ.z > 1 && phoneBox && isPhone();
+  const baseBands = () => { const keep = [scale, offX, offY]; scale = phoneBox.s; offX = phoneBox.x0; offY = phoneBox.y0; try { drawFieldBands(w, h); } finally { [scale, offX, offY] = keep; } };
+  if (pzOn) {
+    baseBands();
+    ctx.save();   // (the zoomed field is clipped to its box; restored at the frame's end)
+    ctx.beginPath(); ctx.rect(phoneBox.x, phoneBox.y, phoneBox.w, phoneBox.h + (phoneWide() ? h : 0)); ctx.clip();
+  } else drawFieldBands(w, h);
   if (photo && photo.zoom) {
     const z = scale * photo.zoom;
     ctx.setTransform(DPR * z, 0, 0, DPR * z, DPR * (w / 2 - photo.cx * z), DPR * (h / 2 - photo.cy * z));
@@ -29935,7 +29981,8 @@ function draw(time) {
   ctx.restore();
   // (the bands' tone was measured for the first time this frame: they are laid again with it, so no frame, a still
   // photograph included, shows them untinted)
-  if (bandFresh) { bandFresh = false; ctx.save(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); drawFieldBands(w, h); ctx.restore(); }
+  if (pzOn) ctx.restore();
+  if (bandFresh) { bandFresh = false; ctx.save(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); if (pzOn) baseBands(); else drawFieldBands(w, h); ctx.restore(); }
   // the battle camera closes in on the finished picture (the last blow, the fall, a heavy hit's shake)
   if (!(photo && photo.zoom)) Cam.paint(ctx);
 }
@@ -71399,6 +71446,67 @@ document.addEventListener("dblclick", (e) => e.preventDefault(), { passive: fals
   takeClicks();
   if (PHONE_MQ.addEventListener) PHONE_MQ.addEventListener("change", takeClicks);
 }
+// (polish 173) the phone field's zoom by hand. Unzoomed, a finger works exactly as before; a second finger starts a
+// pinch. Zoomed, a finger's touch waits: moved more than 8 px it pans the field, lifted where it went down it is
+// played to the game as the tap it was (placing, choosing, rallying all as before)
+const PZT = { ptrs: new Map(), down: null, pinch: null, replay: false };
+canvas.addEventListener("pointerdown", (e) => {
+  if (PZT.replay || !isPhone() || e.pointerType !== "touch" || !phoneBox || gameOver || !overlayEl.classList.contains("hidden")) return;
+  PZT.ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (PZT.ptrs.size === 2) {
+    const [a, b] = [...PZT.ptrs.values()], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    PZT.pinch = { d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, z0: PZ.z, wx: (mx - offX) / scale, wy: (my - offY) / scale };
+    PZT.down = null;
+    e.stopImmediatePropagation(); e.preventDefault();
+    return;
+  }
+  if (PZ.z <= 1) return;
+  PZT.down = { x: e.clientX, y: e.clientY, cx: PZ.cx, cy: PZ.cy, id: e.pointerId, moved: false };
+  e.stopImmediatePropagation(); e.preventDefault();
+}, { capture: true });
+window.addEventListener("pointermove", (e) => {
+  if (!PZT.ptrs.has(e.pointerId)) return;
+  PZT.ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (PZT.pinch && PZT.ptrs.size >= 2) {
+    const [a, b] = [...PZT.ptrs.values()], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, P = PZT.pinch;
+    PZ.z = Math.max(1, Math.min(2.2, P.z0 * Math.hypot(a.x - b.x, a.y - b.y) / P.d0));
+    const s = phoneBox.s * PZ.z, B = phoneBox;
+    PZ.cx = P.wx - (mx - (B.x + B.w / 2)) / s; PZ.cy = P.wy - (my - (B.y + B.h / 2)) / s;
+    applyPhoneZoom();
+    return;
+  }
+  const D = PZT.down;
+  if (D && D.id === e.pointerId) {
+    const dx = e.clientX - D.x, dy = e.clientY - D.y;
+    if (!D.moved && Math.hypot(dx, dy) > 8) D.moved = true;
+    if (D.moved) { PZ.cx = D.cx - dx / scale; PZ.cy = D.cy - dy / scale; applyPhoneZoom(); }
+  }
+});
+const pzUp = (e) => {
+  if (!PZT.ptrs.has(e.pointerId)) return;
+  PZT.ptrs.delete(e.pointerId);
+  if (PZT.pinch) { if (PZT.ptrs.size < 2) PZT.pinch = null; PZT.down = null; syncPzBtn(); return; }
+  const D = PZT.down;
+  PZT.down = null;
+  if (D && D.id === e.pointerId && !D.moved && e.type === "pointerup") {
+    PZT.replay = true;
+    try { canvas.dispatchEvent(new PointerEvent("pointerdown", { clientX: D.x, clientY: D.y, pointerId: D.id, pointerType: "touch", isPrimary: true, bubbles: true, cancelable: true })); }
+    finally { PZT.replay = false; }
+  }
+};
+window.addEventListener("pointerup", pzUp);
+window.addEventListener("pointercancel", pzUp);
+function syncPzBtn() {
+  const b = document.getElementById("pzBtn");
+  if (!b) return;
+  const on = PZ.z > 1;
+  b.innerHTML = '<svg class="ic"><use href="#i-' + (on ? "pzout" : "pzin") + '"/></svg>';
+  b.setAttribute("aria-label", on ? "Show the whole field" : "Zoom the field in");
+}
+document.getElementById("pzBtn").addEventListener("click", () => {
+  if (PZ.z > 1) setPhoneZoom(1); else setPhoneZoom(1.6);
+  syncPzBtn();
+});
 canvas.addEventListener("pointerup", (e) => {
   // a finger lifted leaves no pointer behind: no hover glow stays where it last touched
   if (e.pointerType === "touch" && !placing && !castingSpell) mouse = { x: -999, y: -999 };
