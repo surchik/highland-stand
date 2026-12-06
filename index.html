@@ -1313,6 +1313,8 @@
   .leafPlan > h4.lpT:first-child { margin-top: 0; }
   @media (max-height: 500px) { .leafPlan h4.lpT { margin-top: 8px; } .leafPlan .lpTowers { gap: 5px 6px; } .leafPlan .lpTowers span { padding: 2px 9px 2px 5px; font-size: 12.5px; } .leafPlan .lpTowers .ic { width: 15px; height: 15px; } }
   .leafPlan .lpTowers { display: flex; flex-wrap: wrap; gap: 6px 8px; }
+  .leafPlan .lpTowers span.lpStruck { background: rgba(120,90,60,.12); border-style: dashed; color: #7a5a3a; font-weight: 600; }
+  .leafPlan .lpTowers span.lpStruck s { text-decoration-thickness: 2px; text-decoration-color: #9a2a1a; }
   .leafPlan .lpTowers span { display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px 3px 6px; border: 1px solid rgba(138,106,54,.6); border-radius: 15px; background: rgba(255,247,222,.55); font-weight: 700; font-size: .84em; color: #3a2410; white-space: nowrap; }
   .leafPlan .lpTowers .ic { width: 18px; height: 18px; color: #8a2a1f; filter: brightness(.55) contrast(1.4) saturate(1.3); }
   .leafPlan .lpMore { display: block; margin-top: 12px; font-style: italic; font-size: .86em; color: #7a5a2e; }
@@ -1372,7 +1374,6 @@
   #overlay .big:hover { transform: scale(1.04); filter: brightness(1.1); }
   #overlay .bigRow { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
   #overlay #resumeBtn { background: linear-gradient(180deg, #75a652, var(--green) 50%, #33552a); text-shadow: 0 1px 0 rgba(20,45,10,.9); }
-  @media (max-height: 500px) { .dlyCard .dlyWhy { display: none; } }   /* (a phone's leaf has no line to spare: its roster would scroll) */
   #endHint { margin: 8px 0 0; text-align: center; font-style: italic; font-size: 13.5px; color: #e6d6b0; }
   #endHint[hidden] { display: none; }
   #overlay #endlessBtn { background: linear-gradient(180deg, #a57a34, #7a5622 50%, #523815); text-shadow: 0 1px 0 rgba(50,30,5,.9); }
@@ -6292,7 +6293,7 @@ const LEVELS = [
       "King Hethum came home to find the land laid waste. To win back his son he gave up a line of border castles. Sunqur al-Ashqar, an old comrade of Baybars whom the Mongols had taken at Aleppo, was set free in exchange for Leo. In 1268 Leo came home. In 1269 Hethum gave up the throne to him and became a monk, and he died soon after. Leo ruled until his death in 1289. Now the king is far away, and his sons must hold the passes. Watch the road you guard, and watch the mountains behind it. Hold the way into Cilicia for as long as it can be held.",
     ],
     victory: "The passes hold. History was harder: in August 1266 the Mamluk army got past the guarded pass, by one account going around it, and defeated the Armenians at Mari. Thoros fell, Leo was taken prisoner and the land was laid waste. Leo came home in 1268, and in 1269 his father gave up the throne to him.",
-    defeat: "The defense fails, as it failed at Mari in 1266. King Hethum's sons are lost: Thoros falls, Leo is taken, and the land lies open. Yet Leo came home in 1268, and in 1269 his father gave up the throne to him.",
+    defeat: "The defense fails, as at Mari in 1266: King Hethum's son Thoros falls, his son Leo is taken. Yet Leo came home in 1268, and in 1269 his father gave up the throne to him.",
     history: "After the Bagratid kingdom of Ani was lost in the eleventh century, many Armenians settled far to the southwest, in Cilicia, between the Taurus Mountains and the Mediterranean Sea. A new Armenian state grew there, and in 1198 its prince Leo was crowned king. In the thirteenth century King Hethum I bound his kingdom to the rising power of the Mongols. In 1254 he traveled to the court of the Great Khan Möngke himself. In 1260 Armenian troops marched with the Mongol army into Syria. That same year the Mamluks of Egypt defeated the Mongols at Ain Jalut. Soon afterwards the emir Baybars became sultan, and he turned against the Mongols' allies.",
     facts: [
       "The chronicler Vahram says Leo was thirty years old when he was taken prisoner, and that he spent one year and ten months in Egypt.",
@@ -17511,12 +17512,22 @@ function airBriefLeft() {
     // then the host is set smaller, until every foe of it stands whole
     const host = e.querySelector(".briefHost"), ov = overlayEl;
     ov.classList.remove("noFact", "trk3"); if (host) host.style.zoom = "";
+    // (polish 155, 158) a daily's struck tower says what it means, and its warning chips stand, while the column holds
+    // them: the line goes after the host has stepped down a little, the chips only last (an SE held sideways ran them
+    // half under the day's card). Each trick's card tells it again in the battle
+    const why = document.querySelector("#ovPage .dlyWhy"), tr = $("briefTricks");
+    if (why) why.style.display = "";
+    if (tr) tr.style.display = "";
     if (isPhone() && phoneWide() && over() > 1) {
       ov.classList.add("noFact");
       // (polish 101) three trick chips that still do not fit are set closer (the third on a slim line of its own)
       // before the host is set smaller: Sevan's host stood at two thirds, and its third chip was still cut at the foot
       if (over() > 1 && e.querySelectorAll(".briefTricks > *").length === 3) ov.classList.add("trk3");
-      if (host) for (const z of [0.94, 0.88, 0.82, 0.76, 0.7, 0.66]) { if (over() <= 1) break; host.style.zoom = z; }
+      const zs = [0.94, 0.88, 0.82, 0.76, 0.7, 0.66];
+      if (host) for (const z of zs.slice(0, 3)) { if (over() <= 1) break; host.style.zoom = z; }
+      if (dailyRun && why && over() > 1) why.style.display = "none";
+      if (host) for (const z of zs.slice(3)) { if (over() <= 1) break; host.style.zoom = z; }
+      if (dailyRun && tr && over() > 1) tr.style.display = "none";
     }
     const base = Math.max(0, over());
     for (const g of [8, 6, 4, 2]) { e.style.setProperty("--bl-air", g + "px"); if (over() <= base) return; }
@@ -17562,11 +17573,7 @@ const STANDARD_WORDS = "No Council, hero at level 1, no Call · for the Standard
 // aside (it stood half under the fold, cycle 6); the Council stays a tap away on the map's star tally
 function briefKitFit() {
   if (!phoneWide()) return;
-  const col = document.querySelector("#ovPage .briefLeft"), chip = $("bkCouncil"), tr = $("briefTricks");
-  if (tr) tr.style.display = "";
-  // (polish 155) a daily's column on a short phone (an SE held sideways) ran its warning chips under the day's card,
-  // half hidden behind it; they go when the column cannot hold them (each trick's card tells it in the battle)
-  if (col && dailyRun && tr && col.scrollHeight > col.clientHeight + 2) tr.style.display = "none";
+  const col = document.querySelector("#ovPage .briefLeft"), chip = $("bkCouncil");
   if (!col || !chip) return;
   // (polish 102) the row leaves with its only button: left in the column, empty, its margin and the column's gap stood
   // 9 px past the leaf's foot, and airBriefLeft set the host of Sevan and of Ani to two thirds to cure an overflow
@@ -52656,6 +52663,32 @@ function drawRangeGhosts(t, x, y) {
       const q = dirs.map(d => pts[(start[j] + d * k + 48) % 48]).find(seen);
       if (q) p = q;
     }
+    // (polish 158) one ring's name takes the clearest point of the ring's half away from the panel: set by side
+    // alone it sat "on top of the neighbouring tower's sprite" and its foes (both reviewers, rounds 138, 139)
+    if (gs.length === 1) {
+      const things = [];
+      try {
+        // (each thing as its foot, middle and head: a sprite stands tall over its point, its bar above it)
+        for (const o of towers) if (o !== t) { const q = proj(o.x, o.y); for (const d of [0, 25, 50]) things.push([q.x, q.y - d * scale]); }
+        for (const e of enemies) if (!e.dead) { const ep = enemyPos(e), q = proj(ep.x, ep.y); for (const d of [0, 25, 50]) things.push([q.x, q.y - d * scale]); }
+      } catch (err) {}
+      const clear = q => { let m = 1e9; for (const [a, b] of things) m = Math.min(m, Math.hypot(Math.max(0, Math.abs(a - q.x) - w / 2), Math.max(0, Math.abs(b - q.y) - h / 2))); return m; };
+      // (and never under the panel itself: its box, in the field's own units)
+      let pb = null;
+      try { const c = ctx.canvas.getBoundingClientRect(), r = panelEl.getBoundingClientRect(), k = VW / c.width;
+        pb = { l: (r.left - c.left) * k - 6, r: (r.right - c.left) * k + 6, t: (r.top - c.top) * k - 6, b: (r.bottom - c.top) * k + 6 }; } catch (err) {}
+      const under = q => pb && q.x + w / 2 > pb.l && q.x - w / 2 < pb.r && q.y + h / 2 > pb.t && q.y - h / 2 < pb.b;
+      let best = p, bs = seen(p) && !under(p) ? clear(p) : -1;
+      // (just outside the ring too, a line or two out along its radius: a ring through a crowd has no clear point on it)
+      for (let k = -12; k <= 12; k++) for (const out of [0, 1.1, 2.2]) {
+        const q0 = pts[(start[0] + k + 48) % 48], dx = q0.x - x, dy = q0.y - y, dl = Math.hypot(dx, dy) || 1;
+        const q = { x: q0.x + dx / dl * h * out, y: q0.y + dy / dl * h * out };
+        if (!seen(q) || q.y - h / 2 < 4 || under(q)) continue;
+        const sc = clear(q) - Math.abs(k) * 0.6 - out * 4;   // (nearer its first place and its ring, all else alike)
+        if (sc > bs + 6) { bs = sc; best = q; }
+      }
+      p = best;
+    }
     const lx = Math.max(4, Math.min(VW - w - 4, p.x - w / 2)), ly = Math.max(4, p.y - h / 2);
     ctx.fillStyle = "rgba(28, 18, 8, .82)";
     ctx.beginPath();
@@ -70083,7 +70116,10 @@ function briefPlanPage() {
     // page's row of five unnamed glyphs is gone ("unlabeled 24 px icons", both reviewers, rounds 52 to 54)
     const kit = isPhone() ? "" : kitHtml();
     function kitHtml() { return '<h4 class="lpT">Your towers</h4><div class="lpTowers">' + trayTypes().filter(k => !banned.includes(k))   // (the battle's own tray: a daily's has every tower, round 56 caught four chips beside a fifth tower's advice)
-      .map(k => "<span>" + icon(towerIcon(k)) + escapeHtml(towerName(k)) + "</span>").join("") + "</div>"; }
+      .map(k => "<span>" + icon(towerIcon(k)) + escapeHtml(towerName(k)) + "</span>").join("") +
+      // (polish 158) a daily's struck tower stands in the list, struck through: "'No Rolling Stones today' names a
+      // tower that appears nowhere on the screen" (A), "it never says Rolling Stones is one of your towers" (B), round 139
+      banned.filter(k => TOWER_DEFS[k]).map(k => '<span class="lpStruck" title="Struck from today\'s tray">' + icon("lock") + "<s>" + escapeHtml(towerName(k)) + "</s> · not today</span>").join("") + "</div>"; }
     // (polish 64) a phone's leaf has the room for two or three of the lines: the rest, and the battle's towers by
     // name, take a second page of the plan, so a phone's briefing says all the desktop's does ("the phone drops the
     // fourth bullet and the whole 'Your towers' list", both reviewers, rounds 52 to 60)
