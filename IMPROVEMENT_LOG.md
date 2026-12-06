@@ -3470,3 +3470,12 @@ Bar NOT MET (332 reads).
 The briefing key's armor entry reads "[shield] its number: armor" (184 left the shield bare to stop it reading as
 "12 armor"). Fits on one line at 1600 x 900 and on the phone's key; desktop daily fit unchanged.
 Verified (194): selftest 151 + 57; iphone, doors 2/2; daily fit (17 x 3 x 4 sizes).
+
+## Polish cycle 195: a phone victory's tally stands beside the gear, as the defeat's does
+
+A phone's victory set the campaign tally at the left over the painting's column; its defeat, beside the gear (A,
+rounds 162 to 164: "the star-count chip changes place from screen to screen"). The victory's now stands left of the
+gear too. Where the victory shows its Leaderboard and Share doors in that corner (a signed-in player), it keeps its
+old place at the left: the platform suite caught the first try over those doors at 667 x 320, and a second, further
+left, over the title. Seen at 852 x 393 and 667 x 375.
+Verified (195): selftest 151 + 57; iphone at six sizes (504 states); platform (after the two fixes above).
