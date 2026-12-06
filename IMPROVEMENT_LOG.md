@@ -2955,3 +2955,22 @@ swords ("an overlay mistake, not a designed state", both, rounds 137 to 140).
 
 The name strip of a tile the purse cannot buy is pale grey with its ink whole (was a brightness .7 filter over
 strip and words: "dark-on-dark", A, round 140). The picture keeps its dimming.
+
+## Whole-game round 141 (on Polish 162): 7 / 7
+
+A: 8, 7, 8, 7, 7, 8. B: 8, 7, 7, 7, 7, 9. A high: the phone panel band (closed trade). Mediums from both: the
+briefing pictures' pale haze band (the mosaic art: graphics phase); the desktop panel over the citadel beside the
+next-wave column (closed trade, three places tried); the 7-tile bar (closed); the phone briefing's paging and
+thumbnail; small desktop text. Lows from both, answered in 163: Mari's sentence ("his son Leo" read as Thoros's son),
+the ambush card's road-mark line, the Council's subjects named for some cells only, the phone chips' lone "5".
+The round-140 high (daily buttons in the frame) is gone from both lists.
+Bar NOT MET (282 reads: 272 at 7 or 7.5, nine 8s).
+
+## Polish cycle 163
+
+- Mari: "The defense fails, as at Mari in 1266, where King Hethum lost both sons: Thoros fell, Leo was taken. Yet
+  Leo came home in 1268, and in 1269 Hethum gave up the throne to him." (173 characters.)
+- Ambush card: "When it is coming, a road mark heads the next wave's list."
+- Council: every cell keeps its subject ("Rallying towers: 3% more reach", "Archers and ballistae: 2% more range").
+  The card stands 18 to 888 at 1600x900 (was 874); no scroll at 1600, 1440, 1366 or 1280.
+- Trick chips: "from wave N" joined by no-break spaces, the chip's words balanced: "Mantlets / from wave 5".
