@@ -1369,6 +1369,8 @@
   #overlay .big:hover { transform: scale(1.04); filter: brightness(1.1); }
   #overlay .bigRow { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
   #overlay #resumeBtn { background: linear-gradient(180deg, #75a652, var(--green) 50%, #33552a); text-shadow: 0 1px 0 rgba(20,45,10,.9); }
+  #endHint { margin: 8px 0 0; text-align: center; font-style: italic; font-size: 13.5px; color: #e6d6b0; }
+  #endHint[hidden] { display: none; }
   #overlay #endlessBtn { background: linear-gradient(180deg, #a57a34, #7a5622 50%, #523815); text-shadow: 0 1px 0 rgba(50,30,5,.9); }
   /* the daily's door on the map (dailyEntry): only on the map's own page */
   #overlay.brief #dailyBtn, #overlay.victory #dailyBtn { display: none !important; }
@@ -4904,6 +4906,7 @@
     <button class="big" id="startBtn">Take Command</button>
     <button class="big" id="nextBtn" style="display:none">Next battle</button>
   </div>
+  <p id="endHint" hidden>Hold Forever: your army as it stands, against waves that never end.</p>
   </div>
 </div>
 
@@ -6099,7 +6102,7 @@ const LEVELS = [
       "The king put seventy of his best archers into boats, and they made for the shore. They loosed a heavy barrage of arrows into the ranks massed at the water's edge. Beshir's men could not stand against it, and they broke and fled. The Catholicos tells how Beshir, beaten at Sevan, turned next on the fortress of Geghi, today called Kakavaberd, high above the gorge of the Azat, and was later beaten by the nobleman Gevorg Marzpetuni.",
       "Sevan did not end the wars. Fresh armies came in the years that followed, and Muslim emirs held Dvin long after Ashot's day. Yet the Iron King, hailed in his lifetime as shahanshah, 'king of kings', beat back attack after attack and died in 929 still master of his kingdom, which passed to his brother Abas. In 1896 Muratsan's novel 'Gevorg Marzpetuni' brought his age back to Armenian readers. Now Beshir's host is on the shore again. String the bows, launch the boats, and make your stand where the Iron King made his.",
     ],
-    victory: "The shore is cleared, as the Iron King cleared it. Ashot put seventy of his best archers into boats, and their arrows drove Beshir's host from the shore of Lake Sevan.",
+    victory: "The shore is cleared, as Ashot the Iron King cleared it. He put seventy of his best archers into boats, and their arrows drove Beshir's host from the shore of Lake Sevan.",
     defeat: "Beshir holds the shore. History was kinder than this: the Iron King sent seventy of his best archers out in boats, and their arrows drove Beshir's men from the shore.",
     history: "In 914 Yusuf, the Sajid emir of Adharbayjan who governed Armenia in the caliph's name, had King Smbat I put to death and his body hung on a cross at Dvin. Smbat's son Ashot II inherited a ruined kingdom. Yusuf set up a rival king at Dvin, Ashot's own cousin, also named Ashot, and rebel princes rose against the crown. In those same years Ashot II traveled to Constantinople and came home with a Byzantine army. Year after year he fought on against rebels, rivals and invaders. For that long fight Armenians remember him as Erkat, 'the Iron'.",
     facts: [
@@ -17694,7 +17697,7 @@ const ENDLESS_INVITE = "Your army still stands: hold forever, if you dare.";
 let growthNew = 0, growthCut = false;   // this victory's new stars; whether the phone's line took the invitation's place
 let heroGrowth = null;   // what the battle just ended gave the hero's chapter (heroGain): { ch, from, to, xp }
 let growthTight = false;   // the page has no room for the row: it takes the phone's one line (renderGrowth)
-function victoryGrowth(newStars) { growthNew = newStars; growthCut = false; growthTight = false; renderGrowth(true); }
+function victoryGrowth(newStars) { const eh = $("endHint"); if (eh) eh.hidden = true; growthNew = newStars; growthCut = false; growthTight = false; renderGrowth(true); }
 // the page's ways on (its big buttons) run past the screen's foot
 function victoryOverflows() {
   const bs = [...document.querySelectorAll("#overlay .bigRow .big")].filter(b => b.offsetParent);
@@ -17740,6 +17743,13 @@ function renderGrowth(fill) {
       if (!sub.innerHTML.includes(ENDLESS_INVITE)) return;
       sub.innerHTML = sub.innerHTML.replace(" " + ENDLESS_INVITE, "").replace(ENDLESS_INVITE, "");
       growthCut = true;
+      // (polish 148) the invitation's sense goes under the buttons, where the phone has room: "'Hold Forever' is
+      // explained on desktop, on the phone that sentence is cut" (round 137). Taken back if it would leave the screen
+      const hint = $("endHint");
+      if (hint && $("endlessBtn").style.display !== "none") {
+        hint.hidden = false;
+        requestAnimationFrame(() => { if (hint.getBoundingClientRect().bottom > innerHeight - 4) hint.hidden = true; });
+      }
     }
     el.textContent = hg ? words : words.charAt(0).toUpperCase() + words.slice(1) + ".";
     el.classList.add("on", "line");
@@ -63675,7 +63685,7 @@ function refreshPanelBtns() {
 // ---------- menu / overlay ----------
 function buildMenu() {
   syncHomeTip();
-  $("endlessBtn").style.display = "none";
+  $("endlessBtn").style.display = "none"; $("endHint").hidden = true;
   // the debrief of a lost stand stays while the map is browsed (so the map never rescales under the finger), and
   // steps back once another battlefield is chosen
   $("ovDebrief").classList.toggle("past", debriefLevel >= 0 && curLevel !== debriefLevel);
@@ -70213,7 +70223,7 @@ function showChapterIntro(c, then) {
   $("worldMap").style.display = "none";
   $("diffRow").style.display = "none";
   $("resumeBtn").style.display = "none";
-  $("endlessBtn").style.display = "none";
+  $("endlessBtn").style.display = "none"; $("endHint").hidden = true;
   overlayEl.classList.add("brief");
   phonePageTop();
   $("ovCrest").className = "crest era" + first.era;
@@ -70302,7 +70312,7 @@ function briefPage() {
   $("worldMap").style.display = "none";
   $("diffRow").style.display = "none";
   $("resumeBtn").style.display = "none";
-  $("endlessBtn").style.display = "none";
+  $("endlessBtn").style.display = "none"; $("endHint").hidden = true;
   // the content block opens as an illuminated spread: miniature and host on the left,
   // title, red rubric and the history on the right
   overlayEl.classList.add("brief");
