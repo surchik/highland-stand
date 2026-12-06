@@ -3172,3 +3172,16 @@ Tried and withdrawn before commit (175): the desktop HUD zoom 1.14 -> 1.22 at 16
 of width ("Basement radio p…" cut, the wave pill past the screen's edge, the next-wave rail over the tray). The
 HUD's size at 1600 px is bound by the seven-tile bar: CLOSED with the bar's other trades.
 Bar NOT MET (304 reads: 284 at 7 or 7.5, eighteen 8s).
+Checked and not a fault (B, 152): the phone Council's discs measure 44 x 44 pt at 667, 852 and 932 wide (B: "33 pt").
+
+## Standing after 152 rounds: blocked on the owner's sequencing
+
+Since 150's standing, 173 (phone zoom) and 174 answered what could be answered; 175 was tried and withdrawn. The
+two rounds since read 7 / 7. Every remaining fault of rounds 145 to 152 is one of:
+- the chronicle and result art (both readers, every round; high in most): the graphics phase, which the owner
+  queued to begin AFTER this goal ("after this goal is done, then review the game's graphics ... to 9.5/10");
+- trades closed after three or more tries each (desktop panel place, result backdrop, HUD size at 1600);
+- design choices that are the owner's (phone default zoom, Council percentages);
+- reader measurements that do not hold when measured (44 pt controls read as 33 to 40).
+The art is the largest single drag on both readers' visual and polish marks, and the owner's own order puts it
+after this goal: that is the blocker. Score: 7 to 8 by both readers; mine the same.
