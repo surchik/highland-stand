@@ -3066,3 +3066,18 @@ Bar NOT MET (292 reads: 275 at 7 or 7.5, sixteen 8s).
 A battle photo was posed with no battlefield won, so the Garrison Post (opened by Tushpa) and each age's tower were
 missing from its tray, while the briefing photo (photoMenu) counted Erebuni and Tushpa won. Now every battlefield
 before the posed one stands won (WON_MARK). Avarayr's photo shows its real seven tiles; Dvin's six.
+
+## Round 147 (on Polish 169): 7 / 7, and a full disk
+
+The regression on 169 failed 8 of 15 suites with "Target crashed" / "Page crashed". Cause: the session's disk
+allowance was spent (157 MB free; 15 GB of it my own scratch, 6.2 GB old review packs). Packs of rounds before 146
+deleted (verdict JSONs kept); padplace, live, doors rerun and pass. Not a code fault.
+Readers: A 8, 7, 7, 7, 7, 9 = 7; B 8, 7, 8, 7, 7, 8 = 7. With 169's honest trays, Tushpa and Dvin show six tiles,
+and six-tile bars still showed the crest only (A, high); the wave-status line "12 on the field, 5 still to arrive"
+overran its plate (B, high: measured 217 px in 207).
+Bar NOT MET (294 reads: 277 at 7 or 7.5, sixteen 8s).
+
+## Polish cycle 170
+
+- Six-tile bars: the full plate (name, Armenian, date line) above 1500 px; at 1341 to 1500 the compact plate of 168.
+- The wave-status button's text steps down (to 3 px smaller, letter-spacing 0) until it fits.
