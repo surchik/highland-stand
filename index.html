@@ -576,6 +576,7 @@
   .card .pic canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
   .card .nm {
     position: absolute; left: 1px; right: 1px; bottom: 1px; height: 19px; border-radius: 2px 2px 4px 4px; text-align: center;
+    padding: 0 4px; box-sizing: border-box;   /* (polish 172: long names ran "edge to edge with no padding", both, rounds 145 to 149) */
     font: 700 13.5px/19px var(--face); letter-spacing: .2px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     background: linear-gradient(180deg, #f3d995, var(--bronze)); box-shadow: inset 0 1px 0 rgba(255,246,214,.75), 0 -1px 0 rgba(0,0,0,.45);
   }
@@ -2698,7 +2699,8 @@
     #panel.sheet.bar.barH .stats { grid-template-rows: repeat(3, auto); gap: 2px 12px; }
     #panel.sheet.bar.barH .actions .btn .dl { font-size: 12.5px; }
     /* (the bar has no room for the words: the dark plate and the red price say it, and a tap answers "Need 46 more gold") */
-    #panel.sheet.bar .btn.poor .coin::after { content: none !important; }
+    /* (polish 172) the shortfall in two words, a size down: "the phone drops the 'need 46 more' line" (both, rounds 137 to 149) */
+    #panel.sheet.bar .btn.poor .coin[data-need]:not([data-need=""])::after { content: " · need " attr(data-need) !important; font-size: .86em; }
     #panel.sheet.bar .btn.poor { box-shadow: inset 0 0 0 1px rgba(138,58,44,.7); }
     #panel.sheet.bar.barS .st span { display: none; }
     #panel.sheet.bar.barS .phead { max-width: 150px; }
@@ -63775,7 +63777,7 @@ function hidePanel() {
 // keep upgrade buttons live: enable + light up the moment gold suffices
 function markShort(pb) {
   const c = pb.el.querySelector(".coin");
-  if (c) { const sh = gold >= pb.cost ? "" : "need " + Math.max(1, Math.ceil(pb.cost - gold)) + " more"; if (c.dataset.short !== sh) c.dataset.short = sh; }
+  if (c) { const n = gold >= pb.cost ? "" : String(Math.max(1, Math.ceil(pb.cost - gold))), sh = n ? "need " + n + " more" : ""; if (c.dataset.short !== sh) { c.dataset.short = sh; c.dataset.need = n; } }
 }
 function refreshPanelBtns() {
   const up = selected && panelEl.style.display === "block";
