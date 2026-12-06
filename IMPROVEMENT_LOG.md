@@ -3379,3 +3379,13 @@ archers), not the Mantlet Team's arrival. Both now say what they mean: the armor
 they differ ("Sapper Mantlet Team from wave 4, Ottoman Siege Gun from wave 5"), and every guard chip reads "<name>
 raised from wave N" ("Mantlets raised from wave 5", "Shield wall raised from wave 8"). Desktop daily fit unchanged.
 Verified (189): selftest 151 + 57; iphone, vic.
+
+## Polish cycle 190: the chronicle's left page stands still as its leaves turn
+
+The length's line ("11 waves. A commander leads wave 6 and wave 11.") was kept off the left page while the plan
+showed (polish 105: the plan's first line says it) and came back from page 2, moving the leaf, the hero and the
+host 15 to 20 px (both readers, most rounds since 148). A chronicle that opens on a plan (class hasPlan, set with its
+pages) now keeps the line off the left page on every page. Measured at 1600 x 900 on Ani: the leaf, host, key and
+hero stand at the same top and height on pages 1, 2 and 3 (on 182 they moved 17 px from page 2). The line's text
+is still set (suite 1 reads it); phones carry it in the date line as before.
+Verified (190): selftest 151 + 57; iphone, platform, doors 3/3.

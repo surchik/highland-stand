@@ -1716,7 +1716,7 @@
     /* (polish 105) the length's line leaves the left page here: the plan's first line on the right says the same
        ("11 waves. The Caliph's General leads wave 6 and wave 11"), and its room goes to larger names and a larger key
        ("the left page is cluttered and its text is tiny", A, rounds 94 and 97; B, round 94) */
-    #overlay.brief:has(.leafPlan) #briefLen { display: none; }
+    #overlay.brief:has(.leafPlan) #briefLen, #overlay.brief.hasPlan #briefLen { display: none; }
     #overlay.brief .briefHost .nm { font-size: 13.5px; letter-spacing: -.35px; line-height: 1.12; }
     #overlay.brief .briefHost .foe { flex: 1 1 auto; }   /* (a long name takes the room a short one leaves) */
     #overlay.brief .briefHost { gap: 9px; padding-left: 0; }
@@ -70468,6 +70468,10 @@ function fitLeafPages(src) {
 }
 function setLeafPages(pages, at, refit) {
   if (!refit) leafSrc = (pages && pages.length ? pages : [""]).slice();
+  // (polish 190) a chronicle that opens on its plan keeps the length's line off its left page on every page, not
+  // on the plan's alone: shown from page 2 on, it moved the leaf and the host 15 to 20 px ("the left column jumps
+  // between pages", both, rounds 148 to 160)
+  overlayEl.classList.toggle("hasPlan", leafSrc.some(leafIsPlan));
   leafPages = fitLeafPages(leafSrc);
   if (!refit) {
     // the leaf's window has its true height once the page is laid out: the cut is made again a frame later
