@@ -3300,3 +3300,21 @@ Bar NOT MET (314 reads).
    hides under it (A). Seen at 852 and 667.
 4. A phone's Council lights what can be taken (a 3 px ring, a warm fill, a gold cost badge) and sinks the rest to .42 (B).
 Verified (184): selftest 151 + 57; iphone, film, doors 3/3.
+
+## Whole-game round 158 (on Polish 184; full regression 16/16 and fixtures 8/8 first): 7 / 8
+
+A: 8, 7, 7, 7, 7, 9 = 7. B: 8, 7, 8, 8, 7, 9 = 8. Gone from both lists: the phone toast's wording, the "12 armor"
+key, the banner over the Next wave tab. New and answerable: "Rolling Stones" reads as the rock band (A, now twice).
+The rest is the standing set (panel place, phone sizes and short names, desktop text size, result-page parity,
+Council density, phone briefing pages) plus one art-direction note (the Artsakh fields drawn in the same bright
+cartoon as the ancient ones), which belongs to the graphics phase.
+Bar NOT MET (316 reads).
+
+## Polish cycle 185: "Boulder Rollers"; the daily's rules stop contradicting its strike
+
+Syunik's catapult slot was "Rolling Stones" (A, 156 and 158: "reads as the rock band"). It is "Boulder Rollers",
+short form "Boulders", for the same tactic (the depicts line is unchanged). On the daily's card a struck day read
+"No Boulder Rollers today" over "Every tower, no Council": a struck day's rule line now says "No Council, hero at level 1"
+and leaves the tray to the line above. Desktop daily fit (17 fields x 3 strikes x 4 sizes) is unchanged from 184;
+the one case 1 px past a 30 px margin (1366 x 768) is the same on the 182 baseline.
+Verified (185): selftest 151 + 57; iphone, vic.
