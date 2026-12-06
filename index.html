@@ -840,6 +840,7 @@
   }
   .briefTricks .tbg .ic { width: 15px; height: 15px; color: #8a2a1e; }
   @media (hover: none) { .briefTricks .tbg { min-height: 34px; font-size: 12.5px; } }
+  .briefTricks .tbg > span { text-wrap: balance; }
   @media (hover: hover) { .briefTricks .tbg:hover { background: rgba(120,80,30,.22); } }
 
   /* Settings, once opened, stands above the tutorial's coach (28): its sliders are never hidden under the bubble */
@@ -6302,7 +6303,7 @@ const LEVELS = [
       "King Hethum came home to find the land laid waste. To win back his son he gave up a line of border castles. Sunqur al-Ashqar, an old comrade of Baybars whom the Mongols had taken at Aleppo, was set free in exchange for Leo. In 1268 Leo came home. In 1269 Hethum gave up the throne to him and became a monk, and he died soon after. Leo ruled until his death in 1289. Now the king is far away, and his sons must hold the passes. Watch the road you guard, and watch the mountains behind it. Hold the way into Cilicia for as long as it can be held.",
     ],
     victory: "The passes hold. History was harder: in August 1266 the Mamluk army got past the guarded pass, by one account going around it, and defeated the Armenians at Mari. Thoros fell, Leo was taken prisoner and the land was laid waste. Leo came home in 1268, and in 1269 his father gave up the throne to him.",
-    defeat: "The defense fails, as at Mari in 1266: King Hethum's son Thoros falls, his son Leo is taken. Yet Leo came home in 1268, and in 1269 his father gave up the throne to him.",
+    defeat: "The defense fails, as at Mari in 1266, where King Hethum lost both sons: Thoros fell, Leo was taken. Yet Leo came home in 1268, and in 1269 Hethum gave up the throne to him.",
     history: "After the Bagratid kingdom of Ani was lost in the eleventh century, many Armenians settled far to the southwest, in Cilicia, between the Taurus Mountains and the Mediterranean Sea. A new Armenian state grew there, and in 1198 its prince Leo was crowned king. In the thirteenth century King Hethum I bound his kingdom to the rising power of the Mongols. In 1254 he traveled to the court of the Great Khan Möngke himself. In 1260 Armenian troops marched with the Mongol army into Syria. That same year the Mamluks of Egypt defeated the Mongols at Ain Jalut. Soon afterwards the emir Baybars became sultan, and he turned against the Mongols' allies.",
     facts: [
       "The chronicler Vahram says Leo was thirty years old when he was taken prisoner, and that he spent one year and ten months in Egypt.",
@@ -17369,7 +17370,9 @@ function renderCouncil(el, layAs) {
     // (polish 20: the whole line; cut at its semicolon with an ellipsis it read as text run out of its box)
     // (polish 148) a subject narrower than the column's stays ("Archer slot", "Ballista slot", "Garrison Post"): cut,
     // Bowmen I and II both read "2% more damage" and Captains III lost the post the phone names (round 137)
-    const keep = at >= 0 && /slot|Post/.test(line.slice(0, at));
+    // (polish 163: every subject stays: "Captains I is just '3% more reach' while siblings say 'Archer slot: ...'",
+    // both, round 141)
+    const keep = at >= 0;
     const txt = at >= 0 && !keep ? line.slice(at + 2) : line;
     return txt.charAt(0).toUpperCase() + txt.slice(1);
   };
@@ -61807,7 +61810,7 @@ function trickText(key) {
   return {
     ambush: { title: "Ambush Road",
       what: "A second road lies quiet at the edge of the field. Partway through a wave, the enemy sends part of its host down it.",
-      watch: "Dust and a far horn on the quiet road before it opens. The next wave's list is headed by a road mark when it comes.",
+      watch: "Dust and a far horn on the quiet road before it opens. When it is coming, a road mark heads the next wave's list.",
       answer: "Before it opens, build a tower or two that reach the quiet road. Your hero can hold it too." },
     hunters: { title: "Tower Hunters",
       what: "Some foes leave the road to wreck your towers. Your towers can now be damaged and wrecked.",
@@ -62356,7 +62359,8 @@ function briefTrickRow() {
   // in the order they come (a tie keeps the card order)
   const order = ["hidden", "hunters", "guards", "ambush", "adapt"];
   const keys = order.filter(k => first[k]).sort((a, b) => first[a] - first[b] || order.indexOf(a) - order.indexOf(b));
-  el.innerHTML = keys.map(k => '<button type="button" class="tbg" data-trick="' + k + '">' + icon(TRICK_ICON[k]) + escapeHtml(label[k](first[k])) + "</button>").join("");
+  // (polish 163) "from wave N" never breaks: a phone's chip left the number alone on a line ("Mantlets from wave / 5", both, round 141)
+  el.innerHTML = keys.map(k => '<button type="button" class="tbg" data-trick="' + k + '">' + icon(TRICK_ICON[k]) + "<span>" + escapeHtml(label[k](first[k])).replace(/ from wave (\d+)$/, " from\u00a0wave\u00a0$1") + "</span></button>").join("");
   el.setAttribute("aria-label", "This battlefield's tricks on " + DIFFS[curDiff].name);
   return keys.length > 0;
 }
