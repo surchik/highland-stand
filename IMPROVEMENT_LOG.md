@@ -3051,3 +3051,18 @@ Round 150's "closed" call was wrong in its premise: there is room. The left cap 
 the crest at 30 px, the name at 15 px and the Armenian name at 11.5 px; the date line stays out. The tiles give
 12 px each. Measured on all eight seven-tile fields at 1600, 1440 and 1366: both names whole, no tile's name cut
 (the longest set at 12.96 px by fitCardNames, as before).
+
+Verified (168): selftest 151 + 57; padplace, plots, doors, live, iphone 5/5.
+
+## Whole-game round 146 (on Polish 168): 7 / 8
+
+A: 8, 7, 7, 7, 7, 8 = 7. B: 8, 7, 8, 7, 7, 9 = 8. The seven-tile bar fell from high (both, 145) to low (both):
+168 answered it. Highs: the phone panel band (A), the phone's small units (B), both design-level. A, medium: the
+Dvin briefing lists six towers with Gate Guard, its battle tray five: a harness artifact (below).
+Bar NOT MET (292 reads: 275 at 7 or 7.5, sixteen 8s).
+
+## Polish cycle 169: posed battles stand where the campaign would (harness)
+
+A battle photo was posed with no battlefield won, so the Garrison Post (opened by Tushpa) and each age's tower were
+missing from its tray, while the briefing photo (photoMenu) counted Erebuni and Tushpa won. Now every battlefield
+before the posed one stands won (WON_MARK). Avarayr's photo shows its real seven tiles; Dvin's six.
