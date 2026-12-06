@@ -2903,3 +2903,41 @@ Bar NOT MET (278 reads: 269 at 7 or 7.5, nine 8s).
 - The range ring's tag takes the clearest point of the ring's far half, on it or a line or two outside it, scored by
   distance from towers and foes (foot, middle, head) and never under the panel. Seen on Tushpa, Ani, Sevan (desk)
   and Tushpa (phone): each tag on open ground.
+
+Verified (158): selftest 151 + 57; regression 14/15 (cam failed on a 10 s wait at 1600x900, second full run in a
+row; passes alone: flaky under the full run's load, not yet explained); fixtures 8/8.
+
+## Whole-game round 140 (on Polish 158): 7 / 7.5
+
+A: 8, 7, 8, 7, 7, 9 = 7. B: 8, 7, 8, 7, 7, 9 = 7.5. NEW HIGH from both, my regression: on the desktop daily
+(Halidzor) "Campaign Map" and "Begin the Stand" sat in the window's gilt frame, cut at the foot. 155's card line
+wrapped the day's card to three lines and 158's struck chip added a row. Other faults: the 7-tile bar (closed),
+the phone briefing's paging, the phone panel band (closed), the panel's "need 46 more" at about 10 px (both), the
+end pages' leaf (closed), touch targets (B; measured below).
+Bar NOT MET (280 reads: 270 at 7 or 7.5, nine 8s, one 7.5 counted with the 7s).
+
+## Polish cycle 159: buttons out of the frame on every desktop briefing
+
+Measured all 17 battlefields' dailies (three struck towers each) and campaign briefings at 1920x1080, 1600x900,
+1440x900, 1366x768 and 1280x720 (scratch dlyfit.js, brfit.js). The frame's rule runs about 17 px in; the normal
+layout puts Begin's foot 33 px up (867 of 900). Before: the daily on Halidzor, Ani, Musa Dagh and Stepanakert 2023
+reached 885 to 924; and 15 of 17 campaign briefings at 1366x768 (755 of 768) and 1280x720 (708 of 720) already
+stood in the frame. Now every case keeps 29 px or more:
+- fitBriefArt keeps 30 px under Begin (was 8);
+- where that is not enough the overlay takes `leafTight` (the plan's lines closer, the leaf at 95%) and the leaf's
+  window is measured again (its height is its tallest page's: Ani's history page, not the plan);
+- a daily's struck chip goes last of all;
+- the card's words are one line: "No Rolling Stones today. Struck from your tray.";
+- "No The Royal Standard today" (Sis) reads "No Royal Standard today".
+Cost: on 1366x768 and 1280x720 the leaf is 5% smaller and the picture 310 / 261 px wide (was 342 / 294).
+
+Touch targets measured (B, rounds 139, 140): every top-bar button already reaches past its disc
+(#topbar .btn.icon::after, .btn.plaque::after); at 852x393 and 932x430 each takes a touch 21 pt from its centre in
+every direction. On an SE held sideways (667x375) the gear and pause take 46 x 37, the top edge of the screen being
+their top. A first try at a 44 pt ::after broke the existing extension (a transform on it) and was withdrawn
+before commit; a second (the plaque's clip off) changed the picture and changed no touch: withdrawn.
+
+## Polish cycle 160: the panel's "need N more" a size up
+
+The unaffordable price's pill at 15 px (was about 13), its "need N more" bold, .94 em and brighter. Fits the panel
+at 1600, 1366 and 1280 (measured).
