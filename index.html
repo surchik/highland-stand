@@ -17857,7 +17857,7 @@ function heroStripHtml(g) {
   const lv = heroLevelOf(g.to), up = lv > heroLevelOf(g.from), next = heroNextXp(lv);
   const tip = (next == null ? "Level 5, the highest." : (next - g.to) + " more to level " + (lv + 1) + ".") + " The captains of a chapter learn from each other's stands.";
   return '<span class="ogHero" title="' + escapeHtml(tip) + '"><span class="ogName">' + escapeHtml(heroName()) + '</span><span class="ogLv">Level ' + lv +
-    (up ? " · level up!" : "") + '</span><span class="ogBar" role="img" aria-label="' + escapeHtml("Level " + lv + ". " + tip) + '"><i data-a="' + (up ? 0 : heroBarShare(g.from)).toFixed(3) +
+    (up ? " · new!" : "") + '</span><span class="ogBar" role="img" aria-label="' + escapeHtml("Level " + lv + ". " + tip) + '"><i data-a="' + (up ? 0 : heroBarShare(g.from)).toFixed(3) +
     '" data-b="' + heroBarShare(g.to).toFixed(3) + '"></i></span>' + (g.xp ? '<span class="ogXp">+' + g.xp + " XP</span>" : "") + "</span>";
 }
 // drawn again whenever the stars to spend change (syncCouncilDoors), so the button never names stars already spent
@@ -61784,7 +61784,7 @@ function statText(t) {
   if (def.pierce) s += statRow("spear", "", "Pierces armor");
   if (st.twin) s += statRow("target", "", "Two targets");
   if (st.burnHit) s += statRow("flame", st.burnHit + "/s", "for " + st.burnDur + "s, stacks up to " + BURN_STACKS + "x", "wide", might);
-  s += statRow("wing", "", def.air ? "Hits outflankers" : "Road only");
+  s += statRow("wing", "", def.air ? "Hits off the road" : "Road only");   // (polish 174: the briefing's own words, "leave the road", B, round 151)
   return s;
 }
 
@@ -92178,6 +92178,14 @@ function photoStageBattle(lv, wave, o) {
     // (and a commander's wave names him, as startWave does)
     const said = levelWaveText(wave), boss = isCommanderWave(wave), own = said && said.main && !boss;
     waveBannerT = 1.7;
+    // (polish 174) the commander his banner names stands on the field, near the head of his road ("no unit on the
+    // field looks like a commander", B, round 151: the posed wave had none)
+    if (boss && !enemies.some(e => e.type === "boss")) {
+      spawnEnemy("boss");
+      const e = enemies[enemies.length - 1];
+      e.dist = (e.fly ? e.fly.len : ROUTES[e.route || 0].len) * 0.3;
+      update(1 / 30);
+    }
     waveBannerMain = boss ? eraUnit("boss").name : own ? said.main : "Wave " + wave;
     waveBannerSub = boss ? (eraUnit("boss").flies ? "flies in: only towers that hit outflankers reach it" : "commands this wave. Stand fast!")
       : own ? said.sub || "" : waveBannerLine();
