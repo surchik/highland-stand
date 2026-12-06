@@ -2560,7 +2560,7 @@
     /* (polish 102) a strip that gave its words up for its foes (polish 90) is still named: a tab hung under it.
        Both reviewers, rounds 93 and 94: the chips "carry no 'next wave' label, so they read as current enemies" */
     .trayCap.right:has(#waveInfo.noLbl:not(.open):not(:empty))::after, .trayCap.right.lblTab:has(#waveInfo:not(.open):not(:empty))::after {
-      content: "Next wave"; position: absolute; left: 50%; top: 41px; transform: translateX(-50%); padding: 1px 9px 2px; white-space: nowrap;
+      content: attr(data-nw); position: absolute; left: 50%; top: 41px; transform: translateX(-50%); padding: 1px 9px 2px; white-space: nowrap;
       font: 700 11px/12px var(--face); letter-spacing: .8px; text-transform: uppercase; color: var(--bronze-hi);
       border: 1px solid var(--bronze-sh); border-top: 0; border-radius: 0 0 9px 9px; background: rgba(28,20,13,.88);
     }
@@ -16162,6 +16162,8 @@ function syncHud() {
   try { waveNumEl.classList.toggle("done", waveIdx > 0 && phase !== "wave" && !gameOver); } catch (err) {}
   const chips = waveIdx >= totalWaves() && !endless ? "" : waveChipsHtml(waveIdx + 1);
   if (chips !== hudCache.chips) { waveInfoEl.innerHTML = chips; hudCache.chips = chips; refreshFoeCardChip(); fitWaveChips(); }
+  // (polish 193) the phone's tab names the wave too ("Wave 9 next"), as the strip's own label does
+  if (waveInfoEl.parentElement && waveInfoEl.parentElement.dataset.nw !== "Wave " + (waveIdx + 1) + " next") waveInfoEl.parentElement.dataset.nw = "Wave " + (waveIdx + 1) + " next";
   updateWaveBtn();
   // a tile is dimmed when the purse cannot pay for it, and when its kind's limit on one field is built (3.7: a press
   // on it still says why, with the kind's own sentence)
@@ -62424,7 +62426,10 @@ function waveChipsHtml(w) {
       escapeHtml([info.warn.includes("ambush") ? "Ambush road" : "", info.warn.includes("adapt") ? "Adapted" : ""].filter(Boolean).join(" · ")) + "</span></span>");
     names.splice(at, 0, t);
   }
-  return '<span class="lbl" title="' + escapeHtml("Next wave: " + names.join(", ")) + '">Next<i>wave</i></span>' + chips.join("");
+  // (polish 193) the label names the wave it lists: "Next wave" beside the live count of the wave being fought read
+  // as that wave's ("the player can't tell whether that rail means the wave they're fighting or the one after it",
+  // A, round 163, high)
+  return '<span class="lbl" title="' + escapeHtml("Wave " + w + ", next: " + names.join(", ")) + '">Wave\u00a0' + w + "<i>next</i></span>" + chips.join("");
 }
 // the warning chip opens the card in read mode, one section a warning, with what the next wave holds
 function openWarnCard(chip) {

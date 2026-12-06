@@ -3442,3 +3442,18 @@ now checks each history page for its painting (whole, in the host's place, the h
 for the host and hero checks (its first run failed "no hero's line" at five sizes until then: the hero lives on
 the plan's pages now, by design).
 Verified (192): selftest 151 + 57; iphone at all six sizes (504 states); platform, doors, film 3/3.
+
+## Whole-game round 163 (on Polish 192): 7 / 7
+
+A: 8, 7, 7, 7, 7, 9 = 7. B: 8, 7, 8, 7, 7, 9 = 7. The pack shows the briefing's pages 1 and 2 (plan pages), so 192's
+history pages are not in it; the readers still see page 1 without the painting (a medium, B; a low, A). Not
+changed to suit the readers: the pack stays as it is. New, A's high: the rail beside the live count says "Next
+wave" over the next wave's 48 foes while "15 on the field, 4 still to arrive" counts this one; "the player can't
+tell which wave that rail means".
+Bar NOT MET (330 reads).
+
+## Polish cycle 193: the rail names the wave it lists
+
+The rail's label reads "Wave 9 / next" (was "Next / wave"), and a phone's tab under its chips "Wave 9 next" (from a
+data attribute: was a fixed "Next wave"). Seen at 1600 x 900, 852 x 393 and 667 x 375.
+Verified (193): selftest 151 + 57; iphone, live, waves, cam 4/4.
