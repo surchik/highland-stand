@@ -3389,3 +3389,22 @@ pages) now keeps the line off the left page on every page. Measured at 1600 x 90
 hero stand at the same top and height on pages 1, 2 and 3 (on 182 they moved 17 px from page 2). The line's text
 is still set (suite 1 reads it); phones carry it in the date line as before.
 Verified (190): selftest 151 + 57; iphone, platform, doors 3/3.
+
+## Whole-game round 161 (on Polish 190; full regression 16/16 and fixtures 8/8 first): 7 / 7
+
+A: 8, 7, 7, 7, 7, 8 = 7. B: 8, 7, 7, 7, 7, 9 = 7. The chronicle's moving left page is gone from both lists. New and
+answerable: "SEVAN SHORES STANDS!" (a plural name, a singular verb) and "The shore is cleared, as Ashot the Iron King
+cleared it" (B); the victory leaf still small for its side, with dead bands above and below (both).
+Bar NOT MET (322 reads).
+
+## Polish cycle 191: the plural fields' titles; Sevan's line; the leaf at 30% of the window
+
+1. Dvin Gates, Tashir Gates and Sevan Shores title their victories themselves (endTitle): "The Gates of Dvin Hold!",
+   "The Tashir Gates Hold!", "Sevan Holds!" (the share card reads the page's title).
+2. Sevan's victory opens "Ashot the Iron King cleared this shore the same way. He put seventy..." (was "The shore is
+   cleared, as Ashot the Iron King cleared it").
+3. The end page's leaf may take 30% of the window's width from 1500 px (26% under it) and the words' block's whole
+   height (was 27% and 40 px short); the script sets its size and the stylesheet follows. Seen at 1400 x 800,
+   1600 x 900 (victory and defeat): about 480 px tall at 1600, 8 px clear of the plate at 1400 before the 26% rule,
+   about 30 px after.
+Verified (191): selftest 151 + 57; vic, iphone, platform 3/3.

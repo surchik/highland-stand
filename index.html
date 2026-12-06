@@ -905,11 +905,11 @@
   #vicLeaf { display: none; }
   @media (min-width: 1400px) and (min-height: 760px) {
     #overlay.leafSide.victory.hasArt:not(.dailyEnd) #vicLeaf, #overlay.leafSide.fallArt:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) #vicLeaf {
-      display: block; position: absolute; z-index: 1; left: var(--lfX, 0px); top: var(--lfY, 0px); height: min(var(--lfH, 340px), 27vw); width: auto; aspect-ratio: 960 / 940;
+      display: block; position: absolute; z-index: 1; left: var(--lfX, 0px); top: var(--lfY, 0px); height: var(--lfH, 340px); width: auto; aspect-ratio: 960 / 940;
       box-shadow: 0 10px 28px rgba(0,0,0,.65); border-radius: 3px; pointer-events: none;
     }
     #overlay.leafSide.fallArt:not(.victory) #vicLeaf { filter: grayscale(.6) sepia(.3) brightness(.8) contrast(1.08); }
-    html #overlay.leafSide.victory.hasArt:not(.dailyEnd), html #overlay.leafSide.fallArt:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) { padding-left: calc(min(var(--lfH, 340px), 27vw) * 1.0213 + 44px) !important; }
+    html #overlay.leafSide.victory.hasArt:not(.dailyEnd), html #overlay.leafSide.fallArt:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) { padding-left: calc(var(--lfH, 340px) * 1.0213 + 44px) !important; }
   }
   @media (min-width: 1400px) and (min-height: 760px) {
     #overlay.victory.hasArt:not(.dailyEnd) #vicArt {
@@ -6080,6 +6080,7 @@ const LEVELS = [
     id: "dvin",
     waves: 11,   // its length (gameplay.final.md 1.2): it plays that many steps of the 20-wave script
     name: "Dvin Gates",
+    endTitle: "The Gates of Dvin Hold!",   // (polish 191: "Dvin Gates Stands!" set a plural name to a singular verb, B, round 161)
     tag: "Twin roads besiege the cathedral capital.",
     era: 2, date: "640 AD", year: 640, hpTune: [0.92, 1, 1],
     hero: { name: "Theodoros Rshtuni", title: "Prince of Rshtunik" },
@@ -6150,6 +6151,7 @@ const LEVELS = [
     id: "tashir",
     waves: 12,   // its length (gameplay.final.md 1.2): it plays that many steps of the 20-wave script
     name: "Tashir Gates",
+    endTitle: "The Tashir Gates Hold!",   // (polish 191: "Tashir Gates Stands!" set a plural name to a singular verb, B, round 161)
     tag: "Two forest roads converge in the gorges of Tashir.",
     era: 2, date: "914 AD", year: 914, hpTune: [1.17, 1, 1],
     hero: { name: "Ashot II", title: "Son of King Smbat" },
@@ -6212,6 +6214,7 @@ const LEVELS = [
     id: "sevan",
     waves: 15,   // its length (gameplay.final.md 1.2): it plays that many steps of the 20-wave script
     name: "Sevan Shores",
+    endTitle: "Sevan Holds!",   // (polish 191: "Sevan Shores Stands!" set a plural name to a singular verb, B, round 161)
     tag: "The Iron King stands where the lake meets the sky.",
     era: 2, date: "921 AD", year: 921, hpTune: [1.17, 1.1, 1.12],   // Normal 1.1 since G5 close: the stones' fix (2.2) left the mix 18 of 20
     hero: { name: "Ashot II Erkat", title: "The Iron King" },
@@ -6236,7 +6239,7 @@ const LEVELS = [
       "The king put seventy of his best archers into boats, and they made for the shore. They loosed a heavy barrage of arrows into the ranks massed at the water's edge. Beshir's men could not stand against it, and they broke and fled. The Catholicos tells how Beshir, beaten at Sevan, turned next on the fortress of Geghi, today called Kakavaberd, high above the gorge of the Azat, and was later beaten by the nobleman Gevorg Marzpetuni.",
       "Sevan did not end the wars. Fresh armies came in the years that followed, and Muslim emirs held Dvin long after Ashot's day. Yet the Iron King, hailed in his lifetime as shahanshah, 'king of kings', beat back attack after attack and died in 929 still master of his kingdom, which passed to his brother Abas. In 1896 Muratsan's novel 'Gevorg Marzpetuni' brought his age back to Armenian readers. Now Beshir's host is on the shore again. String the bows, launch the boats, and make your stand where the Iron King made his.",
     ],
-    victory: "The shore is cleared, as Ashot the Iron King cleared it. He put seventy of his best archers into boats, and their arrows drove Beshir's host from the shore of Lake Sevan.",
+    victory: "Ashot the Iron King cleared this shore the same way. He put seventy of his best archers into boats, and their arrows drove Beshir's host from the shore of Lake Sevan.",
     defeat: "Beshir holds the shore. History was kinder than this: the Iron King sent seventy of his best archers out in boats, and their arrows drove Beshir's men from the shore.",
     history: "In 914 Yusuf, the Sajid emir of Adharbayjan who governed Armenia in the caliph's name, had King Smbat I put to death and his body hung on a cross at Dvin. Smbat's son Ashot II inherited a ruined kingdom. Yusuf set up a rival king at Dvin, Ashot's own cousin, also named Ashot, and rebel princes rose against the crown. In those same years Ashot II traveled to Constantinople and came home with a Byzantine army. Year after year he fought on against rebels, rivals and invaders. For that long fight Armenians remember him as Erkat, 'the Iron'.",
     facts: [
@@ -70019,8 +70022,8 @@ function fitLeafSide() {
     const q = c.getBoundingClientRect(); t = Math.min(t, q.top); bt = Math.max(bt, q.bottom); l = Math.min(l, q.left);
   }
   if (bt <= t) return;
-  const st = overlayEl.style, H0 = Math.max(260, Math.min(470, bt - t - 40)), H = Math.min(H0, innerWidth * 0.27), W = H * 960 / 940;
-  st.setProperty("--lfH", Math.round(H0) + "px");
+  const st = overlayEl.style, H0 = Math.max(260, Math.min(540, bt - t)), H = Math.min(H0, innerWidth * (innerWidth >= 1500 ? 0.30 : 0.26)), W = H * 960 / 940;
+  st.setProperty("--lfH", Math.round(H) + "px");
   st.setProperty("--lfX", Math.round(l - 44 - W) + "px");
   st.setProperty("--lfY", Math.round((t + bt) / 2 - H / 2) + "px");
 }
