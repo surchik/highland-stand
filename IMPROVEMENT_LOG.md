@@ -3140,3 +3140,22 @@ Remaining small items rotate between rounds and readers; the readers' spread on 
 
 Honest score: 7.5 to 8 out of 10, by both readers and by me. The 9 bar is not reachable by more polish: it needs
 the decisions above.
+
+## Polish cycle 173: the phone field zooms (the first step on the design-level item 1)
+
+The stop hook holds that the bar is unmet and the goal allows implementation decisions on my own: the phone field's
+size, every round's fault since 111, is now answered in part.
+- A sideways phone's field zooms: a round button over its lower right corner (1x <-> 1.6x), and a pinch of two
+  fingers (1x to 2.2x). Zoomed, one finger's drag pans; a touch that does not move is played to the game as the tap
+  it was (a capture-phase pointerdown listener holds it and replays it on lift). Unzoomed, the input is exactly as
+  before. Each battle opens at 1x.
+- Done in the field's own arithmetic: phoneBox is the field's place on the screen (the HUD keeps to it); the zoom
+  sets scale, offX and offY, so every pointer conversion and every panel or label placed from them follows, and the
+  field is redrawn sharp at the larger size (not a crop of the picture). The bands are drawn from the box; the world
+  is clipped to it.
+- tools/regress/pzoom.js (in run-all): 18 checks at 852x393 and 667x375: opens at 1, button in reach, a tap on a
+  tower at 1 and at 1.6 chooses it, a drag pans and chooses nothing, a pinch zooms within 2.2, the button returns
+  to the field's exact first place, a new battle opens at 1. A mutant with no tap replay fails it.
+Verified (173): selftest 151 + 57; regression 15/15; iphone at six sizes, 529 states, 0 failures; pzoom passes.
+Not changed: the default view stays 1x (the whole field: a closer default would hide where foes enter). The
+review's captures show the default, so the readers' "units tiny" may not move.
