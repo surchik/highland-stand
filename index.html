@@ -23536,7 +23536,7 @@ function bgBackdrop(c, rand) {
   const low = terrRgb(THEME.sky[2]), foot = HORIZON - BACKDROP_LIFT;
   const hz = c.createLinearGradient(0, foot - 26, 0, foot + 6);
   hz.addColorStop(0, terrCss(low, 0));
-  hz.addColorStop(1, terrCss(low, 0.55));
+  hz.addColorStop(1, terrCss(low, briefSkyline ? 0.12 : 0.55));   // (polish 176: the miniature's skyline stands in clear air)
   c.fillStyle = hz;
   c.fillRect(0, foot - 26, VW, 32);
 }
@@ -69591,12 +69591,24 @@ function briefScene(crop, w, h, seed) {
 
   // the plain before the walls: the level's ground tones, lighter and hazier toward the skyline
   const ground = s.createLinearGradient(0, hy, 0, h);
-  ground.addColorStop(0, terrCss(terrMix(terrRgb(THEME.top), terrRgb(THEME.sky[2]), 0.3)));
+  // (polish 176) the plain's first stop takes a little of the sky, not a third: at .3 it drew a near-white line along
+  // the horizon, under the skyline's pale foot veil ("a pale horizontal band ... like a compositing seam", both
+  // readers, every round from 138 to 152)
+  ground.addColorStop(0, terrCss(terrMix(terrRgb(THEME.top), terrRgb(THEME.sky[2]), 0.08)));
   ground.addColorStop(0.14, THEME.top);
   ground.addColorStop(0.5, THEME.mid);
   ground.addColorStop(1, THEME.bot);
   s.fillStyle = ground;
-  s.fillRect(0, hy + 2, w, h - hy);
+  s.fillRect(0, hy - BACKDROP_LIFT * q, w, h - hy + BACKDROP_LIFT * q);   // (polish 176: from the skyline's own foot: from hy + 2 the low sky showed between, a pale line)
+  // ... and the veil at the skyline's foot is brought down into the plain's own tone, so wall and plain meet as one
+  // country: a band of ground colour, clear at the walls' foot, three quarters strong at the horizon, gone below it
+  {
+    const top = terrRgb(THEME.top), rgba = a => "rgba(" + top.map(Math.round).join(",") + "," + a + ")";
+    const v = s.createLinearGradient(0, hy - 30 * q, 0, hy + 16 * q);
+    v.addColorStop(0, rgba(0)); v.addColorStop(0.62, rgba(0.72)); v.addColorStop(1, rgba(0));
+    s.fillStyle = v;
+    s.fillRect(0, hy - 30 * q, w, 46 * q);
+  }
   // long dry brush strokes following the lie of the land, shorter and fainter with distance
   for (let i = 0; i < 70; i++) {
     const t = Math.pow(rand(), 1.4), y = hy + 8 + (h - hy - 8) * t, len = (30 + rand() * 120) * (0.3 + t);
