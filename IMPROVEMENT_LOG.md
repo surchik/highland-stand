@@ -3362,3 +3362,20 @@ Verified (187): selftest 151 + 57; vic, iphone, live, film, waves 5/5; fixtures 
    -5 and -3) so the rings read whole (B, round 159, medium). The right-hand column's stay inside the panel.
    A first try at 10 and 10.5 px type failed suite 2's and the iPhone suite's 11 px floor; both are 11 px.
 Verified (188): selftest 151 + 57; iphone, padplace, pzoom 3/3.
+
+## Whole-game round 160 (on Polish 188): 7 / 7
+
+A: 8, 7, 7, 7, 7, 9 = 7. B: 8, 7, 7, 7, 7, 9 = 7. Neither the rail's price nor the Council's badges is named again.
+New and answerable: the daily's plan said "Armor: ... Sapper Mantlet Team, from wave 4" over the chip "Mantlets from
+wave 5" (A). The rest is the standing set; B's high this round is art (units and towers "the same size and muted
+browns"), the graphics phase's.
+Bar NOT MET (320 reads). Rounds 155 to 160: 7/7, 7/8, 7/8, 7/8, 8/7, 7/7.
+
+## Polish cycle 189: the plan and the chip stop contradicting each other
+
+The plan's armor line gave the earlier first wave of the two kinds it names ("Siege Gun and Sapper Mantlet Team,
+from wave 4"); the chip "Mantlets from wave 5" is the guard trick (the shield-bearers raising mantlets against your
+archers), not the Mantlet Team's arrival. Both now say what they mean: the armor line names each kind's own wave when
+they differ ("Sapper Mantlet Team from wave 4, Ottoman Siege Gun from wave 5"), and every guard chip reads "<name>
+raised from wave N" ("Mantlets raised from wave 5", "Shield wall raised from wave 8"). Desktop daily fit unchanged.
+Verified (189): selftest 151 + 57; iphone, vic.

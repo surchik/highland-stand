@@ -62510,7 +62510,9 @@ function briefTrickRow() {
   const label = {
     hidden: w => "Hidden scouts from wave " + w,
     hunters: w => "Tower hunters from wave " + w,
-    guards: w => ((G && G[0] && G[0].name) || "Shields") + " from wave " + w,
+    // (polish 189) the guard is a deed, not an arrival: "Mantlets from wave 5" read as the Mantlet Team's first wave,
+    // which the plan above gives as 4 (A, round 160)
+    guards: w => ((G && G[0] && G[0].name) || "Shields") + " raised from wave " + w,
     ambush: w => "Ambush road from wave " + w,
     adapt: w => "The enemy may adapt from wave " + w,
   };
@@ -70378,7 +70380,12 @@ function briefPlanPage() {
     const armored = BRIEF_ROLES.filter(r => r !== "boss" && seen(r) && foeArmor(foeUnit(r)) >= FOE_ARMORED).sort((x, y) => foeArmor(foeUnit(y)) - foeArmor(foeUnit(x)));
     if (armored.length) {
       const t = best(armored[0]);
-      lines.push(["rshield", "Armor: " + armored.slice(0, 2).map(r => b(foeUnit(r).name)).join(" and ") + ", from wave " + Math.min(...armored.map(foeFirstWave)) + "." + (t ? " Counter with your " + b(t) + "." : "")]);
+      // (polish 189) two armored kinds that come first in different waves each say their own: "Armor: Siege Gun and
+      // Sapper Mantlet Team, from wave 4" stood over the chip "Mantlets from wave 5" (A, round 160)
+      const two = armored.slice(0, 2).sort((x, y) => foeFirstWave(x) - foeFirstWave(y)), fw = two.map(foeFirstWave);
+      const who = two.length > 1 && fw[0] !== fw[1] ? two.map((r, i) => b(foeUnit(r).name) + " from wave " + fw[i]).join(", ")
+        : two.map(r => b(foeUnit(r).name)).join(" and ") + ", from wave " + fw[0];
+      lines.push(["rshield", "Armor: " + who + "." + (t ? " Counter with your " + b(t) + "." : "")]);
     }
     if (seen("flyer")) {
       const u = foeUnit("flyer"), c = goodOf("flyer").slice(0, 2).map(x => b(towerName(x.type)));
