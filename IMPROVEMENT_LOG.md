@@ -3081,3 +3081,20 @@ Bar NOT MET (294 reads: 277 at 7 or 7.5, sixteen 8s).
 
 - Six-tile bars: the full plate (name, Armenian, date line) above 1500 px; at 1341 to 1500 the compact plate of 168.
 - The wave-status button's text steps down (to 3 px smaller, letter-spacing 0) until it fits.
+
+Verified (170): selftest 151 + 57; regression 15/15 (disk 6.2 GB free); fixtures 8/8.
+
+## Whole-game round 148 (on Polish 170): 7.5 / 8
+
+A: 8, 7, 8, 7, 7, 9 = 7.5. B: 8, 7, 8, 7, 7, 9 = 8. Highs: the phone's small units (A; design-level), the mosaic
+art (B; graphics). Mediums answered in 171: the wave-status pill's text at its rim (both), the six-tile plate's
+date line cut by an ellipsis at 1600 (B), "Shore Guard" on two lines over its picture on the phone (A).
+Bar NOT MET (296 reads: 277 at 7 or 7.5, seventeen 8s, and one 7.5 counted with the 7s).
+
+## Polish cycle 171
+
+- Every battlefield's phone tray checked at 667, 852 and 932 wide (all towers open): 9 names took two lines over
+  their pictures. Short forms added (Guard, Men, Bowmen, Drums, Mine, Garrison, Defenders, Squad; Thrower, Grad,
+  Shelter). Now every name is on one line at all three sizes.
+- Six-tile bars use the compact plate up to 1680 px (name and Armenian name, no date), as seven do.
+- The wave-status pill has 12 / 14 px of side padding.
