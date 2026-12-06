@@ -2556,7 +2556,7 @@
     /* (polish 164) the toast no longer takes the tab's place: it hangs under it (below), so between waves, when the
        player plans, the next wave's chips keep their name ("missing between waves (14), exactly when the player
        plans", A, round 142) */
-    body.wvRibbon .trayCap.right::after, body:has(#trickCard.on) .trayCap.right::after { display: none !important; }
+    body:has(#trickCard.on) .trayCap.right::after { display: none !important; }
     #waveInfo .chip.moreChip .ic { width: 16px; height: 16px; color: #ffe9a8; }
     #waveInfo .chip.moreChip .mcN { margin-left: 3px; }
     #waveInfo .chip.moreChip, #waveInfo:has(.chip:nth-child(8)) .chip.moreChip {
@@ -3186,6 +3186,11 @@
   .wc .wcMed.s-open { color: #fff3d6; border-color: #f0cf85; box-shadow: inset 0 0 0 1px rgba(240,207,133,.5), 0 0 10px rgba(240,207,133,.45); }
   .wc .wcMed.s-short { color: #eadfc4; border-color: var(--bronze); }
   .wc .wcMed.s-branch, .wc .wcMed.s-chapter, .wc .wcMed.s-later { opacity: .55; }
+  /* (polish 184) on a phone a disc that can be taken is lit, the ones that cannot sink further: "'Can take' and
+     not-yet-affordable cells look almost the same at hand-held size ... apart from a faint glow" (B, round 157) */
+  .wc-side .wcMed.s-open { border-width: 3px; background: radial-gradient(circle at 40% 32%, #6a4e26, #2e2010 70%); box-shadow: 0 0 0 1px #2a1c0e, 0 0 14px rgba(255,214,120,.75); }
+  .wc-side .wcMed.s-open .wcCost { background: #c9972f; color: #2a1a08; border-color: #ffe7a8; }
+  .wc-side .wcMed.s-branch, .wc-side .wcMed.s-chapter, .wc-side .wcMed.s-later { opacity: .42; }
   .wc .wcMed.sel { box-shadow: inset 0 0 0 3px #fff3c6, 0 0 12px rgba(255,243,198,.5); opacity: 1; }
   #hall .hlCard:has(.wc-wide) { width: min(1080px, 100%); }
   /* (polish 29) the Council's card wears the pages' gilt corners and a crest over its name ("a plain panel") */
@@ -16746,7 +16751,7 @@ function endWaveIfClear() {
     // (polish 177) a phone's line is the sum alone, short enough to leave the field's top row in sight: "the toast
     // hides the towers at the top centre" (both, rounds 148 to 153)
     // (polish 181: the interest named again, as the desktop names it: "the phone drops the interest mechanic", both, 155-156)
-    if (isPhone()) toast("Wave " + waveIdx + " held · +" + bonus + (interest > 0 ? " +" + interest + " interest" : " gold") + (stores > 0 ? " +" + stores + " stores" : "") + (back ? " · a defender returns" : ""));
+    if (isPhone()) toast("Wave " + waveIdx + " held · +" + bonus + " gold" + (interest > 0 ? " · +" + interest + " interest" : "") + (stores > 0 ? " · +" + stores + " stores" : "") + (back ? " · a defender returns" : ""));
     else toast("Wave " + waveIdx + " held · +" + bonus + " gold" +   // (polish 178: the phone's word too: "the same moment worded differently", both, round 154)
       (interest > 0 ? " · +" + interest + " interest" : "") + (stores > 0 ? " · +" + stores + " stores" : "") +
       (back ? ". A defender returns from the aid post." : ""));
@@ -61705,7 +61710,10 @@ function drawWaveBanner() {
   // phone's top bar lies there, so a phone keeps it at the far edge of the field)
   // (polish 22: a phone hangs it in the sky too, right under the header's row; at the field's far edge it lay over
   // the hero, two towers and the top road, "the wave it announces")
-  const hang = isPhone() && phoneWide() ? Math.max(40, (72 + safeInsets().t - offY) / scale) : isPhone() ? 214 : 86;
+  // (polish 184) ... and 14 points lower where the wave's chips hang their "Next wave" tab, which it now leaves in
+  // sight: "while the commander banner is up, the 'NEXT WAVE' tab disappears; the chips sit unlabeled" (A, round 157)
+  const tabbed = isPhone() && phoneWide() && !!document.querySelector(".trayCap.right.lblTab, .trayCap.right #waveInfo.noLbl");
+  const hang = isPhone() && phoneWide() ? Math.max(40, (72 + (tabbed ? 14 : 0) + safeInsets().t - offY) / scale) : isPhone() ? 214 : 86;
   waveBannerHang = hang;
   const band = drawRibbonBanner(VW / 2, hang - rise, waveBannerMain, sub, {
     size: boss ? 32 : 40, tone: boss ? "boss" : "gold", emblem: sub === waveBannerSub ? -1 : curEra, sheer: true,
@@ -70627,7 +70635,8 @@ function briefPage() {
     const seen = { armor: 0, fast: 0, fly: 0, pow: 0 };
     for (const role of BRIEF_ROLES) for (const x of foeTraits(role, foeUnit(role))) if (x.k in seen) seen[x.k] = x;
     const parts = [];
-    if (seen.armor) parts.push('<span class="bk"><span class="mk arm">' + (isPhone() ? "" : seen.armor.n) + "</span>armor</span>");   // (a phone's key shows the bare shield)
+    if (seen.armor) parts.push('<span class="bk"><span class="mk arm"></span>armor</span>');   // (polish 184) the bare shield everywhere:
+    // a number in it read as every foe's armor ("'12 armor' contradicts the 2, 7, 3 and 6 on the roster", A, round 157)
     if (seen.fast) parts.push('<span class="bk">' + icon(seen.fast.ic) + "fast</span>");
     if (seen.fly) parts.push('<span class="bk">' + icon("wing") + "leaves the road</span>");
     if (seen.pow) parts.push('<span class="bk">' + icon(seen.pow.ic) + "a power of its own</span>");

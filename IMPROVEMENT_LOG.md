@@ -3281,3 +3281,22 @@ from victories: one to three for the" (it was so before this cycle). It now show
 (the full sentence, "Stars come from victories. Reset is free outside a battle.", "Victories earn stars. Reset is
 free.") or not at all. Seen at 667, 852 and 932: full key at all three, the full hint at 852 and 932, the shortest at 667.
 Verified (183): selftest 151 + 57; iphone, platform.
+
+## Whole-game round 157 (on Polish 183): 7 / 8
+
+A: 8, 7, 7, 7, 7, 9 = 7. B: 8, 8, 8, 8, 8, 9 = 8 (every category of B's at 8 or more for the first time; overall 8,
+not 9). Both read the phone toast's "+28 +3 interest" as dropping a word. New, answerable: the briefing key's armor
+shield with "12" in it (A), the phone banner hiding the NEXT WAVE tab (A), the phone Council's "Can take" and dim
+discs alike (B). Repeated, closed or the owner's: phone field size, desktop panel place and text size, Council
+density, phone briefing pages, result-page parity.
+Bar NOT MET (314 reads).
+
+## Polish cycle 184: four answers to round 157
+
+1. The phone toast says what the desktop says, word for word: "Wave 1 held · +28 gold · +3 interest" (fits at 667).
+2. The briefing key's armor mark is the bare shield on every screen: with the boss's "12" in it, it read as every
+   foe's armor (A).
+3. A phone's wave ribbon hangs 14 points lower where the chips carry their "Next wave" tab, and the tab no longer
+   hides under it (A). Seen at 852 and 667.
+4. A phone's Council lights what can be taken (a 3 px ring, a warm fill, a gold cost badge) and sinks the rest to .42 (B).
+Verified (184): selftest 151 + 57; iphone, film, doors 3/3.
