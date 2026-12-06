@@ -3503,5 +3503,5 @@ Bar NOT MET (336 reads).
 
 A gold crown (22 x 13 units, a red jewel) stands over every commander's bar, and a gold glow pulses behind it while
 his banner hangs. Seen at 1600 x 900 on Dvin's wave 6 (the crown over the General, clear of the banner) and at 852
-x 393 (under the banner's text while it hangs, clear after). The glow did not show in the still photograph.
+x 393 (under the banner's text while it hangs, clear after). A gold glow was tried first and drawn (checked) but invisible on Dvin's orange dusk sky; it is a pulsing ring, dark-rimmed gold, round the crown, which shows on that sky.
 Verified (197): selftest 151 + 57; film, live, waves, dance10, iphone 5/5.
