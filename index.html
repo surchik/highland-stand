@@ -933,6 +933,9 @@
       border-radius: 0; box-shadow: none; z-index: 0; filter: blur(3px) brightness(.8) saturate(1.05); transform: scale(1.03);   /* (polish 123: the leaf behind the plate is a wash of its colours, out of focus: enlarged sharp, its tiles were "coarse blocks" and its figures "crude", both, high, round 114) */
     }
     #overlay.fallArt:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) #vicArt { filter: blur(3px) grayscale(.75) sepia(.3) brightness(.6); }
+    /* (polish 179) the field itself behind the result: in focus, a little dimmed (a defeat's greyed) */
+    #overlay.fieldBack.victory.hasArt:not(.dailyEnd) #vicArt { filter: brightness(.78) saturate(.95); transform: none; object-position: 50% 50%; }
+    #overlay.fieldBack.fallArt:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) #vicArt { filter: grayscale(.7) sepia(.25) brightness(.55); transform: none; object-position: 50% 50%; }
     #overlay.victory.hasArt:not(.dailyEnd), #overlay.fallArt:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) { padding-left: 0; }
     #overlay.victory.hasArt:not(.dailyEnd)::after, #overlay.fallArt:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past))::after {
       content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
@@ -69909,6 +69912,21 @@ function mosaicTilesFor(level, W, H, x0, y0, x1, y1) {
   return tiles;
 }
 let mosaicInstant = false;   // (victoryArt: the finished leaf at once, never the laying of its stones)
+// (polish 179) a wide desktop's end pages stand on the battlefield itself, the field as the battle left it: the
+// leaf's mosaic enlarged to the window read as "a low-resolution image scaled up" sharp, at 9 px and at 3 px of
+// blur (both readers, rounds 102 to 154). The field is the battle's own art at the window's own pixels
+function fieldBackdrop(v) {
+  try {
+    if (isPhone() || !canvas.width) return false;
+    draw(performance.now());   // (the field as it stands now, drawn once more: the page may come up before a frame has)
+    const sx = Math.max(0, DPR * offX), sy = Math.max(0, DPR * offY), sw = Math.min(canvas.width - sx, DPR * VW * scale), sh = Math.min(canvas.height - sy, DPR * VH * scale);
+    if (sw < 200 || sh < 120) return false;
+    v.width = Math.round(sw); v.height = Math.round(sh);
+    v.getContext("2d").drawImage(canvas, sx, sy, sw, sh, 0, 0, v.width, v.height);
+    overlayEl.classList.add("fieldBack");
+    return true;
+  } catch (e) { return false; }
+}
 // the victory page's picture: the battlefield's chronicle mosaic, finished, beside the page's words on a screen wide
 // and tall enough for both (cycle 3: the reward's page was words alone on a bare ground)
 function victoryArt() {
@@ -69932,6 +69950,9 @@ function victoryArt() {
     } catch (e) { return false; } finally { mosaicInstant = false; }
     return true;
   };
+  overlayEl.classList.remove("fieldBack");
+  if (v.width !== 960 || v.height !== 940) { v.width = 960; v.height = 940; }
+  if (wide && fieldBackdrop(v)) { overlayEl.classList.add("hasArt"); return; }
   c.clearRect(0, 0, v.width, v.height);
   if (phone && !HARNESS_ON) {
     // a phone lays the page out with the leaf's room kept, and cuts the stones a moment after the page is up
@@ -69950,6 +69971,9 @@ function defeatArt(lv) {
   const okWide = !isPhone() && matchMedia("(min-width: 1400px) and (min-height: 760px)").matches;
   const okPhone = isPhone() && matchMedia("(min-width: 800px) and (min-height: 380px) and (max-height: 500px)").matches;
   if (!v || lv < 0 || lv !== curLevel || dailyRun || HARNESS.has("selftest") || !(okWide || okPhone)) return;
+  overlayEl.classList.remove("fieldBack");
+  if (v.width !== 960 || v.height !== 940) { v.width = 960; v.height = 940; }
+  if (okWide && fieldBackdrop(v)) { overlayEl.classList.add("fallArt"); return; }
   try {
     renderBriefArt(lv);
     mosaicInstant = true;
