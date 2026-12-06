@@ -3318,3 +3318,13 @@ short form "Boulders", for the same tactic (the depicts line is unchanged). On t
 and leaves the tray to the line above. Desktop daily fit (17 fields x 3 strikes x 4 sizes) is unchanged from 184;
 the one case 1 px past a 30 px margin (1366 x 768) is the same on the 182 baseline.
 Verified (185): selftest 151 + 57; iphone, vic.
+
+## Polish cycle 186: a wide desktop's victory and defeat show the battlefield's leaf, framed, beside the words
+
+The longest-standing parity note (both readers, rounds 150 to 158: "the phone shows the painting; the desktop, the
+larger screen, drops it and puts a plain panel over a blurred field") is answered the phone's way. The field stays
+the page's backdrop (179); on it the plate now holds the chronicle's framed leaf at the words' left (#vicLeaf, its
+height the words' block's, 260 to 380 px and at most 22% of the window's width), the defeat's greyed. The plate
+(fitEndPlate) spans both and centres on them, 50 px clear of the window's frame. Seen at 1400 x 800, 1440 x 900 and
+1600 x 900, victory (Sevan) and defeat (Mari). Phones and dailies unchanged (the rules are scoped as the plate's are).
+Verified (186): selftest 151 + 57; vic, iphone, platform, nag 4/4.

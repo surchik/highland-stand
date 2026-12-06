@@ -900,6 +900,17 @@
 
   /* the title screen is a room of its own: quilted leather over walnut, a double bronze frame, gilt corners */
   #vicArt { display: none; }
+  /* (polish 186) a wide desktop's end page shows the battlefield's leaf beside its words, framed, as the phone does:
+     "the phone shows the battlefield painting, the desktop drops it" (both, rounds 150 to 158). fitLeafSide places it */
+  #vicLeaf { display: none; }
+  @media (min-width: 1400px) and (min-height: 760px) {
+    #overlay.leafSide.victory.hasArt:not(.dailyEnd) #vicLeaf, #overlay.leafSide.fallArt:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) #vicLeaf {
+      display: block; position: absolute; z-index: 1; left: var(--lfX, 0px); top: var(--lfY, 0px); height: min(var(--lfH, 340px), 22vw); width: auto; aspect-ratio: 960 / 940;
+      box-shadow: 0 10px 28px rgba(0,0,0,.65); border-radius: 3px; pointer-events: none;
+    }
+    #overlay.leafSide.fallArt:not(.victory) #vicLeaf { filter: grayscale(.6) sepia(.3) brightness(.8) contrast(1.08); }
+    html #overlay.leafSide.victory.hasArt:not(.dailyEnd), html #overlay.leafSide.fallArt:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past)) { padding-left: calc(min(var(--lfH, 340px), 22vw) * 1.0213 + 44px) !important; }
+  }
   @media (min-width: 1400px) and (min-height: 760px) {
     #overlay.victory.hasArt:not(.dailyEnd) #vicArt {
       display: block; position: absolute; left: 5vw; top: 50%; transform: translateY(-50%); height: min(62vh, 600px); width: auto; aspect-ratio: 960 / 940;
@@ -949,7 +960,7 @@
        the words lay "straight on the busy brick pattern with no panel" (both reviewers, high, round 102; the third
        dress of this page after the dim of cycle 47 and the vignette of cycle 58) */
     #overlay.victory.hasArt:not(.dailyEnd)::after, #overlay.fallArt:not(.brief):not(.victory):not(.mapBack):has(#ovDebrief.on:not(.past))::after {
-      inset: auto; left: 50%; top: var(--plT, 14vh); width: var(--plW, min(1020px, 68vw)); height: var(--plH, 72vh); transform: translateX(-50%); border-radius: 8px;
+      inset: auto; left: var(--plX, 50%); top: var(--plT, 14vh); width: var(--plW, min(1020px, 68vw)); height: var(--plH, 72vh); transform: translateX(-50%); border-radius: 8px;
       background: linear-gradient(180deg, rgba(34,24,14,.96), rgba(20,13,8,.97));
       border: 1px solid var(--bronze); box-shadow: 0 0 0 5px rgba(14,9,5,.82), 0 0 0 6px rgba(185,138,62,.45), 0 24px 70px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,226,160,.12);
     }
@@ -4916,6 +4927,7 @@
 
 <div id="overlay">
   <canvas id="vicArt" width="960" height="940" aria-hidden="true"></canvas>
+  <canvas id="vicLeaf" width="960" height="940" aria-hidden="true"></canvas>
   <svg class="ovOrn o1" aria-hidden="true"><use href="#i-ovcorner"/></svg>
   <svg class="ovOrn o2" aria-hidden="true"><use href="#i-ovcorner"/></svg>
   <svg class="ovOrn o3" aria-hidden="true"><use href="#i-ovcorner"/></svg>
@@ -69977,9 +69989,39 @@ function fieldBackdrop(v) {
 }
 // the victory page's picture: the battlefield's chronicle mosaic, finished, beside the page's words on a screen wide
 // and tall enough for both (cycle 3: the reward's page was words alone on a bare ground)
+// (polish 186) the leaf cut for the side of a wide desktop's end page, from the chronicle's own painting
+function paintSideLeaf(lvl) {
+  const v = $("vicLeaf");
+  overlayEl.classList.remove("leafSide");
+  if (!v || lvl < 0 || lvl !== curLevel) return false;
+  try {
+    renderBriefArt(lvl);
+    mosaicInstant = true;
+    startBriefMosaic(lvl);
+    const c = v.getContext("2d");
+    c.clearRect(0, 0, v.width, v.height);
+    c.drawImage($("briefArt"), 0, 0, v.width, v.height);
+  } catch (e) { return false; } finally { mosaicInstant = false; }
+  overlayEl.classList.add("leafSide");
+  return true;
+}
+// the leaf's size and place: as tall as the words' block allows (260 to 380 px), its middle on theirs, 44 px to their left
+function fitLeafSide() {
+  if (!overlayEl.classList.contains("leafSide") || !$("vicLeaf").offsetWidth) return;
+  let t = 1e9, bt = 0, l = 1e9;
+  for (const c of overlayEl.querySelectorAll("#ovPage, .ovFoot")) {
+    if (!c.offsetWidth) continue;
+    const q = c.getBoundingClientRect(); t = Math.min(t, q.top); bt = Math.max(bt, q.bottom); l = Math.min(l, q.left);
+  }
+  if (bt <= t) return;
+  const st = overlayEl.style, H0 = Math.max(260, Math.min(380, bt - t - 20)), H = Math.min(H0, innerWidth * 0.22), W = H * 960 / 940;
+  st.setProperty("--lfH", Math.round(H0) + "px");
+  st.setProperty("--lfX", Math.round(l - 44 - W) + "px");
+  st.setProperty("--lfY", Math.round((t + bt) / 2 - H / 2) + "px");
+}
 function victoryArt() {
   const v = $("vicArt");
-  overlayEl.classList.remove("hasArt");
+  overlayEl.classList.remove("hasArt", "leafSide");
   // (not under the self-test: its victories on every battlefield would each cut a mosaic, seconds of its budget)
   const wide = !isPhone() && matchMedia("(min-width: 1400px) and (min-height: 760px)").matches;
   const phone = isPhone() && matchMedia("(max-height: 500px) and (min-width: 800px)").matches;
@@ -70000,7 +70042,7 @@ function victoryArt() {
   };
   overlayEl.classList.remove("fieldBack");
   if (v.width !== 960 || v.height !== 940) { v.width = 960; v.height = 940; }
-  if (wide && fieldBackdrop(v)) { overlayEl.classList.add("hasArt"); return; }
+  if (wide && fieldBackdrop(v)) { overlayEl.classList.add("hasArt"); paintSideLeaf(lvl); return; }
   c.clearRect(0, 0, v.width, v.height);
   if (phone && !HARNESS_ON) {
     // a phone lays the page out with the leaf's room kept, and cuts the stones a moment after the page is up
@@ -70014,14 +70056,14 @@ function victoryArt() {
 // victory's mosaic against "a wall of centred text" here. A wide desktop only, where the defeat is a page of its own
 function defeatArt(lv) {
   const v = $("vicArt");
-  overlayEl.classList.remove("fallArt");
+  overlayEl.classList.remove("fallArt", "leafSide");
   // (polish 29: and on the tallest phones held sideways, small, over the buttons' column)
   const okWide = !isPhone() && matchMedia("(min-width: 1400px) and (min-height: 760px)").matches;
   const okPhone = isPhone() && matchMedia("(min-width: 800px) and (min-height: 380px) and (max-height: 500px)").matches;
   if (!v || lv < 0 || lv !== curLevel || dailyRun || HARNESS.has("selftest") || !(okWide || okPhone)) return;
   overlayEl.classList.remove("fieldBack");
   if (v.width !== 960 || v.height !== 940) { v.width = 960; v.height = 940; }
-  if (okWide && fieldBackdrop(v)) { overlayEl.classList.add("fallArt"); return; }
+  if (okWide && fieldBackdrop(v)) { overlayEl.classList.add("fallArt"); paintSideLeaf(lv); return; }
   try {
     renderBriefArt(lv);
     mosaicInstant = true;
@@ -70276,12 +70318,22 @@ addEventListener("resize", () => { try { fitBriefArt(); } catch (err) {} });
 function fitEndPlate() {
   try {
     let t = 1e9, bt = 0, l = 1e9, r = 0;
+    fitLeafSide();
     for (const c of overlayEl.querySelectorAll("#ovPage, .ovFoot")) {
       if (!c.offsetWidth) continue;
       const q = c.getBoundingClientRect(); t = Math.min(t, q.top); bt = Math.max(bt, q.bottom); l = Math.min(l, q.left); r = Math.max(r, q.right);
     }
     if (bt <= t) return;
     const st = overlayEl.style, T = Math.max(8, t - 46), H = Math.min(innerHeight - 8, bt + 46) - T;
+    // (polish 186) with the leaf at the words' side the plate spans both, centred on them
+    const lf = overlayEl.classList.contains("leafSide") && $("vicLeaf").offsetWidth ? $("vicLeaf").getBoundingClientRect() : null;
+    if (lf) {
+      const L = Math.min(l, lf.left), w = Math.min(innerWidth - 100, r - L + 100);
+      st.setProperty("--plT", Math.round(T) + "px"); st.setProperty("--plH", Math.round(H) + "px");
+      st.setProperty("--plW", Math.round(w) + "px"); st.setProperty("--plX", Math.round((L + r) / 2) + "px");
+      return;
+    }
+    st.removeProperty("--plX");
     st.setProperty("--plT", Math.round(T) + "px"); st.setProperty("--plH", Math.round(H) + "px");
     st.setProperty("--plW", Math.round(Math.min(innerWidth - 120, Math.max(820, r - l + 120))) + "px");
   } catch (err) {}
