@@ -3547,3 +3547,16 @@ painting as a 150 px inset beside the chips ("page 2 repeats the whole left colu
 rounds 162 to 167). It now takes 192's layout: the painting in the left column with its caption, the chips beside
 it. A plan that runs to two pages (667 x 375) keeps the host on its second page, as it continues the plan.
 Verified (200): selftest 151 + 57; iphone at six sizes (504 states, the history-page check included).
+
+## Whole-game round 168 (on Polish 200): 7 / 7
+
+A: 8, 7, 8, 7, 7, 8 = 7. B: 8, 7, 7, 7, 7, 8 = 7. 200's towers page drew a medium from both ("60% of the
+parchment empty"); the desktop panel is not named as covering the field (A notes only its small type). Both highs
+are the phone's: the panel's band and the field's scale (closed trade and design-level).
+Bar NOT MET (342 reads).
+
+## Polish cycle 201: the towers page fills its side
+
+On a phone's towers page the chips are set at 17 px, 8 px padded, centred in the column with the heading over them.
+Seven towers (Avarayr) still fit at 852 x 393.
+Verified (201): selftest 151 + 57; iphone at six sizes (510 states).
