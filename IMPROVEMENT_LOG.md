@@ -3492,3 +3492,16 @@ Bar NOT MET (334 reads, no 9).
 
 The key reads "armor rating" and "special power"; a daily's struck tower wears a cross, not the padlock.
 Verified (196): selftest 151 + 57; iphone, doors 2/2.
+
+## Whole-game round 166 (on Polish 196): 8 / 7
+
+A: 8, 7, 7, 7, 8, 9 = 8. B: 8, 7, 7, 7, 7, 9 = 7. 165's 8/8 was within the readers' spread. New, answerable: "the
+banner says the Caliph's General commands this wave, but nothing on the field points to him" (A, medium; B, 157).
+Bar NOT MET (336 reads).
+
+## Polish cycle 197: the commander wears a crown
+
+A gold crown (22 x 13 units, a red jewel) stands over every commander's bar, and a gold glow pulses behind it while
+his banner hangs. Seen at 1600 x 900 on Dvin's wave 6 (the crown over the General, clear of the banner) and at 852
+x 393 (under the banner's text while it hangs, clear after). The glow did not show in the still photograph.
+Verified (197): selftest 151 + 57; film, live, waves, dance10, iphone 5/5.
