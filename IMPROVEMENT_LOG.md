@@ -3352,3 +3352,13 @@ Bar NOT MET (318 reads).
    9e4613fc, 92dfc6dd, 4d68208a) with a note. tools/rules1-pin.js run on the old page (a3163de) would still print
    the old three: the difference is that one display string.
 Verified (187): selftest 151 + 57; vic, iphone, live, film, waves 5/5; fixtures 8/8.
+
+## Polish cycle 188: the phone rail's price is a corner tag; the Council's costs stand off the rings
+
+1. A phone's tower rail set each price as a 15 px band across the picture's top, over the tower's crown, its
+   most telling part (A, round 159, medium). It is a 13 px tag in the tile's corner (11 px type, a 9 px coin):
+   the archer on the Bowmen tower, the thrower on the Javelins and the Hurlers' crew now show.
+2. The phone Council's cost and owned badges stand further out on each disc's shoulder (right -9, top -7, was
+   -5 and -3) so the rings read whole (B, round 159, medium). The right-hand column's stay inside the panel.
+   A first try at 10 and 10.5 px type failed suite 2's and the iPhone suite's 11 px floor; both are 11 px.
+Verified (188): selftest 151 + 57; iphone, padplace, pzoom 3/3.
