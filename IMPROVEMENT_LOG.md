@@ -3479,3 +3479,16 @@ gear too. Where the victory shows its Leaderboard and Share doors in that corner
 old place at the left: the platform suite caught the first try over those doors at 667 x 320, and a second, further
 left, over the title. Seen at 852 x 393 and 667 x 375.
 Verified (195): selftest 151 + 57; iphone at six sizes (504 states); platform (after the two fixes above).
+
+## Whole-game round 165 (on Polish 195; full regression 16/16 and fixtures 8/8 first): 8 / 8
+
+A: 8, 8, 8, 8, 8, 9 = 8 (A's first round with every category at 8 or more). B: 8, 7, 8, 8, 7, 9 = 8. The best pair
+since rounds 142 and 144 (8/8). The rail's "which wave", the phone briefing's pages and the victory tally are not
+named as before. New lows: the key's "its number: armor" and "a power of its own" read as debug labels (A); a
+struck daily tower wears a padlock, which elsewhere means "not yet open" (B).
+Bar NOT MET (334 reads, no 9).
+
+## Polish cycle 196: the key in plain words; a struck tower crossed, not locked
+
+The key reads "armor rating" and "special power"; a daily's struck tower wears a cross, not the padlock.
+Verified (196): selftest 151 + 57; iphone, doors 2/2.
