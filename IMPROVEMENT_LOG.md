@@ -3185,3 +3185,25 @@ two rounds since read 7 / 7. Every remaining fault of rounds 145 to 152 is one o
 - reader measurements that do not hold when measured (44 pt controls read as 33 to 40).
 The art is the largest single drag on both readers' visual and polish marks, and the owner's own order puts it
 after this goal: that is the blocker. Score: 7 to 8 by both readers; mine the same.
+
+## Polish cycle 176: the chronicle miniature's horizon seam (a defect, not a style)
+
+Both readers named "a pale horizontal band ... like a compositing seam" every round from 138 to 152. Traced in the
+miniature (briefScene) before the mosaic: the plain's first gradient stop was mixed a third toward the sky (a
+near-white line, 248,238,210), the skyline's foot haze (sky colour at .55) sat over the walls' foot, and between the
+haze's end and the plain's start 4 px of low sky showed. Now the plain starts at the skyline's own foot, its first
+stop takes .08 of the sky, the haze in the miniature is .12, and a band of the plain's own tone carries wall into
+plain. Seen on Dvin, Sevan, Halidzor, Shushi (rendered directly): no line; Halidzor's hill keeps a soft mist of its own.
+Verified (176): selftest 151 + 57; regression 16/16 (pzoom in); fixtures 8/8.
+
+## Whole-game round 153 (on Polish 176): 8 / 7
+
+A: 8, 7, 8, 8, 7, 9 = 8. B: 8, 7, 7, 7, 7, 8 = 7. The band is gone from both lists; both still name the art's two
+directions (graphics phase). Highs: the desktop panel's place (A, closed trade), the desktop HUD's size (B, closed:
+bound by the seven-tile bar). Both, medium: the phone's wave-cleared toast over the field's top row (177).
+Bar NOT MET (306 reads: 285 at 7 or 7.5, nineteen 8s).
+
+## Polish cycle 177
+
+A phone's wave-cleared toast: "Wave 1 held · +31 gold" (the pay, interest and stores summed), was "Wave 1 repelled!
++28 gold · +3 interest" across the field's top row. The desktop's line is unchanged (the suites read it).
