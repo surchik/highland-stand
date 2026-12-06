@@ -16727,7 +16727,7 @@ function endWaveIfClear() {
     // (polish 177) a phone's line is the sum alone, short enough to leave the field's top row in sight: "the toast
     // hides the towers at the top centre" (both, rounds 148 to 153)
     if (isPhone()) toast("Wave " + waveIdx + " held · +" + (bonus + Math.max(0, interest) + Math.max(0, stores)) + " gold" + (back ? " · a defender returns" : ""));
-    else toast("Wave " + waveIdx + " repelled! +" + bonus + " gold" +
+    else toast("Wave " + waveIdx + " held · +" + bonus + " gold" +   // (polish 178: the phone's word too: "the same moment worded differently", both, round 154)
       (interest > 0 ? " · +" + interest + " interest" : "") + (stores > 0 ? " · +" + stores + " stores" : "") +
       (back ? ". A defender returns from the aid post." : ""));
     waveRepelledCue();
@@ -93389,7 +93389,7 @@ function runSelftest() {
       syncHud();
       if (!$("hudNote").classList.contains("on") || !$("hudNote").textContent.includes("King Hethum")) throw new Error("no relief marker on Mari");
       // a toast in battle comes down below the note, not over it
-      syncOverlayUp(); syncHudNote(true); toast("Wave 3 repelled! +40 gold");
+      syncOverlayUp(); syncHudNote(true); toast("Wave 3 held · +40 gold");
       const noteR = $("hudNote").getBoundingClientRect(), toastR = $("toast").getBoundingClientRect();
       if (toastR.top < noteR.bottom) throw new Error("the toast (top " + toastR.top + ") covers the king's marker (bottom " + noteR.bottom + ")");
       phase = "idle"; waveIdx = playedWave(11) - 1; spawnQueue = []; startWave();
@@ -97127,7 +97127,7 @@ function runSelftestPlay() {
     const want = (TOWER_DEFS.stores.levels[2].pay + TOWER_DEFS.stores.levels[0].pay) * payStep(w);
     if (paid !== want || got < want || A.yielded !== TOWER_DEFS.stores.levels[2].pay * payStep(w)) fail("a clear of wave " + w + " paid " + paid + ", not " + want);
     // the clear's toast names the Stores' gold, and the panel what each has paid so far
-    if (!said.some(m => /repelled/.test(m) && m.indexOf("+" + paid + " stores") >= 0)) fail("the clear's toast: " + said.join(" | "));
+    if (!said.some(m => / held · /.test(m) && m.indexOf("+" + paid + " stores") >= 0)) fail("the clear's toast: " + said.join(" | "));
     if (statText(A).indexOf("paid so far") < 0 || statText(A).indexOf(String(A.yielded)) < 0) fail("the panel's paid so far: " + statText(A));
     // a Stores that has stood through a clear has paid: sold within the undo's grace it sells as any tower, not
     // for its full price (G7b review 1); a placement made after the clear is still undone in full
@@ -97622,7 +97622,7 @@ function runSelftestPlay() {
       clear(1);
       const f1 = battleFacts();
       if (lives !== max - 4 || battle.returned !== 1 || f1.held !== f0.held || f1.lives !== f1.held + f1.returned || heldNow() !== max - 5) fail("a clean wave: " + JSON.stringify([lives, battle.returned, f0.held, f1.held]));
-      if (!said.some(s => /repelled/.test(s) && /A defender returns from the aid post\./.test(s))) fail("the clear's toast: " + said.join(" | "));
+      if (!said.some(s => / held · /.test(s) && /A defender returns from the aid post\./.test(s))) fail("the clear's toast: " + said.join(" | "));
       if (victoryStars(heldNow(), max) !== victoryStars(max - 5, max)) fail("a returned defender moved the stars");
       clear(2, 1);
       if (lives !== max - 4 || battle.returned !== 1) fail("a wave that cost a defender returned one");
