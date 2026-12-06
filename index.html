@@ -1372,6 +1372,7 @@
   #overlay .big:hover { transform: scale(1.04); filter: brightness(1.1); }
   #overlay .bigRow { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
   #overlay #resumeBtn { background: linear-gradient(180deg, #75a652, var(--green) 50%, #33552a); text-shadow: 0 1px 0 rgba(20,45,10,.9); }
+  @media (max-height: 500px) { .dlyCard .dlyWhy { display: none; } }   /* (a phone's leaf has no line to spare: its roster would scroll) */
   #endHint { margin: 8px 0 0; text-align: center; font-style: italic; font-size: 13.5px; color: #e6d6b0; }
   #endHint[hidden] { display: none; }
   #overlay #endlessBtn { background: linear-gradient(180deg, #a57a34, #7a5622 50%, #523815); text-shadow: 0 1px 0 rgba(50,30,5,.9); }
@@ -6288,7 +6289,7 @@ const LEVELS = [
       "King Hethum came home to find the land laid waste. To win back his son he gave up a line of border castles. Sunqur al-Ashqar, an old comrade of Baybars whom the Mongols had taken at Aleppo, was set free in exchange for Leo. In 1268 Leo came home. In 1269 Hethum gave up the throne to him and became a monk, and he died soon after. Leo ruled until his death in 1289. Now the king is far away, and his sons must hold the passes. Watch the road you guard, and watch the mountains behind it. Hold the way into Cilicia for as long as it can be held.",
     ],
     victory: "The passes hold. History was harder: in August 1266 the Mamluk army got past the guarded pass, by one account going around it, and defeated the Armenians at Mari. Thoros fell, Leo was taken prisoner and the land was laid waste. Leo came home in 1268, and in 1269 his father gave up the throne to him.",
-    defeat: "The defense fails, as it failed at Mari in 1266. Thoros falls, Leo is taken and the land lies open. Yet Leo came home in 1268, and in 1269 his father gave up the throne to him.",
+    defeat: "The defense fails, as it failed at Mari in 1266. King Hethum's sons are lost: Thoros falls, Leo is taken, and the land lies open. Yet Leo came home in 1268, and in 1269 his father gave up the throne to him.",
     history: "After the Bagratid kingdom of Ani was lost in the eleventh century, many Armenians settled far to the southwest, in Cilicia, between the Taurus Mountains and the Mediterranean Sea. A new Armenian state grew there, and in 1198 its prince Leo was crowned king. In the thirteenth century King Hethum I bound his kingdom to the rising power of the Mongols. In 1254 he traveled to the court of the Great Khan Möngke himself. In 1260 Armenian troops marched with the Mongol army into Syria. That same year the Mamluks of Egypt defeated the Mongols at Ain Jalut. Soon afterwards the emir Baybars became sultan, and he turned against the Mongols' allies.",
     facts: [
       "The chronicler Vahram says Leo was thirty years old when he was taken prisoner, and that he spent one year and ten months in Egypt.",
@@ -17558,7 +17559,11 @@ const STANDARD_WORDS = "No Council, hero at level 1, no Call · for the Standard
 // aside (it stood half under the fold, cycle 6); the Council stays a tap away on the map's star tally
 function briefKitFit() {
   if (!phoneWide()) return;
-  const col = document.querySelector("#ovPage .briefLeft"), chip = $("bkCouncil");
+  const col = document.querySelector("#ovPage .briefLeft"), chip = $("bkCouncil"), tr = $("briefTricks");
+  if (tr) tr.style.display = "";
+  // (polish 155) a daily's column on a short phone (an SE held sideways) ran its warning chips under the day's card,
+  // half hidden behind it; they go when the column cannot hold them (each trick's card tells it in the battle)
+  if (col && dailyRun && tr && col.scrollHeight > col.clientHeight + 2) tr.style.display = "none";
   if (!col || !chip) return;
   // (polish 102) the row leaves with its only button: left in the column, empty, its margin and the column's gap stood
   // 9 px past the leaf's foot, and airBriefLeft set the host of Sevan and of Ani to two thirds to cure an overflow
@@ -17615,7 +17620,10 @@ function dailyCardHtml() {
   if (!T) return "";
   // (a line that already begins with the name, "No spells today.", stands alone)
   const nm = twistName(D.twist, curLevel), ln = twistLine(D.twist, curLevel);
-  const twist = ln.startsWith(nm) ? "<b>" + escapeHtml(ln) + "</b>" : "<b>" + escapeHtml(nm) + ".</b> " + escapeHtml(ln);
+  // (polish 155) a struck slot says what it means: "'No Rolling Stones today.' with no explanation ... reads like a joke
+  // about the band" (round 138)
+  const why = T.slot ? " A tower of yours, struck from today's tray." : "";
+  const twist = ln.startsWith(nm) ? "<b>" + escapeHtml(ln) + "</b>" + (why ? '<span class="dlyWhy">' + escapeHtml(why) + "</span>" : "") : "<b>" + escapeHtml(nm) + ".</b> " + escapeHtml(ln);
   return '<div class="dlyCard"><span class="dlyK">' + icon("horn") + '<span class="dlyKd">' + escapeHtml("Today's challenge · " + dailyDateWords(D.day)) + '</span><span class="dlyS2">' + escapeHtml("Daily · " + dailyDateWords(D.day) + " · no Council") + "</span></span>" +
     '<span class="dlyT">' + twist + '</span><span class="dlyS">Normal · ' + DAILY_WAVES + ' waves · Every tower, no Council, hero at level 1 · The same for everyone</span></div>';
 }
