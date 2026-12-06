@@ -1323,7 +1323,7 @@
   .leafPlan > h4.lpT:first-child { margin-top: 0; }
   @media (max-height: 500px) { .leafPlan h4.lpT { margin-top: 8px; } .leafPlan .lpTowers { gap: 5px 6px; } .leafPlan .lpTowers span { padding: 2px 9px 2px 5px; font-size: 12.5px; } .leafPlan .lpTowers .ic { width: 15px; height: 15px; } }
   .leafPlan .lpTowers { display: flex; flex-wrap: wrap; gap: 6px 8px; }
-  .leafPlan .lpTowers span.lpStruck { background: rgba(120,90,60,.12); border-style: dashed; color: #7a5a3a; font-weight: 600; }
+  .leafPlan .lpTowers span.lpStruck { background: rgba(120,90,60,.12); border-style: dashed; color: #4a3420; font-weight: 700; }
   .leafPlan .lpTowers span.lpStruck s { text-decoration-thickness: 2px; text-decoration-color: #9a2a1a; }
   .leafPlan .lpTowers span { display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px 3px 6px; border: 1px solid rgba(138,106,54,.6); border-radius: 15px; background: rgba(255,247,222,.55); font-weight: 700; font-size: .84em; color: #3a2410; white-space: nowrap; }
   .leafPlan .lpTowers .ic { width: 18px; height: 18px; color: #8a2a1f; filter: brightness(.55) contrast(1.4) saturate(1.3); }
@@ -2523,7 +2523,10 @@
     }
     /* (polish 103) the tab steps aside for what hangs in its place: a toast, the wave's ribbon, a trick's card
        (round 95: "the toast sits on the tab and slices off the bottom of its lettering") */
-    body:has(#toast.show) .trayCap.right::after, body.wvRibbon .trayCap.right::after, body:has(#trickCard.on) .trayCap.right::after { display: none !important; }
+    /* (polish 164) the toast no longer takes the tab's place: it hangs under it (below), so between waves, when the
+       player plans, the next wave's chips keep their name ("missing between waves (14), exactly when the player
+       plans", A, round 142) */
+    body.wvRibbon .trayCap.right::after, body:has(#trickCard.on) .trayCap.right::after { display: none !important; }
     #waveInfo .chip.moreChip .ic { width: 16px; height: 16px; color: #ffe9a8; }
     #waveInfo .chip.moreChip .mcN { margin-left: 3px; }
     #waveInfo .chip.moreChip, #waveInfo:has(.chip:nth-child(8)) .chip.moreChip {
@@ -2768,6 +2771,7 @@
     #toast { top: calc(52px + var(--sat)); left: calc(var(--fl, 50vw) + var(--fw, 0px) / 2); max-width: calc(var(--fw, 100vw) - 24px);
       padding: 6px 14px; font-size: 13.5px; }
     body.hasNote:not(.onMenu) #toast { top: max(calc(52px + var(--sat)), var(--noteBottom, 0px)); }
+    body:not(.onMenu):has(.trayCap.right.lblTab) #toast { top: max(calc(80px + var(--sat)), var(--noteBottom, 0px)); }
     /* the victory page fills the height held sideways: its title is where the toast would stand, so the toast ("A new
        road opens" is told in the Next battle button instead) goes to the foot of the screen, under the buttons */
     body.onMenu:has(#overlay.victory) #toast { top: auto; bottom: calc(10px + var(--sab)); left: 50%; transform: translateX(-50%); }
@@ -3161,6 +3165,12 @@
   #hall .hlCard:has(.wc-wide)::before { left: 7px; top: 7px; border-right: 0; border-bottom: 0; border-radius: 9px 0 0 0; box-shadow: inset 3px 3px 0 -1px rgba(240,207,133,.35); }
   #hall .hlCard:has(.wc-wide)::after { right: 7px; bottom: 7px; border-left: 0; border-top: 0; border-radius: 0 0 9px 0; box-shadow: inset -3px -3px 0 -1px rgba(240,207,133,.35); }
   .wc-wide .wcHead { padding: 4px 0 10px; border-bottom: 1px solid rgba(185,138,62,.4); }
+  .wc-wide .wcKey { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; margin-right: 18px; font-size: 13px; color: #e3d6b3; }
+  .wc-wide .wcKey .k { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; margin-left: 10px; box-sizing: border-box; }
+  .wc-wide .wcKey .k.own { background: radial-gradient(circle at 40% 35%, #ffe7a0, #d6a640); box-shadow: 0 0 0 1px #6b4a18; }
+  .wc-wide .wcKey .k.can { border: 2px solid #f0cf85; box-shadow: 0 0 6px rgba(240,207,133,.5); }
+  .wc-wide .wcKey .k.lock { border: 2px solid #6b5636; }
+  .wc-wide .wcKey .k.lock .ic { width: 9px; height: 9px; color: #b8a27a; }
   .wc-wide .wcHead h2 { font-size: 26px; letter-spacing: 1.5px; text-transform: uppercase; background: linear-gradient(180deg, #ffe7a8, #c9972f); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
   .wc-wide .wcHead h2::before { content: "\2605"; margin-right: 10px; color: #f0cf85; -webkit-text-fill-color: #f0cf85; }
   .wc-wide .wcTree { gap: 0 10px; }
@@ -6507,7 +6517,7 @@ const LEVELS = [
     foe: "Ottoman",
     units: {
       raider:   { name: "Irregular Levies" },
-      spearman: { name: "Janissary Musketeer" },
+      spearman: { name: "Janissary Musketeers" },
       shield:   { name: "Sapper Mantlet Team" },
       cavalry:  { name: "Sipahi Horsemen" },
       ram:      { name: "Ottoman Siege Gun" },
@@ -11516,7 +11526,7 @@ const ERAS = [
     story: "1722 to 1728. As Safavid Persia collapses, Ottoman armies march into the Caucasus. In the gorges of Syunik the Armenian meliks and their sghnakh strongholds rise under Davit Bek. Hold the mountain forts.",
     units: {
       raider:   { name: "Irregular Levies",   color: "#8a4a32", trim: "#e8c9a0" },
-      spearman: { name: "Janissary Musketeer",      color: "#7a2c30", trim: "#efe8dc", variant: "janissary" },
+      spearman: { name: "Janissary Musketeers",     color: "#7a2c30", trim: "#efe8dc", variant: "janissary" },
       shield:   { name: "Sapper Mantlet Team",   color: "#5a3636", trim: "#efe8dc", variant: "janissary" },
       cavalry:  { name: "Sipahi Horsemen",    color: "#8a662c", trim: "#f2cc78" },
       ram:      { name: "Ottoman Siege Gun",         color: "#4a4a50", trim: "#c4a468", variant: "cannon", spdMult: 0.9 },
@@ -17413,6 +17423,9 @@ function renderCouncil(el, layAs) {
     (lay === "side" ? '<p class="wcHint">Stars come from victories: one to three for the defenders you never lost, and one more for a victory on Hard. Reset is free, at any time outside a battle.</p>' : "") +
     (lay === "side" ? '<span class="wcFoot"><button type="button" class="btn wcCapBtn" id="wcCapBtn" aria-pressed="' + capOn + '">' + (capOn ? "Council" : "Hero levels") + "</button>" + reset + "</span>" : "") + "</div>";
   const head = '<div class="wcHead"><h2>War Council</h2><span class="wcCount"><b>' + unspent + "</b> " + (unspent === earned ? starsWord(unspent) + " to spend" : lay === "side" ? "of " + earned + " to spend" : "of " + earned + " stars to spend") + "</span>" +
+    // (polish 164) the wide card says what its discs mean: "bought, available and selected perks are hard to tell
+    // apart ... no legend" (A, round 142)
+    (lay === "side" ? "" : '<span class="wcKey" aria-hidden="true"><i class="k own"></i>Taken<i class="k can"></i>Can take<i class="k lock">' + icon("lock") + "</i>Opens later</span>") +
     (lay === "side" ? "" : reset) + "</div>";
   const box = document.createElement("div");
   box.className = "wc wc-" + lay + (names ? "" : " noNames");
