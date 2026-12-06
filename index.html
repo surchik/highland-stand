@@ -3042,6 +3042,7 @@
     #overlay.brief.leafHist #ovPage .briefLeft > :not(#briefArt) { display: none !important; }
     #overlay.brief.leafHist #ovPage .briefLeft #briefArt { display: block !important; width: min(100%, calc(100vh - 120px - var(--sat) - var(--sab))); width: min(100%, calc(100dvh - 120px - var(--sat) - var(--sab))); align-self: center; }
     #overlay.brief.leafHist .ovFact.on { display: none; }
+    #overlay.brief.leafHist #ovSub .leafArt { display: none; }
   }
   /* a short phone (400 px or less: every one in Safari): the chronicle's miniature stands small beside the hero's
      name, so the host's medallions and the tricks come into view under them (the column fades at its fold
@@ -70624,7 +70625,10 @@ function showLeafPage(k) {
   // (polish 192) on a phone a chronicle's history pages show the battlefield's painting in the left column, in place
   // of the host and its key repeated from the plan ("the left half of every page repeats the same roster", "the
   // illustration is pushed to page 2 and shrunk", both readers, high or medium, rounds 137 to 162)
-  overlayEl.classList.toggle("leafHist", isPhone() && phoneWide() && leafSrc.some(leafIsPlan) && !leafIsPlan(leafPages[k]));
+  // (polish 200: and the towers' page, whose painting stood as a small inset beside the chips while the host repeated
+  // page 1's: "page 2 repeats the whole left column ... the art squeezed", both, rounds 162 to 167)
+  const pgK = leafPages[k] || "", kitPg = leafIsPlan(pgK) && pgK.indexOf("lpTowers") >= 0 && pgK.indexOf("lpWide") < 0;
+  overlayEl.classList.toggle("leafHist", isPhone() && phoneWide() && leafSrc.some(leafIsPlan) && (!leafIsPlan(pgK) || kitPg));
   try { const bl = document.querySelector("#ovPage .briefLeft"), L = LEVELS[curLevel]; if (bl) requestAnimationFrame(() => bl.dispatchEvent(new Event("scroll")));   // (its fold thumb follows the new layout)
     if (bl && L) bl.dataset.cap = L.name + "\n" + ($("ovRubric").textContent || "").replace(/^[\s\u25c6\u2666]+|[\s\u25c6\u2666]+$/g, "").split(" · ").slice(0, 2).join(" · "); } catch (err) {}
   $("ovSub").innerHTML = leafHtml(k);

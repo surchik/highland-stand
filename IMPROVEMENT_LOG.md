@@ -3539,3 +3539,11 @@ Bar NOT MET (340 reads).
 184's lit "can take" disc (3 px ring, warm fill, gold cost badge) now stands on the wide card too ("node states are
 hard to tell apart", B, round 167). Seen at 1600 x 900: the five takeable discs carry gold badges, the rest dark.
 Verified (199): selftest 151 + 57; iphone, doors 2/2.
+
+## Polish cycle 200: the phone's towers page wears the painting too
+
+The briefing's towers page (the plan's last page, the tower chips) kept page 1's host on the left and set the
+painting as a 150 px inset beside the chips ("page 2 repeats the whole left column ... the art squeezed", both,
+rounds 162 to 167). It now takes 192's layout: the painting in the left column with its caption, the chips beside
+it. A plan that runs to two pages (667 x 375) keeps the host on its second page, as it continues the plan.
+Verified (200): selftest 151 + 57; iphone at six sizes (504 states, the history-page check included).
