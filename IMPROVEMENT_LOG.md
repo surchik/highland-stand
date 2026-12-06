@@ -3457,3 +3457,16 @@ Bar NOT MET (330 reads).
 The rail's label reads "Wave 9 / next" (was "Next / wave"), and a phone's tab under its chips "Wave 9 next" (from a
 data attribute: was a fixed "Next wave"). Seen at 1600 x 900, 852 x 393 and 667 x 375.
 Verified (193): selftest 151 + 57; iphone, live, waves, cam 4/4.
+
+## Whole-game round 164 (on Polish 193): 7 / 8
+
+A: 8, 7, 7, 7, 7, 9 = 7. B: 8, 7, 7, 7, 8, 9 = 8. The rail's "which wave" high is gone; the phone briefing is down to
+a low ("6 dots against 5", B). A new medium is 184's own doing: with a bare shield in the key, "2, 7, 3, 6 and a red
+12 on the portraits" are unexplained (A).
+Bar NOT MET (332 reads).
+
+## Polish cycle 194: the key says what the number is
+
+The briefing key's armor entry reads "[shield] its number: armor" (184 left the shield bare to stop it reading as
+"12 armor"). Fits on one line at 1600 x 900 and on the phone's key; desktop daily fit unchanged.
+Verified (194): selftest 151 + 57; iphone, doors 2/2; daily fit (17 x 3 x 4 sizes).
