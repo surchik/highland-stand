@@ -3243,3 +3243,22 @@ box round every road (sampled every 20 world px), every pad and the citadel, wit
 needs 0.58 to 1.16 of the field's width: only Tushpa (1.03), Halidzor (1.07), Stepanakert 1992 (1.05) and Sevan (1.16)
 could zoom at all without hiding road, and none past 1.16 (the roads run to and beyond the field's edges). A closer
 default hides where foes enter on 13 of 17 fields: the default stays 1x; the player's zoom (173) is the answer.
+
+## Polish cycle 180: the chronicle mosaic's painting laid at .66 (was .46)
+
+Readers since round 102 call the chronicle art "low resolution" or "noise". The tile pass stays (it is the style),
+but the clean painting under it now shows at .66, so the stones read as a texture and the drawing reads first.
+Verified (180): selftest 151 + 57; vic, iphone, film 3/3.
+
+## Whole-game round 156 (on Polish 180): 7 / 8
+
+A: 8, 7, 7, 7, 7, 9 = 7. B: 8, 8, 8, 7, 8, 9 = 8. A's high is the desktop panel over the citadel (closed trade).
+Lows new to the list: "Captain of Shirak" reads as a placeholder (A), the T-72, BMP-2 and BRDM icons look alike (B).
+Bar NOT MET (312 reads).
+
+## Polish cycle 181: the phone's wave toast names the interest again
+
+177 summed the phone's reward into one number to save width; readers in 155 and 156 said the phone "drops the
+interest mechanic the Council sells". The phone toast now reads "Wave N held · +B +I interest" (and "+S stores"
+when the Stores pay), as the desktop does. Fits at 667 and 932 wide.
+Verified (181): selftest 151 + 57; iphone (i15s, i15h, ses, maxc), live.
