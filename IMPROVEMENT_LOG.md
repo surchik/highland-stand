@@ -3560,3 +3560,22 @@ Bar NOT MET (342 reads).
 On a phone's towers page the chips are set at 17 px, 8 px padded, centred in the column with the heading over them.
 Seven towers (Avarayr) still fit at 852 x 393.
 Verified (201): selftest 151 + 57; iphone at six sizes (510 states).
+
+## Polish cycle 202: a phone's health bars a third thicker
+
+A phone's foe bars 8 -> 11 units thick (about 6 pt on an iPhone 15 at its density): "health bars about 2 points
+thick" (B, high, round 168). The figures keep their size (their scale has been tried both ways: 36, 39, 128).
+Verified (202): selftest 151 + 57; iphone, film, live, pzoom 4/4.
+
+## Whole-game round 169 (on Polish 202): 7 / 7
+
+A: 8, 7, 7, 8, 7, 9 = 7 (no high). B: 8, 7, 7, 7, 7, 8 = 7. New and answerable: the commander's banner on a phone
+lies over his own crown and bar (both, medium/low).
+Bar NOT MET (344 reads).
+
+## Polish cycle 203: the commander's bar and crown stand over his own banner
+
+While the banner hangs, every commander's marks (bar, crown, ring) are drawn again after it, so the ribbon never
+hides the man it names (both, round 169). The crown's drawing is a function of its own (drawCmdCrown). Seen at
+852 x 393 on Dvin's wave 6.
+Verified (203): selftest 151 + 57; waves, film, iphone 3/3.
