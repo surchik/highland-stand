@@ -2941,3 +2941,17 @@ before commit; a second (the plaque's clip off) changed the picture and changed 
 
 The unaffordable price's pill at 15 px (was about 13), its "need N more" bold, .94 em and brighter. Fits the panel
 at 1600, 1366 and 1280 (measured).
+
+Verified (159): selftest 151 + 57; iphone, platform, doors, vic, maplife, cam, film 7/7.
+Verified (160 and the harness): selftest 151 + 57; regression 15/15 (cam passed; the new enterBattle note never
+fired, so the second press was not needed); fixtures 8/8. 161 and 162 were committed while the run went on.
+
+## Polish cycle 161: the phone's cleared wave, a tick in the medal
+
+On a phone the cleared wave's medal turns green with the tick in it (the swords hidden), not a badge over half the
+swords ("an overlay mistake, not a designed state", both, rounds 137 to 140).
+
+## Polish cycle 162: unaffordable tiles' names readable
+
+The name strip of a tile the purse cannot buy is pale grey with its ink whole (was a brightness .7 filter over
+strip and words: "dark-on-dark", A, round 140). The picture keeps its dimming.
