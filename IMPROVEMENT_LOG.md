@@ -3217,3 +3217,21 @@ patterns follow; both pass). A, high: the phone rail's one-word names (closed tr
 over the pictures were ranked high by both in round 76). Everything else is a closed trade, the graphics phase, or a
 measurement that does not hold (phone controls 44 pt read as 38 to 40).
 Bar NOT MET (308 reads: 287 at 7 or 7.5, nineteen 8s). Rounds 150 to 154: 7/8, 7/7, 7/7, 8/7, 7/7.
+Verified (178): selftest 151 + 57.
+
+## Polish cycle 179: the desktop result pages stand on the battlefield itself
+
+A fourth answer to the result pages' backdrop, the first that does not enlarge the leaf's mosaic: on a wide desktop
+the page stands on the field as the battle left it (fieldBackdrop: the game canvas's field, drawn once more and
+copied), in focus, dimmed to .78 (a defeat's greyed and darker). The mosaic stays the phone's framed picture and
+the fallback. Seen at 1440 and 1600 on Sevan, Dvin (victory) and Mari (defeat).
+Verified (179): selftest 151 + 57; vic, nag, dance10, platform, cam 5/5.
+
+## Whole-game round 155 (on Polish 179): 7 / 7
+
+A: 8, 7, 7, 7, 7, 9. B: 8, 7, 7, 7, 7, 9. The "blown-up mosaic" backdrop is gone from both lists (it had been on
+one or both since round 102). What remains is the same set: phone sizes (design-level; the zoom of 173 is not in the
+pictures), the desktop panel's place and HUD size (closed), the phone rail's short names (closed), the Council's
+density and percentages (owner's), the chronicle art (graphics phase). B notes the phone's summed toast drops the
+word "interest" (177's trade).
+Bar NOT MET (310 reads: 289 at 7 or 7.5, nineteen 8s). Rounds 150 to 155: 7/8, 7/7, 7/7, 8/7, 7/7, 7/7.
