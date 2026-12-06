@@ -3011,3 +3011,26 @@ so they were drawn in era 3's art. Suite 2, regression 15/15 and fixtures 8/8 pa
 
 - Halidzor's (1727) spearmen: "Ottoman Janissaries", a name no other era's roster holds. Suite 1 passes.
 - The desktop next-wave rail's names wrap balanced ("Su-25 / attack jet", not "Su-25 attack / jet").
+
+Verified (165): selftest 151 (suite 1 rerun) and 57.
+
+## Polish cycle 166: locked map plates finished, with a padlock
+
+A locked site's plate is solid, duller parchment under a fine double rule with a soft shadow (was a faded fill in a
+dashed line: "wireframe placeholders", A and B, rounds 139 to 143), and its name carries a small drawn padlock, so a
+phone's one-line plate says "locked" too. Verified (166): selftest 151 + 57; maplife, iphone, platform, doors 4/4.
+
+## Whole-game round 144 (on Polish 166): 8 / 8
+
+A: 8, 7, 8, 7, 7, 9 = 8. B: 8, 7, 7, 7, 7, 9 = 8. Highs: the mosaic art (both; graphics phase); the phone's units
+and plots small (both; the phone field size, design-level). A's "selected tower ringed in red like a foe" is a
+misread: the red ring is the ram beside it; the selected tower's ring is gold (checked enlarged). Locked plates
+are off both lists. Bar NOT MET (288 reads: 273 at 7 or 7.5, fourteen 8s; rounds 142 and 144 both at 8 / 8).
+
+## Polish cycle 167: the phone briefing's buttons
+
+"Campaign Map" and "Begin the Stand" read "dull grey-tan ... looks disabled" on the phone (A, 144; B, 143). Their
+computed colour is the desktop's; measured in the captures, the labels' brightest pixels are 199 on the phone
+against 219 on the desktop. Every other property is the same (diffed). The difference is the rasterising of the
+capture machine's stand-in face (DejaVu Serif: Palatino is not installed here) at 15.5 px. Set at 17 px with
+brighter ink (#fffaf0). The captures still read soft; a real iPhone draws Palatino. Not pursued further.
