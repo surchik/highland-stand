@@ -257,7 +257,15 @@ class Game {
       await this.wait(100);
     }
     await this.press("#startBtn");
-    await this.page.waitForFunction(() => overlayEl.classList.contains("hidden") && !gameOver, null, { timeout: 10000 });
+    // (under the full run's load a first press could land while the brief was still settling, and the battle never
+    // opened: cam failed so twice in a row, and passed alone. A second press, and longer, before the run gives up)
+    const opened = () => this.page.waitForFunction(() => overlayEl.classList.contains("hidden") && !gameOver, null, { timeout: 10000 }).then(() => true, () => false);
+    if (!(await opened())) {
+      const st = await this.ev(() => ({ hidden: overlayEl.classList.contains("hidden"), mode: menuMode, over: gameOver }));
+      console.log("    NOTE enterBattle: Begin's first press did not open the battle in 10 s: " + JSON.stringify(st));
+      if (!st.hidden && st.mode === "brief") await this.press("#startBtn");
+      await this.page.waitForFunction(() => overlayEl.classList.contains("hidden") && !gameOver, null, { timeout: 20000 });
+    }
     await this.frames(2);
   }
 }
