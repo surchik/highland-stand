@@ -2,7 +2,7 @@
 // iPhone 15 (852x393), the iPad (1194x834) and an iPhone SE (667x320), both phones held sideways in Safari. Every press
 // is a finger's (tools/regress/lib.js tapAt, press): the tray's tiles, the pads (a first tap shows the reach, a second
 // builds), the post and its panel's buttons, Send Wave, the speed button and Auto. The board: archers, a ballista, a
-// catapult and a fire on the pads that watch the most road, then the Lookout post from its tile on the free pad whose
+// catapult and a fire on the pads that watch the most road, then the Lookout Post from its tile on the free pad whose
 // reach holds the most road; a second is tried from its tile on another pad and must be refused with its sentence. Its
 // panel is opened by a tap on its body and Upgrade raises it a rank. The shooters are raised to their third rank by script
 // (the test is about the post, and its lives say nothing about balance). Then the waves at 2x with Auto, and while foes
@@ -46,7 +46,7 @@ const RETARGETS = 5, UNTIL = 6;
       for (const s of ["archer", "ballista", "catapult", "fire", "archer"]) { const got = await build(s, roadPads[k++]); if (got !== s) fail("the " + s + " was not built: " + got); }
       const free = await g.ev(() => PADS.map((p, i) => i).filter(i => !towerAt(i)).sort((a, b) => postRoadIn(PADS[b][0], PADS[b][1], 230).length - postRoadIn(PADS[a][0], PADS[a][1], 230).length));
       const sp = free[0];
-      if (await build("spotter", sp) !== "spotter") fail("the Lookout post was not built on pad " + sp);
+      if (await build("spotter", sp) !== "spotter") fail("the Lookout Post was not built on pad " + sp);
       const second = await build("spotter", free[1]);
       const said = await g.ev(() => $("toast").textContent);
       if (second === "spotter" || !/One observation post serves this field/.test(said)) fail("a second post: " + second + ", the toast said " + JSON.stringify(said));
@@ -56,7 +56,7 @@ const RETARGETS = 5, UNTIL = 6;
         await g.tapAt(at.x, at.y); await g.wait(500);
         return g.ev(pad => !!selected && selected.pad === pad && panelEl.style.display === "block", sp);
       };
-      if (!(await open())) fail("a tap on the Lookout post did not open its panel");
+      if (!(await open())) fail("a tap on the Lookout Post did not open its panel");
       else {
         await g.press("#pActions .up"); await g.frames(2);
         if (await g.ev(pad => towerAt(pad).level, sp) !== 1) fail("Upgrade did not raise the post");

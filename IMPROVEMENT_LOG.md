@@ -3328,3 +3328,27 @@ height the words' block's, 260 to 380 px and at most 22% of the window's width),
 (fitEndPlate) spans both and centres on them, 50 px clear of the window's frame. Seen at 1400 x 800, 1440 x 900 and
 1600 x 900, victory (Sevan) and defeat (Mari). Phones and dailies unchanged (the rules are scoped as the plate's are).
 Verified (186): selftest 151 + 57; vic, iphone, platform, nag 4/4.
+
+## Whole-game round 159 (on Polish 186): 8 / 7
+
+A: 8, 7, 8, 7, 7, 9 = 8. B: 8, 7, 7, 7, 7, 8 = 7. The result-page parity note (both, since round 150) is gone from
+both lists. New: the leaf "floats at mid-height with empty margins above and below" (both, low); the 1990s and 2020s
+names in sentence case beside the Title Case of every other age (A, low); the phone Council's cost badges cut the
+rings (B medium, A low). Standing: the desktop panel's place (both high), the phone briefing's pages, the phone's
+touch sizes, desktop text size, Council density.
+Bar NOT MET (318 reads).
+
+## Polish cycle 187: the leaf fills its side; the modern ages' names in Title Case
+
+1. The end page's leaf stands taller: up to 470 px and 27% of the window (was 380 and 22%), so it spans most of the
+   words' block (430 of 560 px at 1600 x 900). Seen at 1400 x 800 and 1600 x 900.
+2. Thirty unit, tower and hero names of the 1915 to 2023 fields took Title Case, as every older name has it
+   ("Self-Defense Riflemen", "82 mm Mortar Crew", "T-72 Tank Column", "Civil Defense Volunteer"): exact matches
+   only, in the page and tools/playtest-spot.js; no case-sensitive pattern read the old forms. Rule names ("No
+   spells", "Thin purse") are phrases and keep sentence case.
+   Suite 2 caught one consequence: Shushi's hidden scouts carry their name into the saved wave queue, which the
+   "old saves fight under ruleset 1" check hashes. With the old string restored in a copy, suite 2 passes on the old
+   pins (checked), so the name is the only difference; Shushi's three pins are moved (345201bc, ee1d31dd, b21a5c8a to
+   9e4613fc, 92dfc6dd, 4d68208a) with a note. tools/rules1-pin.js run on the old page (a3163de) would still print
+   the old three: the difference is that one display string.
+Verified (187): selftest 151 + 57; vic, iphone, live, film, waves 5/5; fixtures 8/8.
