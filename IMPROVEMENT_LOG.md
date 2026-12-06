@@ -2995,3 +2995,19 @@ Bar NOT MET (284 reads: 272 at 7 or 7.5, eleven 8s, one round with both at 8).
   waves the chips keep their name (A).
 Noted, not changed: at 1366x768 the Council card already scrolled inside, the hero levels under its fold (before
 this session too).
+
+## Whole-game round 143 (on Polish 164): 7 / 8
+
+A: 8, 7, 7, 7, 7, 8 = 7. B: 8, 8, 8, 8, 7, 9 = 8. A's high: the phone panel band (closed trade). Both, medium:
+the 7-tile bar (closed), the mosaic art's haze band and its second art language (graphics phase), the desktop
+panel over the citadel (closed). B now measures phone controls smaller again (spells "32 pt"): measured in 159,
+they are 44 x 44 drawn at 852x393. A, medium: the desktop next-wave column's length, the locked map sites'
+dashed boxes. Round 142's 8 / 8 did not hold: the readers' spread on unchanged screens is about a point.
+Bar NOT MET (286 reads: 273 at 7 or 7.5, twelve 8s).
+Tests on 164: suite 1 FAILED: "Janissary Musketeers" for Halidzor's spearmen matched era 3's own unit of that name,
+so they were drawn in era 3's art. Suite 2, regression 15/15 and fixtures 8/8 passed.
+
+## Polish cycle 165
+
+- Halidzor's (1727) spearmen: "Ottoman Janissaries", a name no other era's roster holds. Suite 1 passes.
+- The desktop next-wave rail's names wrap balanced ("Su-25 / attack jet", not "Su-25 attack / jet").
