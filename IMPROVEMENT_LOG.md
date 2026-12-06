@@ -2876,3 +2876,30 @@ the desktop end pages' blurred leaf (B, closed trade since 124: sharp, 9 px, 3 p
 closed trades or design-level: the phone tower panel band (closed), three art languages (graphics phase), the phone
 briefing's page count, the desktop next-wave column's length, the 7-tile bar's name.
 Bar NOT MET (276 reads: 267 at 7 or 7.5, nine 8s).
+
+## Polish cycle 157: the Hold Forever hint only on screens 360 pt tall and more
+
+The platform suite caught 149's hint lifting a 667x320 strip's victory page under the stars' button ("Normal"
+covered). Verified (157): platform and vic pass.
+
+## Whole-game round 139 (on Polish 157): 7 / 7
+
+A: 8, 7, 7, 7, 7, 9. B: 8, 7, 8, 7, 7, 8. Highs: the phone's field size (A, design-level); the desktop end pages'
+leaf (B, closed trade). Both, medium: a daily's struck tower "appears nowhere" and the phone never explains it;
+the range tag "After upgrade" on a neighbour's sprite; the 7-tile bar's name (closed). B claims the phone's gear,
+pause and speed buttons about 38 pt (not measured this round: next).
+Tests on 157: suite 1 FAILED: 155's Mari defeat text ran 206 characters, over the 190 rule. cam failed once on a
+10 s timeout and passed on its rerun (flaky). The other 14 suites, suite 2 and the fixtures passed.
+Bar NOT MET (278 reads: 269 at 7 or 7.5, nine 8s).
+
+## Polish cycle 158: answers to round 139, and a regression of 155 found
+
+- Mari's defeat: "The defense fails, as at Mari in 1266: King Hethum's son Thoros falls, his son Leo is taken. Yet
+  Leo came home in 1268, and in 1269 his father gave up the throne to him." (169 characters).
+- A daily's struck tower stands in "Your towers", struck through with a lock: "Rolling Stones · not today".
+- 155 had measured the daily column before the host stepped down and so dropped the warning chips at 852x393, where
+  round 137 showed them. The trimming now lives in airBriefLeft: fact line, host to 0.82, the struck tower's line,
+  host to 0.66, and the chips only last. 852x393 keeps its chips; 667x375 drops them.
+- The range ring's tag takes the clearest point of the ring's far half, on it or a line or two outside it, scored by
+  distance from towers and foes (foot, middle, head) and never under the panel. Seen on Tushpa, Ani, Sevan (desk)
+  and Tushpa (phone): each tag on open ground.
