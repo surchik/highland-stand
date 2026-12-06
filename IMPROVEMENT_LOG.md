@@ -3034,3 +3034,20 @@ computed colour is the desktop's; measured in the captures, the labels' brightes
 against 219 on the desktop. Every other property is the same (diffed). The difference is the rasterising of the
 capture machine's stand-in face (DejaVu Serif: Palatino is not installed here) at 15.5 px. Set at 17 px with
 brighter ink (#fffaf0). The captures still read soft; a real iPhone draws Palatino. Not pursued further.
+
+Verified (167): selftest 151 + 57; regression 15/15; iphone at six sizes, 535 states, 0 failures; fixtures 8/8.
+
+## Whole-game round 145 (on Polish 167): 8 / 7
+
+A: 8, 7, 8, 7, 7, 9 = 8. B: 8, 7, 7, 7, 7, 9 = 7. BOTH now rank the seven-tile bar's missing name HIGH (it had
+been medium since round 137). Other faults are the familiar ones: mosaic art and its blurred backdrop (graphics),
+the phone panel band and touch sizes (B re-measures 38 to 40 pt; measured 44 drawn plus extensions), small text in
+the briefing's left column and the Council, the next-wave rail's length, the phone's missing wave track (B).
+Bar NOT MET (290 reads: 274 at 7 or 7.5, fifteen 8s).
+
+## Polish cycle 168: the seven-tile bar's name (the trade REOPENED)
+
+Round 150's "closed" call was wrong in its premise: there is room. The left cap takes 150 px (was 64) and shows
+the crest at 30 px, the name at 15 px and the Armenian name at 11.5 px; the date line stays out. The tiles give
+12 px each. Measured on all eight seven-tile fields at 1600, 1440 and 1366: both names whole, no tile's name cut
+(the longest set at 12.96 px by fitCardNames, as before).
