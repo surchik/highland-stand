@@ -3127,6 +3127,7 @@
   /* (polish 29) the Council's card wears the pages' gilt corners and a crest over its name ("a plain panel") */
   #hall .hlCard:has(.wc-wide)::before, #hall .hlCard:has(.wc-wide)::after {
     content: ""; position: absolute; width: 46px; height: 46px; pointer-events: none; border: 2px solid var(--bronze-hi); opacity: .85;
+    display: none;   /* (polish 148) the card's roped gilt frame came later; two lone L brackets inside it read as "stray ornaments" cutting the footnote (round 137) */
   }
   #hall .hlCard:has(.wc-wide)::before { left: 7px; top: 7px; border-right: 0; border-bottom: 0; border-radius: 9px 0 0 0; box-shadow: inset 3px 3px 0 -1px rgba(240,207,133,.35); }
   #hall .hlCard:has(.wc-wide)::after { right: 7px; bottom: 7px; border-left: 0; border-top: 0; border-radius: 0 0 9px 0; box-shadow: inset -3px -3px 0 -1px rgba(240,207,133,.35); }
@@ -17333,7 +17334,10 @@ function renderCouncil(el, layAs) {
     const line = tierLine(B.tiers[t - 1], true), at = line.indexOf(": ");
     // (a tier of two gifts names the first here; the strip under the tree gives the whole line)
     // (polish 20: the whole line; cut at its semicolon with an ellipsis it read as text run out of its box)
-    const txt = at >= 0 ? line.slice(at + 2) : line;
+    // (polish 148) a subject narrower than the column's stays ("Archer slot", "Ballista slot", "Garrison Post"): cut,
+    // Bowmen I and II both read "2% more damage" and Captains III lost the post the phone names (round 137)
+    const keep = at >= 0 && /slot|Post/.test(line.slice(0, at));
+    const txt = at >= 0 && !keep ? line.slice(at + 2) : line;
     return txt.charAt(0).toUpperCase() + txt.slice(1);
   };
   const cap = (B, t) => {
@@ -17562,7 +17566,7 @@ function briefKitRow(squeeze) {
   const unspent = councilUnspent(), inline = squeeze || briefKitInline(), side = phoneWide() || inline;
   let html = "";
   if (!side && isPhone()) html += '<span class="bkTowers" role="img" aria-label="' + escapeHtml("The towers of this battle: " + TRAY_CLASSIC.split(",").map(towerName).join(", ")) + '">' + '<span class="bkLbl" aria-hidden="true">Your towers</span>' +
-    TRAY_CLASSIC.split(",").map(k => '<span class="bkTw" title="' + escapeHtml(towerName(k)) + '">' + icon(k === "drums" ? "crown" : slotIcon(k)) + "</span>").join("") + "</span>";
+    TRAY_CLASSIC.split(",").map(k => '<span class="bkTw" title="' + escapeHtml(towerName(k)) + '">' + icon(towerIcon(k)) + "</span>").join("") + "</span>";
   if (unspent > 0 && !standardBattle) html += '<button type="button" class="bkChip" id="bkCouncil">' + icon("star") + "Council · " + unspent + " to spend</button>";
   if (standardBattle) {
     html += '<span class="bkStd" id="bkStd" role="note" title="' + escapeHtml(STANDARD_WORDS) + '">' + icon("flag") +
@@ -61673,6 +61677,11 @@ function markTrickSeen(k) {
 }
 // a tower slot's icon in the kit, by the age: the bow, the spear-bolt, the splash and the flame of the old ages,
 // the volley, the target, the mortar and the barricade of the gun ages
+// (polish 148) a tower's own glyph in the briefing's lists: the Garrison Post, the horse, the stores, the mine, the
+// aid post and the spotter took the fire slot's flame ("the same flame marks Pitch Cauldron, Gate Guard, Footmen of the
+// Houses and Nakharar Horse", both reviewers, round 137)
+const TOWER_GLYPH = { drums: "crown", post: "post", horse: "horse", stores: "coin", mine: "blast", aid: "aid", spotter: "spot" };
+function towerIcon(k) { return TOWER_GLYPH[k] || slotIcon(k); }
 function slotIcon(slot) {
   const a = eraAge(curEra);
   if (slot === "archer") return a < 4 ? "bow" : "volley";
@@ -70039,7 +70048,7 @@ function briefPlanPage() {
     // page's row of five unnamed glyphs is gone ("unlabeled 24 px icons", both reviewers, rounds 52 to 54)
     const kit = isPhone() ? "" : kitHtml();
     function kitHtml() { return '<h4 class="lpT">Your towers</h4><div class="lpTowers">' + trayTypes().filter(k => !banned.includes(k))   // (the battle's own tray: a daily's has every tower, round 56 caught four chips beside a fifth tower's advice)
-      .map(k => "<span>" + icon(k === "drums" ? "crown" : slotIcon(k)) + escapeHtml(towerName(k)) + "</span>").join("") + "</div>"; }
+      .map(k => "<span>" + icon(towerIcon(k)) + escapeHtml(towerName(k)) + "</span>").join("") + "</div>"; }
     // (polish 64) a phone's leaf has the room for two or three of the lines: the rest, and the battle's towers by
     // name, take a second page of the plan, so a phone's briefing says all the desktop's does ("the phone drops the
     // fourth bullet and the whole 'Your towers' list", both reviewers, rounds 52 to 60)
