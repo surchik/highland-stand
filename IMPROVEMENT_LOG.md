@@ -3579,3 +3579,10 @@ While the banner hangs, every commander's marks (bar, crown, ring) are drawn aga
 hides the man it names (both, round 169). The crown's drawing is a function of its own (drawCmdCrown). Seen at
 852 x 393 on Dvin's wave 6.
 Verified (203): selftest 151 + 57; waves, film, iphone 3/3.
+
+## Tried and withdrawn (204): the phone victory's "N stars to spend" as the Council's door
+
+Made the phone hero line's star words a button (and hid the tally beside the title). The iPhone suite failed it at
+all six sizes: as an underlined link with a padded tap area it lay over the text below and stayed under 36 px; as
+a 36 px pill it broke the phone's one-line hero row (17 px), and at 852 x 343 pushed the page's buttons below the
+screen. The same limit withdrew polish 79. The tally (a door to the Hall) stays the phone's way to the Council.
