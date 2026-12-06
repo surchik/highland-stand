@@ -3423,3 +3423,22 @@ Every high and most mediums in the last eight rounds are one of:
   queued after this goal).
 Cycles 181 to 191 answered every answerable new note; the average has not moved. The next step up needs one of the
 decisions above.
+
+## Polish cycle 192: a phone's chronicle reads its history beside the painting, in as many pages as it has
+
+The phone's briefing was the most repeated high/medium in the last thirty rounds ("10 pages against 5", "the left
+half of every page repeats the same roster", "the illustration is pushed to page 2 and shrunk"). On a phone held
+sideways, a chronicle's history pages (every page after the plan's) now show:
+- the battlefield's painting in the left column, in place of the host, its key and its chips (the plan pages keep
+  them), with the name and date as its caption (data-cap);
+- the history at 72% of the width and the column's whole height (the title, Armenian line and date give their rows
+  to it; on phones under 760 px the history is set at 14 px, 15 elsewhere);
+- the page cutter measures history pages in that layout (leafHist set while it measures).
+Pages, Avarayr's chronicle, old build to new: 852 x 393 with insets 10 to 6; 667 x 375 11 to 14 down to 7. Every
+history page now fits whole (pages = the chronicle's own pages); no column overflows and no fold thumb shows at 667,
+852 or 932 (the 667 x 320 plan page's thumbs are the same on 182). Seen at 852 and 667.
+The iPhone suite's chronicle visit turned every page and then checked the host and the hero's line on the last; it
+now checks each history page for its painting (whole, in the host's place, the host hidden) and returns to page 1
+for the host and hero checks (its first run failed "no hero's line" at five sizes until then: the hero lives on
+the plan's pages now, by design).
+Verified (192): selftest 151 + 57; iphone at all six sizes (504 states); platform, doors, film 3/3.

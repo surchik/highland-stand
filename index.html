@@ -2983,6 +2983,23 @@
     #overlay.brief .bigRow { gap: 10px; flex-wrap: nowrap; }
     #overlay.brief .big, #overlay.brief #mapBtn { min-height: 44px; padding: 6px 20px; font-size: 17px; margin: 0; color: #fffaf0; }
     #overlay.brief #ovGear { top: auto; bottom: calc(8px + var(--sab)); right: calc(10px + var(--sar)); }
+    /* (polish 192) a history page: the painting alone in a narrower left column, the history wider beside it */
+    #overlay.brief.leafHist #ovPage { grid-template-columns: minmax(0, 28fr) minmax(0, 72fr); }
+    /* the history page's head is its painting: the name and the date stand under it as a caption (data-cap), and
+       the history takes the column's whole height */
+    #overlay.brief.leafHist :is(h1, #ovHy, #ovRubric) { display: none; }
+    #overlay.brief.leafHist .sub { grid-row: 1 / 5; margin-top: 2px; }
+    @media (max-width: 760px) { #overlay.brief.leafHist .sub { font-size: 14px; line-height: 1.45; } }
+    #overlay.brief.leafHist #ovPage .briefLeft::after {
+      content: attr(data-cap); display: block; margin-top: 6px; white-space: pre-line; text-align: center;
+      font: 700 13px/1.25 var(--face); color: var(--ink);
+    }
+    #overlay.brief.leafHist #ovPage .briefLeft #briefArt { width: min(100%, calc(100vh - 168px - var(--sat) - var(--sab))); width: min(100%, calc(100dvh - 168px - var(--sat) - var(--sab))); }
+    #overlay.brief.leafHist #ovPage .briefLeft { justify-content: center; overflow: hidden !important; -webkit-mask-image: none !important; mask-image: none !important; scrollbar-width: none; }
+    #overlay.brief.leafHist #ovPage .briefLeft::-webkit-scrollbar { display: none; }
+    #overlay.brief.leafHist #ovPage .briefLeft > :not(#briefArt) { display: none !important; }
+    #overlay.brief.leafHist #ovPage .briefLeft #briefArt { display: block !important; width: min(100%, calc(100vh - 120px - var(--sat) - var(--sab))); width: min(100%, calc(100dvh - 120px - var(--sat) - var(--sab))); align-self: center; }
+    #overlay.brief.leafHist .ovFact.on { display: none; }
   }
   /* a short phone (400 px or less: every one in Safari): the chronicle's miniature stands small beside the hero's
      name, so the host's medallions and the tricks come into view under them (the column fades at its fold
@@ -70440,6 +70457,10 @@ function fitLeafPages(src) {
   const sub = $("ovSub");
   if (!isPhone() || !phoneWide() || !sub.offsetParent) return src;
   $("ovPager").classList.add("on");
+  // (polish 192) a chronicle's history pages are cut at the width they are read at: the painting's column, not the host's
+  const hist = src.some(leafIsPlan), was = overlayEl.classList.contains("leafHist");
+  overlayEl.classList.toggle("leafHist", hist);
+  try {
   const H = sub.clientHeight;
   if (H < 112) return src;   // (a window of two or three lines keeps its scroll: pages of a sentence each would be no chronicle)
   const fits = (text, first) => { sub.innerHTML = leafHtmlOf(text, first); return sub.scrollHeight <= H + 1; };
@@ -70468,6 +70489,7 @@ function fitLeafPages(src) {
   }
   // (a cut that leaves a page of a line or so, or too many pages, is no gain: the leaf keeps its scroll then)
   return out.length <= 15 && out.slice(0, -1).every(t => leafIsPlan(t) || t.length >= 96) ? out : src;
+  } finally { overlayEl.classList.toggle("leafHist", was); }
 }
 function setLeafPages(pages, at, refit) {
   if (!refit) leafSrc = (pages && pages.length ? pages : [""]).slice();
@@ -70500,6 +70522,12 @@ function setLeafPages(pages, at, refit) {
 }
 function showLeafPage(k) {
   leafPage = k;
+  // (polish 192) on a phone a chronicle's history pages show the battlefield's painting in the left column, in place
+  // of the host and its key repeated from the plan ("the left half of every page repeats the same roster", "the
+  // illustration is pushed to page 2 and shrunk", both readers, high or medium, rounds 137 to 162)
+  overlayEl.classList.toggle("leafHist", isPhone() && phoneWide() && leafSrc.some(leafIsPlan) && !leafIsPlan(leafPages[k]));
+  try { const bl = document.querySelector("#ovPage .briefLeft"), L = LEVELS[curLevel]; if (bl) requestAnimationFrame(() => bl.dispatchEvent(new Event("scroll")));   // (its fold thumb follows the new layout)
+    if (bl && L) bl.dataset.cap = L.name + "\n" + ($("ovRubric").textContent || "").replace(/^[\s\u25c6\u2666]+|[\s\u25c6\u2666]+$/g, "").split(" · ").slice(0, 2).join(" · "); } catch (err) {}
   $("ovSub").innerHTML = leafHtml(k);
   // (polish 88) a plan page that does not fit a phone's leaf is set smaller until it does: it is never cut by a
   // fade in the middle of a line (the page cutter leaves plan pages whole)
@@ -70536,6 +70564,7 @@ function showLeafFact(L) {
   el.innerHTML = "<b>Did you know?</b>" + escapeHtml(facts[k]);
 }
 function clearLeaf() {
+  overlayEl.classList.remove("leafHist");
   showLeafFact(null);
   leafPages = [""]; leafPage = 0;
   $("ovSub").style.minHeight = "";

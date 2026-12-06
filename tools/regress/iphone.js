@@ -371,7 +371,19 @@ const LONG_TOAST = "The field is clear: tap or click Send Wave for wave 7, or sw
           for (let k = 0; k < n; k++) {
             if (k) await tap(label + " page " + (k + 1), "#pgNext", null, true);
             await check(label + " page " + (k + 1), pageSpec(LEAF_PARTS, ["#startBtn"]));
+            // (polish 192) held sideways, a history page shows the painting, whole, in the host's place
+            if (!C.upright) {
+              const h = await g.ev(() => {
+                if (leafIsPlan(leafPages[leafPage]) || !leafSrc.some(leafIsPlan)) return null;
+                const a = $("briefArt"), r = a.getBoundingClientRect(), L = document.querySelector("#ovPage .briefLeft").getBoundingClientRect();
+                return { on: overlayEl.classList.contains("leafHist"), art: r.width > 60 && r.top >= L.top - 1 && r.bottom <= L.bottom + 1, host: !!$("briefHost").offsetWidth };
+              });
+              if (h && (!h.on || !h.art || h.host)) fail(label + " page " + (k + 1), "a history page without its painting whole in the host's place: " + JSON.stringify(h));
+            }
           }
+          // the host, the key and the hero stand on the plan's pages: back to the first
+          await g.ev(() => showLeafPage(0));
+          await settle(2);
           // held sideways the host's column shows its first row of medallions whole, and shows that it scrolls
           if (!C.upright) {
             await g.ev(() => { const L = document.querySelector("#ovPage .briefLeft"); if (L) L.scrollTop = 0; });
