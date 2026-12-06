@@ -3159,3 +3159,16 @@ size, every round's fault since 111, is now answered in part.
 Verified (173): selftest 151 + 57; regression 15/15; iphone at six sizes, 529 states, 0 failures; pzoom passes.
 Not changed: the default view stays 1x (the whole field: a closer default would hide where foes enter). The
 review's captures show the default, so the readers' "units tiny" may not move.
+
+Verified (174): selftest 151 + 57; vic, iphone, probe, pzoom 4/4.
+
+## Whole-game rounds 151 and 152 (on Polish 173 and 174): 7 / 7 both
+
+A 151: 8, 7, 7, 7, 7, 9. B 151: 8, 7, 7, 7, 7, 8. A 152: 8, 7, 8, 7, 7, 9. B 152: 8, 7, 7, 7, 7, 8. The phone zoom
+is not in the review's pictures (they show the default view), as foreseen. 174 answered B's "three names for one
+mechanic" ("Hits off the road"), "Level 3 · level up!" (now "· new!"), and the posed commander wave with no
+commander on the field (harness). B 152, high: the desktop HUD's text at 1600x900 too small.
+Tried and withdrawn before commit (175): the desktop HUD zoom 1.14 -> 1.22 at 1600x900. The seven-tile bar ran out
+of width ("Basement radio p…" cut, the wave pill past the screen's edge, the next-wave rail over the tray). The
+HUD's size at 1600 px is bound by the seven-tile bar: CLOSED with the bar's other trades.
+Bar NOT MET (304 reads: 284 at 7 or 7.5, eighteen 8s).
