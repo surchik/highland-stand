@@ -2974,3 +2974,24 @@ Bar NOT MET (282 reads: 272 at 7 or 7.5, nine 8s).
 - Council: every cell keeps its subject ("Rallying towers: 3% more reach", "Archers and ballistae: 2% more range").
   The card stands 18 to 888 at 1600x900 (was 874); no scroll at 1600, 1440, 1366 or 1280.
 - Trick chips: "from wave N" joined by no-break spaces, the chip's words balanced: "Mantlets / from wave 5".
+
+Verified (163): selftest 151 + 57; iphone, vic, platform 3/3.
+
+## Whole-game round 142 (on Polish 163): 8 / 8, the first round with both at 8
+
+A: 8, 8, 8, 8, 7, 9 = 8 (polish 7). B: 8, 7, 8, 8, 7, 9 = 8 (layout and polish 7). The bar (9 from both, no
+category under 8) is NOT met. A's high: the mosaic pictures' texture and crude figures (graphics phase). Mediums:
+the 7-tile bar (closed), the desktop panel over the citadel (closed), the end pages' leaf (closed), sprite scale
+(B), the Council's states with no key (A), the phone NEXT WAVE tab gone between waves (A), the phone briefing's
+paging (B).
+Bar NOT MET (284 reads: 272 at 7 or 7.5, eleven 8s, one round with both at 8).
+
+## Polish cycle 164
+
+- "Janissary Musketeers" (was the one singular foe name, B).
+- The struck-tower pill: ink #4a3420, bold (B: "barely legible").
+- The wide Council's head carries a key: a gold disc "Taken", a gold ring "Can take", a lock "Opens later" (A).
+- A phone's toast no longer hides the NEXT WAVE tab: it hangs under it (top 80 pt where the tab shows), so between
+  waves the chips keep their name (A).
+Noted, not changed: at 1366x768 the Council card already scrolled inside, the hero levels under its fold (before
+this session too).
