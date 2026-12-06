@@ -3586,3 +3586,9 @@ Made the phone hero line's star words a button (and hid the tally beside the tit
 all six sizes: as an underlined link with a padded tap area it lay over the text below and stayed under 36 px; as
 a 36 px pill it broke the phone's one-line hero row (17 px), and at 852 x 343 pushed the page's buttons below the
 screen. The same limit withdrew polish 79. The tally (a door to the Hall) stays the phone's way to the Council.
+
+## Polish cycle 205: the end page's leaf stands level with the title
+
+The desktop victory and defeat leaf's top is the words' block's top (6 px in), not centred on the block: "its top
+does not line up with the title" (B, round 169). Seen at 1600 x 900, Sevan and Mari.
+Verified (205): selftest 151 + 57; vic, nag 2/2.
