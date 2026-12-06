@@ -3505,3 +3505,37 @@ A gold crown (22 x 13 units, a red jewel) stands over every commander's bar, and
 his banner hangs. Seen at 1600 x 900 on Dvin's wave 6 (the crown over the General, clear of the banner) and at 852
 x 393 (under the banner's text while it hangs, clear after). A gold glow was tried first and drawn (checked) but invisible on Dvin's orange dusk sky; it is a pulsing ring, dark-rimmed gold, round the crown, which shows on that sky.
 Verified (197): selftest 151 + 57; film, live, waves, dance10, iphone 5/5.
+
+## Polish cycle 198: a wide desktop's tower panel docks over the tower bar; the field stays whole
+
+The desktop panel over the field was A's high in nearly every round since 37 (and B's medium): every place on the
+field covered something that mattered (the citadel, the road's end, the tower's ring, the next-wave column). On a
+window 1400 px and wider it now opens as one row over the bottom bar (placePanelDock, #panel.dock): the tower's
+portrait, name and level; its numbers in three rows; Target, Upgrade (words and price on a line, DPS and the
+figures under them), a mastery's two choices, Sell. It stops short of the wave's plate, so Send Wave stays in
+reach. A taller row (a mastery's choice, a tower of many lines) rises up to 56 px over the field's foot; with a
+mastery's choice the portrait and the tally of kills give their room. Where even that does not fit (one case of
+96 probed: Dvin's Traction Trebuchet's mastery at 1600 x 900 under the big HUD's zoom) the panel opens on the
+field as before. While docked the tower bar is hidden; a press anywhere off the panel closes it as before.
+Probed at 1440 x 900, 1600 x 900, 1920 x 1080 and 2000 x 1250 on Tushpa, Dvin, Van and Stepanakert, every tower at
+three ranks: no button's contents overflow and the row never leaves the window.
+On the way, three of the suites caught real faults in early tries, all fixed before this entry:
+- probe and both self-test suites: the game reads an open panel as `display: block`, which the first dock replaced
+  with flex. The dock keeps block inline and lays out by its class; hidePanel takes the class off.
+- waves: the first dock covered Send Wave at the bar's right end.
+Verified (198): selftest 151 + 57; full regression 16/16 and fixtures 8/8 (on the build before the DPS line);
+after it, selftest, probe, waves, vic 3/3.
+
+## Whole-game round 167 (on 198 before the DPS line): 7 / 8
+
+A: 8, 7, 8, 7, 7, 9 = 7. B: 8, 8, 8, 8, 7, 9 = 8. The desktop panel's place is gone from A's list for the first
+time since round 37, and A has no high at all. B's one note on it: the dock left out the DPS the phone shows (now
+shown). What remains: art style (B's high: the mosaic leaves), the Council's density and states, the phone panel,
+the phone briefing's page 2, toasts over the field, desktop text size.
+Bar NOT MET (340 reads).
+
+## Polish cycle 199: the wide Council lights what can be taken, as the phone's does
+
+184's lit "can take" disc (3 px ring, warm fill, gold cost badge) now stands on the wide card too ("node states are
+hard to tell apart", B, round 167). Seen at 1600 x 900: the five takeable discs carry gold badges, the rest dark.
+Verified (199): selftest 151 + 57; iphone, doors 2/2.
