@@ -2841,3 +2841,38 @@ Desktop unit size is in neither list. Bar NOT MET (274 reads: 265 at 7 or 7.5, n
 - What is left is design: the phone battlefield (zoom or pan, a HUD that folds away), one art language, the
   Council's small percentages (a balance design), commander portraits. Each is a project with its own risks to
   the tested build, and the first changes how the game plays on a phone: the owner's call.
+
+## Polish cycles 148 to 156 (from rounds 137 and 138)
+
+- 148: each tower its own glyph in the briefing's "Your towers" chips and the phone's tower strip (`towerIcon`,
+  `TOWER_GLYPH`): post, horse, stores, mine, aid post and spotter had taken the fire slot's flame (both, round 137).
+  The Council's desktop cells keep a subject narrower than the column ("Archer slot", "Ballista slot", "Garrison
+  Post"): Bowmen I and II both read "2% more damage" (B). The Council card's two lone L brackets are gone (A).
+- 149: a phone's victory puts the endless invitation's sense under the buttons (`#endHint`, taken back if it would
+  leave the screen): "Hold Forever" had no explanation on the phone (B). Sevan's victory names "Ashot the Iron King" (A).
+- 150: six- and seven-tile desktop bars keep the battlefield's crest (64 px). Round 138: both still fault the missing
+  name. With seven tiles and the wave plate there is no room for the name at 1600 px without shrinking every tile:
+  the trade is CLOSED (gone, crest only).
+- 151: desktop trick and new-tower cards a size up with the HUD (zoom 1.2 under `hudBig`; no card scrolls at 1600x900
+  or 1920x1080) (both, round 137).
+- 152: the photo harness posed towers at a higher rank with rank 0's strength, so every tower showed a blue hurt bar
+  in review photos (B, round 137: "blue bars with no legend"). Harness only; the game was right.
+- 153: the phone's next-wave door keeps its list mark with the hidden count beside it (B: "the same control changes form").
+- 154: the briefing's hero line: English name, Armenian name, then the level (A: the level wrapped beside the Armenian).
+- 155: a struck-tower daily says "A tower of yours, struck from today's tray." on desktop (B: "No Rolling Stones today"
+  read as a joke); Mari's defeat says "King Hethum's sons are lost: Thoros falls, Leo is taken" (B: who are Thoros and
+  Leo). Found while checking: a daily on a 667x375 phone ran its warning chips half under the day's card; the column
+  now drops them when it cannot hold them (`briefKitFit`).
+- 156: on phones 390 pt tall and more the trick card starts under the HUD row (both, round 138). Shorter phones keep
+  the old place: there the card would scroll.
+
+Checked and not faults: phone spell buttons measure 44 x 44 pt at 852x393, 667x375 and 932x430 (A, B said ~40).
+
+## Whole-game round 138 (captured on Polish 148 to 150 or 151): 7 / 7
+
+A: 8, 7, 7, 7, 7, 9. B: 8, 7, 8, 7, 7, 8. Highs: the 1990s winter field's grey units on grey snow (A, graphics);
+the desktop end pages' blurred leaf (B, closed trade since 124: sharp, 9 px, 3 px all faulted). Mediums answered in
+151 to 156: phone trick card over the HUD (both), "No Rolling Stones" (B), Thoros and Leo (B). Remaining mediums are
+closed trades or design-level: the phone tower panel band (closed), three art languages (graphics phase), the phone
+briefing's page count, the desktop next-wave column's length, the 7-tile bar's name.
+Bar NOT MET (276 reads: 267 at 7 or 7.5, nine 8s).
