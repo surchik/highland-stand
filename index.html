@@ -1307,6 +1307,10 @@
   .leafPlan > p:last-child { margin-bottom: 0; }
   .leafPlan h4 { margin: 0 0 8px; font: 700 13px/1 var(--face); letter-spacing: 2px; text-transform: uppercase; color: #8a2a1f; }
   .leafPlan p { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 9px; line-height: 1.4; }
+  /* (polish 159) a desktop page whose buttons would still stand in the frame sets its plan closer (Ani, Musa Dagh) */
+  #overlay.leafTight .leafPlan p { margin-bottom: 5px; line-height: 1.3; }
+  #overlay.leafTight .leafPlan h4.lpT { margin-top: 8px; }
+  #overlay.leafTight #ovSub { font-size: 95%; }
   .leafPlan p .ic { flex: none; width: 20px; height: 20px; margin-top: 3px; color: #8a2a1f; filter: brightness(.62) contrast(1.35) saturate(1.3); }
   .leafPlan b { color: #3a2410; }
   .leafPlan h4.lpT { margin-top: 16px; }
@@ -12452,7 +12456,9 @@ function slotNameAt(type, levelIndex) {
 function twistName(id, levelIndex) {
   const T = twistById(id);
   if (!T) return "";
-  return T.slot && LEVELS[levelIndex] ? T.name.replace("{name}", slotNameAt(T.slot, levelIndex)) : T.name.replace("{name}", T.slot ? towerName(T.slot) : "");
+  // (polish 159: a name that opens on "The" loses it after "No": "No The Royal Standard today" on Sis)
+  const nm = T.slot && LEVELS[levelIndex] ? slotNameAt(T.slot, levelIndex) : T.slot ? towerName(T.slot) : "";
+  return T.name.replace("{name}", /^No /.test(T.name) ? nm.replace(/^The /, "") : nm);
 }
 function twistLine(id, levelIndex) {
   const T = twistById(id);
@@ -17506,6 +17512,20 @@ function airBriefLeft() {
       }
     }
     e.style.setProperty("--bl-air", "1px");
+    // (polish 159) a desktop daily's struck-tower chip steps out where its row would push Begin into the frame (round
+    // 140, both, high: Ani, Musa Dagh, Stepanakert 2023); the day's card still says what is struck
+    if (!isPhone()) {
+      const sb = $("startBtn"), over30 = () => !!sb && sb.getBoundingClientRect().bottom > innerHeight - 30;
+      const struck = () => document.querySelectorAll("#ovPage .lpStruck");
+      for (const x of struck()) x.style.display = "";
+      try { fitBriefArt(); } catch (err) {}
+      if (over30() && !overlayEl.classList.contains("leafTight")) {
+        overlayEl.classList.add("leafTight");
+        try { setLeafPages(null, leafPage, true); } catch (err) {}   // (the window's height is its tallest page's: measured again)
+        try { fitBriefArt(); } catch (err) {}
+      }
+      if (over30()) { for (const x of struck()) x.style.display = "none"; try { fitBriefArt(); } catch (err) {} }
+    }
     // (polish 88) a phone whose safe areas narrow the leaf (an iPhone 15 from the Home Screen: 59 points a side) had
     // its host cut at the foot, the commander's medallion first ("the boss is the one enemy a player most needs",
     // both reviewers, high, round 81, the first round pictured with the insets). The fact gives its line up first,
@@ -17632,7 +17652,7 @@ function dailyCardHtml() {
   const nm = twistName(D.twist, curLevel), ln = twistLine(D.twist, curLevel);
   // (polish 155) a struck slot says what it means: "'No Rolling Stones today.' with no explanation ... reads like a joke
   // about the band" (round 138)
-  const why = T.slot ? " A tower of yours, struck from today's tray." : "";
+  const why = T.slot ? " Struck from your tray." : "";   // (polish 159: one line; the longer words wrapped the card and pushed Begin into the frame)
   const twist = ln.startsWith(nm) ? "<b>" + escapeHtml(ln) + "</b>" + (why ? '<span class="dlyWhy">' + escapeHtml(why) + "</span>" : "") : "<b>" + escapeHtml(nm) + ".</b> " + escapeHtml(ln);
   return '<div class="dlyCard"><span class="dlyK">' + icon("horn") + '<span class="dlyKd">' + escapeHtml("Today's challenge · " + dailyDateWords(D.day)) + '</span><span class="dlyS2">' + escapeHtml("Daily · " + dailyDateWords(D.day) + " · no Council") + "</span></span>" +
     '<span class="dlyT">' + twist + '</span><span class="dlyS">Normal · ' + DAILY_WAVES + ' waves · Every tower, no Council, hero at level 1 · The same for everyone</span></div>';
@@ -70044,7 +70064,9 @@ function fitBriefArt() {
   cv.style.width = "";
   if (isPhone() || menuMode !== "brief" || innerWidth <= 860 || !cv.offsetParent) return;
   for (let i = 0; i < 4; i++) {
-    const over = btn.getBoundingClientRect().bottom + 8 - innerHeight, w = cv.getBoundingClientRect().width;
+    // (polish 159: 30 px, not 8: at 8 the buttons stood in the window's gilt frame, whose rule runs about 17 px in;
+    // round 140, both, high, a daily on Halidzor; Ani and Musa Dagh touched it before)
+    const over = btn.getBoundingClientRect().bottom + 30 - innerHeight, w = cv.getBoundingClientRect().width;
     if (over <= 0 || w <= 150) break;
     cv.style.width = Math.max(150, Math.floor(w - over)) + "px";
   }
@@ -70119,7 +70141,7 @@ function briefPlanPage() {
       .map(k => "<span>" + icon(towerIcon(k)) + escapeHtml(towerName(k)) + "</span>").join("") +
       // (polish 158) a daily's struck tower stands in the list, struck through: "'No Rolling Stones today' names a
       // tower that appears nowhere on the screen" (A), "it never says Rolling Stones is one of your towers" (B), round 139
-      banned.filter(k => TOWER_DEFS[k]).map(k => '<span class="lpStruck" title="Struck from today\'s tray">' + icon("lock") + "<s>" + escapeHtml(towerName(k)) + "</s> · not today</span>").join("") + "</div>"; }
+      banned.filter(k => TOWER_DEFS[k]).map(k => '<span class="lpStruck" title="Struck from today\'s tray">' + icon("lock") + "<s>" + escapeHtml(towerName(k)) + "</s></span>").join("") + "</div>"; }
     // (polish 64) a phone's leaf has the room for two or three of the lines: the rest, and the battle's towers by
     // name, take a second page of the plan, so a phone's briefing says all the desktop's does ("the phone drops the
     // fourth bullet and the whole 'Your towers' list", both reviewers, rounds 52 to 60)
@@ -70362,7 +70384,7 @@ function briefPage() {
   runScript = null;
   rules1Tune = false;
   introThen = -1;
-  menuMode = "brief";
+  menuMode = "brief"; overlayEl.classList.remove("leafTight");
   track("brief_open", { lv: levelId(curLevel), diff: curDiff, mode: dailyRun ? "daily" : "campaign" });
   mapTold = false;
   runTray = null; syncTray();   // the tray this battlefield offers now, not a resumed run's
