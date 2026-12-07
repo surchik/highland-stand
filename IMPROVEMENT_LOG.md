@@ -3648,3 +3648,16 @@ Both the tower's reach and the next step's were dashed, the first faint (.5): "o
 the current range is not shown, so before and after cannot be compared" (A, round 171). The reach now is a solid
 gold ring on a dark rim; the "After upgrade" ring stays dashed. Seen at 1600 x 900 on Tushpa.
 Verified (210): selftest 151 + 57; probe, iphone, film 3/3.
+
+## Whole-game round 172 (on Polish 210; full regression 16/16 and fixtures 8/8 first): 8 / 7
+
+A: 8, 8, 8, 7, 8, 9 = 8 (polish at 8 for the first time). B: 8, 7, 7, 7, 7, 8 = 7, its high desktop text size.
+Measured on the page at 1600 x 900 (font size times every zoom above it): rail names 15.4 px, tray names 15.4,
+Send-wave line 16.5, panel labels 14.0, panel numbers 16.8, the Upgrade figures 14.6. The readers put the same at
+11 to 13 px. Not enlarged further (the seven-tile bar; 175's 1.22 overflowed). Bar NOT MET (350 reads).
+
+## Polish cycle 211: one wording for the commander on both platforms
+
+Desktop: "leads this wave. Stand fast!"; phone: "leads this wave" (207 had left desktop on "commands this wave",
+"the same information is worded differently on each platform", A, round 172).
+Verified (211): selftest 151 + 57; waves, film 2/2.
