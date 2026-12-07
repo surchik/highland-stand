@@ -4357,6 +4357,25 @@ Not taken from round 186: units' bars and marks (measured at 1600 x 900: the bar
 Verified (295 to 301): full regression 16/16 on a frozen 300 copy, run alone (1714 s); on 301 selftest 151 + 57,
 check-page, fixtures 8/8, iPhone suite at six sizes (504 states, 0 failures).
 
+## Whole-game round 187 (on Polish 301): 8 / 7
+
+A: 8, 7, 8, 8, 7, 9 = 8 (A's second 8 in three rounds). B: 8, 7, 7, 7, 7, 9 = 7. Story 9 from both again. Against my
+own work: the victory row 297 made ("Level 3 [LEVEL UP] 3 ▬ 4") "contradicts itself" (A) and is "ambiguous" (B); the
+Tip's frame (292) is "a box inside a box" (B); the phone tower chips (277) "staggered, not on a shared left edge" (B);
+the Hero Levels bars (284) "stop at mid-width" (A). Also: the trick card's "road mark heads the next wave's list" is
+jargon (B, low). Highs as before: the phone panel bar (A), the phone field's scale and touch targets (B). Bar NOT MET
+(390 reads). Five rounds since 183: 7/7, 7/7, 8/7, 7/8, 8/7.
+
+## Polish cycle 302: round 187's answers on my own earlier work
+
+The victory row reads "Level 3 · up from 2 · [bar] to 4 · +300 XP" (no second level number before the bar, the tag
+says what changed). The defeat Tip has no frame of its own inside the report's. The Council's Hero Levels bars take
+the rest of their row. The phone's page of towers is two even columns of chips with a shared left edge. The Ambush
+Road card's watch line: "In the wave it comes, a road sign stands first among the next wave's foes" (was "a road mark
+heads the next wave's list").
+Verified (302): full regression 16/16 on a frozen 302 copy, run alone (1722 s); selftest 151 + 57, check-page,
+fixtures 8/8, iPhone suite at six sizes (504 states, 0 failures).
+
 ## Where the loop stands (after Polish 264, round 183): what is left needs the owner
 
 Rounds 174 to 183: 7/7 seven times, 8/8 twice (176, 177), 7/8 once. 380 reads since round 1, none a 9. Since the

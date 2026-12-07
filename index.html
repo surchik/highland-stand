@@ -1170,7 +1170,7 @@
        left it left the box's right half empty (B, 183); filled, "'at once.' alone on its own line" (B, 184); hugging its
        lines, "a narrow, left-ruled box placed off-centre inside a much wider bordered container" (both, 185) */
     #overlay:not(.brief):not(.victory) .ovDebrief.on:not(.past) .dbTip { font-size: 17.5px; text-wrap: balance; text-align: center;
-      border-left: 0; border: 1px solid rgba(240,207,133,.28); border-radius: 6px; }
+      border: 0; border-radius: 6px; }   /* (polish 302: no frame of its own: "a box inside a box ... two gold frames 15px apart", B, round 187) */
     #overlay:not(.brief):not(.victory) .ovDebrief.on:not(.past) .dbRoads { font-size: 15px; color: #ead8b0; }   /* (polish 232: "small grey text on brown ... though it is the most useful part of the page", A, low, round 175) */
     #overlay:not(.brief):not(.victory) .ovDebrief.on:not(.past) .dbChip { height: 29px; }
     #overlay:not(.brief):not(.victory) .ovDebrief.on:not(.past) .dbChip .ic { width: 22px; height: 22px; }
@@ -3140,6 +3140,11 @@
     #overlay.brief.leafHist #ovSub .lpTowers em.lpTw { display: flex; flex-direction: column; font-style: normal; line-height: 1.12; text-align: left; }
     #overlay.brief.leafHist #ovSub .lpTowers em.lpTw i { font-size: 12.5px; font-weight: 600; font-style: italic; color: #7a4e22; letter-spacing: .1px; }
     #overlay.brief.leafHist #ovSub .lpTowers:has(em.lpTw) span { padding: 5px 14px 5px 10px; border-radius: 14px; }
+    /* (polish 302) two even columns, so the chips share a left edge: "staggered and not on a shared left edge", B, round 187 */
+    #overlay.brief.leafHist #ovSub .lpTowers:has(em.lpTw) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); justify-content: stretch; }
+    #overlay.brief.leafHist #ovSub .lpTowers:has(em.lpTw) span { min-width: 0; }
+    #overlay.brief.leafHist #ovSub .lpTowers:has(em.lpTw) em.lpTw { min-width: 0; }
+    #overlay.brief.leafHist #ovSub .lpTowers:has(em.lpTw) em.lpTw b, #overlay.brief.leafHist #ovSub .lpTowers:has(em.lpTw) em.lpTw i { overflow: hidden; text-overflow: ellipsis; }
     #overlay.brief.leafHist #ovSub h4.lpT { text-align: center; font-size: 15px; }
   }
   /* a short phone (400 px or less: every one in Safari): the chronicle's miniature stands small beside the hero's
@@ -3487,7 +3492,7 @@
   /* (polish 284) on the wide card the heroes, their level and its bar stand together in three shared columns: with the
      names taking the row's width, "the Hero Levels progress bars sit about 500 px away from the names they belong to"
      (B, round 184). Each row a subgrid, so its tooltip stays */
-  .wc-wide .wcCapts { display: grid; grid-template-columns: minmax(0, max-content) max-content minmax(90px, 180px); justify-content: start; column-gap: 26px; row-gap: 6px; }
+  .wc-wide .wcCapts { display: grid; grid-template-columns: minmax(0, max-content) max-content minmax(90px, 1fr); column-gap: 26px; row-gap: 6px; }   /* (polish 302: the bars take the rest of the row: at 180 px they "stop at mid-width and leave the right half of the panel empty", A, round 187) */
   .wc-wide .wcCapts > .wcCapH, .wc-wide .wcCapts > .wcCapNote { grid-column: 1 / -1; contain: inline-size; }   /* (spanning lines do not size the columns) */
   .wc-wide .wcCap { grid-column: 1 / -1; grid-template-columns: subgrid; }
   .wc-wide .wcCapBar { height: 9px; }
@@ -18230,12 +18235,11 @@ function heroStripHtml(g) {
   const lv = heroLevelOf(g.to), up = lv > heroLevelOf(g.from), next = heroNextXp(lv);
   const tip = (next == null ? "Level 5, the highest." : (next - g.to) + " more to level " + (lv + 1) + ".") + " The captains of a chapter learn from each other's stands.";
   return '<span class="ogHero" title="' + escapeHtml(tip) + '"><span class="ogName">' + escapeHtml(heroName()) + '</span><span class="ogLv">Level ' + lv +
-    // (polish 294: "level up", was "new!": "the 'NEW!' pill next to 'Level 3' is ambiguous", B, round 185)
-    (up ? ' <b class="ogNew">level up</b>' : "") + "</span>" +
-    // (polish 297) the bar's ends say which levels it runs between: beside "level up", a bar a fifth full left it
-    // "unclear whether the hero has just levelled up or is about to" (A, round 186)
-    (next == null ? "" : '<i class="ogEnd">' + lv + "</i>") + '<span class="ogBar" role="img" aria-label="' + escapeHtml("Level " + lv + ". " + tip) + '"><i data-a="' + (up ? 0 : heroBarShare(g.from)).toFixed(3) +
-    '" data-b="' + heroBarShare(g.to).toFixed(3) + '"></i></span>' + (next == null ? "" : '<i class="ogEnd">' + (lv + 1) + "</i>") + (g.xp ? '<span class="ogXp">+' + g.xp + " XP</span>" : "") + "</span>";
+    // (polish 294, 302: "up from 2", was "new!" then "level up": beside a bar a third full toward the next level, "level
+    // up" read as "contradicts itself" (A), "unclear whether the bar shows the new level" (B, round 187))
+    (up ? ' <b class="ogNew">up from ' + heroLevelOf(g.from) + "</b>" : "") + "</span>" +
+    '<span class="ogBar" role="img" aria-label="' + escapeHtml("Level " + lv + ". " + tip) + '"><i data-a="' + (up ? 0 : heroBarShare(g.from)).toFixed(3) +
+    '" data-b="' + heroBarShare(g.to).toFixed(3) + '"></i></span>' + (next == null ? "" : '<i class="ogEnd">to ' + (lv + 1) + "</i>") + (g.xp ? '<span class="ogXp">+' + g.xp + " XP</span>" : "") + "</span>";
 }
 // drawn again whenever the stars to spend change (syncCouncilDoors), so the button never names stars already spent
 function renderGrowth(fill) {
@@ -62491,7 +62495,9 @@ function trickText(key) {
   return {
     ambush: { title: "Ambush Road",
       what: "A second road lies quiet at the edge of the field. Partway through a wave, the enemy sends part of its host down it.",
-      watch: "Dust and a far horn on the quiet road before it opens. When it is coming, a road mark heads the next wave's list.",
+      // (polish 302: "a road mark heads the next wave's list" was "jargon ... a new player cannot tell what a 'road mark'
+      // looks like or where 'the list' is", B, round 187)
+      watch: "Dust and a far horn on the quiet road before it opens. In the wave it comes, a road sign stands first among the next wave's foes.",
       answer: "Before it opens, build a tower or two that reach the quiet road. Your hero can hold it too." },
     hunters: { title: "Tower Hunters",
       what: "Some foes leave the road to wreck your towers. Your towers can now be damaged and wrecked.",
