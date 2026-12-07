@@ -4166,6 +4166,141 @@ already said "130 · need 46" in red. Seen at 1600 x 900 (the dock) and 852 x 39
 Verified (264): full regression 16/16 on 263 (a frozen copy); on 264 selftest 151 + 57, check-page, iphone at six
 sizes (504 states, 0 failures), fixtures 8/8.
 
+## Polish cycles 265 to 269: the plates' figures and emblems redrawn
+
+Both readers have named the chronicle and result plates' "stiff, primitive figures" since round 160 ("the boat
+archers in 09", "plain geometric camels, boats and stakes"). A contact sheet of all 17 plates at 1600 x 900 found
+the people on three (Sevan, Dvin, Van) and two emblems that misread at the size the victory page shows them (Ani,
+Sis), plus Tushpa's canal. (The host motif's figures, `man()`, were left: every field has its own motif, so the host
+is only a fallback and is never drawn.)
+- 265, Sevan: the boat archers were a trapezoid and a ball. Each is now a bowman to the waist (plateArcher): a face
+  in profile with a beard under a conical helmet with its rim, a quiver with fletched arrows on his back, a belted
+  tunic, both arms, and his bow either drawn to the cheek with an arrow on the string or held ready.
+- 266, Sis: the standard was wound round its pole and bound; on the victory page it read as a closed umbrella in an
+  empty field, and the field's own text says "the banner of the newly crowned King Leo raised over the castle". It
+  now flies toward the castle: plain red with a gilt edge, folds and a cord with tassel. No device is drawn, since
+  none is drawn for Leo's banner anywhere else and the plate should not invent heraldry. Ani: the testament was a
+  rolled sheet on a block of tuff and read as "a crate with a log on it". The charter now hangs unrolled down the
+  stone's face, with rows of writing, a red initial, rolls at head and foot, and the seal on its cords.
+- 267, Tushpa: Menua's canal was drawn front-on, a strip with a dark box of planks for the bridge. It is now in
+  perspective: the far wall's coursed face and its shadow, the water seen from above with the sky's streaks, the near
+  coping in dressed blocks, and a plank deck that widens with the road, on beams with a post at each corner. Raised
+  to .5 to .77 of the ground (first try at .6 to .82 sat as a thin band at the frame's foot).
+- 268, Van 1915: the barricade's sacks were ellipses and its men dark half-domes on sticks ("loaves" and
+  "mushrooms"). The sacks are tied burlap bags laid in bond, lit on top with a seam. The defenders are men seen from
+  behind at 1.6 times the first try's size (at that size their fur caps read as buckets): fur cap, the back of the
+  head, coat, both upper arms with the elbows on the sacks, and a rifle laid over the top row toward the Rock. The cart
+  lies properly on its side: the bed's floor toward us, the upper wheel flat on top in perspective, the shafts out.
+- 269, Dvin: the camel drivers were trapezoids with a blank ball for a head. Each now walks ahead of his beast: a
+  long robe in mid-stride with feet, a sash, the trailing hand on the lead rope, the leading hand on his staff, a
+  bearded face in profile and a headcloth with its tail down his back.
+Seen at 1600 x 900 on each field's chronicle page (shot=brief&unlock) and Sevan's victory page.
+
+## Polish cycle 270: the modern machines drawn larger
+
+"The T-72 ... about the size of a single rifleman" (A, rounds 176 to 183). Measured: the tank stood 28 units tall
+against 30 to 32 for a man on foot, and on Stepanakert 1991 the near riflemen were as tall as a BMP was long. The
+ground machines of the modern fields are now drawn 1.2 times larger: T-72 and 2S1 f .9 to 1.08, BMP-2 and BMP-3 1.02
+to 1.22, BRDM 1.1 to 1.3, the armoured car and patrol 1.08 to 1.28, the Grad battery and blockade column .8 to .95.
+Bars and hit boxes follow the drawn size; the aircraft and the men are unchanged. (First try at 1.28: on Shushi the
+near T-72 overhung the road and dwarfed the sandbag post beside it.) Seen at 1600 x 900 on Stepanakert 1991, Shushi
+2020 and Stepanakert 2023.
+
+## Polish cycles 271 to 279: Shushi's cross-stone; round 183's open mediums and lows
+
+- 271, Shushi: the khachkar was a plain brown slab with two strokes and a ring; on the contact sheet it read as a door.
+  It is now carved as one is: a stepped base, the slab of reddish tuff under a projecting cornice, a border of linked
+  rings, the cross in relief (shadow cut below and right, lit face) with split, flared ends of two lobes standing on
+  a whirled rosette, and leafy tendrils from its foot; the candles stay. (First try drew one arm: each arm began its own
+  path, so only the last reached the fill.)
+- 272, the victory page (A, medium; B, low): the leaf was held to .30 of the width (480 px at 1600) while the words
+  beside it ran 600 px, leaving "an empty dark block of about 170px beneath it". A victory's leaf now takes .345 (.28
+  under 1500 px), up to 560 px. The narrative is a 36em column set ragged right under the centred heading, at 18 px
+  in a brighter cream, not 17 px tan centred across 820 px. A defeat keeps .30: its words run wider, and at .345 its
+  leaf stood 7 px from the panel's frame.
+- 273 (B, low): in the Artsakh wars the chronicle's line said "The Harop Strike Wave leads wave 7 and wave 12", the
+  words used for the Caliph's General. It now reads "Waves 7 and 12 bring the Harop Strike Wave" (and the BM-21 Grad
+  Battery, the Blockade Column); the earlier ages keep "leads". The short line already said "The strongest foe comes on".
+- 274 (B, medium, part): the phone chronicle's spent "‹" is a hollow dashed ring, not the bronze disc at .35.
+- 275 (A, medium): the War Council's open tiers were lit gold rows with a gold edge, its taken ones a slightly
+  stronger gold row: alike. A taken row is now a solid gilt wash with a bright edge; an open one a dashed gilt outline
+  on the plain ground; the phone's open medallions and the key's "Can take" swatch are dashed to match.
+- 276 (A, low): on the phone's title the book and the dice were unlabelled ("the book reads as chapter story or codex,
+  not Town"). Each is now a 44 px rounded square with its word under the icon, "Story" and "Nardi", as Daily is.
+  Pills with words beside the icons did not fit the right column's 232 to 264 px.
+- 277 (A, medium; B, medium, part): the phone chronicle's page of towers listed names alone over a page 40% blank. Each
+  chip now gives the tower's job and price under its name ("single target · 50 gold", "pays each wave · 160 gold").
+  The jobs come from each slot's own blurb. The desktop leaf keeps names: it has no room.
+- 278 (B, low): the defeat's Tip was set `text-wrap: balance`, which cut a line just too long for the box into two
+  half lines and left the box's right half empty. It is now `pretty`.
+- 279 (A, low): the phone's flank tag ("Assyrian Flankers cross here · wave 6") lay over the start of its line and a
+  tower. It now takes the first place near the flankers' way in that clears every tower: above the line, lifted 22
+  or 44 units, then below, then further along. Its plate is .74 opaque, not .86. (First try took the first clear place
+  along the whole leg; that put it mid-field over the road, far from where they cross.)
+- 280 (B, medium, part): the Council's cells ran from one line to four. In a cell, the fifth Captains tier names
+  its towers as the column's subtitle already does: "All three: masteries 15% cheaper" (was "Rallying towers, posts
+  and each age's own tower: masteries 15% cheaper"); the full list stays in the line under the grid, which the
+  self-test reads. "From Chapter IV/V" is 12.5 px #f0b878, not 11.5 px #e0a468.
+- 281 (B, low): the desktop title's chapter rows 15 px, their stars 12.5 px, within the rows' 32 px (measured 14 and
+  11, which the readers put at 13 and 9). The chapter blurb stays at 14 px: 244 measured that 15 px meets the Chapter
+  story button on chapter III at 900 tall.
+Not taken from round 183: the commander banner over the upper road (at 1600 x 900 it reaches only the far end of the
+road); the desktop roster's and wave rail's type (the measured blocker above); the Council's small values (the
+owner's ruling); the phone panel's size and the bottom-left Send wave (layout changes for the art pass's phase).
+
+## Whole-game round 184 (on Polish 281): 7 / 7
+
+A: 8, 7, 7, 7, 7, 8 = 7. B: 8, 7, 8, 7, 7, 8 = 7 (clarity up from 7). Neither names the plates' figures, the
+vehicles' scale, the victory page's empty block, the Council's states, the phone title's unlabelled doors or the
+drone commander's wording any more (all reworked in 265 to 281). New or sharper: the tower panel's upgrade preview is
+"the faintest text in the HUD" (both, medium: my own 264 had dimmed it to .5 and greyed it under the button's .72);
+the dashed spent arrow (274) "looks like a missing image" (B, low); "at once." alone on the Tip's last line (278; B,
+low); the Hero Levels bars 500 px from their names (B); the phone victory's leaf in the left quarter (both, low);
+"Wave 4 next" under "Wave 3/14" (B, low). Highs as before: the phone field's scale (B), the phone panel over the field
+(A, high; B, medium). Bar NOT MET (384 reads).
+
+## Polish cycles 282 to 286: Erebuni's stele; round 184's answers
+
+- 282, Erebuni: the stele's inscription was strokes and slashes ("|-\\" typed on the stone). It is now cut as
+  cuneiform is: a sunken field ruled into eight registers, sign-groups of real wedges (a triangular head and a tail:
+  horizontal, upright, and the corner wedge), each cut with its lit lower edge; the basalt speckled; the builders'
+  blocks dressed, with lit tops, shaded sides and chisel marks.
+- 283: the unaffordable Upgrade's gains readable again (.92, not .5 and greyed; the button's own dimming saturate .8
+  brightness .9, not .45 and .72); the dock's figures 14 px (were 13) and its stat words .95 (were .78). The red rim
+  and the red "130 · need 46" still say it waits (264's point, kept). The chronicle's spent arrow is not drawn, its
+  place kept (visibility hidden). The defeat's Tip balanced again, its box as wide as its lines (measured once laid
+  out, hugDebriefTip: CSS sizes a box before it balances the lines, so fit-content kept the full width), centred.
+- 284: the Council's Hero Levels on the wide card are one grid of three shared columns (names, level, bar), each row a
+  subgrid so its tooltip stays. (First try overflowed the Hall's 680 px box, which self-test suite 2 caught at 717 px:
+  the name column now shrinks, minmax(0, max-content), and the heading and note that span the columns are kept out of
+  the columns' sizing, contain: inline-size.)
+- 285: the phone victory's leaf min(49vh, 192 px), was min(46vh, 176 px). (First try, 228 px, looked right on Sevan at
+  852 and Ani at 932, but the iPhone suite caught it at the edges: Stepanakert's longer buttons ran out of the safe
+  area at 852 x 393, and Ani's fell below a Safari window's edge at 852 x 343.)
+- 286: the phone's tab under the next wave's chips says "Next wave", not "Wave 4 next".
+- 287 (A, low): the phone title's battlefield name 18.5 px, was 21, so the game's own title leads ("bigger than the
+  game's own title above it"). 288: the doors' words 11 px (276 set 10.5, under the iPhone suite's 11 px floor).
+- 289, Avarayr: the Sasanian elephants were boxes on four rectangles carrying a box. Each is now drawn as a beast:
+  tapering pillar legs with toenails and skin folds (the far pair shaded, one fore and one hind stepping), a domed back
+  falling to the rump and tail, the head's domed brow, a fan ear, a trunk ringed and curling at its tip, a tusk; a
+  fringed red cloth with a gilt girth; a wicker howdah with a rail and two helmed archers; the mahout on the neck with
+  his goad; the pennant. The legs are still straighter than a painter's would be.
+- 290, Mari: the men behind the breastwork were half-domes under a row of sticks ("the stakes in 10 read as clip-art",
+  B, round 183). Each now shows head and shoulders over the stones: a conical helm with its rim and nasal over a mail
+  coif, the face with a beard, a surcoat at the shoulders in one of four colours, and his hand on his spear. (First
+  try set them 9 units lower: the wall's top course crossed their faces.) Seen on the chronicle and the greyed defeat.
+Not taken from round 184: the desktop chronicle's roster (seven medallions share the leaf's width; two rows do not fit
+the column at 900 tall); the daily's anonymous hero (Shushi's own, by design for a war in living memory); the phone
+panel over the field and the phone field's scale (structural: a radial menu or a zoomed default, for the art pass's
+phase); the three art styles (the art pass).
+
+Verified (265 to 289): full regression 16/16 on 268; on 287 13/16, the three failures being the 10.5 px door label
+and the 228 px phone victory leaf (both fixed in 288; the iPhone suite then 504 states, 0 failures at six sizes on
+288) and one dance10 failure on Sis ("a tap at -1 ms ended the horn call": the 2400 ms horn call had ended on its own
+before the 1200 ms tap, with the iPhone suite running alongside; Sis alone, three runs, 3/3 pass). On 289: selftest
+151 + 57, check-page; fixtures 8/8 on 287; the full regression on 289, run alone: 16/16 in 1655 s. On 290 (Mari's
+plate only): selftest 151 + 57, check-page.
+
 ## Where the loop stands (after Polish 264, round 183): what is left needs the owner
 
 Rounds 174 to 183: 7/7 seven times, 8/8 twice (176, 177), 7/8 once. 380 reads since round 1, none a 9. Since the
