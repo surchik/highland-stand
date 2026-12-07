@@ -4476,3 +4476,22 @@ the structural items above.
   graphics review "on the Fable 5.2 model" for after this goal; since this goal cannot reach 9 without the art, that
   review is begun now: a Fable 5.2 reviewer, read-only, asked for a ranked list of art changes toward one direction,
   each with where in the code and how to check it. Its findings will be implemented and tested here, one at a time.
+
+## Fable 5.2 art review (after round 189): what holds the visual score at 8
+
+Read-only, by a Fable 5.2 reviewer (the owner's named model for the graphics phase), from the round-189 pack and its own
+photos. Diagnosis: the battlefield is the only screen with a full rendering model (warm ink contour, lit and shaded
+faces, cast shadows, ground texture, props). The plate reuses the field's skyline but sets it on a flat three-stop
+gradient with one bare road and tussocks, so its lower 40% is empty and reads as a poster; a parchment multiply and edge
+burn desaturate it and the mosaic grid shows through. The map is a third language: 0.8 px ink, flat pale fills, symbol
+mountains unlike the field's faceted peaks, small fort icons under large label plates. Modern units separate from the
+ground only by the red disc. On snow, stone towers, road and bunkers share one value band. The plates' figures are small.
+Ranked changes: (1) paint the plate's foreground with the field's terrain kit; (2) end on the painting, not the
+mosaic, and cut the vellum wash; (3) the plates' figures 1.6-2x larger; (4) the map's relief in the field's style; (5)
+the map's forts as miniature keeps; (6) modern units parted by value; (7) snow: warm the built things, lighten the road;
+(8) units 12% larger on desktop; (9) one frame ornament for plate and map. Not to change: the field's painters (the
+reference style), the leather-and-gilt chrome, the side rings, the plates' skyline crops, the map's parchment ground,
+and no bitmap assets.
+Art pass 1 (a workflow): (1)+(2) "plate", (3) "motif", (4)+(5) "map", (6) "units", each implemented by Fable 5.2 in
+its own worktree, each judged by a skeptical reviewer from before/after photos defaulting to "no better". (7) partly
+done in 306; (8) left: "men taller than towers" was a fault of earlier rounds; (9) after (1) and (4) land.
