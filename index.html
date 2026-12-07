@@ -1601,7 +1601,7 @@
        right under the centred heading, a size up and brighter ("about 15px tan on dark brown, centered across 750px, so
        its lines are hard to track", A, round 183) */
     @media (min-width: 1400px) and (min-height: 760px) {
-      #overlay.victory #ovSub.sub { max-width: 36em; margin-left: auto; margin-right: auto; text-align: left; font-size: 18px; line-height: 1.62; color: #efe2c4; padding: 0; }
+      #overlay.victory #ovSub.sub { max-width: 36em; margin-left: auto; margin-right: auto; text-align: center; text-wrap: balance; font-size: 18px; line-height: 1.62; color: #efe2c4; padding: 0; }   /* (polish 296: centred again, balanced, in the 36em measure: set left "under a centred title, stars and buttons, which breaks the column's symmetry", A, round 186) */
     }
     #overlay.victory .bigRow { gap: 26px 26px !important; }
     #overlay.victory #nextBtn { margin-bottom: 10px; padding: 14px 64px 16px; }
@@ -3572,6 +3572,7 @@
     background: rgba(20,13,7,.6); box-shadow: inset 0 0 0 1px rgba(240,207,133,.45); }
   #ovGrowth .ogBar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg, #c9913a, #ffd96a); transition: width 1.2s ease-out; }
   #ovGrowth .ogXp { font-size: 14px; font-weight: 700; color: #ffd96a; }
+  #ovGrowth .ogEnd { font: 700 12px/1 var(--face); font-style: normal; color: #d9c9a4; margin: 0 -2px; }
   #ovGrowth.line { display: block; margin: 0; text-align: center; font-size: 13px; line-height: 1.3; color: #ffcf9a; }
   @media (max-width: 500px) and (min-height: 500.02px) { #ovGrowth .ogCouncil { min-height: 44px; } }
   /* (polish 241) a tall desktop window gives the hero his own row, a size up, the Council's button under it: "the one
@@ -3582,6 +3583,7 @@
     #overlay.victory #ovGrowth .ogHero { font-size: 18px; gap: 11px; min-height: 0; }
     #overlay.victory #ovGrowth .ogBar { width: 220px; height: 13px; border-radius: 7px; }
     #overlay.victory #ovGrowth .ogXp { font-size: 16px; }
+    #overlay.victory #ovGrowth .ogEnd { font-size: 15px; color: #ead8b0; margin: 0; }
     #overlay.victory #ovGrowth .ogNew { font-size: 13px; }
   }
   /* a phone's top row has no room for the seals' count beside the tally's (its words still give all 68) */
@@ -7163,7 +7165,9 @@ const LEVELS = [
       // and by a shorter way than the road. Hence under a third of a road commander's strength: the bot's best
       // build downs it on Normal and Hard alike, on Hard often only just short of the fortress; at 0.33
       // it gets through on Hard about one run in three
-      boss:     { name: "Harop Strike Wave", flies: true, salvo: 3, hpMult: 0.3 },
+      // (polish 298) "Harop Salvo", was "Harop Strike Wave": a unit called a wave inside the game's waves ("Waves 7 and 12
+      // bring the Harop Strike Wave", B, round 186); it is a salvo of three loitering munitions
+      boss:     { name: "Harop Salvo", flies: true, salvo: 3, hpMult: 0.3 },
     },
     // what this battlefield calls its five towers, and what each one shows (towerName, towerDepicts)
     towers: {
@@ -7481,13 +7485,13 @@ function syncCapTitle() {
 function fitCapTitle() {
   const el = $("capTitle"), L = LEVELS[curLevel], sp = el && el.querySelector(".tt span");
   if (!sp || !L || !sp.offsetParent) return;
-  const year = (String(L.date).match(/\d{3,4}(?: BC| AD)?/) || [L.date])[0], era = ERAS[L.era].name;
+  const year = (String(L.date).match(/\d{3,4}(?: BC| AD)?/) || [L.date])[0];
   // (the age's name whole or not at all: its short forms, "451 AD · Persian", "640 AD · Caliphate", read as "cuts the era
   // name inconsistently", B, medium, round 180)
-  for (const t of [L.date + " · " + era, year + " · " + era, year]) {
-    sp.textContent = t;
-    if (sp.scrollWidth <= sp.clientWidth + 0.5) return;
-  }
+  // (polish 299) one form on every field, the year alone: the longest that fitted ("782 BC · Assyrian Invasion" on one
+  // field, "451 AD" on the next) "reads as a layout that adapts by accident" (A, low, round 186). The date and the age
+  // are on the chronicle and in the wave's banner
+  sp.textContent = year;
 }
 addEventListener("resize", () => requestAnimationFrame(fitCapTitle));
 function hyName(kind, en) {
@@ -18227,8 +18231,11 @@ function heroStripHtml(g) {
   const tip = (next == null ? "Level 5, the highest." : (next - g.to) + " more to level " + (lv + 1) + ".") + " The captains of a chapter learn from each other's stands.";
   return '<span class="ogHero" title="' + escapeHtml(tip) + '"><span class="ogName">' + escapeHtml(heroName()) + '</span><span class="ogLv">Level ' + lv +
     // (polish 294: "level up", was "new!": "the 'NEW!' pill next to 'Level 3' is ambiguous", B, round 185)
-    (up ? ' <b class="ogNew">level up</b>' : "") + '</span><span class="ogBar" role="img" aria-label="' + escapeHtml("Level " + lv + ". " + tip) + '"><i data-a="' + (up ? 0 : heroBarShare(g.from)).toFixed(3) +
-    '" data-b="' + heroBarShare(g.to).toFixed(3) + '"></i></span>' + (g.xp ? '<span class="ogXp">+' + g.xp + " XP</span>" : "") + "</span>";
+    (up ? ' <b class="ogNew">level up</b>' : "") + "</span>" +
+    // (polish 297) the bar's ends say which levels it runs between: beside "level up", a bar a fifth full left it
+    // "unclear whether the hero has just levelled up or is about to" (A, round 186)
+    (next == null ? "" : '<i class="ogEnd">' + lv + "</i>") + '<span class="ogBar" role="img" aria-label="' + escapeHtml("Level " + lv + ". " + tip) + '"><i data-a="' + (up ? 0 : heroBarShare(g.from)).toFixed(3) +
+    '" data-b="' + heroBarShare(g.to).toFixed(3) + '"></i></span>' + (next == null ? "" : '<i class="ogEnd">' + (lv + 1) + "</i>") + (g.xp ? '<span class="ogXp">+' + g.xp + " XP</span>" : "") + "</span>";
 }
 // drawn again whenever the stars to spend change (syncCouncilDoors), so the button never names stars already spent
 function renderGrowth(fill) {
@@ -53216,7 +53223,10 @@ function drawRangeGhosts(t, x, y) {
         const q0 = pts[(start[0] + k + 48) % 48], dx = q0.x - x, dy = q0.y - y, dl = Math.hypot(dx, dy) || 1;
         const q = { x: q0.x + dx / dl * h * out, y: q0.y + dy / dl * h * out };
         if (!seen(q) || q.y - h / 2 < 4 || under(q)) continue;
-        const sc = clear(q) - Math.abs(k) * 0.6 - out * 4;   // (nearer its first place and its ring, all else alike)
+        // (nearer its first place and its ring, all else alike; polish 295: a place off the ring costs 16 a step, was 4,
+        // so the name sits ON its ring wherever that is clear: beside it, "a free-floating pill label ... with no line
+        // tying it to either ring", A, medium, round 186)
+        const sc = clear(q) - Math.abs(k) * 0.6 - out * 16;
         if (sc > bs + 6) { bs = sc; best = q; }
       }
       p = best;
@@ -53484,10 +53494,10 @@ function drawFlankLines(time) {
         for (const [f, lift] of [[0.13, 0], [0.13, 22], [0.13, 44], [0.13, -1], [0.3, 0], [0.3, 22], [0.3, -1], [0.5, 0], [0.5, -1]]) {
           if (ok) break;
           const q = proj(ax + (bx - ax) * f, ay + (by - ay) * f);
-          x = Math.max(6, q.x - w / 2); y = lift < 0 ? q.y + 12 : q.y - h - 9 - lift;
+          x = Math.max(22, q.x - w / 2); y = lift < 0 ? q.y + 12 : q.y - h - 9 - lift;   // (polish 300: 22 from the field's edge, was 6: "starts right against the left rail", A, round 186)
           ok = clear(x, y);
         }
-        if (!ok) { const q = proj(ax + (bx - ax) * 0.13, ay + (by - ay) * 0.13); x = Math.max(6, q.x - w / 2); y = q.y - h - 9; }
+        if (!ok) { const q = proj(ax + (bx - ax) * 0.13, ay + (by - ay) * 0.13); x = Math.max(22, q.x - w / 2); y = q.y - h - 9; }
         ctx.fillStyle = "rgba(24, 14, 6, .74)"; unitBarPlate(x, y, w, h, h / 2);
         ctx.strokeStyle = "rgba(255, 236, 190, .7)"; ctx.lineWidth = Math.max(0.8, 1 / px); ctx.stroke();
         ctx.fillStyle = "#ffecbe"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
@@ -65414,7 +65424,9 @@ function buildWorldTerrain(id, phone) {
     tc.beginPath(); tc.arc(t[1], t[2], 2.3, 0, Math.PI * 2);
     tc.fillStyle = "#a8322a"; tc.fill();
     tc.strokeStyle = MAP_INK; tc.lineWidth = 0.8; tc.stroke();
-    tc.font = "600 " + (isPhone() ? 13 : 9.5) + "px " + UI_FONT;
+    // (polish 301: a phone's town names 15.5 units, were 13: about 8 pt on an iPhone 15's chart, "roughly 6-7 pt ...
+    // unreadable in the hand", A, medium, round 186)
+    tc.font = "600 " + (isPhone() ? 15.5 : 9.5) + "px " + UI_FONT;
     tc.textAlign = t[3][0] < 0 ? "right" : "left";
     // (polish 222) a parchment halo under the name, as a printed map has: the Araxes ran through "Artashat" ("the
     // river line runs through the 'Artashat' marker and label", A, low, round 174)
@@ -71393,7 +71405,7 @@ function briefPlanPage() {
     // (polish 273) in the Artsakh wars the strongest foe is a battery, a strike wave of drones or a column, not a man,
     // as the debrief already says (strongestWord). "The Harop Strike Wave leads wave 7 and wave 12", in the words used
     // for the Caliph's General, "reads oddly for a drone" (B, round 183).
-    // So there: "Waves 8 and 14 bring the Harop Strike Wave."
+    // So there: "Waves 8 and 14 bring the BM-21 Grad Battery."
     const machine = eraAge(LEVELS[curLevel].era) >= 6;
     lines.push(["swords", N + " waves" + (!cmd.length ? "" : machine
       ? ". " + (cmd.length > 1 ? "Waves " + cmd.slice(0, -1).join(", ") + " and " + cmd[cmd.length - 1] + " bring" : "Wave " + cmd[0] + " brings") + " the " + b(boss.name.replace(/^The /, ""))

@@ -4328,6 +4328,35 @@ check-page, fixtures 8/8, iPhone suite at six sizes (504 states, 0 failures).
 Not taken: the phone ribbon (already under the header and the tab; the field's head and foot were tried and withdrawn
 in 133, 134, 184 and 236).
 
+## Whole-game round 186 (on Polish 294): 7 / 8
+
+A: 8, 7, 7, 7, 7, 9 = 7. B: 8, 7, 8, 7, 8, 9 = 8 (polish 7 to 8, story 8 to 9, overall 7 to 8: B's first 8 since
+round 177). Both give story 9. The two readers have now each given one 8 in the last two rounds (A in 185, B in 186),
+never both in the same round. Neither names the plates, the aircraft's shadow or the defeat Tip. Raised: the phone's
+field share and panel (both, medium), units' bars and status marks a few pixels tall (A, medium), the phone map's
+labels at 6 to 7 pt (A, medium), the roster cramped (A, medium; B, low), the upgrade ring's label floating (A,
+medium), the Council's small values (B, medium: the owner's ruling), the desktop wave column's length (B, medium),
+and lows: the name card's changing width, "level up" beside a bar a fifth full, the victory paragraph set left
+under a centred column, the flank tag against the rail, "Harop Strike Wave" as a wave inside a wave. Bar NOT MET
+(388 reads).
+
+## Polish cycles 295 to 300: round 186's lows
+
+- 295 (A, medium): the upgrade ring's name sits on its ring where that is clear: a place off the ring costs 16 a step
+  in the placement score, was 4.
+- 296 (A, low): the victory's narrative centred again, balanced, in its 36em measure (272 set it left).
+- 297 (A, low): the victory's XP bar is marked with the levels it runs between ("3" and "4"), 15 px on a full window.
+- 298 (B, low): Shushi's commander is the "Harop Salvo", was "Harop Strike Wave": "Waves 8 and 14 bring the Harop
+  Salvo". It is a salvo of three loitering munitions; the self-tests read its role, not its name.
+- 299 (A, low): the battle's name card shows the year alone on every field ("782 BC", "1041", "1991"): it showed the
+  longest of three forms that fitted, so "782 BC · Assyrian Invasion" on one field and "451 AD" on the next.
+- 300 (A, low): the flank tag stands 22 units from the field's edge, was 6.
+- 301 (A, medium, part): the phone chart's town names 15.5 map units, were 13 (about 10 pt on an iPhone 15, from 8).
+  The chart's size stays: the title page's column holds it (round 175's measurements).
+Not taken from round 186: units' bars and marks (measured at 1600 x 900: the bar 30 x 6 px, the status mark 10 px).
+Verified (295 to 301): full regression 16/16 on a frozen 300 copy, run alone (1714 s); on 301 selftest 151 + 57,
+check-page, fixtures 8/8, iPhone suite at six sizes (504 states, 0 failures).
+
 ## Where the loop stands (after Polish 264, round 183): what is left needs the owner
 
 Rounds 174 to 183: 7/7 seven times, 8/8 twice (176, 177), 7/8 once. 380 reads since round 1, none a 9. Since the
