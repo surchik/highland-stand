@@ -4147,3 +4147,34 @@ Su-25 passing over the AA gun's emplacement now clears its roof line.
 
 Verified (261 to 263): full regression 16/16 on 260 (a frozen copy); on 263 selftest 151 + 57, check-page, iphone at
 six sizes (510 states, 0 failures), fixtures 8/8.
+
+## Whole-game round 183 (on Polish 263): 7 / 7
+
+A: 8, 7, 7, 7, 7, 8 = 7. B: 8, 7, 7, 7, 7, 8 = 7. Highs: desktop type (A; the tray's names and the wave rail, closed
+in 172 and 215), the phone field's share (A; measured, held by the pads), phone unit size (B; tried both ways). New
+and answerable: an unaffordable Upgrade "has the same bright frame and lettering" (B, medium). Not taken here: the
+units' relative scale (A: "the T-72 ... about the size of a single rifleman"; a T-72 is drawn 64 units long against a
+rifleman's 58 wide, 28 tall against 69: a game-wide art decision for the art pass), the Council's states (the taken
+discs are filled gold with a tick, the open ones dark with a gold ring: they differ). Bar NOT MET (372 reads). Ten
+rounds since 174: 7/7 seven times, 8/8 twice, 7/8 once.
+
+## Polish cycle 264: an Upgrade the purse cannot pay looks it
+
+The step's gains are dimmed (.5, greyed) and its plate takes a red-tinted rim while the purse is short; the price
+already said "130 · need 46" in red. Seen at 1600 x 900 (the dock) and 852 x 393 (the bar) on Tushpa.
+
+Verified (264): full regression 16/16 on 263 (a frozen copy); on 264 selftest 151 + 57, check-page, iphone at six
+sizes (504 states, 0 failures), fixtures 8/8.
+
+## Where the loop stands (after Polish 264, round 183): what is left needs the owner
+
+Rounds 174 to 183: 7/7 seven times, 8/8 twice (176, 177), 7/8 once. 380 reads since round 1, none a 9. Since the
+owner's goal asks for judgement calls to be made here, the open ones were measured and decided rather than asked:
+- the phone field's share: held by the levels (10 of 17 have pads within 130 units of the left edge; see above);
+- the War Council's values: the owner's own ruling, and today's values already exceed the agreed balance bound;
+- desktop HUD type: measured at 15 to 16.5 px (the readers estimate 11 to 13); a larger HUD zoom overflowed (175);
+- the snow field's dusk, the upgrade ring's label, the flank line, the aircraft, the Dvin plate, the mosaic's
+  weight, the Council's footer, the poor Upgrade: done (255 to 264), each seen and tested.
+What the readers' highs and most mediums now ask for is the art: unit scale and palette, the plates' figures and
+style against the cartoon field, the modern battles in a storybook style. The owner queued that as its own phase,
+on a named model, after this goal. That order is the owner's to change. A 9 needs it, so this is the blocker.
