@@ -3886,3 +3886,36 @@ up the roster's names 13.5 -> 15 px, the key 14 -> 15, the trick chips 13.5 -> 1
 
 Verified (236 to 238): full regression 16/16 on 234 (a frozen copy); on 238 selftest 151 + 57, check-page, iphone at
 six sizes (510 states, 0 failures), fixtures 8/8; a full regression runs on 238.
+
+## Whole-game round 177 (on Polish 238): 8 / 8, no high fault
+
+A: 8, 7, 7, 8, 7, 9 = 8. B: 8, 7, 8, 8, 7, 9 = 8. The first round in which neither reader marks a high fault; both
+now give the phone 8. The mediums left: desktop battle type (A; measured and closed, 172), the phone's tower bar
+(A; 228's bar now reaches over the rail, "its edges don't line up"), the Council's density (A) and values (B, the
+owner's), the briefing's roster (A, B: 238 helped, still "12-13 px" to their eye), the phone's one-word tower names
+(B), the victory's hero row (B). Bar NOT MET (360 reads).
+
+## Polish cycles 239 to 241: the ribbon's sub line, the defeat's count, the victory's hero row
+
+239: a phone's ribbon sets "leads this wave" bold with a dark edge, in a brighter cream ("small grey italic on a
+sunset sky and barely readable", A and B, low, round 177). 240: Mari and Sis, whose defeat closes on the time held,
+no longer give the count twice ("break through at wave 8 of 12 ... You held the passes for 7 of 12 waves", A, low):
+the first line says "at wave 8". 241: on a desktop window 820 px tall and more the victory's hero line has a row of
+its own a size up (18 px, a 220 x 13 px bar), the Council's button under it ("squeezed into a single line of
+roughly 13px text with a thin XP bar", B, medium). Seen at 852 x 393 (DSF 3), 1600 x 900 and 1440 x 900.
+
+## Polish cycle 242: the hero levels say what their bars count
+
+The Council's hero levels showed "Level 4" three times over bars of different fill: "reads as a mistake without
+explanation" (B, low; A, medium, round 177). Each line now says what is left: "Level 4 390 XP to 5". Seen at 1600 x
+900 and on the phone's captains page at 852 x 393 and 667 x 375 (no name cut, no line overflowing).
+
+## Polish cycle 243: the last stand reddens the field itself
+
+Under a third of the defenders, polish 19 reddened the page's edges with a fixed layer, but its red lay under the
+HUD's rails and bars and showed nowhere ("the only sign that the citadel is damaged is a few flames on the apartment
+block ... nothing else on the HUD signals danger", A, low, round 177). The field now draws its own red rim, pulsing
+every 2.6 s (steady with reduced motion), its middle clear. Seen at 1600 x 900 on Stepanakert 1991 with 6 defenders.
+
+Verified (239 to 243): full regression 16/16 on 238 (a frozen copy); on 243 selftest 151 + 57, check-page, iphone at
+six sizes (510 states, 0 failures), fixtures 8/8; a full regression runs on 243.
