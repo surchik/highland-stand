@@ -20173,7 +20173,8 @@ function terrPoplar(c, x, y, H, leaf, rand, o) {
   c.restore();
 }
 // leafless winter tree: inked limbs, a paler edge on their sunward side, snow lying along the top of each bough
-function terrBareTree(c, x, y, H, rand, snow) {
+// (art 2) the limbs alone, so a painter can ask how far a tree reaches before it draws it
+function terrBareLimbs(x, y, H, rand) {
   const limbs = [];
   const grow = (bx, by, ang, len, depth) => {
     const ex = bx + Math.cos(ang) * len, ey = by + Math.sin(ang) * len;
@@ -20186,6 +20187,10 @@ function terrBareTree(c, x, y, H, rand, snow) {
     }
   };
   grow(x, y, -Math.PI / 2 + (rand() - 0.5) * 0.2, H * 0.62, 0);
+  return limbs;
+}
+function terrBareTree(c, x, y, H, rand, snow) {
+  const limbs = terrBareLimbs(x, y, H, rand);
   const width = l => Math.max(1, H * 0.056 * Math.pow(0.55, l[4]));
   const pass = (css, extra, k, dx, deepest) => {
     c.strokeStyle = css;
@@ -64620,18 +64625,21 @@ const MAP_CHARTS = {
   anatolia: {
     title: "From the Highlands to the Sea", caption: "Van, Musa Dagh, Sardarapat: each stand won opens the next road.",
     geo: { lon: [32.85, 48.33], lat: [34.7, 41.45] }, seed: 43, relief: 1, rivers: 1, trees: 1, cartouche: "br", compass: [676, 54, 21],
-    araratK: 0.4,
+    // (art 2) Ararat is drawn south of the Araxes, which its foot hid (araratY, chart units), and three short
+    // rivers are left off this sheet (dryRivers): they ran under the forts of the Ararat plain and of the Amanus; so
+    // are the four streams of Syunik and Artsakh, a knot of lines behind Halidzor's rock at this scale
+    araratK: 0.4, araratY: 34, dryRivers: ["Akhurian", "Hrazdan", "Orontes", "Vorotan", "Hakari", "Karkar", "Voghji"],
     labels: [
       ["Black Sea", 38.6, 41.05, 11.5, "water", 0.03],
       ["Mediterranean", 34.3, 36.0, 10.5, "water", -0.25],
       ["Lake Van", 41.75, 38.6, 9.5, "water", 0],
       ["Sevan", 45.27, 40.34, 7.5, "water", 0],
       ["Urmia", 45.55, 37.72, 8, "water", -1.1],
-      ["Araxes", 47.45, 39.55, 9, "water", 0.45],
-      ["Euphrates", 38.75, 37.45, 10, "water", 1.05],
+      ["Araxes", 45.02, 39.66, 9, "water", 0.85],    // ((art 2) by its bend below Ararat: by the frame it was pinched under Halidzor's ring)
+      ["Euphrates", 38.72, 37.18, 10, "water", 1.1],   // ((art 2) downstream of the road to Sardarapat, which struck it through)
       ["Tigris", 41.2, 37.48, 10, "water", 0.1],
-      ["Mt. Ararat", 44.3, 39.38, 8.5, "land", 0],
-      ["Cilicia", 35.45, 37.02, 11, "land", 0],
+      ["Mt. Ararat", 44.3, 38.86, 8.5, "land", 0],
+      ["Cilicia", 34.7, 36.95, 11, "land", 0],   // ((art 2) west of Musa Dagh's ring, which cut its last letter)
     ],
   },
   // chapter V: a close-up of Artsakh and the Lachin corridor over the Syunik mountains to Goris
@@ -64646,7 +64654,7 @@ const MAP_CHARTS = {
       { size: 9, pts: [[46.55, 39.95], [46.62, 39.86]] },
     ],
     labels: [
-      ["Syunik", 46.1, 39.84, 13, "land", 0],
+      ["Syunik", 46.065, 39.82, 13, "land", 0],
       ["Artsakh", 46.98, 39.48, 13, "land", 0],
       ["Lachin corridor", 46.38, 39.6, 9.5, "land", -0.62],
       ["Hakari", 46.585, 39.47, 9, "water", 1.35],
@@ -64656,7 +64664,8 @@ const MAP_CHARTS = {
     // a town's name stands to the right of its dot, or at [dx, dy] from it (ending there when dx is negative):
     // Berdzor's stands to the left of its dot, clear of Shushi's nameplate on the right
     towns: [["Goris", 46.34, 39.51], ["Berdzor (Lachin)", 46.55, 39.63, [-6, -3]]],
-    routes: [[[46.34, 39.51], [46.43, 39.535], [46.5, 39.575], [46.55, 39.63], [46.64, 39.7], [46.72, 39.745], [46.75, 39.76], [46.75, 39.82]]],
+    // (art 2) the corridor road ends at the foot of Shushi's rock (it ran on behind the fort's towers to Stepanakert)
+    routes: [[[46.34, 39.51], [46.43, 39.535], [46.5, 39.575], [46.55, 39.63], [46.6, 39.672], [46.654, 39.699]]],
   },
 };
 
@@ -64664,10 +64673,17 @@ const MAP_CHARTS = {
 // of its own (a caption belongs to its chart)
 MAP_CHARTS.crowns = Object.assign({}, MAP_CHARTS.anatolia, {
   title: "From Ani to Cilicia", caption: "Ani, Mari, Sis, Gyumri: each stand won opens the next road.", seed: 53,
+  // (art 2) this chapter's compass stands east of Urmia: in the corner it rose from behind Gyumri's plate
+  compass: [674, 224, 21],
+  dryLakes: ["Sevan"],   // ((art 2) the lake's west shore showed from under Gyumri's plate)
   // (polish 8d: this chapter's plates stand where chapter IV's sheet set two names: the sea's name ran under Mari's
   // plate and Cilicia's under the castle of Sis. Both move west on this sheet alone)
-  labels: MAP_CHARTS.anatolia.labels.map(l => l[0] === "Mediterranean" ? ["Mediterranean", 34.75, 35.32, 10.5, "water", 0]
-    : l[0] === "Cilicia" ? ["Cilicia", 33.8, 37.28, 11, "land", 0] : l),
+  labels: MAP_CHARTS.anatolia.labels.filter(l => l[0] !== "Sevan").map(l => l[0] === "Mediterranean" ? ["Mediterranean", 34.4, 35.06, 10.5, "water", 0]
+    : l[0] === "Cilicia" ? ["Cilicia", 34.3, 38.05, 11, "land", 0]
+    // ((art 2) and two names stand clear of this chapter's roads, which ran through them)
+    : l[0] === "Lake Van" ? ["Lake Van", 44.28, 38.52, 9.5, "water", 0]
+    : l[0] === "Euphrates" ? ["Euphrates", 38.36, 37.46, 10, "water", 1.5]
+    : l[0] === "Araxes" ? ["Araxes", 47.45, 39.55, 9, "water", 0.45] : l),
 });
 
 // real geography for the projected charts, [longitude, latitude] pairs; a feature off a chart is simply not seen.
@@ -64728,7 +64744,7 @@ const MAP_GEO = {
     { size: 13, pts: [[33.6, 37.0], [34.8, 37.35], [36.0, 37.7], [37.3, 38.0]] },                         // the Taurus
     { size: 11, pts: [[36.3, 38.2], [37.3, 38.9], [38.2, 39.3]] },                                        // the Anti-Taurus
     { size: 13, pts: [[38.6, 38.3], [40.0, 38.5], [41.5, 38.45], [42.8, 38.1], [43.8, 37.6], [44.5, 37.3]] }, // the Armenian Taurus
-    { size: 12, pts: [[44.8, 37.0], [45.4, 36.6], [45.9, 36.0]] },                                        // the northern Zagros
+    { size: 12, pts: [[44.98, 36.88], [45.4, 36.6], [45.9, 36.0]] },                                        // the northern Zagros
     { size: 11, pts: [[43.6, 41.1], [44.5, 40.85], [45.4, 40.75], [46.2, 40.45]] },                       // the Lesser Caucasus
     { size: 10, pts: [[44.75, 40.2], [45.0, 39.95]] },                                                    // Gegham
     { size: 13, pts: [[45.92, 39.98], [46.0, 39.55], [46.15, 39.1], [46.3, 38.9]] },                       // the Zangezur range
@@ -64739,7 +64755,7 @@ const MAP_GEO = {
   ],
   peaks: [       // lone summits: [lon, lat, width, height, snow, dome]
     [44.2, 40.53, 30, 26, 0.38, 0],     // Aragats
-    [42.83, 38.93, 26, 22, 0.35, 0],    // Suphan
+    [42.62, 39.04, 26, 22, 0.35, 0],    // Suphan ((art 2) drawn a little north-west, its foot off the lake's shore)
     [35.45, 38.53, 26, 24, 0.35, 0],    // Erciyes
     [46.0, 39.17, 22, 20, 0.3, 0],      // Kaputjugh
     [46.66, 39.6, 22, 18, 0, 0],        // Kirs
@@ -64755,29 +64771,29 @@ function mapGeoXY(chart, lon, lat) {
 // a node placed by its real position; nudge (in chart units) parts nodes that stand closer than their plates
 function mapGeoNode(chart, lon, lat, nudge) {
   const p = mapGeoXY(chart, lon, lat);
-  return Object.assign({ x: Math.round(p[0] + (nudge ? nudge[0] : 0)), y: Math.round(p[1] + (nudge ? nudge[1] : 0)) }, nudge && nudge[2] ? { plate: nudge[2] } : null);
+  return Object.assign({ x: Math.round(p[0] + (nudge ? nudge[0] : 0)), y: Math.round(p[1] + (nudge ? nudge[1] : 0)) }, nudge && nudge[2] ? { plate: nudge[2] } : null, nudge && nudge[3] ? { plateP: nudge[3] } : null);
 }
 
 // one entry per battlefield, in the units of its chapter's chart. plate: [dx, dy] moves the nameplate off the default spot below;
 // [dx, dy, "left" | "right"] sets that edge of the plate, rather than its centre, dx from the fort
 const MAP_NODES = [
-  { x: 372, y: 162 },   // 782 BC — Erebuni, the Ararat plain
+  { x: 372, y: 162, plate: [-41, 0, "left"] },   // ((art 2) plate from under its west foot east, clear of the road to Tushpa, which came out from under its corner) 782 BC — Erebuni, the Ararat plain
   { x: 180, y: 272 },   // 735 BC — Vale of Tushpa, Lake Van
   { x: 468, y: 292 },   // 451 AD — Araxes Crossing, plain of Avarayr
   // (art 1) the three forts of chapter II stand a little further apart, now that a fort is half as large again
-  { x: 590, y: 258 },   // 640 AD — Dvin, the cathedral capital
-  { x: 491, y: 58 },    // 910 AD — Lori Gates, the northern gorges
-  { x: 587, y: 145 },   // 921 AD — Sevan Shores, the Iron King's stand (its plate clear of Dvin's ring when Dvin is chosen)
-  mapGeoNode("crowns", 43.57, 40.51, [-40, 26, [-74, 8]]), // c. 1041 Ani above the Akhurian gorge ((art 1) Ani and Gyumri, a day's ride apart, are drawn well apart: their larger forts stood one on the other)
+  { x: 600, y: 284 },   // 640 AD — Dvin, the cathedral capital
+  { x: 491, y: 84, plate: [-43, -39, "right"] },  // ((art 2) set lower, its ring clear of the frame, and its plate to its west: under the rock it stood in the roads from Dvin and to Sevan) 910 AD — Lori Gates, the northern gorges
+  { x: 585, y: 164 },   // ((art 2) on the shore south-west of the lake, which its mound overlapped) 921 AD — Sevan Shores, the Iron King's stand (its plate clear of Dvin's ring when Dvin is chosen)
+  mapGeoNode("crowns", 43.57, 40.51, [-88, 17, [-46, -31, "right"]]), // (art 2: north of the Araxes, which bends round its mound, clear of Gyumri and its ring clear of the frame; plate to its west) c. 1041 Ani above the Akhurian gorge ((art 1) Ani and Gyumri, a day's ride apart, are drawn well apart: their larger forts stood one on the other)
   mapGeoNode("crowns", 36.4, 36.6, [8, 12]),               // 1266 Mari: somewhere in the Amanus (the site is not identified; (art 1) set a little south-east, its larger fort clear of Sis's plate)
-  mapGeoNode("crowns", 35.82, 37.45, [0, 0, [37, -50, "left"]]), // 1375 Sis, today's Kozan (plate to its east, clear of Mari)
-  mapGeoNode("crowns", 43.85, 40.79, [20, 18, [36, -30, "left"]]), // 1579 Gyumri Road, plain of Shirak (plate to its east, clear of Ani's ring)
-  mapGeoNode("anatolia", 46.33, 39.2, [0, 0, [0, -3]]), // 1727 — Halidzor above Kapan, Syunik (plate clear of Van's when it is chosen)
-  mapGeoNode("anatolia", 43.38, 38.5),                  // 1915 — Van, on the eastern shore of its lake
-  mapGeoNode("anatolia", 35.95, 36.15, [0, -5]),        // 1915 — Musa Dagh on the Cilician coast (lifted, so its chosen plate keeps inside the frame with its Armenian name and record)
-  mapGeoNode("anatolia", 44.0, 40.1, [-36, 2, [-100, -28]]), // 1918 — Sardarapat on the Ararat plain (plate to its west, clear of Ararat; (art 1) the fort itself drawn west of the mountain, which it would hide)
-  mapGeoNode("artsakh", 46.75, 39.82, [-10, -10, [-34, -43, "right"]]), // 1992 — Stepanakert (plate to its west, clear of Shushi and 2023)
-  mapGeoNode("artsakh", 46.75, 39.76, [-24, 32, [-40, 0, "left"]]), // 2020 — Shushi, on its plateau south of the capital (plate grows east, clear of Berdzor)
+  mapGeoNode("crowns", 35.82, 37.45, [0, 0, [-37, -50, "right"], [0, -120]]), // 1375 Sis, today's Kozan ((art 2) plate to its west: to its east it stood on the meeting of three roads)
+  mapGeoNode("crowns", 43.85, 40.79, [-18, 34, [47, -45, "left"], [33, -45, "left"]]), // (art 2: north of the Araxes, clear of Ararat's summit, which its plinth covered) 1579 Gyumri Road, plain of Shirak (plate to its east, clear of Ani's ring)
+  mapGeoNode("anatolia", 46.33, 39.2, [0, -10, [-16, 0, "left"]]), // (art 2: plate from its west foot east, clear of the road to Van; lifted, its rock north of the Araxes) 1727 — Halidzor above Kapan, Syunik (plate clear of Van's when it is chosen)
+  mapGeoNode("anatolia", 43.38, 38.5, [16, 37, [-40, 0, "left"]]), // 1915 — Van, by the south-eastern shore of its lake ((art 2) set south-east, its rock clear of the water it covered and of a phone's plate of Halidzor)
+  mapGeoNode("anatolia", 35.95, 36.15, [14, -8]),        // 1915 — Musa Dagh on the Cilician coast (lifted, so its chosen plate keeps inside the frame with its Armenian name and record)
+  mapGeoNode("anatolia", 44.0, 40.1, [-11, -7, [-40, -40, "right"]]), // (art 2: on the plain north of the Araxes, which bends round its mound; it stood on the river) 1918 — Sardarapat on the Ararat plain (plate to its west, clear of Ararat; (art 1) the fort itself drawn west of the mountain, which it would hide)
+  mapGeoNode("artsakh", 46.75, 39.82, [-33, -24, [-36, -40, "right"]]), // (art 2: on the Karkar's north bank; the river ran under its mound) 1992 — Stepanakert (plate to its west, clear of Shushi and 2023)
+  mapGeoNode("artsakh", 46.75, 39.76, [-24, 32, [-36, 2, "left"]]), // 2020 — Shushi, on its plateau south of the capital (plate grows east, clear of Berdzor)
   mapGeoNode("artsakh", 46.75, 39.82, [158, -6]),       // 2023 — Stepanakert again, drawn on its eastern approaches
 ];
 // the map is painted at three times its units, so it stays sharp at full width
@@ -64786,25 +64802,31 @@ const MAP_INK = "rgba(38, 24, 12, .8)";
 // the road from each fortress to the next (index i: from level i to i + 1): the two control points of a cubic,
 // bent to keep clear of plates and peaks. Roads are drawn only inside a chapter; null bends a road on its own.
 const MAP_ROADS = [
-  [298, 174, 232, 212],
-  [275, 224, 372, 230],
+  [318, 188, 285, 238],
+  [270, 250, 380, 250],
   [498, 270, 548, 250],
-  [520, 236, 446, 128],
-  [566, 62, 590, 100],
+  [505, 282, 486, 170],
+  [548, 104, 528, 158],
   null,                     // Sevan -> Ani runs between chapters: not drawn
-  [400, 130, 260, 200],     // Ani -> Mari, the long road west into Cilicia, over the plateau
-  null,                     // Mari -> Sis
-  [290, 300, 470, 190],     // Sis -> Gyumri, back east by the south of Lake Van
+  [378, 140, 300, 306],     // Ani -> Mari, the long road west into Cilicia, over the plateau
+  [222, 298, 194, 266],     // Mari -> Sis, round the east of Mari's towers ((art 2) a shallower bend, arriving from the south-east: the deeper one looped back west into Sis like a noose)
+  [250, 190, 396, 124],     // Sis -> Gyumri, back east over the plateau north of Lake Van
   null,                     // Gyumri -> Halidzor runs between chapters: not drawn
   null,                     // Halidzor -> Van
-  [400, 300, 250, 330],     // Van -> Musa Dagh, south through Mesopotamia
-  [140, 180, 330, 70],      // Musa Dagh -> Sardarapat, north over Anatolia
+  [430, 208, 250, 330],     // Van -> Musa Dagh, south through Mesopotamia
+  [185, 230, 486, 112],     // Musa Dagh -> Sardarapat, north over Anatolia
   null, null, null, null,
 ];
+// (art 2) a road meets a fort at the foot of its plinth, on the side it comes from (it ran to the fort's middle: one
+// from the north ended behind the towers, not at the gate's hill). MAP_ROAD_FEET names the sides a bend does not
+// give, [from, to]: 1 east, -1 west, 2 the gate in front
+const MAP_ROAD_FEET = { 3: [-1, 2], 4: [1, -1], 14: [1, 1] };
 // the fortress vignette of each node; new battlefields borrow the existing kinds until their own are drawn
-const MAP_FORTS = ["citadel", "crag", "ford", "dome", "gorge", "isle",
+// ((art 2) "shore" and "watch" are the isle's churches and the ford's tower on dry ground: Sevan's fort stands on the
+// shore and Sardarapat's on the plain, with no water lapping at their feet)
+const MAP_FORTS = ["citadel", "crag", "ford", "dome", "gorge", "shore",
   "citadel", "gorge", "crag", "tuff",
-  "gorge", "crag", "crag", "ford", "citadel", "crag", "dome"];
+  "gorge", "crag", "crag", "watch", "citadel", "crag", "dome"];
 let mapHover = -1;
 // the nameplates as last drawn, [{ i, x, y, w, h }] in chart units, for the self-test's check that none overlaps
 let mapPlatesDrawn = [];
@@ -64841,9 +64863,9 @@ function highestUnlocked() {
 
 
 // closed hand-cut shape through a ring of points
-function mapBlobPath(c, pts) {
+function mapBlobPath(c, pts, more) {
   const n = pts.length;
-  c.beginPath();
+  if (!more) c.beginPath();
   c.moveTo((pts[n - 1][0] + pts[0][0]) / 2, (pts[n - 1][1] + pts[0][1]) / 2);
   for (let i = 0; i < n; i++) {
     const a = pts[i], b = pts[(i + 1) % n];
@@ -64859,9 +64881,47 @@ let mapInkK = 1;
 // (art 1) the boxes of a chart's written names, [x0, y0, x1, y1]: no tree or foothill is drawn under a name
 let mapKeepOff = [];
 function mapKeptOff(x0, y0, x1, y1) { return mapKeepOff.some(b => x0 < b[2] && b[0] < x1 && y0 < b[3] && b[1] < y1); }
+// (art 2) the forts of a chart's chapters, as boxes: no peak of a ridge stands behind or under a fort or its plate
+// (mapFortOff), and no tree touches a fort, its plinth's shadow, its nameplate or a road (their boxes join mapKeepOff)
+let mapFortOff = [], mapFortFeet = [], mapNameOff = [], mapLakeOff = [];
+function mapPeakOff(x, base, w, h) { return mapFortOff.concat(mapLakeOff).some(b => x - w * 0.4 < b[2] && b[0] < x + w * 0.4 && base - h < b[3] && b[1] < base); }
+function mapFortBoxes(id, routes) {
+  const levels = CHAPTERS.filter(C => (MAP_CHARTS[C.chart] ? C.chart : "highlands") === id).flatMap(C => C.levels), nodes = levels.map(i => MAP_NODES[i]);
+  // (a plate's box is as wide as the plate is when its fort is chosen and it gives its date and age)
+  const probe = document.createElement("canvas").getContext("2d");
+  probe.font = "italic 600 10.5px " + UI_FONT;
+  const plates = nodes.map((n, k) => {
+    const pl = n.plate || [0, 0], x = n.x + pl[0], top = n.y + MAP_PLATE_Y + pl[1], L = LEVELS[levels[k]];
+    const w = Math.max(100, probe.measureText(L.date + " · " + ERAS[L.era].name).width + 20);
+    const b = pl[2] === "left" ? [x - 3, top - 3, x + w, top + 46] : pl[2] === "right" ? [x - w, top - 3, x + 3, top + 46] : [x - w / 2, top - 3, x + w / 2, top + 46];
+    const slide = Math.max(16 - b[0], 0) + Math.min(MAP_W - 16 - b[2], 0);
+    return [b[0] + slide, b[1], b[2] + slide, b[3]];
+  });
+  // (the boxes are as wide as the chosen fort's ring, so nothing stands half under it)
+  mapFortOff = nodes.map(n => [n.x - 42, n.y - 56, n.x + 42, n.y + 21]).concat(plates);
+  mapFortFeet = levels.filter(i => MAP_FORTS[i] !== "ford" && MAP_FORTS[i] !== "isle").map(i => MAP_NODES[i]);
+  const out = nodes.map(n => [n.x - 45, n.y - 52, n.x + 56, n.y + 35]).concat(plates);
+  const way = (x, y) => out.push([x - 3.5, y - 2.5, x + 3.5, y + 2.5]);
+  for (const i of levels) {
+    if (!levels.includes(i + 1)) continue;
+    const r = mapRoad(i);
+    for (let k = 0; k <= 60; k++) {
+      const t = k / 60, u = 1 - t;
+      way(u * u * u * r[4] + 3 * u * u * t * r[0] + 3 * u * t * t * r[2] + t * t * t * r[6], u * u * u * r[5] + 3 * u * u * t * r[1] + 3 * u * t * t * r[3] + t * t * t * r[7]);
+    }
+  }
+  for (const route of routes || []) {
+    for (let k = 1; k < route.length; k++) {
+      const a = route[k - 1], b = route[k], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 5);
+      for (let j = 0; j <= n; j++) way(a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n);
+    }
+  }
+  return out;
+}
 // one drawn mountain: lit west face, shaded and hatched east flank, optional snow cap;
 // dome is the half-width of a rounded summit (0 for a sharp peak)
 function mapPeak(c, x, base, w, h, snow, dome) {
+  mapKeepOff.push([x - w * 0.3, base - h * 0.85, x + w * 0.3, base + 0.5]);   // (art 2) no tree is drawn on a peak
   const ax = x + w * 0.05, ay = base - h, lx = x - w / 2, rx = x + w / 2, d = dome || 0, big = w > 60, ik = mapInkK;
   const flanks = p => {
     p.moveTo(lx, base);
@@ -65014,48 +65074,43 @@ function mapRidge(c, pts, count, size, rand) {
     });
   }
   peaks.sort((a, b) => a.y - b.y);
-  for (const p of peaks) mapPeak(c, p.x, p.y, p.w, p.h, p.snow, 0);
+  // ((art 2) nor does a ridge's peak stand under a written name)
+  for (const p of peaks) {
+    if (p.y - p.h < 15 || p.y > MAP_H - 13 || p.x - p.w / 2 < 13 || p.x + p.w / 2 > MAP_W - 13) continue;   // (nor half under the frame)
+    if (!mapPeakOff(p.x, p.y, p.w, p.h) && !mapNameOff.some(b => p.x - p.w * 0.45 < b[2] && b[0] < p.x + p.w * 0.45 && p.y - p.h < b[3] && b[1] < p.y)) mapPeak(c, p.x, p.y, p.w, p.h, p.snow, 0);
+  }
 }
 
-// (art 1) a tree as the field draws its own: a scalloped crown (a fir's in three tiers) inked round, lit from the
-// west, shaded to the east, on a short trunk with its shadow on the ground
+// (art 2) a tree is a chart's sign for one, in the peaks' ink: one small crown (a fir's a notched spire) on a trunk mark
+// with a ground tick, flat green with its east side shaded (the scalloped, heavy-lined crowns read as broccoli)
 function mapTree(c, x, y, s, fir) {
   const ik = mapInkK, crown = new Path2D();
-  c.fillStyle = "rgba(64, 44, 20, .24)";
-  c.beginPath(); c.ellipse(x + 1.8 * s, y + 0.2 * s, 3.4 * s, 1.1 * s, 0, 0, Math.PI * 2); c.fill();
   c.strokeStyle = MAP_INK;
   c.lineCap = "round"; c.lineJoin = "round";
-  c.lineWidth = 1.1 * ik;
-  c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - 2.6 * s); c.stroke();
+  c.lineWidth = 0.9 * ik;
+  c.beginPath();
+  c.moveTo(x, y - 3 * s); c.lineTo(x, y);
+  c.moveTo(x - 1.1 * s, y); c.lineTo(x + 2.8 * s, y);
+  c.stroke();
   if (fir) {
-    crown.moveTo(x, y - 8.4 * s);
-    for (const q of [[1.5, 5.7], [0.8, 5.7], [2.3, 3.5], [1.3, 3.5], [3, 1.5], [-3, 1.5], [-1.3, 3.5], [-2.3, 3.5], [-0.8, 5.7], [-1.5, 5.7]]) {
-      crown.lineTo(x + q[0] * s, y - q[1] * s);
-    }
+    crown.moveTo(x, y - 9.4 * s);
+    for (const q of [[2.1, 5], [1, 5], [2.9, 2], [-2.9, 2], [-1, 5], [-2.1, 5]]) crown.lineTo(x + q[0] * s, y - q[1] * s);
     crown.closePath();
   } else {
-    for (const q of [[0, -3.2, 2.2], [-2, -3.9, 1.7], [2, -3.9, 1.7], [-1.1, -5.7, 1.8], [1.1, -5.8, 1.8]]) {
-      crown.moveTo(x + (q[0] + q[2]) * s, y + q[1] * s);
-      crown.arc(x + q[0] * s, y + q[1] * s, q[2] * s, 0, Math.PI * 2);
-    }
+    crown.ellipse(x, y - 5.5 * s, 2.9 * s, 3.5 * s, 0, 0, Math.PI * 2);
   }
-  c.lineWidth = 1.8 * ik;
-  c.stroke(crown);
-  c.fillStyle = fir ? "#62834c" : "#8ea552";
+  c.fillStyle = fir ? "#6b8c52" : "#8ea552";
   c.fill(crown);
   c.save();
   c.clip(crown);
-  c.fillStyle = fir ? "rgba(30, 52, 30, .5)" : "rgba(50, 70, 28, .46)";
+  c.fillStyle = fir ? "rgba(34, 58, 32, .5)" : "rgba(52, 76, 28, .5)";
   c.beginPath();
-  if (fir) { c.moveTo(x + 0.3 * s, y - 9 * s); c.lineTo(x + 4 * s, y - 9 * s); c.lineTo(x + 4 * s, y); c.lineTo(x + 0.3 * s, y); }
-  else c.ellipse(x + 2.2 * s, y - 3.2 * s, 2.7 * s, 3.6 * s, 0.3, 0, Math.PI * 2);
-  c.fill();
-  c.fillStyle = fir ? "rgba(176, 204, 120, .5)" : "rgba(222, 228, 140, .55)";
-  c.beginPath();
-  if (fir) { c.moveTo(x - 0.5 * s, y - 7.4 * s); c.lineTo(x - 2.4 * s, y - 1.7 * s); c.lineTo(x - 1.5 * s, y - 1.7 * s); }
-  else c.ellipse(x - 1.4 * s, y - 5.6 * s, 1.3 * s, 1 * s, -0.5, 0, Math.PI * 2);
-  c.fill();
+  if (fir) c.rect(x + 0.2 * s, y - 10 * s, 4 * s, 10 * s);
+  else { c.rect(x - 4 * s, y - 10 * s, 8 * s, 10 * s); c.ellipse(x - 1.5 * s, y - 6.4 * s, 2.9 * s, 3.5 * s, 0, 0, Math.PI * 2); }
+  c.fill("evenodd");
   c.restore();
+  c.lineWidth = (fir ? 0.95 : 1.05) * ik;
+  c.stroke(crown);
 }
 
 // (art 1) the trees stand in clumps of two to four, as a wood does, not strewn singly over the tint
@@ -65069,7 +65124,7 @@ function mapWoods(c, x0, y0, x1, y1, count, rand, firShare) {
     left -= n;
   }
   trees.sort((a, b) => a[1] - b[1]);
-  for (const t of trees) if (!mapKeptOff(t[0] - 4 * t[2], t[1] - 9 * t[2], t[0] + 4 * t[2], t[1] + 1)) mapTree(c, t[0], t[1], t[2], t[3]);
+  for (const t of trees) if (!mapKeptOff(t[0] - 3.5 * t[2], t[1] - 9.5 * t[2], t[0] + 3.5 * t[2], t[1] + 1)) mapTree(c, t[0], t[1], t[2], t[3]);
 }
 
 // an inked river through the given points, thin at its source (the first point)
@@ -65085,11 +65140,24 @@ function mapRiver(c, pts, w0, w1) {
       ]);
     }
   }
-  line.push(pts[pts.length - 1]);
+  line.push(pts[pts.length - 1].slice());
+  // (art 2) a river runs round the foot of a fort, not under its plinth: where it crossed one it is bent south of the
+  // plinth's shadow, easing back over its own width again; and no stub of one shows behind a fort's towers
+  for (const n of mapFortFeet) {
+    let need = 0;
+    for (const p of line) if (Math.abs(p[0] - n.x) < 38 && p[1] > n.y + 4 && p[1] < n.y + 27) need = Math.max(need, n.y + 27 - p[1]);
+    if (!need) continue;
+    for (const p of line) {
+      const d = Math.abs(p[0] - n.x), ky = Math.max(0, Math.min(1, (p[1] - n.y + 12) / 14, (n.y + 70 - p[1]) / 20));
+      if (d < 96) p[1] += need * ky * (d < 38 ? 1 : 0.5 + 0.5 * Math.cos(Math.PI * (d - 38) / 58));
+    }
+  }
+  const hid = p => mapFortFeet.some(n => Math.abs(p[0] - n.x) < 28 && p[1] < n.y + 4 && (p[1] > n.y - 38 || n.y < 70 && Math.abs(p[0] - n.x) < 20));
   c.lineCap = "round"; c.lineJoin = "round";
   for (const pass of [["rgba(30, 58, 74, .9)", 1], ["#7fb0bd", 0]]) {
     c.strokeStyle = pass[0];
     for (let i = 0; i < line.length - 1; i++) {
+      if (hid(line[i]) || hid(line[i + 1])) continue;
       c.lineWidth = w0 + (w1 - w0) * (i / (line.length - 1)) + pass[1];
       c.beginPath();
       c.moveTo(line[i][0], line[i][1]);
@@ -65142,71 +65210,47 @@ function mapLake(c, pts, ripples) {
   }
 }
 
-// (art 1) low foothills stand in a highland wash, so the umber is ground and not a stain: small lit humps with a
-// shaded east side, in ink fainter than the peaks'
-function mapHummocks(c, blob, rnd) {
+// (art 2) a region's tint is a wash laid at the sheet's own size (painted at a sixth and drawn back large, its edge
+// was a blur): a hand-wavered edge, the tint thinning out over a feather of stacked strokes (soft: a highland's umber,
+// wide and faint, so it lies as ground under its peaks and not as a band round them), and a few dabs inside
+function mapWash(c, blob, rgb, a, rnd, soft) {
+  const ring = [], bx = blob.map(q => q[0]), by = blob.map(q => q[1]);
+  // (its corners are cut first, as the hand-cut curve rounded them)
+  blob = blob.flatMap((p, i) => { const q = blob[(i + 1) % blob.length]; return [[p[0] * 0.72 + q[0] * 0.28, p[1] * 0.72 + q[1] * 0.28], [p[0] * 0.28 + q[0] * 0.72, p[1] * 0.28 + q[1] * 0.72]]; });
+  // (a long edge also sways, the more the larger the wash: a province's side is no ruled line)
+  const sway = Math.sqrt((Math.max(...bx) - Math.min(...bx)) * (Math.max(...by) - Math.min(...by))) * 0.035, ph = rnd() * 6.3;
+  let run = 0;
+  for (let i = 0; i < blob.length; i++) {
+    const p = blob[i], q = blob[(i + 1) % blob.length], len = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.round(len / 34));
+    for (let k = 0; k < n; k++) {
+      const t = k / n, j = (k ? Math.min(7, len / n * 0.2) * (rnd() - 0.5) * 2 : 0) + (len > 60 ? sway * Math.sin(Math.PI * t) * Math.sin((run + len * t) / 26 + ph) : 0);
+      ring.push([p[0] + (q[0] - p[0]) * t - (q[1] - p[1]) / len * j, p[1] + (q[1] - p[1]) * t + (q[0] - p[0]) / len * j]);
+    }
+    run += len;
+  }
   let gx = 0, gy = 0, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-  for (const q of blob) {
-    gx += q[0] / blob.length; gy += q[1] / blob.length;
+  for (const q of ring) {
+    gx += q[0] / ring.length; gy += q[1] / ring.length;
     x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]);
   }
-  mapBlobPath(c, blob.map(q => [gx + (q[0] - gx) * 0.8, gy + (q[1] - gy) * 0.8]));
-  const spots = [], n = Math.round((x1 - x0) * (y1 - y0) / 900);
-  for (let i = 0; i < n; i++) {
-    const hx = x0 + rnd() * (x1 - x0), hy = y0 + rnd() * (y1 - y0), hw = 5 + rnd() * 4;
-    if (c.isPointInPath(hx * MAP_BACKING, hy * MAP_BACKING) && !mapKeptOff(hx - hw, hy - hw, hx + hw, hy + 1) && !spots.some(q => Math.abs(q[0] - hx) < 15 && Math.abs(q[1] - hy) < 7)) spots.push([hx, hy, hw]);
-  }
-  spots.sort((a, b) => a[1] - b[1]);
-  c.lineCap = "round"; c.lineJoin = "round";
-  for (const q of spots) {
-    const hx = q[0], hy = q[1], hw = q[2], hh = hw * 0.62;
-    const hump = new Path2D();
-    hump.moveTo(hx - hw, hy);
-    hump.quadraticCurveTo(hx - hw * 0.5, hy - hh * 1.5, hx + hw * 0.1, hy - hh);
-    hump.quadraticCurveTo(hx + hw * 0.7, hy - hh * 0.6, hx + hw, hy);
-    c.fillStyle = "rgba(240, 220, 170, .7)";
-    c.fill(hump);
-    c.save();
-    c.clip(hump);
-    c.fillStyle = "rgba(150, 100, 84, .5)";
-    c.beginPath(); c.moveTo(hx + hw * 0.1, hy - hh * 1.6); c.lineTo(hx + hw * 0.35, hy); c.lineTo(hx + hw + 1, hy); c.lineTo(hx + hw + 1, hy - hh * 1.6); c.fill();
-    c.restore();
-    c.strokeStyle = "rgba(38, 24, 12, .42)";
-    c.lineWidth = 0.85 * mapInkK;
-    c.stroke(hump);
-  }
-}
-
-// (art 1) a region's tint is laid as a wash: its edge bleeds into the parchment (no
-// filter is asked of the browser) and a few dabs of thinner and thicker pigment lie inside it
-let mapWashCanvas = null;
-function mapWash(c, blob, rgb, a, rnd) {
-  let gx = 0, gy = 0, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-  for (const q of blob) {
-    gx += q[0] / blob.length; gy += q[1] / blob.length;
-    x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]);
-  }
-  // painted small on a canvas of its own, a sixth of the size, in three shrinking coats; drawn back large, the coats'
-  // edges run into each other and into the sheet
-  const Q = 6, pad = 12, sc = mapWashCanvas || (mapWashCanvas = document.createElement("canvas"));
-  sc.width = Math.ceil((x1 - x0 + 2 * pad) / Q); sc.height = Math.ceil((y1 - y0 + 2 * pad) / Q);
-  const g = sc.getContext("2d");
-  g.scale(1 / Q, 1 / Q);
-  g.translate(pad - x0, pad - y0);
-  g.fillStyle = "rgb(" + rgb + ")";
-  for (const coat of [[1.03, 0.3], [0.95, 0.46], [0.86, 1]]) {
-    g.globalAlpha = coat[1];
-    mapBlobPath(g, blob.map(q => [gx + (q[0] - gx) * coat[0], gy + (q[1] - gy) * coat[0]]));
-    g.fill();
-  }
+  const ink = k => "rgba(" + rgb + ", " + (a * k).toFixed(3) + ")";
+  const F = Math.max(4, Math.min(soft ? 20 : 9, Math.sqrt((x1 - x0) * (y1 - y0)) * (soft ? 0.16 : 0.07))), N = soft ? 9 : 6;
   c.save();
-  c.globalAlpha = a;
-  c.imageSmoothingEnabled = true;
-  c.imageSmoothingQuality = "high";
-  c.drawImage(sc, x0 - pad, y0 - pad, sc.width * Q, sc.height * Q);
+  c.lineJoin = "round";
+  // (the feather lies outside the edge and under the fill, which a second path keeps off it)
+  c.beginPath();
+  c.rect(-40, -40, MAP_W + 80, MAP_H + 80);
+  mapBlobPath(c, ring, true);
+  c.clip("evenodd");
+  mapBlobPath(c, ring);
+  c.strokeStyle = ink((soft ? 0.95 : 0.62) / N);
+  for (let k = 1; k <= N; k++) { c.lineWidth = 2 * F * k / N; c.stroke(); }
   c.restore();
+  c.fillStyle = ink(soft ? 0.8 : 0.86);
+  mapBlobPath(c, ring);
+  c.fill();
   c.save();
-  mapBlobPath(c, blob.map(q => [gx + (q[0] - gx) * 0.9, gy + (q[1] - gy) * 0.9]));
+  mapBlobPath(c, ring.map(q => [gx + (q[0] - gx) * 0.9, gy + (q[1] - gy) * 0.9]));
   c.clip();
   const n = Math.max(4, Math.round((x1 - x0) * (y1 - y0) / 1400));
   for (let i = 0; i < n; i++) {
@@ -65302,7 +65346,7 @@ const MAP_HIGHLANDS = {
   seed: 42,
   // flat land tints: umber highlands, green-ochre plains, woodland
   hills: [
-    [[214, 70], [300, 64], [420, 20], [650, 18], [640, 44], [450, 52], [410, 96], [300, 100], [226, 98]],
+    [[214, 70], [300, 64], [420, 20], [650, 18], [640, 44], [450, 52], [380, 62], [318, 100], [226, 98]],
     [[220, 124], [266, 112], [312, 136], [310, 174], [262, 182], [222, 170]],
     [[636, 176], [704, 168], [708, 330], [676, 338], [652, 300], [654, 230]],
     [[20, 352], [120, 342], [216, 352], [222, 388], [20, 388]],
@@ -65316,7 +65360,6 @@ const MAP_HIGHLANDS = {
   ],
   woodTints: [
     [[552, 26], [636, 30], [646, 96], [606, 110], [574, 84]],
-    [[366, 44], [444, 46], [452, 78], [404, 92], [362, 72]],
     [[26, 326], [112, 322], [124, 348], [30, 352]],
   ],
   // water: the Araxes with its tributary, the Debed in the north, lakes Van and Sevan
@@ -65336,7 +65379,7 @@ const MAP_HIGHLANDS = {
   // relief: chains of small inked peaks along the ridge lines
   ridges: [
     { pts: [[336, 40], [392, 33], [440, 38]], count: 8, size: 13 },              // Lesser Caucasus
-    { pts: [[236, 90], [300, 86], [356, 90], [392, 96]], count: 9, size: 12 },    // Pambak chain
+    { pts: [[232, 90], [256, 87], [278, 89]], count: 4, size: 12 },    // Pambak chain ((art 2) its east end stood under Tashir's plate)
     { pts: [[650, 196], [696, 190]], count: 4, size: 13 },                        // Gegham–Vardenis
     { pts: [[672, 226], [690, 270], [680, 322]], count: 8, size: 14 },            // Zangezur chain
     { pts: [[34, 372], [110, 376], [204, 370]], count: 12, size: 14 },            // Armenian Taurus
@@ -65349,19 +65392,19 @@ const MAP_HIGHLANDS = {
   tufts: [[96, 150], [168, 178], [112, 182], [262, 238], [338, 246], [404, 240], [470, 232], [500, 250], [612, 318],
     [566, 340], [636, 336], [150, 250], [228, 300], [452, 150], [476, 196], [528, 130], [330, 122], [396, 122], [56, 232], [118, 228]],
   // woods: Lori's forests and the Taurus foothills
-  woods: [[574, 34, 636, 98, 22, 0.55], [372, 54, 440, 82, 12, 0.55], [34, 334, 112, 348, 9, 0.2], [208, 328, 236, 346, 4, 0.2]],
+  woods: [[574, 34, 636, 98, 22, 0.55], [34, 334, 112, 348, 6, 0.2], [208, 328, 236, 346, 4, 0.2]],
   // the old towns of the plain and the Akhurian, as a chart of the highlands names them
-  towns: [["Ani", 207, 150, [-5, 3]], ["Vagharshapat", 300, 205, [-5, 3]], ["Artashat", 428, 254, [-5, 3]]],   // (art 1) Artashat's name ends at its dot, clear of the larger fort of Avarayr
+  towns: [["Ani", 207, 150, [-5, 3]], ["Vagharshapat", 294, 205, [-5, 3]], ["Artashat", 428, 254, [-5, 3]]],   // (art 1) Artashat's name ends at its dot, clear of the larger fort of Avarayr
   labels: [
     ["Lake Van", 62, 293, 11.5, "#1d4053"],
     ["Sevan", 656, 152, 9.5, "#1d4053"],
     ["Mt. Ararat", 312, 376, 12, "#3a2612"],
-    ["Araxes", 618, 366, 11.5, "#1d4053", 0.2],
+    ["Araxes", 126, 231, 11.5, "#1d4053", 0.12],   // ((art 2) upstream: by the frame it lay under a phone's plate of Dvin)
     ["Akhurian", 177, 114, 9, "#1d4053", 1.22],
     ["Aragats", 262, 190, 9.5, "#3a2612"],
     // the provinces, in the paler ink of a land's name
     ["Shirak", 128, 140, 12.5, "rgba(96, 66, 34, .78)"],
-    ["Ayrarat", 296, 245, 12.5, "rgba(96, 66, 34, .78)"],
+    ["Ayrarat", 310, 245, 12.5, "rgba(96, 66, 34, .78)"],
     ["Taron", 60, 236, 12, "rgba(96, 66, 34, .78)"],
   ],
   compass: [676, 54, 23],
@@ -65383,8 +65426,8 @@ function mapGeoSpec(id) {
   spec.hills = keep(G.highlands);
   spec.plains = keep(G.plains);
   spec.woodTints = keep(G.forests.map(f => f.ring));
-  spec.rivers = G.rivers.map(r => ({ pts: ring(r.pts), w0: r.w[0] * (C.rivers || 1), w1: r.w[1] * (C.rivers || 1) })).filter(r => seen(box(r.pts)));
-  spec.lakes = G.lakes.map(l => {
+  spec.rivers = G.rivers.filter(r => !(C.dryRivers || []).includes(r.name)).map(r => ({ pts: ring(r.pts), w0: r.w[0] * (C.rivers || 1), w1: r.w[1] * (C.rivers || 1) })).filter(r => seen(box(r.pts)));
+  spec.lakes = G.lakes.filter(l => !(C.dryLakes || []).includes(l.name)).map(l => {
     const pts = ring(l.pts), b = box(pts), w = b[2] - b[0], h = b[3] - b[1], cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
     return { pts, ripples: w > 34 ? [[cx - w * 0.3, cy - h * 0.18, w * 0.3], [cx, cy + h * 0.22, w * 0.28]] : [], b };
   }).filter(l => seen(l.b));
@@ -65396,7 +65439,7 @@ function mapGeoSpec(id) {
   }).filter(r => seen(r.b));
   spec.peaks = G.peaks.map(p => { const q = P(p[0], p[1]); return [q[0], q[1], p[2] * relief, p[3] * relief, p[4], p[5]]; })
     .filter(p => p[0] > 0 && p[0] < MAP_W && p[1] > 0 && p[1] < MAP_H + 10);
-  if (C.araratK) { const q = P(G.ararat[0], G.ararat[1]); spec.ararat = { x: q[0] - 40 * C.araratK, base: q[1] + 10 * C.araratK, k: C.araratK }; }
+  if (C.araratK) { const q = P(G.ararat[0], G.ararat[1]); spec.ararat = { x: q[0] - 40 * C.araratK, base: q[1] + 10 * C.araratK + (C.araratY || 0), k: C.araratK }; }
   // grass tufts scattered over the plains that lie on the sheet
   spec.tufts = [];
   const r = mulberry32(spec.seed * 7 + 3);
@@ -65435,23 +65478,37 @@ function mapSea(c, sea, rand) {
   };
   add(sea.ring);
   sea.islands.forEach(add);
-  c.save();
-  c.fillStyle = "#8dbcc0";
-  c.fill(path, "evenodd");
-  c.clip(path, "evenodd");
+  // (art 2) a sea is painted as the lakes are: a pale strand, deep water in two tones that shoals toward every
+  // shore, the water lining, and a few ink ripples kept apart (it was one flat tint under sixty strokes)
   c.lineJoin = "round";
+  c.strokeStyle = "rgba(250, 240, 206, .8)";
+  c.lineWidth = 5.4;
+  c.stroke(path);
+  c.save();
+  c.clip(path, "evenodd");
+  c.fillStyle = "#6fa7b8";
+  c.fillRect(0, 0, MAP_W, MAP_H);
+  for (const shoal of [[56, "#80b5be"], [24, "#93c4c6"]]) {
+    c.strokeStyle = shoal[1];
+    c.lineWidth = shoal[0];
+    c.stroke(path);
+  }
   c.strokeStyle = "rgba(30, 58, 74, .42)";
-  c.lineWidth = 4.6;
+  c.lineWidth = 4.8;
   c.stroke(path);
-  c.strokeStyle = "#8dbcc0";
-  c.lineWidth = 3.2;
+  c.strokeStyle = "#a9d3d2";
+  c.lineWidth = 3.4;
   c.stroke(path);
-  c.strokeStyle = "rgba(30, 58, 74, .45)";
-  c.lineWidth = 0.8;
+  c.strokeStyle = "rgba(24, 50, 68, .5)";
+  c.lineWidth = 0.85 * mapInkK;
   c.lineCap = "round";
-  for (let i = 0; i < 60; i++) {
-    const x = rand() * MAP_W, y = rand() * MAP_H, w = 10 + rand() * 12;
-    if (!c.isPointInPath(path, x, y, "evenodd") || !c.isPointInPath(path, x + w, y, "evenodd")) continue;
+  const marks = [], mrand = mulberry32(Math.round(sea.ring[0][0] * 7 + sea.ring[0][1]) + 11);
+  for (let i = 0; i < 60; i++) { rand(); rand(); rand(); }   // (the sixty strokes' draws, so the relief keeps its places)
+  for (let i = 0; i < 500; i++) {
+    const x = mrand() * MAP_W, y = mrand() * MAP_H, w = 10 + mrand() * 10;
+    if (marks.length > 4 || mapKeptOff(x - 4, y - 5, x + w + 4, y + 5) || marks.some(q => Math.abs(q[0] - x) < 46 && Math.abs(q[1] - y) < 13)) continue;
+    if (![[-7, -5], [w + 7, -5], [-7, 5], [w + 7, 5]].every(q => c.isPointInPath(path, (x + q[0]) * MAP_BACKING, (y + q[1]) * MAP_BACKING, "evenodd"))) continue;
+    marks.push([x, y]);
     c.beginPath();
     c.moveTo(x, y);
     c.quadraticCurveTo(x + w * 0.25, y - 1.6, x + w * 0.5, y);
@@ -65459,9 +65516,8 @@ function mapSea(c, sea, rand) {
     c.stroke();
   }
   c.restore();
-  c.strokeStyle = "rgba(30, 58, 74, .9)";
-  c.lineWidth = 1.3;
-  c.lineJoin = "round";
+  c.strokeStyle = "rgba(24, 50, 68, .92)";
+  c.lineWidth = 1.5 * mapInkK;
   c.stroke(path);
 }
 
@@ -65621,15 +65677,31 @@ function buildWorldTerrain(id, phone) {
     const tw = t[0].length * 5.2 + 4, x = t[1] + t[3][0];
     return t[3][0] < 0 ? [x - tw, t[2] + t[3][1] - 9, t[1] + 4, t[2] + t[3][1] + 4] : [t[1] - 4, t[2] + t[3][1] - 9, x + tw, t[2] + t[3][1] + 4];
   }));
-  for (const hill of spec.hills) { mapWash(tc, hill, "172, 112, 66", 0.3, wrand); mapHummocks(tc, hill, wrand); }
+  mapNameOff = mapKeepOff.slice();
+  // ((art 2) nor does a peak stand on a lake's shore)
+  mapLakeOff = spec.lakes.map(l => [Math.min(...l.pts.map(q => q[0])) + 2, Math.min(...l.pts.map(q => q[1])) + 2, Math.max(...l.pts.map(q => q[0])) - 2, Math.max(...l.pts.map(q => q[1])) + 3]);
+  mapKeepOff = mapKeepOff.concat(mapFortBoxes(id, spec.routes));
+  // ((art 2) and no tree stands in a river)
+  for (const r of spec.rivers) {
+    for (let k = 1; k < r.pts.length; k++) {
+      const a = r.pts[k - 1], b = r.pts[k], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 5);
+      for (let j = 0; j < n; j++) { const x = a[0] + (b[0] - a[0]) * j / n, y = a[1] + (b[1] - a[1]) * j / n; mapKeepOff.push([x - 3, y - 2, x + 3, y + 2]); }
+    }
+  }
+  for (const hill of spec.hills) mapWash(tc, hill, "172, 112, 66", 0.3, wrand, true);
   for (const plain of spec.plains) mapWash(tc, plain, "140, 158, 70", 0.46, wrand);
-  for (const wood of spec.woodTints) mapWash(tc, wood, "88, 130, 62", 0.44, wrand);
+  for (const wood of spec.woodTints) {
+    // ((art 2) a small wood a fort stands in is left off: its trees are cleared, and its tint stood up behind the keep)
+    const wx = wood.reduce((t, q) => t + q[0], 0) / wood.length, wy = wood.reduce((t, q) => t + q[1], 0) / wood.length;
+    const small = wood.every(q => Math.hypot(q[0] - wx, q[1] - wy) < 50);
+    if (!small || !mapFortOff.some(b => wx > b[0] - 6 && wx < b[2] + 6 && wy > b[1] - 6 && wy < b[3] + 6)) mapWash(tc, wood, "84, 136, 58", 0.46, wrand);
+  }
   for (const sea of spec.seas || []) mapSea(tc, sea, rand);
 
   for (const r of spec.rivers) mapRiver(tc, r.pts, r.w0, r.w1);
   for (const l of spec.lakes) mapLake(tc, l.pts, l.ripples);
   for (const r of spec.ridges) mapRidge(tc, r.pts, r.count, r.size, rand);
-  for (const p of spec.peaks) mapPeak(tc, p[0], p[1], p[2], p[3], p[4], p[5]);
+  for (const p of spec.peaks) if (!mapPeakOff(p[0], p[1], p[2], p[3])) mapPeak(tc, p[0], p[1], p[2], p[3], p[4], p[5]);
   if (spec.ararat) mapArarat(tc, spec.ararat.x, spec.ararat.base, spec.ararat.k);
 
   tc.strokeStyle = "rgba(38, 24, 12, .42)";
@@ -65637,6 +65709,7 @@ function buildWorldTerrain(id, phone) {
   tc.lineCap = "round";
   tc.beginPath();
   for (const tuft of spec.tufts) {
+    if (mapKeptOff(tuft[0] - 2, tuft[1] - 3, tuft[0] + 2, tuft[1])) continue;
     for (const lean of [-1.5, 0, 1.5]) {
       tc.moveTo(tuft[0] + lean * 0.5, tuft[1]);
       tc.lineTo(tuft[0] + lean, tuft[1] - 2.8 + Math.abs(lean) * 0.5);
@@ -65712,7 +65785,9 @@ function buildWorldTerrain(id, phone) {
 // ---- fortress vignettes for the map nodes ----
 // (art 1) a fort is drawn half as large again about its foot (so its plate keeps its place under it), in the field
 // keep's coursed sandstone and ink weight, on a soft plinth shadow; the chosen fort's gold ring grows with it
-const MAP_FORT_K = 1.45, MAP_FORT_FOOT = 19, MAP_RING_Y = -9, MAP_RING_R = 36;
+// (art 2) the ring stands clear of the fort it is drawn round (at 36 the larger fort's mound and shadow hid its sides),
+// and a nameplate hangs a little lower under its fort (MAP_PLATE_Y, was 21: a crag's flat foot touched its plate)
+const MAP_FORT_K = 1.45, MAP_FORT_FOOT = 19, MAP_RING_Y = -9, MAP_RING_R = 41, MAP_PLATE_Y = 24;
 // A wall or tower with a toothed parapet: lit face, shaded east third, ink outline.
 function mapFortBlock(m, pal, x, top, w, bottom, teeth) {
   const p = new Path2D();
@@ -65826,7 +65901,8 @@ function drawMapFort(m, kind, locked) {
         dark: "#1c1819", mound: "#f4f1e8", moundSh: "#cfd4d6", rock: "#8f887f", rockSh: "#6a645d", water: null, snow: "#fbfaf4", ink: "rgba(28, 20, 16, .88)" }
       : { wall: "#e6c88e", shade: "#b48c58", lit: "#f6e2b2", course: "rgba(112, 74, 36, .42)", roof: "#c05a3c", roofSh: "#8e3826", roofLit: "#dc7a56",
         dark: "#3a2616", mound: "#a9b062", moundSh: "#868e4a", rock: "#c8b088", rockSh: "#967c5c", water: "#7fb0bd", snow: null, ink: MAP_INK };
-  const crag = kind === "crag" || kind === "gorge";
+  const crag = kind === "crag" || kind === "gorge", dry = kind === "shore" || kind === "watch";
+  if (dry) kind = kind === "shore" ? "isle" : "ford";
   m.save();
   m.translate(0, MAP_FORT_FOOT * (1 - MAP_FORT_K));
   m.scale(MAP_FORT_K, MAP_FORT_K);
@@ -65877,7 +65953,7 @@ function drawMapFort(m, kind, locked) {
     m.restore();
     m.stroke(mound);
   }
-  if (pal.water && (kind === "ford" || kind === "isle")) {
+  if (pal.water && !dry && (kind === "ford" || kind === "isle")) {
     m.strokeStyle = "rgba(30, 58, 74, .85)";
     m.lineWidth = 0.9;
     m.lineCap = "round";
@@ -66155,10 +66231,15 @@ function drawMapPlate(m, cx, top, name, hy, status, look) {
 function mapChapter() { return chapterOf(curLevel); }
 function chapterReached(c) { return levelUnlocked(CHAPTERS[c].levels[0]); }
 // a road's control points: the authored ones, or a gentle bend to the left of the straight line
+// (art 2) and its two ends after them, [c1x, c1y, c2x, c2y, ax, ay, bx, by]
 function mapRoad(i) {
-  if (MAP_ROADS[i]) return MAP_ROADS[i];
-  const a = MAP_NODES[i], b = MAP_NODES[i + 1], dx = b.x - a.x, dy = b.y - a.y, k = 0.14;
-  return [a.x + dx / 3 + dy * k, a.y + 5 + dy / 3 - dx * k, a.x + dx * 2 / 3 + dy * k, a.y + 5 + dy * 2 / 3 - dx * k];
+  const a = MAP_NODES[i], b = MAP_NODES[i + 1], R = MAP_ROADS[i], F = MAP_ROAD_FEET[i] || [];
+  const fa = F[0] || ((R ? R[0] : b.x) < a.x ? -1 : 1), fb = F[1] || ((R ? R[2] : a.x) < b.x ? -1 : 1);
+  const ax = a.x + (fa > 1 ? 0 : 29 * fa), ay = a.y + (fa > 1 ? 21 : 12);
+  const bx = b.x + (fb > 1 ? 0 : 29 * fb), by = b.y + (fb > 1 ? 21 : 12);
+  if (R) return R.concat([ax, ay, bx, by]);
+  const dx = bx - ax, dy = by - ay, k = 0.14;
+  return [ax + dx / 3 + dy * k, ay + dy / 3 - dx * k, ax + dx * 2 / 3 + dy * k, ay + dy * 2 / 3 - dx * k, ax, ay, bx, by];
 }
 
 function renderWorldMap() {
@@ -66187,8 +66268,8 @@ function renderWorldMap() {
     m.strokeStyle = open ? "rgba(112, 44, 24, .95)" : "rgba(96, 62, 34, .46)";
     m.lineWidth = open ? 2.3 : 1.7;
     m.beginPath();
-    m.moveTo(a.x, a.y + 5);
-    m.bezierCurveTo(r[0], r[1], r[2], r[3], b.x, b.y + 5);
+    m.moveTo(r[4], r[5]);
+    m.bezierCurveTo(r[0], r[1], r[2], r[3], r[6], r[7]);
     m.stroke();
   }
   m.setLineDash([]);
@@ -66202,15 +66283,12 @@ function renderWorldMap() {
     const hov = i === mapHover;
     // selection: soft glow and a gold ring
     if (sel) {
-      const gg = m.createRadialGradient(n.x, n.y + MAP_RING_Y, 10, n.x, n.y + MAP_RING_Y, 54);
+      const gg = m.createRadialGradient(n.x, n.y + MAP_RING_Y, 10, n.x, n.y + MAP_RING_Y, 60);
       gg.addColorStop(0, "rgba(255, 206, 96, .62)");
       gg.addColorStop(0.6, "rgba(255, 196, 86, .26)");
       gg.addColorStop(1, "rgba(255, 190, 90, 0)");
       m.fillStyle = gg;
-      m.beginPath(); m.arc(n.x, n.y + MAP_RING_Y, 54, 0, Math.PI * 2); m.fill();
-      m.beginPath(); m.arc(n.x, n.y + MAP_RING_Y, MAP_RING_R, 0, Math.PI * 2);
-      m.strokeStyle = "rgba(74, 46, 12, .85)"; m.lineWidth = 3.6; m.stroke();
-      m.strokeStyle = "#f2c64c"; m.lineWidth = 2.2; m.stroke();
+      m.beginPath(); m.arc(n.x, n.y + MAP_RING_Y, 60, 0, Math.PI * 2); m.fill();
     }
     // freshly unlocked: radiant golden pulse rings
     if (unlockFx && unlockFx.i === i) {
@@ -66237,6 +66315,12 @@ function renderWorldMap() {
     // a won fortress flies its banner; its stars are on its nameplate
     // (the living map flies it in the wind on its own layer, where that layer is on: MapLife)
     const baked = conquered && !MapLife.flies();
+    // (art 2) the gold ring is inked over its fort's plinth shadow and round the whole fort, which it clears
+    if (sel) {
+      m.beginPath(); m.arc(0, MAP_RING_Y, MAP_RING_R, 0, Math.PI * 2);
+      m.strokeStyle = "rgba(74, 46, 12, .85)"; m.lineWidth = 3.8; m.stroke();
+      m.strokeStyle = "#f2c64c"; m.lineWidth = 2.4; m.stroke();
+    }
     if (baked) drawMapBanner(m, top);
     MapLife.fort(i, top, hov && unlocked ? 1.12 : 1, baked);
     if (!unlocked) drawMapPadlock(m, 0, -3);
@@ -66252,7 +66336,7 @@ function renderWorldMap() {
   // a phone draws the plates larger: their smallest line (10.5 units) at 11 px on the screen, and no Armenian line
   const plateK = mapPlateK();
   for (const i of lv.filter(k => k !== curLevel).concat(lv.includes(curLevel) ? [curLevel] : [])) {
-    const n = MAP_NODES[i], pl = n.plate || [0, 0];
+    const n = MAP_NODES[i], pl = plateK > 1 && n.plateP || n.plate || [0, 0];   // ((art 2) plateP: a phone's larger plate hangs elsewhere)
     const unlocked = levelUnlocked(i) && !MapLife.holds(i);
     const sel = i === curLevel;
     // a stand lost before the lengths may have reached a wave past this battlefield's length: shown as its last
@@ -66261,7 +66345,7 @@ function renderWorldMap() {
       : rec.stars ? ""
       : !unlocked ? (plateK > 1 ? "" : "Locked")   // (polish 115: a phone's larger plate leaves the word to the padlock on the fort: with it the plate lay over its neighbour's castle, B, high, round 107)
       : best > 0 ? "Best: wave " + best : plateK > 1 ? "" : "Unconquered";
-    mapPlatesDrawn.push(Object.assign({ i }, drawMapPlate(m, n.x + pl[0], n.y + 21 + pl[1], LEVELS[i].name,
+    mapPlatesDrawn.push(Object.assign({ i }, drawMapPlate(m, n.x + pl[0], n.y + MAP_PLATE_Y + pl[1], LEVELS[i].name,
       plateK > 1 ? "" : hyName("field", LEVELS[i].name), status, Object.assign({ sel, locked: !unlocked, rec: rec.stars ? rec : null, edge: pl[2] }, plateK > 1 ? { k: plateK } : {}))));
   }
   MapLife.after();
@@ -66614,8 +66698,8 @@ const MapLife = (() => {
       const a = MAP_NODES[i], b = MAP_NODES[i + 1], r = mapRoad(i), L = [];
       for (let s = 0; s <= 48; s++) {
         const t = s / 48, u = 1 - t;
-        L.push([u * u * u * a.x + 3 * u * u * t * r[0] + 3 * u * t * t * r[2] + t * t * t * b.x,
-          u * u * u * (a.y + 5) + 3 * u * u * t * r[1] + 3 * u * t * t * r[3] + t * t * t * (b.y + 5)]);
+        L.push([u * u * u * r[4] + 3 * u * u * t * r[0] + 3 * u * t * t * r[2] + t * t * t * r[6],
+          u * u * u * r[5] + 3 * u * u * t * r[1] + 3 * u * t * t * r[3] + t * t * t * r[7]]);
       }
       lines[i] = L;
     }
@@ -67451,6 +67535,8 @@ function bgHalidzor(c) {
   skyPoly(c, [[584, by - 24], [596, by - 20], [604, by - 9], [608, by], [574, by], [578, by - 4], [586, by - 14]], skyCss(skyAir([94, 88, 92], 0.12)));
   skyStrata(c, 552, 604, by - 9, 1, skyCss([70, 64, 66], 0.35), skyCss([255, 248, 232], 0.2), rand);
   // the Voghji, glinting along the valley floor at the foot of the cliff
+  // (art 2) not on the miniature: its crop keeps only the river's last reach, a stray blue band at the leaf's edge
+  if (!briefSkyline) {
   c.strokeStyle = skyCss(skyAir([120, 160, 186], 0.2));
   c.lineWidth = 2.6;
   c.beginPath(); c.moveTo(420, by + 0.5); c.bezierCurveTo(470, by - 3.4, 520, by - 0.4, 552, by - 1.6); c.lineTo(640, by - 0.4); c.stroke();
@@ -67459,6 +67545,7 @@ function bgHalidzor(c) {
   c.beginPath(); c.moveTo(430, by - 0.2); c.bezierCurveTo(470, by - 3.6, 520, by - 0.8, 552, by - 2.2); c.stroke();
   c.fillStyle = "rgba(255, 255, 255, .9)";
   for (const gx of [462, 497, 528, 590]) c.fillRect(gx, by - 2.6, 2.4, 0.8);
+  }
   // the stone houses of the village, terraced into the slope under the walls
   const house = { lit: skyAir([168, 150, 128], 0.12), shade: skyAir([100, 88, 84], 0.12) };
   for (const [hx, hy, w, h] of [[852, by - 33, 10, 6], [864, by - 31, 9, 5.5], [880, by - 27, 11, 6], [896, by - 24, 9, 5.5], [868, by - 20, 10, 6],
@@ -69587,33 +69674,34 @@ let briefSkyline = false;
 const BRIEF_MOTIFS = {
   // Sardarapat: the bells of Etchmiadzin rung to call the people out: a tufa belfry by the road, its bell swinging
   bells(s, w, h, hy, roadX, roadY, roadHalf, rand) {
-    const x = w * 0.17, base = hy + (h - hy) * 0.56, pw = 13, span = 58, top = base - 150;
+    // (art 2) the belfry stands nearer (at the leaf's foot, not half way up the plain) and a third larger
+    const x = w * 0.2, base = hy + (h - hy) * 0.92, pw = 13, span = 58, top = base - 150;
     const ink = "#2c1e10", tufa = "#c4673f", tufaD = "#8a3f28";
     s.save();
-    s.translate(x, base); s.scale(1.45, 1.45); s.translate(-x, -base);
+    s.translate(x, base); s.scale(1.92, 1.92); s.translate(-x, -base);
     s.lineJoin = "round";
-    // the stepped plinth, the two piers and the gabled head with its cross
-    const shape = () => {
-      s.beginPath();
-      s.rect(x - span / 2 - pw - 8, base - 14, span + pw * 2 + 16, 14);
-      s.rect(x - span / 2 - pw, top + 40, pw, base - 14 - top - 40);
-      s.rect(x + span / 2, top + 40, pw, base - 14 - top - 40);
-      s.moveTo(x - span / 2 - pw - 6, top + 44);
-      s.lineTo(x + span / 2 + pw + 6, top + 44);
-      s.lineTo(x + span / 2 + pw + 6, top + 22);
-      s.lineTo(x, top);
-      s.lineTo(x - span / 2 - pw - 6, top + 22);
-      s.closePath();
+    // (art 2) inked as the plate's props are: a two-stepped plinth, piers with capitals, an entablature and a roofed
+    // gable, each a lit face and one shaded tone under an even outline (it was one flat silhouette)
+    const lit = "#dc8658", L = x - span / 2 - pw, R = x + span / 2 + pw, pt = top + 44, pb = base - 16;
+    s.beginPath(); s.ellipse(x + 30, base, 68, 9, 0.05, 0, Math.PI * 2); s.fillStyle = "rgba(30, 20, 8, .24)"; s.fill();   // (its shadow, as the trees throw theirs)
+    s.lineWidth = 2.4; s.strokeStyle = ink;
+    const block = (bx, by, bw, bh, face, side) => {
+      s.fillStyle = face; s.fillRect(bx, by, bw, bh);
+      if (side) { s.fillStyle = side; s.fillRect(bx + bw * 0.62, by, bw * 0.38, bh); }
+      s.strokeRect(bx, by, bw, bh);
     };
-    shape();
-    s.fillStyle = tufa;
-    s.fill();
-    s.lineWidth = 3;
-    s.strokeStyle = ink;
-    s.stroke();
-    s.fillStyle = tufaD;
-    s.fillRect(x + span / 2 + pw * 0.45, top + 46, pw * 0.55 - 1.5, base - 14 - top - 47);
-    s.fillRect(x - span / 2 - pw + 1.5, top + 46, pw * 0.3, base - 14 - top - 47);
+    block(L - 12, base - 8, R - L + 24, 8, tufaD);
+    block(L - 6, pb, R - L + 12, 8, lit);
+    block(L, pt, pw, pb - pt, tufa, tufaD);
+    block(R - pw, pt, pw, pb - pt, tufa, tufaD);
+    block(L - 3, pt, pw + 6, 6, lit);
+    block(R - pw - 3, pt, pw + 6, 6, lit);
+    block(L - 6, top + 28, R - L + 12, 16, tufa);
+    s.fillStyle = tufaD; s.fillRect(L - 4.8, top + 38, R - L + 9.6, 4.8);
+    s.beginPath(); s.moveTo(L - 11, top + 28); s.lineTo(x, top); s.lineTo(R + 11, top + 28); s.closePath();
+    s.fillStyle = tufaD; s.fill(); s.stroke();
+    s.beginPath(); s.moveTo(L + 8, top + 24.5); s.lineTo(x, top + 9); s.lineTo(R - 8, top + 24.5); s.closePath();
+    s.fillStyle = lit; s.fill(); s.lineWidth = 1.4; s.stroke();
     // the dark of the bell chamber under the head
     s.fillStyle = "rgba(44, 30, 16, .55)";
     s.fillRect(x - span / 2, top + 46, span, 8);
@@ -70087,6 +70175,23 @@ BRIEF_MOTIFS.boats = function (s, w, h, hy, roadX, roadY, roadHalf, rand) {
 };
 // Gyumri, 1579: Lala Mustafa Pasha's host encamped on the Shirak plain. Tents either side of the road, a fire,
 // and stacked muskets.
+// (art 2) a fire's smoke as the miniaturist inks it: a column of flat puffs under one outline, lit on the west
+// side, swelling and leaning as it climbs (the soft grey glows it replaces read as a dirty smudge on the plate)
+function briefPlume(s, x, y, rise, lean, tone) {
+  // [height up the column, sway, size]: it thickens to the middle, thins, and breaks into two drifting wisps
+  // (art 2, after its reader) the head stays one overlapping mass that thins as it drifts, not a string of beads
+  const R = rise * 0.105, puffs = [[0, 0, 0.42], [0.1, 0.5, 0.58], [0.21, -0.3, 0.78], [0.33, 0.4, 0.94], [0.45, -0.3, 1],
+    [0.56, 0.35, 0.9], [0.66, -0.15, 0.78], [0.75, 0.3, 0.66], [0.83, 0.05, 0.56], [0.9, 0.45, 0.44]]
+    .map(p => [x + lean * Math.pow(p[0], 1.5) + p[1] * R * p[2], y - rise * p[0], R * p[2]]);
+  s.save();
+  s.fillStyle = "#2c1e10";
+  for (const p of puffs) { s.beginPath(); s.arc(p[0], p[1], p[2] + 1.8, 0, Math.PI * 2); s.fill(); }
+  s.fillStyle = "rgb(" + tone.join(",") + ")";
+  for (const p of puffs) { s.beginPath(); s.arc(p[0], p[1], p[2], 0, Math.PI * 2); s.fill(); }
+  s.fillStyle = "rgba(255, 252, 240, .5)";
+  for (const p of puffs) { s.beginPath(); s.arc(p[0] - p[2] * 0.26, p[1] - p[2] * 0.24, p[2] * 0.58, 0, Math.PI * 2); s.fill(); }
+  s.restore();
+}
 BRIEF_MOTIFS.camp = function (s, w, h, hy, roadX, roadY, roadHalf, rand) {
   const ink = "#2c1e10", G = h - hy;
   s.save();
@@ -70114,15 +70219,12 @@ BRIEF_MOTIFS.camp = function (s, w, h, hy, roadX, roadY, roadHalf, rand) {
   };
   const cx = roadX(0.85), half = roadHalf(0.85);
   tent(cx - half - w * 0.27, hy + G * 0.52, w * 0.17, "#d9cdaa", "#8c2f2a");
-  tent(cx + half + w * 0.3, hy + G * 0.58, w * 0.2, "#c9bf9c", "#2f5d5c");
+  const tx = Math.min(cx + half + w * 0.3, w * 0.88 - 14);   // (art 2) wholly inside the leaf, not cut by its frame
+  tent(tx, hy + G * 0.47, w * 0.18, "#c9bf9c", "#2f5d5c");   // (art 2) higher and smaller: clear of the fire's smoke and the stacked muskets
   tent(cx - half - w * 0.13, hy + G * 0.93, w * 0.3, "#e6dcbb", "#8c2f2a");
   // the fire, right of the road, and the smoke of it going up
-  const fx = cx + half + w * 0.13, fy = hy + G * 0.9;
-  for (let i = 0; i < 7; i++) {
-    const a = i / 7;
-    drawGlow(s, glowSprite("120, 110, 100"), fx + 16 * a * a * 6 + Math.sin(i * 1.7) * 8, fy - 40 - a * G * 0.75, 20 + a * 46, 16 + a * 34, 0.34 * (1 - a * 0.7));
-  }
-  s.globalAlpha = 1;
+  const fx = cx + half + w * 0.11, fy = hy + G * 0.9;
+  briefPlume(s, fx, fy - 52, G * 0.5, -w * 0.035, [200, 197, 196]);
   s.strokeStyle = ink; s.lineWidth = 6;
   s.beginPath(); s.moveTo(fx - 30, fy); s.lineTo(fx + 30, fy - 12); s.moveTo(fx + 30, fy); s.lineTo(fx - 30, fy - 12); s.stroke();
   s.strokeStyle = "#6a4426"; s.lineWidth = 3; s.stroke();
@@ -70132,7 +70234,7 @@ BRIEF_MOTIFS.camp = function (s, w, h, hy, roadX, roadY, roadHalf, rand) {
     s.fillStyle = col; s.fill();
   }
   // three muskets stacked by their muzzles
-  const mx = cx + half + w * 0.3, my = hy + G * 0.98;
+  const mx = Math.min(cx + half + w * 0.3, w - 62), my = hy + G * 0.98;
   for (const lean of [-0.34, 0, 0.34]) {
     s.strokeStyle = ink; s.lineWidth = 7;
     s.beginPath(); s.moveTo(mx + lean * 120, my); s.lineTo(mx, my - 130); s.stroke();
@@ -70205,13 +70307,13 @@ BRIEF_MOTIFS.breastwork = function (s, w, h, hy, roadX, roadY, roadHalf, rand) {
 // Dvin: "Procopius wrote of many merchants in the land of Dvin, trading goods brought from India, Iberia ...":
 // a caravan on the road to the gate, three laden camels and their drivers.
 BRIEF_MOTIFS.caravan = function (s, w, h, hy, roadX, roadY, roadHalf, rand) {
-  const ink = "#2c1e10", G = h - hy;
+  const ink = "#2c1e10", G = h - hy, LW = G * 0.0105;
   s.save();
   s.lineJoin = "round"; s.lineCap = "round";
   // (polish 261) a camel drawn as one: jointed legs, the long neck dipping and rising to a muzzled head, a single hump
   // under a saddle cloth with the bags hanging on its flank. It was "a crate on four sticks" (A, rounds 160 to 182)
   const camel = (cx, by, H, load) => {
-    const lw = Math.max(1.8, H * 0.028);
+    const lw = Math.min(LW, Math.max(1.8, H * 0.028));   // (art 2: capped, so the enlarged near beast is not inked heavier than its driver)
     s.beginPath(); s.ellipse(cx + H * 0.05, by + 2, H * 0.6, H * 0.07, 0, 0, Math.PI * 2); s.fillStyle = "rgba(40, 24, 10, .24)"; s.fill();
     const hide = "#c79a5e", hideDk = "#9a7040";
     // legs, the far pair darker: thigh, knee, shin, a broad foot; one fore and one hind leg stepping
@@ -70269,7 +70371,7 @@ BRIEF_MOTIFS.caravan = function (s, w, h, hy, roadX, roadY, roadHalf, rand) {
   // rope, the leading hand on his staff, a bearded face in profile under a headcloth whose tail hangs down his back.
   // He was a trapezoid with a blank ball for a head ("stiff, primitive figures", rounds 160 to 183)
   const driver = (x, y, H, cloak) => {
-    const lw = Math.max(1.4, H * 0.032), skin = "#c8946a";
+    const lw = Math.min(LW, Math.max(1.4, H * 0.032)), skin = "#c8946a";
     s.lineJoin = "round"; s.lineCap = "round";
     // the staff, planted ahead of him
     s.beginPath(); s.moveTo(x + H * 0.27, y + H * 0.01); s.lineTo(x + H * 0.22, y - H * 1.04);
@@ -70324,8 +70426,10 @@ BRIEF_MOTIFS.caravan = function (s, w, h, hy, roadX, roadY, roadHalf, rand) {
     s.strokeStyle = "#3a2a1e"; s.lineWidth = lw * 1.6; s.stroke();
   };
   // the string of three along the road's edge, the nearest the largest
-  for (const [t, load, cloak] of [[0.2, "#2f5d5c", "#35608a"], [0.52, "#3c4a7a", "#7a2f2a"], [0.93, "#9a2f26", "#4a5a6a"]]) {
-    const y = roadY(t), H = G * (0.09 + 0.46 * t * t), x = roadX(t) + roadHalf(t) * (t > 0.8 ? -0.15 : 0.1);
+  // (art 2) the near camel and its driver a quarter larger and stood left across the road's foot; the middle pair
+  // keeps the road, further up it and clear of the near beast's head; the far pair a little larger
+  for (const [t, load, cloak, k, off] of [[0.1, "#2f5d5c", "#35608a", 0.1, -0.6], [0.38, "#3c4a7a", "#7a2f2a", 0.18, 0.6], [0.89, "#9a2f26", "#4a5a6a", 0.6, -0.72]]) {
+    const y = roadY(t), H = G * k, x = roadX(t) + roadHalf(t) * off;
     camel(x, y, H, load);
     driver(x + H * 1.08, y + H * 0.02, H * 0.82, cloak);   // (walking ahead with the lead rope, a man's height beside the beast)
   }
@@ -70513,9 +70617,11 @@ BRIEF_MOTIFS.elephants = function (s, w, h, hy, roadX, roadY, roadHalf, rand) {
     s.beginPath(); s.moveTo(X(-0.22), ht - H * 0.42); s.quadraticCurveTo(X(-0.38), ht - H * 0.4, X(-0.5), ht - H * 0.36); s.lineTo(X(-0.22), ht - H * 0.28); s.closePath();
     s.fillStyle = "#7a2f6a"; s.fill(); s.stroke();
   };
-  const t1 = 0.6, t2 = 0.92;
-  beast(roadX(t1) + roadHalf(t1) + w * 0.2, roadY(t1), G * 0.3, -1);
-  beast(roadX(t2) - roadHalf(t2) - w * 0.22, hy + G * 0.98, G * 0.5, 1);
+  // (art 2) the near beast a fifth larger and kept whole inside the leaf's left edge, its feet clear of the frame; the
+  // far one a tenth larger and well inside the right edge, so the two still read as near and far
+  const t1 = 0.6, t2 = 0.92, H1 = G * 0.33, H2 = G * 0.6;
+  beast(Math.min(w - H1 * 0.66 - 60, roadX(t1) + roadHalf(t1) + w * 0.2), roadY(t1), H1, -1);
+  beast(Math.max(H2 * 0.72 + 30, roadX(t2) - roadHalf(t2) - w * 0.25), hy + G * 0.94, H2, 1);
   s.restore();
 };
 // (polish 41) the last six foregrounds of their own: no leaf shows the common host any more.
@@ -70612,22 +70718,52 @@ BRIEF_MOTIFS.firs = function (s, w, h, hy, roadX, roadY, roadHalf, rand) {
 };
 // Halidzor, 1727: Davit Bek's gun on the crag road, its shot piled by the wheel.
 BRIEF_MOTIFS.gun = function (s, w, h, hy, roadX, roadY, roadHalf, rand) {
-  const ink = "#2c1e10", G = h - hy, cx = roadX(0.9) - roadHalf(0.9) - w * 0.2, by = hy + G * 0.95, R = G * 0.17;
+  // (art 2) half as large again (the wheel a quarter of the plain in radius), kept whole inside the leaf's left edge
+  const ink = "#2c1e10", G = h - hy, R = G * 0.25, cx = Math.max(R * 2.4 + 34, roadX(0.9) - roadHalf(0.9) - w * 0.2), by = hy + G * 0.93;
   s.save(); s.lineJoin = "round"; s.lineCap = "round";
   s.beginPath(); s.ellipse(cx, by + 3, R * 2.4, R * 0.3, 0, 0, Math.PI * 2); s.fillStyle = "rgba(40,24,10,.25)"; s.fill();
-  // the trail, the barrel pointing up the road, the wheel
-  s.strokeStyle = ink; s.lineWidth = R * 0.34; s.beginPath(); s.moveTo(cx, by - R); s.lineTo(cx - R * 2.2, by - R * 0.1); s.stroke();
-  s.strokeStyle = "#7a5a34"; s.lineWidth = R * 0.2; s.stroke();
-  s.beginPath(); s.moveTo(cx - R * 0.5, by - R * 1.25); s.lineTo(cx + R * 2.3, by - R * 2.2); s.lineTo(cx + R * 2.4, by - R * 1.85); s.lineTo(cx - R * 0.4, by - R * 0.8); s.closePath();
-  const g = s.createLinearGradient(0, by - R * 2.2, 0, by - R * 0.8); g.addColorStop(0, "#d8b05a"); g.addColorStop(1, "#8a6a2a");
-  s.fillStyle = g; s.fill(); s.strokeStyle = ink; s.lineWidth = 3; s.stroke();
-  s.beginPath(); s.arc(cx, by - R, R, 0, Math.PI * 2); s.fillStyle = "#6a4a2a"; s.fill(); s.stroke();
-  s.beginPath(); s.arc(cx, by - R, R * 0.72, 0, Math.PI * 2); s.fillStyle = "#c9b384"; s.fill(); s.stroke();
-  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; s.beginPath(); s.moveTo(cx, by - R); s.lineTo(cx + Math.cos(a) * R * 0.72, by - R + Math.sin(a) * R * 0.72); s.stroke(); }
-  s.beginPath(); s.arc(cx, by - R, R * 0.16, 0, Math.PI * 2); s.fillStyle = ink; s.fill();
-  for (const [dx, dy] of [[0, 0], [1, 0], [2, 0], [0.5, -0.85], [1.5, -0.85], [1, -1.7]]) {
-    s.beginPath(); s.arc(cx + R * 1.5 + dx * R * 0.42, by - R * 0.2 + dy * R * 0.42, R * 0.21, 0, Math.PI * 2);
-    s.fillStyle = "#3a3c40"; s.fill(); s.strokeStyle = ink; s.lineWidth = 2; s.stroke();
+  // (art 2) inked as the plate's props are, under one outline weight: a tapered trail with an iron shoe, a bronze barrel
+  // (lit above, shaded below) with its bands, muzzle swell and cascabel, a spoked wheel one sees through, lit shot
+  const lw = Math.max(3, R * 0.05), ay = by - R;
+  const quad = (p, fill) => { s.beginPath(); s.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) s.lineTo(p[i], p[i + 1]); s.closePath(); if (fill) { s.fillStyle = fill; s.fill(); } };
+  s.strokeStyle = ink; s.lineWidth = lw;
+  quad([cx + R * 0.1, ay - R * 0.2, cx - R * 2.16, by - R * 0.3, cx - R * 2.24, by - R * 0.04, cx + R * 0.1, ay + R * 0.16], "#7a5430"); s.stroke();
+  quad([cx + R * 0.1, ay - R * 0.2, cx - R * 2.16, by - R * 0.3, cx - R * 2.19, by - R * 0.2, cx + R * 0.1, ay - R * 0.06], "#a87c48");
+  quad([cx + R * 0.1, ay - R * 0.2, cx - R * 2.16, by - R * 0.3, cx - R * 2.24, by - R * 0.04, cx + R * 0.1, ay + R * 0.16]); s.stroke();
+  quad([cx - R * 1.86, by - R * 0.42, cx - R * 2.16, by - R * 0.3, cx - R * 2.24, by - R * 0.04, cx - R * 1.94, by - R * 0.15], "#3a3c40"); s.stroke();
+  // the barrel: axis from breech to muzzle, a (along) and n (across) its unit vectors
+  const bx0 = cx - R * 0.5, by0 = by - R * 1.04, bx1 = cx + R * 2.4, by1 = by - R * 2.04, bl = Math.hypot(bx1 - bx0, by1 - by0);
+  const ax = (bx1 - bx0) / bl, ayv = (by1 - by0) / bl, nx = -ayv, ny = ax;
+  const B = (u, v) => [bx0 + ax * u * bl + nx * v * R, by0 + ayv * u * bl + ny * v * R];
+  const tube = (u0, u1, v0a, v1a, v0b, v1b, fill) => quad([...B(u0, v0a), ...B(u1, v0b), ...B(u1, v1b), ...B(u0, v1a)], fill);
+  s.beginPath(); s.arc(...B(-0.05, 0), R * 0.12, 0, Math.PI * 2); s.fillStyle = "#a87a2c"; s.fill(); s.stroke();   // (the cascabel)
+  tube(0, 1, -0.25, 0.25, -0.17, 0.17, "#a87a2c"); s.stroke();
+  tube(0, 1, -0.25, -0.02, -0.17, -0.02, "#e0b85c");
+  tube(0, 1, -0.25, 0.25, -0.17, 0.17); s.stroke();
+  for (const [u0, u1, v] of [[0, 0.07, 0.29], [0.36, 0.42, 0.25], [0.92, 1, 0.24]]) {
+    tube(u0, u1, -v, v, -v, v, "#a87a2c"); tube(u0, u1, -v, -0.02, -v, -0.02, "#e0b85c"); tube(u0, u1, -v, v, -v, v); s.stroke();
+  }
+  // the wheel: felloe, eight spokes and the hub, the carriage seen between the spokes
+  for (let i = 0; i < 8; i++) {
+    const a = i * Math.PI / 4 + 0.2, ex = cx + Math.cos(a) * R * 0.8, ey = ay + Math.sin(a) * R * 0.8;
+    s.lineCap = "butt";
+    s.strokeStyle = ink; s.lineWidth = R * 0.1 + lw * 1.6; s.beginPath(); s.moveTo(cx, ay); s.lineTo(ex, ey); s.stroke();
+    s.strokeStyle = "#a87c48"; s.lineWidth = R * 0.1; s.stroke();
+  }
+  s.lineCap = "round";
+  s.strokeStyle = ink; s.lineWidth = R * 0.24 + lw * 2; s.beginPath(); s.arc(cx, ay, R * 0.87, 0, Math.PI * 2); s.stroke();
+  s.strokeStyle = "#7a5430"; s.lineWidth = R * 0.24; s.stroke();
+  s.strokeStyle = "#a87c48"; s.lineWidth = R * 0.1; s.beginPath(); s.arc(cx, ay, R * 0.92, Math.PI * 0.95, Math.PI * 1.85); s.stroke();
+  s.strokeStyle = ink; s.lineWidth = lw;
+  s.beginPath(); s.arc(cx, ay, R * 0.2, 0, Math.PI * 2); s.fillStyle = "#7a5430"; s.fill(); s.stroke();
+  s.beginPath(); s.arc(cx, ay, R * 0.07, 0, Math.PI * 2); s.fillStyle = ink; s.fill();
+  // (art 2, after its reader) three shot by the wheel's right foot, between the gun and the road: stacked on the trail
+  // they hid it and muddled the carriage ("a heap rather than a readable gun carriage")
+  const roadL = roadX(0.92) - roadHalf(0.92), px0 = Math.min(cx + R * 1.02, roadL - R * 1.05);
+  for (const [dx, dy] of [[0, 0], [1, 0], [0.5, -0.85]]) {
+    const sx = px0 + dx * R * 0.42, sy = by + R * 0.02 + dy * R * 0.42;
+    s.beginPath(); s.arc(sx, sy, R * 0.21, 0, Math.PI * 2); s.fillStyle = "#3a3c40"; s.fill(); s.strokeStyle = ink; s.lineWidth = lw * 0.8; s.stroke();
+    s.beginPath(); s.arc(sx - R * 0.06, sy - R * 0.07, R * 0.07, 0, Math.PI * 2); s.fillStyle = "#7c8088"; s.fill();
   }
   s.restore();
 };
@@ -70709,17 +70845,30 @@ BRIEF_MOTIFS.signal = function (s, w, h, hy, roadX, roadY, roadHalf, rand) {
   for (const x of [cx - W / 2, cx + W / 2]) { s.strokeStyle = ink; s.lineWidth = 8; s.beginPath(); s.moveTo(x, by); s.lineTo(x, by - H - 30); s.stroke(); s.strokeStyle = "#8a6a44"; s.lineWidth = 4; s.stroke(); }
   s.beginPath(); s.moveTo(cx - W / 2, by - H - 16); s.quadraticCurveTo(cx, by - H - 4, cx + W / 2, by - H - 16);
   s.lineTo(cx + W / 2, by - H * 0.3); s.quadraticCurveTo(cx, by - H * 0.22, cx - W / 2, by - H * 0.3); s.closePath();
-  s.fillStyle = "#f3ecd8"; s.fill(); s.strokeStyle = ink; s.lineWidth = 3; s.stroke();
-  s.fillStyle = "#b02a22"; const m = by - H * 0.64, a = W * 0.07;
-  s.fillRect(cx - a, m - a * 3.2, a * 2, a * 6.4); s.fillRect(cx - a * 3.2, m - a, a * 6.4, a * 2);
+  s.fillStyle = "#f3ecd8"; s.fill();
+  // (art 2) the sheet is cloth, not a card: one shaded tone where it sags (its foot, and a fold by each pole), an
+  // outline of the poles' weight, the cross edged; the fire's flames and logs are inked like everything else
+  s.save(); s.clip();
+  s.fillStyle = "#d6cbb0";
+  s.beginPath(); s.moveTo(cx - W / 2, by - H * 0.42); s.quadraticCurveTo(cx, by - H * 0.31, cx + W / 2, by - H * 0.42); s.lineTo(cx + W / 2, by); s.lineTo(cx - W / 2, by); s.closePath(); s.fill();
+  for (const sd of [-1, 1]) { s.beginPath(); s.moveTo(cx + sd * W * 0.5, by - H - 20); s.quadraticCurveTo(cx + sd * W * 0.38, by - H * 0.7, cx + sd * W * 0.5, by - H * 0.36); s.closePath(); s.fill(); }
+  s.restore();
+  s.beginPath(); s.moveTo(cx - W / 2, by - H - 16); s.quadraticCurveTo(cx, by - H - 4, cx + W / 2, by - H - 16);
+  s.lineTo(cx + W / 2, by - H * 0.3); s.quadraticCurveTo(cx, by - H * 0.22, cx - W / 2, by - H * 0.3); s.closePath();
+  s.strokeStyle = ink; s.lineWidth = 4; s.stroke();
+  const m = by - H * 0.64, a = W * 0.07;
+  s.beginPath();
+  for (const [px, py] of [[-1, -3.2], [1, -3.2], [1, -1], [3.2, -1], [3.2, 1], [1, 1], [1, 3.2], [-1, 3.2], [-1, 1], [-3.2, 1], [-3.2, -1], [-1, -1]]) s.lineTo(cx + px * a, m + py * a);
+  s.closePath(); s.fillStyle = "#b02a22"; s.fill(); s.strokeStyle = "#6e1812"; s.lineWidth = 2.4; s.stroke();
   const fx = roadX(0.9) + roadHalf(0.9) + w * 0.16, fy = hy + G * 0.92;
-  for (let i = 0; i < 8; i++) { const k = i / 8; drawGlow(s, glowSprite("90, 84, 80"), fx - 30 * k * k * 6 + Math.sin(i * 1.9) * 8, fy - 40 - k * G * 1.3, 22 + k * 60, 18 + k * 40, 0.4 * (1 - k * 0.6)); }
-  s.globalAlpha = 1;
-  for (const [dx, hh, col] of [[-12, 60, "#e8552a"], [10, 76, "#f08a2a"], [0, 46, "#ffd25a"]]) {
-    s.beginPath(); s.moveTo(fx + dx - 16, fy); s.quadraticCurveTo(fx + dx - 7, fy - hh * 0.6, fx + dx, fy - hh); s.quadraticCurveTo(fx + dx + 9, fy - hh * 0.5, fx + dx + 16, fy); s.closePath();
-    s.fillStyle = col; s.fill();
-  }
-  s.strokeStyle = ink; s.lineWidth = 7; s.beginPath(); s.moveTo(fx - 36, fy + 4); s.lineTo(fx + 36, fy - 8); s.moveTo(fx + 36, fy + 4); s.lineTo(fx - 36, fy - 8); s.stroke();
+  briefPlume(s, fx, fy - 58, G * 0.44, -w * 0.05, [222, 217, 208]);   // (art 2: lower and paler than the banner it stands by)
+  const flames = [[-12, 60, "#e8552a"], [10, 76, "#f08a2a"], [0, 46, "#ffd25a"]];
+  const flame = (dx, hh) => { s.beginPath(); s.moveTo(fx + dx - 16, fy); s.quadraticCurveTo(fx + dx - 7, fy - hh * 0.6, fx + dx, fy - hh); s.quadraticCurveTo(fx + dx + 9, fy - hh * 0.5, fx + dx + 16, fy); s.closePath(); };
+  s.strokeStyle = ink; s.lineWidth = 6;
+  for (const [dx, hh] of flames) { flame(dx, hh); s.stroke(); }
+  for (const [dx, hh, col] of flames) { flame(dx, hh); s.fillStyle = col; s.fill(); }
+  s.beginPath(); s.moveTo(fx - 36, fy + 4); s.lineTo(fx + 36, fy - 8); s.moveTo(fx + 36, fy + 4); s.lineTo(fx - 36, fy - 8);
+  s.strokeStyle = ink; s.lineWidth = 11; s.stroke(); s.strokeStyle = "#7a5430"; s.lineWidth = 5; s.stroke();
   s.restore();
 };
 // Shushi, 2020: a khachkar by the road, candles lit at its foot.
@@ -70796,18 +70945,22 @@ BRIEF_MOTIFS.khachkar = function (s, w, h, hy, roadX, roadY, roadHalf, rand) {
 // Sis: the royal banner furled on its pole, plain cloth (no arms are put on it), stood in a socket of the
 // castle's limestone by the road
 BRIEF_MOTIFS.standard = function (s, w, h, hy, roadX, roadY, roadHalf, rand) {
-  const x = w * 0.18, base = hy + (h - hy) * 0.66, ink = "#2c1e10", top = base - 210;
+  // (art 2) it read as a pin on the plain: stood nearer (the socket near the leaf's foot) and a third larger
+  const x = w * 0.2, base = hy + (h - hy) * 0.95, ink = "#2c1e10", top = base - 210;
   s.save();
-  s.translate(x, base); s.scale(1.3, 1.3); s.translate(-x, -base);
+  s.translate(x, base); s.scale(1.75, 1.75); s.translate(-x, -base);
   s.lineJoin = "round";
   s.lineCap = "round";
   // the socket: a squared block of limestone
+  // (art 2) it throws a shadow like the trees beside it; its top is lit, its front mid, its east side shaded
+  s.beginPath(); s.ellipse(x + 22, base + 1, 40, 7, 0.05, 0, Math.PI * 2); s.fillStyle = "rgba(30, 20, 8, .24)"; s.fill();
   s.beginPath();
   s.moveTo(x - 20, base); s.lineTo(x - 20, base - 22); s.lineTo(x - 12, base - 28); s.lineTo(x + 26, base - 28); s.lineTo(x + 26, base - 6); s.lineTo(x + 18, base);
   s.closePath();
-  s.fillStyle = "#d8cdb2"; s.fill();
+  s.fillStyle = "#f0e8d2"; s.fill();
+  s.fillStyle = "#bfae84"; s.fillRect(x - 20, base - 22, 38, 22);
   s.lineWidth = 2.4; s.strokeStyle = ink; s.stroke();
-  s.fillStyle = "#a89c80";
+  s.fillStyle = "#6e6042";
   s.beginPath(); s.moveTo(x + 18, base); s.lineTo(x + 18, base - 22); s.lineTo(x + 26, base - 28); s.lineTo(x + 26, base - 6); s.closePath(); s.fill(); s.stroke();
   s.beginPath(); s.moveTo(x - 20, base - 22); s.lineTo(x + 18, base - 22); s.stroke();
   // the pole
@@ -71170,7 +71323,7 @@ function briefScene(crop, w, h, seed) {
   // the road at every row it covers, of the gate above the road's end, of the emblem and of its neighbours.
   let kit = BRIEF_KIT[THEME.backdrop] || (B.snow ? BRIEF_KIT.gyumri : BRIEF_KIT.urartu);
   if (B.snow) kit = { tall: kit.tall, low: kit.low.map(e => e[0] === "stack" ? ["stump", e[1]] : e) };   // no haystacks under snow: they read as igloos
-  const TALL = { broadleaf: [1, 0.36], apricot: [0.78, 0.4], poplar: [1.25, 0.15], fir: [1.12, 0.27], bare: [0.95, 0.33] };
+  const TALL = { broadleaf: [1, 0.36], apricot: [0.78, 0.4], poplar: [1.25, 0.15], fir: [1.12, 0.27], bare: [0.95, 0.48] };
   const props = [], boxes = [];
   const boxOf = (kind, x, y, k) => {
     const H = BRIEF_TREE * k;
@@ -71182,6 +71335,7 @@ function briefScene(crop, w, h, seed) {
   };
   const fits = (b, loose) => {
     if (b[1] < hy - 34) return false;   // nothing of the foreground climbs far up the skyline
+    if (b[0] < 10 || b[2] > w - 10 || b[3] > h - 6) return false;   // (art 2) nor is any cut by the leaf's frame
     for (let i = 0; i <= 6; i++) if (onRoad(b[0], b[2], b[1] + (b[3] - b[1]) * i / 6, 6)) return false;
     if (b[1] < hy + 4 && b[2] > crop.gate * w - 46 && b[0] < crop.gate * w + 46) return false;
     if (onEmblem(b[0] - 18, b[1] - 18, b[2] + 18, b[3] + 18)) return false;
@@ -71202,17 +71356,26 @@ function briefScene(crop, w, h, seed) {
         const cx = roadX(Math.min(1, t)), reach = roadHalf(t) + 20 * k, room = side < 0 ? cx - reach : w - cx - reach;
         // near things keep to the leaf's edges, where they frame the picture; far ones may stand anywhere
         const x = cx + side * (reach + room * (t > 0.6 ? 0.45 + rand() * 0.6 : rand() * 1.02));
-        const kind = pickKind(list), b = boxOf(kind, x, y, k);
-        if (b[2] < 12 || b[0] > w - 12 || !fits(b, t < 0.36)) continue;
+        const kind = pickKind(list);
+        let b = boxOf(kind, x, y, k);
+        // (art 2) the nearest things are drawn up from the leaf's foot until they stand whole inside it
+        const lift = Math.max(0, b[3] - (h - 8));
+        if (lift) b = boxOf(kind, x, y - lift, k);
+        if (!fits(b, t < 0.36)) continue;
         boxes.push(b);
-        props.push({ kind, x, y, k, seed: Math.floor(rand() * 1e9) });
+        props.push({ kind, x, y: y - lift, k, seed: Math.floor(rand() * 1e9) });
         made++;
       }
     }
   }
   props.sort((a, b) => a.y - b.y);
   for (const p of props) {
-    const r = mulberry32(p.seed), k = p.k, H = BRIEF_TREE * k * (TALL[p.kind] ? TALL[p.kind][0] : 1), x = p.x, y = p.y;
+    const r = mulberry32(p.seed), k = p.k, H = BRIEF_TREE * k * (TALL[p.kind] ? TALL[p.kind][0] : 1), y = p.y;
+    // (art 2) nothing hugs the frame: a prop is stepped in from the leaf's side by what it would overhang, a bare
+    // tree by its own limbs' true reach (its box is only a guess at them)
+    let x = p.x, lo = boxOf(p.kind, x, y, k)[0], hi = boxOf(p.kind, x, y, k)[2];
+    if (p.kind === "bare") for (const l of terrBareLimbs(x, y, H, mulberry32(p.seed))) { lo = Math.min(lo, l[2] - H * 0.03); hi = Math.max(hi, l[2] + H * 0.03); }
+    x += Math.max(0, 24 - lo) - Math.max(0, hi - (w - 24));
     // the shadow a standing thing throws on the ground, down and to the east as on the field
     if (TALL[p.kind] || p.kind === "hut" || p.kind === "stack") {
       const sw = p.kind === "hut" ? 96 * k : p.kind === "stack" ? 44 * k : H * (TALL[p.kind][1] + 0.12);

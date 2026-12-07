@@ -4537,3 +4537,34 @@ to continue from its own edits rather than start over.
   Take button and Hero levels / Reset is split above and below the note instead of lying as one ~45 pt band
   ("a ~100pt dead gap", A and B, round 189). On a phone 780 px wide and more the perk list is 13.5 px (was 12.5)
   and the note 13 px; on the SE the note still gives way to the list as before.
+
+## Art pass 2: verdicts and what was merged
+
+Final readers (Fable 5.2, skeptical, own before/after photos, after one revision each):
+- Map: better, high. Hummocks gone; Gyumri off Ararat's summit, Van off Lake Van, Sardarapat off its river, Sevan
+  clear of the shore, the compass clear of Gyumri's plate, Tushpa clear of its plate; trees and peaks kept off forts,
+  plates and written names (mapFortOff and wider mapKeepOff boxes); rivers bend south of a fort's plinth; washes
+  drawn crisp at display size; trees as small inked map signs (a crown on a trunk, a notched fir) instead of
+  "broccoli" clumps; seas with an inner tone, a shore line and a few ripples; the selection ring larger and clear of
+  the frame. Liberties taken and kept: Ani and Gyumri drawn about 35 units west on sheet III and Lake Sevan left off
+  that sheet, so the phone's plates fit beside their forts.
+  Left (its reader): the selected plate still covers the ring's lower arc on several fields; the Sis and Mari rings
+  touch each other's forts; on the phone, Erebuni's plate covers the top of the Avarayr fort (as before), Halidzor's
+  cuts "Mt. Ararat", Sis's plate floats above its fort; the Halidzor to Van road clips Lake Urmia's tip; the Ani to
+  Mari and Gyumri to Sis roads cross once on sheet III.
+- Plates: better, moderate. Props stand wholly inside the leaf (a prop whose box crosses the side or foot is refused,
+  and the nearest are lifted until whole); Gyumri's and Musa Dagh's smoke an inked plume (briefPlume) instead of grey
+  glows; Halidzor's stray water band gone (the plate skips the backdrop's river); Gyumri's right tent and muskets
+  inside the leaf. The victory and defeat pages needed nothing: the plate is a framed picture beside the text.
+- Emblems: better, moderate. Sis's standard 1.75x, Sardarapat's belfry 1.92x and redrawn (plinth, piers with
+  capitals, entablature, lit gable), Halidzor's gun with a wheel of .25G, a bronze barrel lit and shaded and a
+  see-through spoked wheel, Avarayr's elephants larger and inside the frame, Dvin's near camel and driver larger with
+  the string separated, Musa Dagh's sheet shaded and its fire inked.
+Merged by hand onto this branch: two emblem hunks met the plate patch (Musa Dagh's fire, where the plate patch had
+already put the plume, merged by hand; a hut-and-haystack edge rule the plate patch's frame rule already covers,
+dropped).
+Follow-ups done here, from the final readers' faults: the Mari to Sis road no longer loops back west into Sis like a
+noose (a shallower bend arriving from the south-east); the plume's head is one overlapping mass that thins as it
+drifts, not "a string of beads", with a lighter outline, and Musa Dagh's is lower and paler than the banner beside
+it; Halidzor's shot is three balls at the wheel's right foot, not a heap on the trail.
+Tests: check-page, selftest 151 + 57, fixtures 8/8; the full regression and the iPhone suite follow.
