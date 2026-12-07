@@ -1166,10 +1166,11 @@
      which tower to build next, is the hardest text to read" (B, low, round 174) */
   @media (min-width: 1280px) and (min-height: 781px) {
     #overlay:not(.brief):not(.victory) .ovDebrief.on:not(.past) { font-size: 15px; gap: 7px; }
-    /* (polish 278, 283) the Tip's lines balanced, and its box as wide as they are, centred over the chips: balanced in a
-       full-width box it left the box's right half empty (B, round 183); filled, it left "'at once.' alone on its own
-       line" (B, round 184) */
-    #overlay:not(.brief):not(.victory) .ovDebrief.on:not(.past) .dbTip { font-size: 17.5px; text-wrap: balance; width: fit-content; max-width: 100%; box-sizing: border-box; align-self: center; }
+    /* (polish 278, 283, 292) the Tip spans the report, its lines balanced and centred in a light frame: balanced and set
+       left it left the box's right half empty (B, 183); filled, "'at once.' alone on its own line" (B, 184); hugging its
+       lines, "a narrow, left-ruled box placed off-centre inside a much wider bordered container" (both, 185) */
+    #overlay:not(.brief):not(.victory) .ovDebrief.on:not(.past) .dbTip { font-size: 17.5px; text-wrap: balance; text-align: center;
+      border-left: 0; border: 1px solid rgba(240,207,133,.28); border-radius: 6px; }
     #overlay:not(.brief):not(.victory) .ovDebrief.on:not(.past) .dbRoads { font-size: 15px; color: #ead8b0; }   /* (polish 232: "small grey text on brown ... though it is the most useful part of the page", A, low, round 175) */
     #overlay:not(.brief):not(.victory) .ovDebrief.on:not(.past) .dbChip { height: 29px; }
     #overlay:not(.brief):not(.victory) .ovDebrief.on:not(.past) .dbChip .ic { width: 22px; height: 22px; }
@@ -18225,7 +18226,8 @@ function heroStripHtml(g) {
   const lv = heroLevelOf(g.to), up = lv > heroLevelOf(g.from), next = heroNextXp(lv);
   const tip = (next == null ? "Level 5, the highest." : (next - g.to) + " more to level " + (lv + 1) + ".") + " The captains of a chapter learn from each other's stands.";
   return '<span class="ogHero" title="' + escapeHtml(tip) + '"><span class="ogName">' + escapeHtml(heroName()) + '</span><span class="ogLv">Level ' + lv +
-    (up ? ' <b class="ogNew">new!</b>' : "") + '</span><span class="ogBar" role="img" aria-label="' + escapeHtml("Level " + lv + ". " + tip) + '"><i data-a="' + (up ? 0 : heroBarShare(g.from)).toFixed(3) +
+    // (polish 294: "level up", was "new!": "the 'NEW!' pill next to 'Level 3' is ambiguous", B, round 185)
+    (up ? ' <b class="ogNew">level up</b>' : "") + '</span><span class="ogBar" role="img" aria-label="' + escapeHtml("Level " + lv + ". " + tip) + '"><i data-a="' + (up ? 0 : heroBarShare(g.from)).toFixed(3) +
     '" data-b="' + heroBarShare(g.to).toFixed(3) + '"></i></span>' + (g.xp ? '<span class="ogXp">+' + g.xp + " XP</span>" : "") + "</span>";
 }
 // drawn again whenever the stars to spend change (syncCouncilDoors), so the button never names stars already spent
@@ -18620,24 +18622,7 @@ function showDebrief(html, lv) {
   startLabel();
   fitCampaignStars();   // the page's text grows or shrinks with it
   fitChapterFields();
-  hugDebriefTip();
 }
-// (polish 283) the Tip's box as wide as its balanced lines: CSS sizes a box to its text before it balances the lines,
-// so a balanced Tip kept the full width and an empty band at its right (B, rounds 183 and 184). Measured once laid out
-function hugDebriefTip() {
-  const t = document.querySelector("#ovDebrief.on:not(.past) .dbTip");
-  if (!t) return;
-  t.style.width = "";
-  requestAnimationFrame(() => { try {
-    if (getComputedStyle(t).textWrap.indexOf("balance") < 0 && getComputedStyle(t).textWrapStyle !== "balance") return;
-    const r = document.createRange(); r.selectNodeContents(t);
-    const R = [...r.getClientRects()]; if (!R.length) return;
-    const tb = t.getBoundingClientRect(), cs = getComputedStyle(t);
-    const right = Math.max(...R.map(q => q.right)), pad = parseFloat(cs.paddingRight) || 0, w = Math.ceil(right - tb.left + pad + 1);
-    if (w < tb.width - 8) t.style.width = w + "px";
-  } catch (err) {} });
-}
-addEventListener("resize", () => hugDebriefTip());
 // the map page's Begin: "March on <battlefield>", and "Try again: <battlefield>" on the defeat page while the
 // battlefield chosen is the one just lost (cycle 1: a lost stand offered no word of trying again)
 function startLabel() {
@@ -53789,7 +53774,7 @@ function drawEnemy(e, p) {
     const half = Math.max(0, (look.span || 40) * 0.3 * k);
     // (polish 259: darker, and cast a little down-right with the sun, so the gap under the lifted machine reads; on snow
     // the old .3 blot was the snow's own shading)
-    ctx.fillStyle = "rgba(24, 16, 26, .42)";
+    ctx.fillStyle = "rgba(24, 16, 26, .2)";   // (polish 291: .2, was .42: the machine's own silhouette is cast over it below)
     ctx.beginPath();
     ctx.ellipse(sp.x + half * 0.7, sp.y + 6 * k, half * 0.9, half * 0.32, 0, 0, Math.PI * 2);
     ctx.fill();
@@ -53838,9 +53823,19 @@ function drawEnemy(e, p) {
       });
     } finally { unitRim = null; }
     if (e.iceVis) sprite = unitFrostSprite(key + "|" + light + "|ice", sprite, q, look, top);
+    // (polish 293) on snow a foe on the ground is drawn a shade darker, so it stands off the white: "grey-uniformed
+    // infantry, grey armour and grey-white entrenchments share one tonal range" (A), "grey vehicles and grey-helmeted
+    // soldiers sit on grey-white snow" (B, round 185)
+    else if (tod.snow && !look.air) sprite = unitSnowSprite(sprite);
     e.poseVis = pose;
     e.spriteVis = sprite;
   }
+  // (polish 291) an aircraft casts its own silhouette on the ground, flattened and thrown down-right with the sun: a
+  // round blot read as debris on the snow, and the jets as "on the snowfield with no shadow or altitude cue" (B, rounds
+  // 182 to 185)
+  // (cast 20 units above the ground point: at the ground point it lay 60 px under the machine and read as a separate
+  // dark shape, not its shadow)
+  if (look.air && !ghost && !e.iceVis) unitAirShadow(sprite, m, sp.x + (look.span || 40) * 0.21 * k, sp.y - 20 * k);
   unitBlit(sprite, m, sp.x, sp.y - bob);
   if (ghost) {
     // the heat shimmer: a second figure a pixel off, wandering, and a pale outline
@@ -54391,6 +54386,38 @@ function unitFrostSprite(key, base, q, look, top) {
   return sprite;
 }
 
+// a sprite a shade darker for a snow field: a slate wash over its own pixels, made once per sprite
+function unitSnowSprite(sprite) {
+  if (sprite.snowS) return sprite.snowS;
+  const c = document.createElement("canvas");
+  c.width = sprite.c.width; c.height = sprite.c.height;
+  const g = c.getContext("2d");
+  g.drawImage(sprite.c, 0, 0);
+  g.globalCompositeOperation = "source-atop";
+  g.fillStyle = "rgba(16, 22, 34, .42)";
+  g.fillRect(0, 0, c.width, c.height);
+  return (sprite.snowS = { c, ox: sprite.ox, oy: sprite.oy });
+}
+// an aircraft's shadow: its sprite as one dark shape (made once per sprite), drawn at the ground point, half its height
+function unitAirShadow(sprite, m, x, y) {
+  if (!sprite.sil) {
+    const c = document.createElement("canvas");
+    c.width = sprite.c.width; c.height = sprite.c.height;
+    const g = c.getContext("2d");
+    g.drawImage(sprite.c, 0, 0);
+    g.globalCompositeOperation = "source-in";
+    g.fillStyle = "rgb(24, 16, 26)";
+    g.fillRect(0, 0, c.width, c.height);
+    sprite.sil = c;
+  }
+  const X = m.a * x + m.c * y + m.e, Y = m.b * x + m.d * y + m.f;
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 0.45, Math.round(X), Math.round(Y));
+  ctx.globalAlpha = 0.34;
+  ctx.drawImage(sprite.sil, -sprite.ox, -sprite.oy * 0.9);
+  ctx.restore();
+  ctx.setTransform(m);
+}
 function unitBlit(sprite, m, x, y) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.drawImage(sprite.c,

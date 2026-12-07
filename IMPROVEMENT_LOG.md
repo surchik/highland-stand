@@ -4301,6 +4301,33 @@ before the 1200 ms tap, with the iPhone suite running alongside; Sis alone, thre
 151 + 57, check-page; fixtures 8/8 on 287; the full regression on 289, run alone: 16/16 in 1655 s. On 290 (Mari's
 plate only): selftest 151 + 57, check-page.
 
+## Whole-game round 185 (on Polish 290): 8 / 7
+
+A: 8, 7, 8, 8, 7, 9 = 8 (clarity 7 to 8, mobile 7 to 8, story 8 to 9, overall 7 to 8: A's first 8 since round 177).
+B: 8, 7, 7, 7, 7, 8 = 7. Neither names the plates' figures; B's "three art styles" is now low, the map "plainer" than
+the rest. Against my own work: the defeat Tip that hugged its lines (283) read as "a narrow, left-ruled box placed
+off-centre" (both). Still raised: the phone panel bar (A, high), the phone field's share and unit size (B, high),
+desktop text at 12 to 13 px in the Council, the daily's rules line, the roster and the panel's stats (B, high), grey
+units on the snow map (both, medium), the aircraft with "no shadow or altitude cue" (B), the phone commander banner
+(A, medium), the victory pages' balance (A, medium; B, low). Bar NOT MET (386 reads).
+
+## Polish cycles 291 and 292: the aircraft's shadow; the Tip again
+
+- 291: an aircraft casts its own silhouette on the ground (its sprite as one dark shape, made once per sprite,
+  flattened to .45 and thrown down-right with the sun, .34 opaque); the round blot under it kept at .2. Cast 20 units
+  above the ground point: at the ground point it lay 60 px under the machine (drawn about 85 units up: 36 in its
+  sprite and 28 lifted) and read as a separate dark shape. Seen at 1600 x 900 on Stepanakert 1991.
+- 292: the defeat's Tip spans its report again, its lines balanced and centred in a light frame (no left rule);
+  hugDebriefTip (283) is gone.
+- 293 (both, medium): on a snow field a foe on the ground is drawn a shade darker (a slate wash at .42 laid over its
+  sprite's own pixels, made once per sprite): on Stepanakert 1991 the tanks, BMPs and riflemen stood as one grey with
+  the snow. At .3 the change was barely visible side by side. Gyumri's foes, the other snow field, read better too.
+- 294 (B, low): the victory's gold tag beside the hero's level says "level up", not "new!" ("does not say what is new").
+Verified (291 to 294): full regression 16/16 on a frozen 292 copy, run alone (1672 s); on 294 selftest 151 + 57,
+check-page, fixtures 8/8, iPhone suite at six sizes (504 states, 0 failures).
+Not taken: the phone ribbon (already under the header and the tab; the field's head and foot were tried and withdrawn
+in 133, 134, 184 and 236).
+
 ## Where the loop stands (after Polish 264, round 183): what is left needs the owner
 
 Rounds 174 to 183: 7/7 seven times, 8/8 twice (176, 177), 7/8 once. 380 reads since round 1, none a 9. Since the
