@@ -3592,3 +3592,19 @@ screen. The same limit withdrew polish 79. The tally (a door to the Hall) stays 
 The desktop victory and defeat leaf's top is the words' block's top (6 px in), not centred on the block: "its top
 does not line up with the title" (B, round 169). Seen at 1600 x 900, Sevan and Mari.
 Verified (205): selftest 151 + 57; vic, nag 2/2.
+
+## Whole-game round 170 (on Polish 205; full regression 16/16 and fixtures 8/8 first): 7 / 8
+
+A: 8, 7, 8, 7, 7, 9 = 7. B: 8, 8, 8, 8, 7, 9 = 8. Neither reader has a high, for the first time. New and
+answerable: the daily's date line ran into the leaf's rope border (both, medium); six modern names still in
+sentence case (B). Bar NOT MET (346 reads). Rounds 163 to 170: 7/7, 7/8, 8/8, 8/7, 7/8, 7/7, 7/7, 7/8.
+
+## Polish cycle 206: the date line keeps inside its column; the last modern names in Title Case
+
+1. The chronicle's date line is fitted again once the page has its final layout (a frame later, 250 ms later and
+   when the fonts are in): fitted at once, it passed while the daily's card was still being laid, and the long
+   2020 line ran its closing diamond into the rope border. (A second fitRubric was written first; the page already
+   had one, which won by hoisting, so it was taken out.)
+2. "BM-21 Grad Battery", "Defense Army Riflemen / Squad / Volunteer", "Osa SAM Launcher", "ZU-23-2 AA Gun"
+   (exact matches; no ruleset pin moved). Twists and guard names ("Shield wall", "Forced march") stay phrases.
+Verified (206): selftest 151 + 57; iphone, doors, live 3/3; fixtures 8/8.
