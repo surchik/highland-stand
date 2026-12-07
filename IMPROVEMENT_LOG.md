@@ -4401,6 +4401,28 @@ What the readers' highs and most mediums now ask for is the art: unit scale and 
 style against the cartoon field, the modern battles in a storybook style. The owner queued that as its own phase,
 on a named model, after this goal. That order is the owner's to change. A 9 needs it, so this is the blocker.
 
+## Whole-game round 188 (on Polish 303): 8 / 8
+
+A: 8, 7, 8, 8, 8, 9 = 8. B: 8, 8, 7, 7, 8, 9 = 8. The first round since 177 in which both readers give 8, and the
+first in which B gives layout 8 and both give polish 8. Story 9 from both for the third round. A's phone panel fault
+drops from high to medium; B's one high is the phone units' size. Raised and answerable: the Council's key names three
+states where the grid shows four (B, medium); the victory's XP row order (A, low); "Beshir" named without an
+introduction (B, low). Not answered: the defeat page's missing Armenian line (the page is the campaign map with a
+report over it, and choosing another battlefield keeps the title: the line would go stale); the status marks beside
+the health bars (B, medium: their meanings are on the foe's card); the trick card over the road it describes (A, low).
+Bar NOT MET (392 reads); six rounds since 183: 7/7, 7/7, 8/7, 7/8, 8/7, 8/8.
+
+## Polish cycle 304: round 188's answers
+
+- The victory's XP row reads in order: "Level 2 → 3 · +300 XP · [bar] to 4", the level reached in gold (the
+  self-test's pattern for the strip now accepts "Level 2 → 3").
+- Sevan's victory: "drove the host of Beshir, a Sajid general, from the shore" (the chronicle's own words for him).
+- The War Council's key has its fourth state: "Next in line", a dim ringed swatch, for a tier whose branch's tier
+  above it is not yet taken. On a phone the key is one line at 11.5 px, its lock entry "Locked" (measured: 278 of
+  the column's 278 px at 844 to 932 wide; at 12.5 px and with "Opens later" it ran 17 px past the column).
+Verified (304): full regression 16/16 on a frozen copy (1640 s); selftest 151 + 57, check-page, fixtures 8/8,
+iPhone suite at six sizes (504 states, 0 failures).
+
 ## Where the loop stands (after Polish 303, round 187)
 
 Rounds 183 to 187: 7/7, 7/7, 8/7, 7/8, 8/7. 390 reads since round 1, none a 9. Since round 184 each reader has given
