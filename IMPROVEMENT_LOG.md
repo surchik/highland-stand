@@ -4037,3 +4037,17 @@ Seen at 1600 x 900; the chapter blurbs below it re-measured at 1500 x 880, 1600 
 
 Verified (253 and 254): full regression 16/16 on 252 (a frozen copy); on 254 selftest 151 + 57, check-page, iphone at
 six sizes (504 states, 0 failures), fixtures 8/8.
+
+## Where the loop stands (after Polish 254, round 180)
+
+Rounds 157 to 180 scored 7 or 8 for each reader, 366 reads, no 9. The last eight rounds: 7/7, 8/8, 8/8, 7/7, 7/7,
+7/7 (174 to 180, with 176 and 177 at 8/8). Every reader high since round 174 is one of four things that small
+polish cannot reach:
+1. the phone field's share of the screen and the tower bar over it (the layout; tried both ways in 133 and 228);
+2. the field's legibility (towers, props and foes in one palette; unit scale) and the chronicle's mosaic plates
+   beside the cartoon field: the art, which is the queued graphics pass;
+3. desktop battle type at 1600 x 900 (measured larger than the readers estimate, 172; the seven-tile bar);
+4. the War Council's small percentages (its values are the owner's call).
+Polish now also costs: three of the last ten cycles (245, 249's pink, 250) drew new faults and were taken back.
+The next step that could move the score needs a decision: start the graphics pass now, and/or a phone layout
+redesign. Asked of the owner with this entry.
