@@ -2599,7 +2599,6 @@
       left: 1px; right: 1px; bottom: 1px; top: auto; height: 13px; padding: 0 1px; font-size: 11px; line-height: 13px; letter-spacing: 0;
       white-space: nowrap; overflow: hidden; text-overflow: clip; border-radius: 0 0 4px 4px;
     }
-    #shop .card.nmTight .nm { letter-spacing: -.6px; word-spacing: -1px; }   /* (polish 245: a whole name a few pixels long, set closer: fitCardNames) */
     /* (a name with no short form: two lines over the picture's foot, light on a dark band) */
     #shop .card.nm2 .nm {
       height: auto; max-height: 24px; line-height: 12px; white-space: normal; color: #fff3d6; text-shadow: 0 1px 0 rgba(0,0,0,.8);
@@ -3355,6 +3354,9 @@
   .wc .wcWhy { grid-area: why; margin: 0; font-size: 13px; color: var(--parch-dk); }
   .wc .wcTake { grid-area: take; min-height: 44px; padding: 0 18px; font-size: 15px; white-space: nowrap; }
   .wc .wcTake:disabled { opacity: .55; cursor: default; }
+  /* (polish 249) the one action the Council asks for in gold, as a tier that can be taken is lit */
+  .wc .wcTake:not(:disabled) { background: linear-gradient(180deg, #f0cf85, #c9972f 55%, #8f6524); border-color: #ffe7a8; color: #2a1a08; text-shadow: 0 1px 0 rgba(255, 240, 200, .45); box-shadow: 0 0 12px rgba(255, 214, 120, .35), 0 2px 5px rgba(0, 0, 0, .5); }
+  .wc .wcTake:not(:disabled):hover { filter: brightness(1.07); }
   .wc .wcTakeGap { grid-area: take; }
   .wc .wcNote { margin: 10px 2px 0; font-size: 12.5px; font-style: italic; color: var(--parch-dk); }
   /* held sideways: the tree and its header at the left, the strip a column 170 px wide at the right, all inside the
@@ -3424,6 +3426,10 @@
   .wc-side .wcFoot .btn { flex: 1 1 0; min-width: 0; white-space: normal; line-height: 1.1; padding-left: 12px; padding-right: 12px; }
   .wc-side .wcFoot { align-self: stretch; }
   .wc-side .wcCapBtn { margin: 0; min-height: 44px; font-size: 12.5px; padding: 0 10px; }
+  /* (polish 249) the footer's two a quieter weight than "Take it": "'Hero levels' and 'Reset' are big buttons of the
+     same weight as 'Take it', so a destructive reset looks as important as the main action" (A, low, round 178) */
+  .wc-side .wcFoot .btn:not(.confirm) { background: rgba(36, 25, 14, .55); border-color: rgba(185, 138, 62, .55); box-shadow: none; color: #e3d1a8; font-weight: 600; }
+  .wc-side .wcFoot .wcReset:not(.confirm):not(:disabled) { color: #e8b8a4; }
   .wc-tall .wcCap { grid-template-columns: 1fr auto; }
   .wc-tall .wcCapBar { grid-column: 1 / -1; }
   /* held upright: the tree's five columns share the width, the strip under it, and the box scrolls */
@@ -12344,15 +12350,12 @@ function fitCardNames() {
       // (polish 10) one line on a strip under the picture: the whole name, or its short form (TOWER_SHORT, written
       // for the purpose: "Bowmen", "AA gun", "Mortar"). Only a name with neither takes two lines over the picture's
       // foot. (8b's last word gave "gun", "crew", "post"; 8c's two lines for all hid the pictures.)
-      card.classList.remove("nm2", "nmTight");
+      card.classList.remove("nm2");
       nm.textContent = towerName(type);
       const fits = () => !nm.clientWidth || (nm.scrollWidth <= nm.clientWidth + 0.5 && nm.scrollHeight <= nm.clientHeight + 1.5);
       if (fits()) return;
-      // (polish 245) a whole name a few pixels too long is set a step tighter before it gives way to its short form:
-      // "'Bolt-Thrower' becomes 'Bolts' ... these no longer match the names the chronicle teaches" (B, medium, round 177)
-      card.classList.add("nmTight");
-      if (fits()) return;
-      card.classList.remove("nmTight");
+      // (polish 245, WITHDRAWN in 246) a whole name set closer to fit read as "'FieldBallista', 'LookoutPost',
+      // 'ShoreGuard' ... look like typos on the most-touched control" (A and B, medium, round 178): the short forms stay
       const short = towerShort(type);
       // (polish 76) a tile tall enough for it (five to a phone's rail) sets the WHOLE name on two lines before it
       // shortens it: "Standard", "Squad", "Bolts" "lose their meaning" (a high fault of rounds 70 and 72)
@@ -30163,6 +30166,7 @@ function draw(time) {
   if (LAKE) drawLakeShimmer(time);
   drawPads();
   shadeOpenPads();
+  markOpenPads();
   drawPlots();
   drawCorpses();
   drawSpellGround();
@@ -30576,6 +30580,25 @@ function shadeOpenPads() {
     ctx.ellipse(pp.x, cy, (PAD_OPEN.rx + 1) * pp.s, (PAD_OPEN.ry + PAD_OPEN.top / 2 + 1) * pp.s, 0, 0, Math.PI * 2);
   }
   ctx.fill();
+}
+// (polish 248) an open pad carries a small build mark at its middle, a gold plus on a dark disc, so it reads as a
+// place to build and not as paving: "empty build plots look like decorative stone discs" (A, high, round 178). Gone
+// while a tower is being placed (the placement's own rings say where then) and on the harness's plain sheets
+function markOpenPads() {
+  if ((photo && photo.plain) || placing) return;
+  const r = 9.5, arm = 5.4;
+  for (let i = 0; i < PADS.length; i++) {
+    if (towerAt(i)) continue;
+    const pp = proj(PADS[i][0], PADS[i][1]), s = pp.s, x = pp.x, y = pp.y + (PAD_OPEN.cy - PAD_OPEN.top / 2) * s;
+    ctx.save();
+    ctx.translate(x, y); ctx.scale(s, s * 0.62);   // (laid flat on the pad, as its ellipse is)
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(28, 18, 8, .62)"; ctx.fill();
+    ctx.lineWidth = 1.4; ctx.strokeStyle = "rgba(240, 207, 133, .85)"; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-arm, 0); ctx.lineTo(arm, 0); ctx.moveTo(0, -arm); ctx.lineTo(0, arm);
+    ctx.lineCap = "round"; ctx.lineWidth = 2.2; ctx.strokeStyle = "#f6d98c"; ctx.stroke();
+    ctx.restore();
+  }
 }
 // the harness's plain sheets paint their own ground every frame, so there the map is multiplied live
 function drawPlainTerrainLight(tod) {
@@ -63838,7 +63861,9 @@ function paintRibbon(c, main, sub, o) {
     c.globalCompositeOperation = "destination-in";
     const thin = c.createLinearGradient(0, 0, RIBBON_W, 0);
     thin.addColorStop(0, "rgba(0, 0, 0, .46)");
-    thin.addColorStop(0.5, "rgba(0, 0, 0, .86)");
+    thin.addColorStop(0.32, "rgba(0, 0, 0, .8)");
+    thin.addColorStop(0.5, "rgba(0, 0, 0, .93)");   // (polish 247: .86 -> .93 behind the lettering; the ends as sheer as before)
+    thin.addColorStop(0.68, "rgba(0, 0, 0, .8)");
     thin.addColorStop(1, "rgba(0, 0, 0, .46)");
     c.fillStyle = thin;
     c.fillRect(0, 0, RIBBON_W, RIBBON_H);
@@ -63887,7 +63912,9 @@ function paintRibbon(c, main, sub, o) {
   const mainY = lay ? cy + lay.mainY : o.over ? cy + 15 : cy + (sub ? 3 : 12) - (40 - size) * 0.3;
   c.font = "700 " + size + "px " + UI_FONT;
   const fill = c.createLinearGradient(0, mainY - size * 0.74, 0, mainY + size * 0.08);
-  const tones = o.tone === "boss" ? ["#ffe6d4", "#ff9d7a", "#c9523a"] : ["#fff3c6", "#f0cf85", "#c2912f"];
+  // (polish 247) the commander's title a step lighter at its foot: its dark red-orange met a dusk sky's ("a red-orange
+  // title on a translucent dark ribbon laid over a sunset sky, so the colours are close", B, medium, round 178)
+  const tones = o.tone === "boss" ? ["#fff1e8", "#ffb08e", "#ea7352"] : ["#fff3c6", "#f0cf85", "#c2912f"];
   fill.addColorStop(0, tones[0]);
   fill.addColorStop(0.5, tones[1]);
   fill.addColorStop(1, tones[2]);

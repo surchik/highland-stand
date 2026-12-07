@@ -3943,3 +3943,44 @@ Horse, Self-Defense Squad, Ghevond's Exhortation) keep their short forms. Seen a
 
 Verified (244 and 245): full regression 16/16 on 243 (a frozen copy); on 245 selftest 151 + 57, check-page, iphone at
 six sizes (510 states, 0 failures), fixtures 8/8 (rerun after a container restart killed the first run).
+
+## Whole-game round 178 (on Polish 245): 7 / 7
+
+A: 8, 7, 7, 7, 7, 8 = 7. B: 8, 7, 7, 7, 7, 8 = 7. Down from 8 / 8. One cause is mine: both readers marked 245's
+tighter names, medium ("'FieldBallista', 'LookoutPost', 'ShoreGuard' ... look like typos on the most-touched control
+in the game", A; "the space between words, and between letters, crushed until they nearly touch", B): the -1 px word
+spacing closed the spaces at the phone's 11 px. The rest is the standing list read harder this round: A's new high
+is the field's legibility (towers, plots and props in one palette: the art pass's), B's the phone's tower bar.
+Bar NOT MET (362 reads).
+
+## Withdrawn (246): 245's whole names set closer
+
+The short forms are back on the phone's rail (fitCardNames as before 245). A name a few pixels long is not to be
+squeezed: the reviewers prefer "Bolts" whole to "Bolt-Thrower" crushed.
+
+## Polish cycle 247: the commander's title lighter, the ribbon more solid behind it
+
+"The commander banner sets a red-orange title on a translucent dark ribbon laid over a sunset sky, so the colours are
+close and the contrast is weak" (B, medium, round 178). The commander's title gradient ends a step lighter (#c9523a
+-> #ea7352 at its foot, #ff9d7a -> #ffb08e in its middle), and the sheer ribbon's middle third is .8 to .93 opaque
+behind the lettering (was .86 at the very middle only); its ends stay as sheer. Seen on Dvin's wave 6 at 1600 x 900
+and 852 x 393 (DSF 3).
+
+## Polish cycle 248: an open pad carries a build mark
+
+"Empty build plots look like decorative stone discs" (A, high, round 178, one line of a fault about the field's
+palette). Each open pad now carries a small mark at its middle, laid flat as the pad is: a gold plus on a dark disc,
+gold-rimmed (19 x 12 field units). It is drawn with the ground, so whoever walks past is drawn over it, and it goes
+while a tower is being placed (the placement's own rings say where then). Seen at 1600 x 900 (Erebuni, Stepanakert's
+snow) and 852 x 393 (DSF 3). The rest of that fault (towers, props and foes in one palette) is the art pass's.
+
+## Polish cycle 249: the Council's one action in gold, its footer quieter
+
+"'Hero levels' and 'Reset' are big buttons of the same weight as 'Take it', so a destructive reset looks as important
+as the main action" (A, low, round 178). "Take it" is gold where it can be pressed (as a tier that can be taken is
+lit); on the phone the footer's Hero levels and Reset are outlined on a darker ground, Reset's word in a faint red
+(its armed state, "Tap again to reset", keeps its own look). Seen at 852 x 393 (DSF 3) and 1600 x 900.
+
+Verified (246 to 249): full regression 16/16 on 245 (a frozen copy; 246 only removes 245's code); on 249 selftest
+151 + 57, check-page, iphone at six sizes (504 states, 0 failures), fixtures 8/8 (the iphone and fixtures rerun
+after a second container restart). A full regression on 249 follows.
