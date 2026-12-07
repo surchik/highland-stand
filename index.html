@@ -3273,6 +3273,16 @@
   #ovStars .num .hs { display: inline-flex; align-items: center; gap: 2px; margin-left: 6px; color: #ffcf9a; }
   #ovStars .num .hs .ic { width: 12px; height: 12px; color: #ff9f6a; }
   #ovStars .num .hs i { margin-left: 3px; font: 600 11px/1 var(--face); font-style: normal; letter-spacing: .3px; color: #f0c8a0; }
+  /* (polish 260) a full desktop window's campaign pill a size up: "about 9-11px type, the smallest text on the screen
+     for the player's main progress stat" (B, low, round 181) */
+  @media (min-width: 1400px) and (min-height: 820px) {
+    #overlay:not(.brief) #ovStars { height: 52px; padding: 0 16px; border-radius: 26px; }
+    #overlay:not(.brief) #ovStars .lbl { font-size: 11.5px; }
+    #overlay:not(.brief) #ovStars .num { font-size: 18px; gap: 5px; }
+    #overlay:not(.brief) #ovStars .num .ic { width: 17px; height: 17px; }
+    #overlay:not(.brief) #ovStars .num .hs i { font-size: 13px; }
+    #overlay:not(.brief) #ovStars .num .hs .ic { width: 14px; height: 14px; }
+  }
   .wc { box-sizing: border-box; color: var(--parch); font-size: 14px; line-height: 1.35; }
   .wc button { font-family: var(--face); touch-action: manipulation; }
   .wc .wcHead { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -3435,7 +3445,10 @@
   .wc-side .wcCapBtn { margin: 0; min-height: 44px; font-size: 12.5px; padding: 0 10px; }
   /* (polish 249) the footer's two a quieter weight than "Take it": "'Hero levels' and 'Reset' are big buttons of the
      same weight as 'Take it', so a destructive reset looks as important as the main action" (A, low, round 178) */
-  .wc-side .wcFoot .btn:not(.confirm) { background: rgba(36, 25, 14, .55); border-color: rgba(185, 138, 62, .55); box-shadow: none; color: #e3d1a8; font-weight: 600; }
+  /* (polish 257: 249's flat outline read as "placeholders ... with no fill or icon", B, medium, round 181: the
+     game's own button, a size quieter, with an icon; "Take it" stays the one in gold) */
+  .wc-side .wcFoot .btn:not(.confirm) { font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .wc-side .wcFoot .btn .ic { width: 15px; height: 15px; flex: none; color: var(--bronze-hi); }
   .wc-tall .wcCap { grid-template-columns: 1fr auto; }
   .wc-tall .wcCapBar { grid-column: 1 / -1; }
   /* held upright: the tree's five columns share the width, the strip under it, and the box scrolls */
@@ -17713,7 +17726,7 @@ function renderCouncil(el, layAs) {
     ? '<button type="button" class="btn wcTake" id="wcTake"' + (sst === "short" ? " disabled" : "") + ">Take it · " + cost + " " + starsWord(cost) + "</button>"
     : '<span class="wcTakeGap"></span>';
   const reset = '<button type="button" class="btn wcReset' + (armed ? " confirm" : "") + '" id="wcReset"' + (councilSpent(c.own) ? "" : " disabled") + ">" +
-    (armed ? "Tap again to reset" : lay === "side" ? "Reset" : "Reset the Council") + "</button>";
+    (armed ? "Tap again to reset" : lay === "side" ? icon("adapt") + "<span>Reset</span>" : "Reset the Council") + "</button>";
   // the captains (4.4, 4.6): one line a chapter reached, its heroes, its level and the bar. Held sideways on a phone
   // they take the tree's place at a press of "Captains" (and "Council" brings the tree back)
   const capts = '<div class="wcCapts" role="group" aria-label="The captains"><h4 class="wcCapH">Hero levels</h4>' + CHAPTERS.map((C, ci) => {
@@ -17742,7 +17755,7 @@ function renderCouncil(el, layAs) {
     // (polish 75) a phone's Council says where stars come from, in the room under the button ("the whole lower-right
     // quadrant is empty", both reviewers, rounds 52 to 71), and its other page is named for what it shows
     (lay === "side" ? '<p class="wcHint">A victory earns one to three stars, by how many of your defenders you kept, and one more on Hard. Reset is free, at any time outside a battle.</p>' : "") +
-    (lay === "side" ? '<span class="wcFoot"><button type="button" class="btn wcCapBtn" id="wcCapBtn" aria-pressed="' + capOn + '">' + (capOn ? "Council" : "Hero levels") + "</button>" + reset + "</span>" : "") + "</div>";
+    (lay === "side" ? '<span class="wcFoot"><button type="button" class="btn wcCapBtn" id="wcCapBtn" aria-pressed="' + capOn + '">' + icon(capOn ? "star" : "crown") + "<span>" + (capOn ? "Council" : "Hero levels") + "</span></button>" + reset + "</span>" : "") + "</div>";
   const head = '<div class="wcHead"><h2>War Council</h2><span class="wcCount"><b>' + unspent + "</b> " + (unspent === earned ? starsWord(unspent) + " to spend" : lay === "side" ? "of " + earned + " to spend" : "of " + earned + " stars to spend") + "</span>" +
     // (polish 164) the wide card says what its discs mean: "bought, available and selected perks are hard to tell
     // apart ... no legend" (A, round 142)
@@ -53385,7 +53398,10 @@ function drawFlankLines(time) {
     if (quiet && pts === P[0]) {
       try {
         const [ax, ay] = pts[0], [bx, by] = pts[1], q = proj(ax + (bx - ax) * 0.13, ay + (by - ay) * 0.13);
-        const u = eraUnit("flyer"), txt = (u && u.name ? u.name : "Outflankers") + " · wave " + ((flankCache && flankCache.wave) || "");
+        // (polish 258) the tag says what the line is: their way across, not a road ("the preview of the hidden
+        // 'Assyrian Flankers · wave 6' road is a thin dashed line ... it does not read as a road", B, medium, round 181)
+        const u = eraUnit("flyer"), fl = foeFlies("flyer", u);
+        const txt = (u && u.name ? u.name : "Outflankers") + (fl ? " fly this way" : " cross here") + " · wave " + ((flankCache && flankCache.wave) || "");
         const px = trickPxPerUnit(), fs = Math.max(11, 12.5 / px);
         ctx.setLineDash([]);
         ctx.font = "700 " + fs + "px " + UI_FONT;
@@ -53662,7 +53678,10 @@ function drawEnemy(e, p) {
     e.iceVis = false;
   }
   if (e.iceVis) frame = e.iceFrame || 0;
-  const bob = e.stunT > 0 && !e.orbit ? 0 : Math.abs(Math.sin(e.wobble)) * (look.bob || 0) * k;
+  // (polish 259) an aircraft stands 20 units above its shadow, so a gap of open ground shows between them: drawn from
+  // the ground point "the Su-25 jets ... read as parked or overlapping sprites" (A, low, round 181). Its bar and marks
+  // rise with it (headY); its shadow stays on the ground
+  const bob = (e.stunT > 0 && !e.orbit ? 0 : Math.abs(Math.sin(e.wobble)) * (look.bob || 0) * k) + (look.air ? 20 * k : 0);
 
   // directional soft shadow + contact shadow, both sized to the figure; the cast part follows
   // the sun: long at dusk, drawn in under the feet by moonlight
@@ -53671,9 +53690,11 @@ function drawEnemy(e, p) {
   if (look.air) {
     // the bird's own blot on the ground far below it: six tenths of its wingspan wide
     const half = Math.max(0, (look.span || 40) * 0.3 * k);
-    ctx.fillStyle = "rgba(24, 16, 26, .3)";
+    // (polish 259: darker, and cast a little down-right with the sun, so the gap under the lifted machine reads; on snow
+    // the old .3 blot was the snow's own shading)
+    ctx.fillStyle = "rgba(24, 16, 26, .42)";
     ctx.beginPath();
-    ctx.ellipse(sp.x + half * 0.2, sp.y + 1.2 * k, half, half * 0.36, 0, 0, Math.PI * 2);
+    ctx.ellipse(sp.x + half * 0.45, sp.y + 4 * k, half, half * 0.36, 0, 0, Math.PI * 2);
     ctx.fill();
   } else {
     // moonlight barely casts: by full night only the contact shadow is left

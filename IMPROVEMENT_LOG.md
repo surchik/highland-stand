@@ -4085,3 +4085,38 @@ The same for the masteries' names. Seen at 1600 x 900 on Tushpa with the panel o
 
 Verified (255 and 256): on 256 selftest 151 + 57, check-page, iphone at six sizes (504 states, 0 failures),
 fixtures 8/8; the full regression runs on 256 with review round 181.
+
+## Whole-game round 181 (on Polish 256): 7 / 7
+
+A: 8, 7, 8, 7, 7, 9 = 7. B: 8, 7, 7, 7, 7, 8 = 7. B no longer marks the snow field's tint (255), neither reader the
+floating upgrade label (256; B notes it now touches the spell rail at the field's edge). A's one high is the phone
+tower bar (tried at the head, 133, and over the rail, 228); B has no high. New, answerable: 249's flat Council
+footer ("look like placeholders", B, medium), the outflankers' line "does not read as a road" (B, medium), the Su-25s
+"drawn at ground level ... read as parked" (A, low). Bar NOT MET (368 reads).
+
+## Polish cycles 257 to 259: the Council's footer as buttons again; the outflankers' line named; aircraft aloft
+
+257: the phone Council's Hero levels and Reset are the game's own buttons again, a size quieter, each with an icon
+(the crown, the turn arrows); "Take it" stays the one in gold. 258: the outflankers' line's tag says what it is:
+"Assyrian Flankers cross here · wave 6" ("fly this way" for an air outflanker); it is their way across the country
+to the walls, not a road, as the toast before their wave says. 259: an aircraft (the Su-25, the TB2, the Harop) is
+drawn 20 units above its ground point with its bar and marks, its shadow left on the ground, darker (.42) and cast a
+little down-right, so open ground shows between them. Seen at 852 x 393 (DSF 3), 1600 x 900 on Erebuni, Stepanakert
+1991 and Shushi.
+
+## Not changed, measured (after round 181): the War Council's values
+
+Both readers mark the Council's 1% to 3% lines every round. The values are an explicit ruling of the owner (G5 B7
+halved them; cycle 83 restored them at the owner's answer), and at today's values the kit already keeps +2.35
+defenders on the mean against the agreed bound of 2.3 (cycle 83's measurement). Larger values would break that
+bound, so they wait for the owner, not for a design choice here.
+
+## Polish cycle 260: the campaign pill a size up on a full desktop window
+
+"The top-left campaign pill uses about 9-11px type, which is the smallest text on the screen for the player's main
+progress stat" (B, low, round 181). At 1400 x 820 and up: the pill 44 -> 52 px tall, its tally 15 -> 18 px, the label
+10 -> 11.5 px, the Hard count 11 -> 13 px. Seen on the title and the victory page at 1600 x 900 (clear of the title
+and of the panel).
+
+Verified (257 to 260): full regression 16/16 on 256 (a frozen copy); on 260 selftest 151 + 57, check-page, iphone at
+six sizes (504 states, 0 failures), fixtures 8/8.
