@@ -644,6 +644,10 @@
   }
   /* a tile whose name fits neither whole nor short gives its row to the picture (fitCardNames, on a phone) */
   .card.noNm .nm { display: none; }
+  /* (polish 307) two lines for a long name (fitCardNames): the strip grows up over the picture's foot */
+  .card.nmTwo .nm { height: 33px; white-space: normal; line-height: 15px; padding: 2px 4px 1px; text-wrap: balance; display: flex; align-items: center; justify-content: center; }
+  .card.nmTwo .pic { height: auto; bottom: 34px; border-radius: 4px 4px 0 0; }
+  .card.nmTwo .pic canvas { object-fit: contain; }   /* the whole picture, a little smaller, above the taller strip */
   .card.noNm .pic { height: calc(100% - 4px); }
   /* a portrait tablet: the 16:9 field fills only a band of the screen, so in battle a plaque asks for a turn
      (it can be waved away to play on in portrait; a battle turned to portrait mid-fight pauses under it) */
@@ -3503,6 +3507,8 @@
   .wc-side .wcWhy { font-size: 12px; line-height: 1.3; }
   .wc-side .wcTake { margin-top: 4px; min-height: 44px; padding: 0 6px; font-size: 13px; white-space: normal; }
   .wc-side .wcFoot { margin-top: auto; display: flex; }
+  .wc-side .wcHint { margin-top: auto; }
+  @media (min-width: 780px) { .wc-side .wcLi { font-size: 13.5px; } .wc-side .wcLi i { text-wrap: pretty; } .wc-side .wcHint { font-size: 13px; } }   /* (polish 308) a wide phone's list has the room */   /* (polish 308) the star note centred in the room between the button and the foot, not a dead band above the foot ("a ~100pt dead gap", A and B, round 189) */
   .wc-side .wcReset { flex: 1 1 auto; margin: 0; min-height: 44px; font-size: 13px; padding: 0 6px; }
   /* the captains: one line a chapter reached (its heroes, its level, the bar) */
   .wc .wcCapts { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
@@ -12513,8 +12519,17 @@ function fitCardNames() {
       card.classList.add("noNm");
       return;
     }
-    if (card) card.classList.remove("noNm");
+    if (card) card.classList.remove("noNm", "nmTwo");
     if (!nm.clientWidth || nm.scrollWidth <= nm.clientWidth) return;
+    // (polish 307) a long name takes two lines at the row's own size, its strip rising over the picture's foot:
+    // shrunk to one line, "Ghevond's Exhortation" and "Footmen of the Houses" fell to 11 px beside 15 px names
+    // ("mixed type sizes", "squashed", both readers, rounds 188 and 189)
+    if (card && /\s/.test(nm.textContent.trim())) {
+      card.classList.add("nmTwo");
+      const lh = parseFloat(getComputedStyle(nm).lineHeight) || 16;
+      if (nm.scrollWidth <= nm.clientWidth && nm.scrollHeight <= nm.clientHeight + 1 && lh <= 16) return;
+      card.classList.remove("nmTwo");
+    }
     // never under 10 px: a name still too long there is cut with an ellipsis
     const fs = parseFloat(getComputedStyle(nm).fontSize);
     for (let k = 0.96; k > 0.6 && fs * k >= 10; k -= 0.04) {
@@ -64652,7 +64667,7 @@ MAP_CHARTS.crowns = Object.assign({}, MAP_CHARTS.anatolia, {
   // (polish 8d: this chapter's plates stand where chapter IV's sheet set two names: the sea's name ran under Mari's
   // plate and Cilicia's under the castle of Sis. Both move west on this sheet alone)
   labels: MAP_CHARTS.anatolia.labels.map(l => l[0] === "Mediterranean" ? ["Mediterranean", 34.75, 35.32, 10.5, "water", 0]
-    : l[0] === "Cilicia" ? ["Cilicia", 34.25, 37.28, 11, "land", 0] : l),
+    : l[0] === "Cilicia" ? ["Cilicia", 33.8, 37.28, 11, "land", 0] : l),
 });
 
 // real geography for the projected charts, [longitude, latitude] pairs; a feature off a chart is simply not seen.
@@ -64749,17 +64764,18 @@ const MAP_NODES = [
   { x: 372, y: 162 },   // 782 BC — Erebuni, the Ararat plain
   { x: 180, y: 272 },   // 735 BC — Vale of Tushpa, Lake Van
   { x: 468, y: 292 },   // 451 AD — Araxes Crossing, plain of Avarayr
-  { x: 590, y: 246 },   // 640 AD — Dvin, the cathedral capital
-  { x: 500, y: 64 },    // 910 AD — Lori Gates, the northern gorges
-  { x: 580, y: 147 },   // 921 AD — Sevan Shores, the Iron King's stand (its plate clear of Dvin's ring when Dvin is chosen)
-  mapGeoNode("crowns", 43.57, 40.51, [-6, 6, [-74, 8]]),   // c. 1041 Ani above the Akhurian gorge
-  mapGeoNode("crowns", 36.4, 36.6),                        // 1266 Mari: somewhere in the Amanus (the site is not identified)
-  mapGeoNode("crowns", 35.82, 37.45, [0, 0, [26, -50, "left"]]), // 1375 Sis, today's Kozan (plate to its east, clear of Mari)
-  mapGeoNode("crowns", 43.85, 40.79, [6, -4, [30, -26, "left"]]), // 1579 Gyumri Road, plain of Shirak (plate to its east, clear of Ani's ring)
+  // (art 1) the three forts of chapter II stand a little further apart, now that a fort is half as large again
+  { x: 590, y: 258 },   // 640 AD — Dvin, the cathedral capital
+  { x: 491, y: 58 },    // 910 AD — Lori Gates, the northern gorges
+  { x: 587, y: 145 },   // 921 AD — Sevan Shores, the Iron King's stand (its plate clear of Dvin's ring when Dvin is chosen)
+  mapGeoNode("crowns", 43.57, 40.51, [-40, 26, [-74, 8]]), // c. 1041 Ani above the Akhurian gorge ((art 1) Ani and Gyumri, a day's ride apart, are drawn well apart: their larger forts stood one on the other)
+  mapGeoNode("crowns", 36.4, 36.6, [8, 12]),               // 1266 Mari: somewhere in the Amanus (the site is not identified; (art 1) set a little south-east, its larger fort clear of Sis's plate)
+  mapGeoNode("crowns", 35.82, 37.45, [0, 0, [37, -50, "left"]]), // 1375 Sis, today's Kozan (plate to its east, clear of Mari)
+  mapGeoNode("crowns", 43.85, 40.79, [20, 18, [36, -30, "left"]]), // 1579 Gyumri Road, plain of Shirak (plate to its east, clear of Ani's ring)
   mapGeoNode("anatolia", 46.33, 39.2, [0, 0, [0, -3]]), // 1727 — Halidzor above Kapan, Syunik (plate clear of Van's when it is chosen)
   mapGeoNode("anatolia", 43.38, 38.5),                  // 1915 — Van, on the eastern shore of its lake
   mapGeoNode("anatolia", 35.95, 36.15, [0, -5]),        // 1915 — Musa Dagh on the Cilician coast (lifted, so its chosen plate keeps inside the frame with its Armenian name and record)
-  mapGeoNode("anatolia", 44.0, 40.1, [0, 0, [-100, -28]]), // 1918 — Sardarapat on the Ararat plain (plate to its west, clear of Ararat)
+  mapGeoNode("anatolia", 44.0, 40.1, [-36, 2, [-100, -28]]), // 1918 — Sardarapat on the Ararat plain (plate to its west, clear of Ararat; (art 1) the fort itself drawn west of the mountain, which it would hide)
   mapGeoNode("artsakh", 46.75, 39.82, [-10, -10, [-34, -43, "right"]]), // 1992 — Stepanakert (plate to its west, clear of Shushi and 2023)
   mapGeoNode("artsakh", 46.75, 39.76, [-24, 32, [-40, 0, "left"]]), // 2020 — Shushi, on its plateau south of the capital (plate grows east, clear of Berdzor)
   mapGeoNode("artsakh", 46.75, 39.82, [158, -6]),       // 2023 — Stepanakert again, drawn on its eastern approaches
@@ -64836,10 +64852,17 @@ function mapBlobPath(c, pts) {
   c.closePath();
 }
 
+// (art 1) the chart's relief is painted as the battlefield is: a warm ink contour of the field's weight (a phone's
+// sheet is drawn at little over half its size, so its ink is heavier: mapInkK), a lit west face and a mauve-ochre
+// east face in three tones, blue-white snow facets and a soft shadow cast east over the parchment
+let mapInkK = 1;
+// (art 1) the boxes of a chart's written names, [x0, y0, x1, y1]: no tree or foothill is drawn under a name
+let mapKeepOff = [];
+function mapKeptOff(x0, y0, x1, y1) { return mapKeepOff.some(b => x0 < b[2] && b[0] < x1 && y0 < b[3] && b[1] < y1); }
 // one drawn mountain: lit west face, shaded and hatched east flank, optional snow cap;
 // dome is the half-width of a rounded summit (0 for a sharp peak)
 function mapPeak(c, x, base, w, h, snow, dome) {
-  const ax = x + w * 0.05, ay = base - h, lx = x - w / 2, rx = x + w / 2, d = dome || 0;
+  const ax = x + w * 0.05, ay = base - h, lx = x - w / 2, rx = x + w / 2, d = dome || 0, big = w > 60, ik = mapInkK;
   const flanks = p => {
     p.moveTo(lx, base);
     p.quadraticCurveTo(x - w * 0.15, base - h * 0.5, ax - d, ay + d * 0.8);
@@ -64861,12 +64884,58 @@ function mapPeak(c, x, base, w, h, snow, dome) {
   east.lineTo(rx + 2, base);
   east.lineTo(rx + 2, ay - 2);
   east.closePath();
-  c.fillStyle = "#eedcae";
+  // the far east facet, where the plain's light comes back up the flank
+  const bounce = new Path2D();
+  bounce.moveTo(ax + d * 0.6, ay + h * 0.2);
+  bounce.lineTo(x + w * 0.27, base - h * 0.44);
+  bounce.lineTo(x + w * 0.24, base - h * 0.2);
+  bounce.lineTo(x + w * 0.33, base);
+  bounce.lineTo(rx + 2, base);
+  bounce.lineTo(rx + 2, ay);
+  bounce.closePath();
+  // the west face's own fold: a half-tone between the ridge and a spur running down to the foot
+  const fold = new Path2D();
+  fold.moveTo(ax - d * 0.3, ay + h * 0.16);
+  fold.lineTo(x - w * 0.09, base - h * 0.5);
+  fold.lineTo(x - w * 0.04, base - h * 0.26);
+  fold.lineTo(x - w * 0.14, base);
+  fold.lineTo(x + w * 0.12, base);
+  fold.lineTo(x + w * 0.19, base - h * 0.27);
+  fold.lineTo(x + w * 0.03, base - h * 0.5);
+  fold.lineTo(x + w * 0.1, base - h * 0.74);
+  fold.closePath();
+  // the shadow it casts east over the sheet
+  const cast = c.createLinearGradient(x, 0, rx + w * 0.42, 0);
+  cast.addColorStop(0, "rgba(84, 48, 44, .34)");
+  cast.addColorStop(1, "rgba(84, 48, 44, 0)");
+  c.fillStyle = cast;
+  c.beginPath();
+  c.moveTo(x - w * 0.12, base - 0.6);
+  c.lineTo(rx - w * 0.04, base - 0.6);
+  c.quadraticCurveTo(rx + w * 0.26, base + h * 0.01, rx + w * 0.42, base + h * 0.1);
+  c.quadraticCurveTo(x + w * 0.3, base + h * 0.15, x - w * 0.12, base + h * 0.04);
+  c.closePath();
+  c.fill();
+  const lit = c.createLinearGradient(0, ay, 0, base);
+  lit.addColorStop(0, "#f8ebc6");
+  lit.addColorStop(1, "#e6c98e");
+  c.fillStyle = lit;
   c.fill(sil);
   c.save();
   c.clip(sil);
-  c.fillStyle = w > 60 ? "#bb9a6b" : "#b08c5e";
+  c.fillStyle = "rgba(196, 146, 92, .34)";
+  c.fill(fold);
+  const dark = c.createLinearGradient(0, ay, 0, base);
+  dark.addColorStop(0, "#8c6272");
+  dark.addColorStop(0.55, "#a57660");
+  dark.addColorStop(1, "#b98a52");
+  c.fillStyle = dark;
   c.fill(east);
+  c.save();
+  c.clip(east);
+  c.fillStyle = "rgba(226, 170, 112, .36)";
+  c.fill(bounce);
+  c.restore();
   if (snow > 0) {
     const sy = ay + h * snow, teeth = Math.max(3, Math.round(w / 10));
     const cap = new Path2D();
@@ -64877,20 +64946,24 @@ function mapPeak(c, x, base, w, h, snow, dome) {
     }
     cap.lineTo(rx, ay - 4);
     cap.closePath();
-    c.fillStyle = "#fdfaf0";
-    c.fill(cap);
     c.save();
-    c.clip(east);
-    c.fillStyle = "#bcc8d2";
-    c.fill(cap);
+    c.clip(cap);
+    c.fillStyle = "#fffdf4";
+    c.fill(sil);
+    c.fillStyle = "rgba(170, 198, 226, .5)";
+    c.fill(fold);
+    c.fillStyle = "#a9bdd8";
+    c.fill(east);
+    c.fillStyle = "#c6d6e8";
+    c.save(); c.clip(east); c.fill(bounce); c.restore();
     c.restore();
   }
   // form lines: short strokes down the shaded flank, a few faint spurs on the lit face
-  const slope = Math.hypot(rx - ax, h), sx = (rx - ax) / slope, sy2 = h / slope, strokes = Math.max(2, Math.round(h / 6));
+  const slope = Math.hypot(rx - ax, h), sx = (rx - ax) / slope, sy2 = h / slope, strokes = Math.max(2, Math.round(h / 7));
   c.save();
   c.clip(east);
-  c.strokeStyle = "rgba(38, 24, 12, .3)";
-  c.lineWidth = 0.6;
+  c.strokeStyle = "rgba(52, 26, 22, .36)";
+  c.lineWidth = 0.75 * ik;
   c.lineCap = "round";
   c.beginPath();
   for (let i = 0; i < strokes; i++) {
@@ -64900,11 +64973,11 @@ function mapPeak(c, x, base, w, h, snow, dome) {
   }
   c.stroke();
   c.restore();
-  if (w > 60) {
-    c.strokeStyle = "rgba(38, 24, 12, .28)";
-    c.lineWidth = 0.7;
+  if (big) {
+    c.strokeStyle = "rgba(38, 24, 12, .3)";
+    c.lineWidth = 0.8 * ik;
     c.beginPath();
-    for (const sp of [[-0.07, 0.5, -0.17, 0.24], [-0.17, 0.4, -0.3, 0.14], [0.0, 0.34, -0.05, 0.1], [-0.25, 0.22, -0.34, 0.06]]) {
+    for (const sp of [[-0.17, 0.4, -0.3, 0.14], [-0.25, 0.22, -0.34, 0.06]]) {
       c.moveTo(x + w * sp[0], base - h * sp[1]);
       c.quadraticCurveTo(x + w * (sp[0] + sp[2]) / 2 + 2, base - h * (sp[1] + sp[3]) / 2, x + w * sp[2], base - h * sp[3]);
     }
@@ -64913,11 +64986,11 @@ function mapPeak(c, x, base, w, h, snow, dome) {
   c.restore();
   c.strokeStyle = MAP_INK;
   c.lineJoin = "round"; c.lineCap = "round";
-  c.lineWidth = w > 60 ? 1.4 : 1.1;
+  c.lineWidth = (big ? 1.8 : 1.3) * ik;
   c.beginPath();
   flanks(c);
   c.stroke();
-  c.lineWidth = 0.7;
+  c.lineWidth = (big ? 1.1 : 0.8) * ik;
   c.beginPath();
   c.moveTo(ax + d * 0.3, ay + d * 0.2);
   c.lineTo(x + w * 0.1, base - h * 0.74);
@@ -64926,7 +64999,7 @@ function mapPeak(c, x, base, w, h, snow, dome) {
   c.stroke();
 }
 
-// a chain of small peaks strung along a ridge line, far ones first
+// a chain of small peaks strung along a ridge line, far ones first; (art 1) the tallest of a chain carry snow
 function mapRidge(c, pts, count, size, rand) {
   const peaks = [];
   for (let i = 0; i < count; i++) {
@@ -64937,41 +65010,66 @@ function mapRidge(c, pts, count, size, rand) {
     peaks.push({
       x: pts[seg][0] + (pts[seg + 1][0] - pts[seg][0]) * t + (rand() - 0.5) * size * 0.3,
       y: pts[seg][1] + (pts[seg + 1][1] - pts[seg][1]) * t + (rand() - 0.5) * size * 0.5,
-      w: k * 1.3, h: k,
+      w: k * 1.3, h: k, snow: k > size * 1.1 ? 0.3 : 0,
     });
   }
   peaks.sort((a, b) => a.y - b.y);
-  for (const p of peaks) mapPeak(c, p.x, p.y, p.w, p.h, 0, 0);
+  for (const p of peaks) mapPeak(c, p.x, p.y, p.w, p.h, p.snow, 0);
 }
 
+// (art 1) a tree as the field draws its own: a scalloped crown (a fir's in three tiers) inked round, lit from the
+// west, shaded to the east, on a short trunk with its shadow on the ground
 function mapTree(c, x, y, s, fir) {
+  const ik = mapInkK, crown = new Path2D();
+  c.fillStyle = "rgba(64, 44, 20, .24)";
+  c.beginPath(); c.ellipse(x + 1.8 * s, y + 0.2 * s, 3.4 * s, 1.1 * s, 0, 0, Math.PI * 2); c.fill();
   c.strokeStyle = MAP_INK;
-  c.lineWidth = 0.75;
-  c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - 2.2 * s); c.stroke();
-  c.beginPath();
+  c.lineCap = "round"; c.lineJoin = "round";
+  c.lineWidth = 1.1 * ik;
+  c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - 2.6 * s); c.stroke();
   if (fir) {
-    c.moveTo(x - 2.3 * s, y - 1.6 * s); c.lineTo(x, y - 7.2 * s); c.lineTo(x + 2.3 * s, y - 1.6 * s);
-    c.closePath();
+    crown.moveTo(x, y - 8.4 * s);
+    for (const q of [[1.5, 5.7], [0.8, 5.7], [2.3, 3.5], [1.3, 3.5], [3, 1.5], [-3, 1.5], [-1.3, 3.5], [-2.3, 3.5], [-0.8, 5.7], [-1.5, 5.7]]) {
+      crown.lineTo(x + q[0] * s, y - q[1] * s);
+    }
+    crown.closePath();
   } else {
-    c.arc(x, y - 4.3 * s, 2.7 * s, 0, Math.PI * 2);
+    for (const q of [[0, -3.2, 2.2], [-2, -3.9, 1.7], [2, -3.9, 1.7], [-1.1, -5.7, 1.8], [1.1, -5.8, 1.8]]) {
+      crown.moveTo(x + (q[0] + q[2]) * s, y + q[1] * s);
+      crown.arc(x + q[0] * s, y + q[1] * s, q[2] * s, 0, Math.PI * 2);
+    }
   }
-  c.fillStyle = fir ? "#6f8650" : "#8a9a58";
-  c.fill();
+  c.lineWidth = 1.8 * ik;
+  c.stroke(crown);
+  c.fillStyle = fir ? "#62834c" : "#8ea552";
+  c.fill(crown);
   c.save();
-  c.clip();
-  c.fillStyle = "rgba(48, 62, 28, .42)";
-  c.fillRect(x + 0.4 * s, y - 8 * s, 4 * s, 8 * s);
+  c.clip(crown);
+  c.fillStyle = fir ? "rgba(30, 52, 30, .5)" : "rgba(50, 70, 28, .46)";
+  c.beginPath();
+  if (fir) { c.moveTo(x + 0.3 * s, y - 9 * s); c.lineTo(x + 4 * s, y - 9 * s); c.lineTo(x + 4 * s, y); c.lineTo(x + 0.3 * s, y); }
+  else c.ellipse(x + 2.2 * s, y - 3.2 * s, 2.7 * s, 3.6 * s, 0.3, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = fir ? "rgba(176, 204, 120, .5)" : "rgba(222, 228, 140, .55)";
+  c.beginPath();
+  if (fir) { c.moveTo(x - 0.5 * s, y - 7.4 * s); c.lineTo(x - 2.4 * s, y - 1.7 * s); c.lineTo(x - 1.5 * s, y - 1.7 * s); }
+  else c.ellipse(x - 1.4 * s, y - 5.6 * s, 1.3 * s, 1 * s, -0.5, 0, Math.PI * 2);
+  c.fill();
   c.restore();
-  c.stroke();
 }
 
+// (art 1) the trees stand in clumps of two to four, as a wood does, not strewn singly over the tint
 function mapWoods(c, x0, y0, x1, y1, count, rand, firShare) {
   const trees = [];
-  for (let i = 0; i < count; i++) {
-    trees.push([x0 + rand() * (x1 - x0), y0 + rand() * (y1 - y0), 0.82 + rand() * 0.4, rand() < firShare]);
+  for (let left = Math.round(count * 1.5); left > 0;) {
+    const cx = x0 + rand() * (x1 - x0), cy = y0 + rand() * (y1 - y0), n = Math.min(left, 2 + Math.floor(rand() * 3)), firs = rand() < firShare;
+    for (let j = 0; j < n; j++) {
+      trees.push([Math.max(x0, Math.min(x1, cx + (j ? (rand() - 0.5) * 19 : 0))), Math.max(y0, Math.min(y1, cy + (j ? (rand() - 0.5) * 8 : 0))), 0.95 + rand() * 0.4, rand() < 0.85 ? firs : !firs]);
+    }
+    left -= n;
   }
   trees.sort((a, b) => a[1] - b[1]);
-  for (const t of trees) mapTree(c, t[0], t[1], t[2], t[3]);
+  for (const t of trees) if (!mapKeptOff(t[0] - 4 * t[2], t[1] - 9 * t[2], t[0] + 4 * t[2], t[1] + 1)) mapTree(c, t[0], t[1], t[2], t[3]);
 }
 
 // an inked river through the given points, thin at its source (the first point)
@@ -65001,26 +65099,39 @@ function mapRiver(c, pts, w0, w1) {
   }
 }
 
+// (art 1) a lake has a pale strand round its shore, deeper water in two tones toward its middle, and an ink shoreline
+// of the relief's weight
 function mapLake(c, pts, ripples) {
+  let gx = 0, gy = 0;
+  for (const q of pts) { gx += q[0] / pts.length; gy += q[1] / pts.length; }
   mapBlobPath(c, pts);
-  c.fillStyle = "#8dbcc0";
+  c.lineJoin = "round";
+  c.strokeStyle = "rgba(250, 240, 206, .8)";
+  c.lineWidth = 5.4;
+  c.stroke();
+  c.fillStyle = "#93c4c6";
   c.fill();
   c.save();
   c.clip();
+  for (const deep of [[0.76, "rgba(66, 132, 156, .34)"], [0.48, "rgba(40, 98, 136, .24)"]]) {
+    mapBlobPath(c, pts.map(q => [gx + (q[0] - gx) * deep[0] + 1.5, gy + (q[1] - gy) * deep[0] + 1]));
+    c.fillStyle = deep[1];
+    c.fill();
+  }
   // the classic chart-maker's water lining: a second shoreline just inside the first
+  mapBlobPath(c, pts);
   c.strokeStyle = "rgba(30, 58, 74, .42)";
-  c.lineWidth = 4.6;
+  c.lineWidth = 4.8;
   c.stroke();
-  c.strokeStyle = "#8dbcc0";
-  c.lineWidth = 3.2;
+  c.strokeStyle = "#a9d3d2";
+  c.lineWidth = 3.4;
   c.stroke();
   c.restore();
-  c.strokeStyle = "rgba(30, 58, 74, .9)";
-  c.lineWidth = 1.3;
-  c.lineJoin = "round";
+  c.strokeStyle = "rgba(24, 50, 68, .92)";
+  c.lineWidth = 1.5 * mapInkK;
   c.stroke();
-  c.strokeStyle = "rgba(30, 58, 74, .5)";
-  c.lineWidth = 0.8;
+  c.strokeStyle = "rgba(236, 248, 244, .6)";
+  c.lineWidth = 0.9 * mapInkK;
   c.lineCap = "round";
   for (const r of ripples) {
     c.beginPath();
@@ -65029,6 +65140,85 @@ function mapLake(c, pts, ripples) {
     c.quadraticCurveTo(r[0] + r[2] * 0.75, r[1] + 1.6, r[0] + r[2], r[1]);
     c.stroke();
   }
+}
+
+// (art 1) low foothills stand in a highland wash, so the umber is ground and not a stain: small lit humps with a
+// shaded east side, in ink fainter than the peaks'
+function mapHummocks(c, blob, rnd) {
+  let gx = 0, gy = 0, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const q of blob) {
+    gx += q[0] / blob.length; gy += q[1] / blob.length;
+    x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]);
+  }
+  mapBlobPath(c, blob.map(q => [gx + (q[0] - gx) * 0.8, gy + (q[1] - gy) * 0.8]));
+  const spots = [], n = Math.round((x1 - x0) * (y1 - y0) / 900);
+  for (let i = 0; i < n; i++) {
+    const hx = x0 + rnd() * (x1 - x0), hy = y0 + rnd() * (y1 - y0), hw = 5 + rnd() * 4;
+    if (c.isPointInPath(hx * MAP_BACKING, hy * MAP_BACKING) && !mapKeptOff(hx - hw, hy - hw, hx + hw, hy + 1) && !spots.some(q => Math.abs(q[0] - hx) < 15 && Math.abs(q[1] - hy) < 7)) spots.push([hx, hy, hw]);
+  }
+  spots.sort((a, b) => a[1] - b[1]);
+  c.lineCap = "round"; c.lineJoin = "round";
+  for (const q of spots) {
+    const hx = q[0], hy = q[1], hw = q[2], hh = hw * 0.62;
+    const hump = new Path2D();
+    hump.moveTo(hx - hw, hy);
+    hump.quadraticCurveTo(hx - hw * 0.5, hy - hh * 1.5, hx + hw * 0.1, hy - hh);
+    hump.quadraticCurveTo(hx + hw * 0.7, hy - hh * 0.6, hx + hw, hy);
+    c.fillStyle = "rgba(240, 220, 170, .7)";
+    c.fill(hump);
+    c.save();
+    c.clip(hump);
+    c.fillStyle = "rgba(150, 100, 84, .5)";
+    c.beginPath(); c.moveTo(hx + hw * 0.1, hy - hh * 1.6); c.lineTo(hx + hw * 0.35, hy); c.lineTo(hx + hw + 1, hy); c.lineTo(hx + hw + 1, hy - hh * 1.6); c.fill();
+    c.restore();
+    c.strokeStyle = "rgba(38, 24, 12, .42)";
+    c.lineWidth = 0.85 * mapInkK;
+    c.stroke(hump);
+  }
+}
+
+// (art 1) a region's tint is laid as a wash: its edge bleeds into the parchment (no
+// filter is asked of the browser) and a few dabs of thinner and thicker pigment lie inside it
+let mapWashCanvas = null;
+function mapWash(c, blob, rgb, a, rnd) {
+  let gx = 0, gy = 0, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const q of blob) {
+    gx += q[0] / blob.length; gy += q[1] / blob.length;
+    x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]);
+  }
+  // painted small on a canvas of its own, a sixth of the size, in three shrinking coats; drawn back large, the coats'
+  // edges run into each other and into the sheet
+  const Q = 6, pad = 12, sc = mapWashCanvas || (mapWashCanvas = document.createElement("canvas"));
+  sc.width = Math.ceil((x1 - x0 + 2 * pad) / Q); sc.height = Math.ceil((y1 - y0 + 2 * pad) / Q);
+  const g = sc.getContext("2d");
+  g.scale(1 / Q, 1 / Q);
+  g.translate(pad - x0, pad - y0);
+  g.fillStyle = "rgb(" + rgb + ")";
+  for (const coat of [[1.03, 0.3], [0.95, 0.46], [0.86, 1]]) {
+    g.globalAlpha = coat[1];
+    mapBlobPath(g, blob.map(q => [gx + (q[0] - gx) * coat[0], gy + (q[1] - gy) * coat[0]]));
+    g.fill();
+  }
+  c.save();
+  c.globalAlpha = a;
+  c.imageSmoothingEnabled = true;
+  c.imageSmoothingQuality = "high";
+  c.drawImage(sc, x0 - pad, y0 - pad, sc.width * Q, sc.height * Q);
+  c.restore();
+  c.save();
+  mapBlobPath(c, blob.map(q => [gx + (q[0] - gx) * 0.9, gy + (q[1] - gy) * 0.9]));
+  c.clip();
+  const n = Math.max(4, Math.round((x1 - x0) * (y1 - y0) / 1400));
+  for (let i = 0; i < n; i++) {
+    const dx = x0 + rnd() * (x1 - x0), dy = y0 + rnd() * (y1 - y0), r = 9 + rnd() * 16;
+    const dab = c.createRadialGradient(dx, dy, 0, dx, dy, r);
+    const tone = i % 3 ? "rgba(" + rgb + ", " : "rgba(246, 234, 196, ";
+    dab.addColorStop(0, tone + (i % 3 ? a * 0.5 : 0.2).toFixed(3) + ")");
+    dab.addColorStop(1, tone + "0)");
+    c.fillStyle = dab;
+    c.beginPath(); c.ellipse(dx, dy, r * 1.5, r * 0.75, (rnd() - 0.5) * 0.9, 0, Math.PI * 2); c.fill();
+  }
+  c.restore();
 }
 
 function mapLabel(c, txt, x, y, size, color, angle) {
@@ -65161,7 +65351,7 @@ const MAP_HIGHLANDS = {
   // woods: Lori's forests and the Taurus foothills
   woods: [[574, 34, 636, 98, 22, 0.55], [372, 54, 440, 82, 12, 0.55], [34, 334, 112, 348, 9, 0.2], [208, 328, 236, 346, 4, 0.2]],
   // the old towns of the plain and the Akhurian, as a chart of the highlands names them
-  towns: [["Ani", 207, 150, [-5, 3]], ["Vagharshapat", 300, 205, [-5, 3]], ["Artashat", 428, 254, [5, 4]]],
+  towns: [["Ani", 207, 150, [-5, 3]], ["Vagharshapat", 300, 205, [-5, 3]], ["Artashat", 428, 254, [-5, 3]]],   // (art 1) Artashat's name ends at its dot, clear of the larger fort of Avarayr
   labels: [
     ["Lake Van", 62, 293, 11.5, "#1d4053"],
     ["Sevan", 656, 152, 9.5, "#1d4053"],
@@ -65420,12 +65610,20 @@ function buildWorldTerrain(id, phone) {
   tc.stroke();
 
   // land tints, then the seas over their edges
-  tc.fillStyle = "rgba(176, 128, 74, .2)";
-  for (const hill of spec.hills) { mapBlobPath(tc, hill); tc.fill(); }
-  tc.fillStyle = "rgba(150, 160, 84, .36)";
-  for (const plain of spec.plains) { mapBlobPath(tc, plain); tc.fill(); }
-  tc.fillStyle = "rgba(104, 136, 70, .32)";
-  for (const wood of spec.woodTints) { mapBlobPath(tc, wood); tc.fill(); }
+  // (art 1) painted washes with soft edges, on a seed of their own so the relief keeps its places
+  const wrand = mulberry32(spec.seed + 977);
+  mapInkK = phone ? 1.3 : 1;
+  mapKeepOff = spec.labels.map(l => {
+    const half = l[0].length * l[3] * 0.27 + 4, ca = Math.abs(Math.cos(l[5] || 0)), sa = Math.abs(Math.sin(l[5] || 0));
+    const hw = ca * half + sa * l[3], hh = sa * half + ca * l[3] * 0.8, cy = l[2] - l[3] * 0.3 * ca;
+    return [l[1] - hw, cy - hh, l[1] + hw, cy + hh];
+  }).concat((spec.towns || []).map(t => {
+    const tw = t[0].length * 5.2 + 4, x = t[1] + t[3][0];
+    return t[3][0] < 0 ? [x - tw, t[2] + t[3][1] - 9, t[1] + 4, t[2] + t[3][1] + 4] : [t[1] - 4, t[2] + t[3][1] - 9, x + tw, t[2] + t[3][1] + 4];
+  }));
+  for (const hill of spec.hills) { mapWash(tc, hill, "172, 112, 66", 0.3, wrand); mapHummocks(tc, hill, wrand); }
+  for (const plain of spec.plains) mapWash(tc, plain, "140, 158, 70", 0.46, wrand);
+  for (const wood of spec.woodTints) mapWash(tc, wood, "88, 130, 62", 0.44, wrand);
   for (const sea of spec.seas || []) mapSea(tc, sea, rand);
 
   for (const r of spec.rivers) mapRiver(tc, r.pts, r.w0, r.w1);
@@ -65512,6 +65710,9 @@ function buildWorldTerrain(id, phone) {
 }
 
 // ---- fortress vignettes for the map nodes ----
+// (art 1) a fort is drawn half as large again about its foot (so its plate keeps its place under it), in the field
+// keep's coursed sandstone and ink weight, on a soft plinth shadow; the chosen fort's gold ring grows with it
+const MAP_FORT_K = 1.45, MAP_FORT_FOOT = 19, MAP_RING_Y = -9, MAP_RING_R = 36;
 // A wall or tower with a toothed parapet: lit face, shaded east third, ink outline.
 function mapFortBlock(m, pal, x, top, w, bottom, teeth) {
   const p = new Path2D();
@@ -65531,6 +65732,22 @@ function mapFortBlock(m, pal, x, top, w, bottom, teeth) {
   m.clip(p);
   m.fillStyle = pal.shade;
   m.fillRect(x + w * 0.62, top - 4, w * 0.4, bottom - top + 6);
+  // the sun's edge down the west corner, and the stone's courses with their joints
+  m.fillStyle = pal.lit;
+  m.fillRect(x, top - 4, Math.max(1, w * 0.13), bottom - top + 6);
+  m.strokeStyle = pal.course;
+  m.lineWidth = 0.36;
+  m.beginPath();
+  for (let y = bottom - 2.5, r = 0; y > top + 0.4; y -= 2.5, r++) {
+    m.moveTo(x, y); m.lineTo(x + w, y);
+    for (let jx = x + (r % 2 ? 1.2 : 3); jx < x + w - 0.6; jx += 3.6) { m.moveTo(jx, y); m.lineTo(jx, y + 2.5); }
+  }
+  m.stroke();
+  const foot = m.createLinearGradient(0, bottom - 2.6, 0, bottom);
+  foot.addColorStop(0, "rgba(64, 38, 18, 0)");
+  foot.addColorStop(1, "rgba(64, 38, 18, .3)");
+  m.fillStyle = foot;
+  m.fillRect(x, bottom - 2.6, w, 2.6);
   if (pal.snow) {
     m.fillStyle = pal.snow;
     m.fillRect(x, top - th - 0.5, w, 1.5);
@@ -65548,6 +65765,13 @@ function mapFortCone(m, pal, x, top, w, bottom, drumTop, cross) {
   m.fillRect(x - w * 0.36, drumTop, w * 0.72, bottom - drumTop);
   m.fillStyle = pal.shade;
   m.fillRect(x + w * 0.1, drumTop, w * 0.26, bottom - drumTop);
+  m.fillStyle = pal.lit;
+  m.fillRect(x - w * 0.36, drumTop, w * 0.12, bottom - drumTop);
+  m.strokeStyle = pal.course;
+  m.lineWidth = 0.36;
+  m.beginPath();
+  for (let y = bottom - 2.5; y > drumTop + 0.4; y -= 2.5) { m.moveTo(x - w * 0.36, y); m.lineTo(x + w * 0.36, y); }
+  m.stroke();
   m.strokeStyle = pal.ink;
   m.lineWidth = 0.95;
   m.lineJoin = "round";
@@ -65561,6 +65785,11 @@ function mapFortCone(m, pal, x, top, w, bottom, drumTop, cross) {
   m.moveTo(x, top); m.lineTo(x + w / 2, drumTop); m.lineTo(x + w * 0.08, drumTop);
   m.closePath();
   m.fillStyle = pal.roofSh;
+  m.fill();
+  m.beginPath();
+  m.moveTo(x - w / 2, drumTop); m.lineTo(x, top); m.lineTo(x - w * 0.24, drumTop);
+  m.closePath();
+  m.fillStyle = pal.roofLit;
   m.fill();
   m.beginPath();
   m.moveTo(x - w / 2, drumTop); m.lineTo(x, top); m.lineTo(x + w / 2, drumTop);
@@ -65588,14 +65817,24 @@ function mapFortGate(m, pal, x, bottom, w, h) {
 // Draws one level's fortress around (0, 0) and returns the height of its highest
 // point, where a victory banner is planted.
 function drawMapFort(m, kind, locked) {
+  // (art 1) a locked fort is the same stone with the colour drained from it, still lit and shaded
   const pal = locked
-    ? { wall: "#a39680", shade: "#a39680", roof: "#93866f", roofSh: "#93866f", dark: "#7d705b", mound: "#b7a988", moundSh: "#a69877",
-      rock: "#a39680", rockSh: "#93866f", water: null, snow: null, ink: "rgba(74, 60, 42, .7)" }
+    ? { wall: "#cfc3a8", shade: "#a19479", lit: "#e0d6bd", course: "rgba(84, 68, 46, .34)", roof: "#a8907e", roofSh: "#84705f", roofLit: "#bda898",
+      dark: "#62574a", mound: "#bdb590", moundSh: "#a09877", rock: "#b8ab91", rockSh: "#8e826c", water: null, snow: null, ink: "rgba(62, 48, 32, .82)" }
     : kind === "tuff"
-      ? { wall: "#5d575b", shade: "#3d383d", roof: "#8e3a28", roofSh: "#6d2a1c", dark: "#1c1819", mound: "#f4f1e8", moundSh: "#cfd4d6",
-        rock: "#8f887f", rockSh: "#6a645d", water: null, snow: "#fbfaf4", ink: "rgba(28, 20, 16, .88)" }
-      : { wall: "#e6c990", shade: "#b99562", roof: "#bd5a3e", roofSh: "#8e3a28", dark: "#3a2616", mound: "#aeb06a", moundSh: "#8b9050",
-        rock: "#c4ad84", rockSh: "#96805c", water: "#7fb0bd", snow: null, ink: MAP_INK };
+      ? { wall: "#5d575b", shade: "#3d383d", lit: "#777078", course: "rgba(18, 14, 16, .5)", roof: "#8e3a28", roofSh: "#6d2a1c", roofLit: "#ad4c36",
+        dark: "#1c1819", mound: "#f4f1e8", moundSh: "#cfd4d6", rock: "#8f887f", rockSh: "#6a645d", water: null, snow: "#fbfaf4", ink: "rgba(28, 20, 16, .88)" }
+      : { wall: "#e6c88e", shade: "#b48c58", lit: "#f6e2b2", course: "rgba(112, 74, 36, .42)", roof: "#c05a3c", roofSh: "#8e3826", roofLit: "#dc7a56",
+        dark: "#3a2616", mound: "#a9b062", moundSh: "#868e4a", rock: "#c8b088", rockSh: "#967c5c", water: "#7fb0bd", snow: null, ink: MAP_INK };
+  const crag = kind === "crag" || kind === "gorge";
+  m.save();
+  m.translate(0, MAP_FORT_FOOT * (1 - MAP_FORT_K));
+  m.scale(MAP_FORT_K, MAP_FORT_K);
+  // the shadow of the whole plinth, cast east over the sheet
+  for (const sh of [[29, 7.5, 0.13], [24, 5.6, 0.17]]) {
+    m.fillStyle = "rgba(58, 34, 14, " + sh[2] + ")";
+    m.beginPath(); m.ellipse(7, crag ? 15.5 : 14, sh[0], sh[1], 0, 0, Math.PI * 2); m.fill();
+  }
   let top = -17;
 
   // the ground it stands on
@@ -65699,7 +65938,8 @@ function drawMapFort(m, kind, locked) {
       top = -19.5;
     }
   }
-  return top;
+  m.restore();
+  return MAP_FORT_FOOT + (top - MAP_FORT_FOOT) * MAP_FORT_K;
 }
 
 function drawMapBanner(m, top) {
@@ -65962,13 +66202,13 @@ function renderWorldMap() {
     const hov = i === mapHover;
     // selection: soft glow and a gold ring
     if (sel) {
-      const gg = m.createRadialGradient(n.x, n.y - 2, 8, n.x, n.y - 2, 44);
+      const gg = m.createRadialGradient(n.x, n.y + MAP_RING_Y, 10, n.x, n.y + MAP_RING_Y, 54);
       gg.addColorStop(0, "rgba(255, 206, 96, .62)");
       gg.addColorStop(0.6, "rgba(255, 196, 86, .26)");
       gg.addColorStop(1, "rgba(255, 190, 90, 0)");
       m.fillStyle = gg;
-      m.beginPath(); m.arc(n.x, n.y - 2, 44, 0, Math.PI * 2); m.fill();
-      m.beginPath(); m.arc(n.x, n.y - 2, 28, 0, Math.PI * 2);
+      m.beginPath(); m.arc(n.x, n.y + MAP_RING_Y, 54, 0, Math.PI * 2); m.fill();
+      m.beginPath(); m.arc(n.x, n.y + MAP_RING_Y, MAP_RING_R, 0, Math.PI * 2);
       m.strokeStyle = "rgba(74, 46, 12, .85)"; m.lineWidth = 3.6; m.stroke();
       m.strokeStyle = "#f2c64c"; m.lineWidth = 2.2; m.stroke();
     }
@@ -65999,7 +66239,7 @@ function renderWorldMap() {
     const baked = conquered && !MapLife.flies();
     if (baked) drawMapBanner(m, top);
     MapLife.fort(i, top, hov && unlocked ? 1.12 : 1, baked);
-    if (!unlocked) drawMapPadlock(m, 0, 3);
+    if (!unlocked) drawMapPadlock(m, 0, -3);
     m.restore();
   }
 
@@ -66466,11 +66706,11 @@ const MapLife = (() => {
         const ph = (T / 2.8 + k * 0.5) % 1;
         g.strokeStyle = "rgba(160, 42, 32, " + (0.5 * Math.sin(ph * Math.PI)).toFixed(3) + ")";
         g.lineWidth = 1.7 - ph * 0.7;
-        g.beginPath(); g.arc(n.x, n.y - 2, 31 + ph * 15, 0, Math.PI * 2); g.stroke();
+        g.beginPath(); g.arc(n.x, n.y + MAP_RING_Y, MAP_RING_R + 3 + ph * 15, 0, Math.PI * 2); g.stroke();
       }
     } else {
       g.strokeStyle = "rgba(160, 42, 32, .5)"; g.lineWidth = 1.2; g.setLineDash([3, 3.4]);
-      g.beginPath(); g.arc(n.x, n.y - 2, 34, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.arc(n.x, n.y + MAP_RING_Y, MAP_RING_R + 6, 0, Math.PI * 2); g.stroke();
       g.setLineDash([]);
     }
     // the column on the road from the fort beyond, where that road is on this chart
@@ -66653,14 +66893,14 @@ const MapLife = (() => {
       for (const side of [-1, 1]) {
         g.save();
         g.globalAlpha = Math.max(0, 1 - u * 1.15);
-        g.translate(n.x + side * u * 15, n.y + 3 - Math.sin(u * Math.PI) * 9 + u * 12);
+        g.translate(n.x + side * u * 15, n.y - 3 - Math.sin(u * Math.PI) * 9 + u * 12);
         g.rotate(side * u * 1.5);
         g.beginPath(); g.rect(side < 0 ? -10 : 0, -10, 10, 20); g.clip();
         drawMapPadlock(g, 0, 0);
         g.restore();
       }
       g.strokeStyle = "rgba(255, 200, 80, " + (0.85 * (1 - u)).toFixed(3) + ")"; g.lineWidth = 2.6 - u * 1.6;
-      g.beginPath(); g.arc(n.x, n.y - 2, 12 + u * 34, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.arc(n.x, n.y + MAP_RING_Y, 12 + u * 34, 0, Math.PI * 2); g.stroke();
     }
   }
   function bearer(q, T) {
@@ -70662,6 +70902,28 @@ function briefInk(c, w, h, ink) {
   c.putImageData(img, 0, 0);
 }
 
+// (art 1) the two or three inked props each biome sets on its plate's plain, by the battlefield's backdrop:
+// `tall` the trees of its groves, `low` what lies and stands about them ([kind, share]); the painters are the field's own
+const BRIEF_TREE = 250;   // height of a broadleaf at the foot of the leaf, in canvas pixels
+const BRIEF_KIT = {
+  erebuni: { tall: [["apricot", 3], ["poplar", 1]], low: [["outcrop", 2], ["bush", 1]] },
+  urartu: { tall: [["poplar", 3], ["broadleaf", 1]], low: [["outcrop", 3], ["bush", 1]] },
+  ararat: { tall: [["apricot", 2], ["poplar", 2]], low: [["bush", 2], ["stack", 1]] },
+  dvin: { tall: [["poplar", 2], ["broadleaf", 1]], low: [["outcrop", 2], ["hut", 2], ["bush", 1]] },
+  lori: { tall: [["fir", 3], ["broadleaf", 1]], low: [["stump", 2], ["outcrop", 1], ["bush", 1]] },
+  sevan: { tall: [["broadleaf", 1]], low: [["outcrop", 2], ["bush", 1]] },
+  ani: { tall: [["bare", 3], ["fir", 1]], low: [["outcrop", 2], ["bush", 1]] },
+  mari: { tall: [["fir", 3], ["broadleaf", 1]], low: [["outcrop", 2], ["bush", 1]] },
+  sis: { tall: [["poplar", 2], ["apricot", 1]], low: [["outcrop", 1], ["bush", 2]] },
+  gyumri: { tall: [["fir", 3], ["bare", 2]], low: [["stump", 2], ["outcrop", 1]] },   // (art 1 review: a snow-capped haystack read as an igloo)
+  halidzor: { tall: [["fir", 2], ["broadleaf", 2]], low: [["outcrop", 2], ["stump", 1]] },
+  van: { tall: [["poplar", 2], ["broadleaf", 1]], low: [["outcrop", 1], ["bush", 2]] },
+  musadagh: { tall: [["broadleaf", 2], ["fir", 1]], low: [["outcrop", 2], ["bush", 2]] },
+  sardarapat: { tall: [["poplar", 3], ["apricot", 1]], low: [["bush", 2], ["stack", 1]] },
+  stepanakert92: { tall: [["bare", 3], ["fir", 2]], low: [["outcrop", 2], ["stump", 1]] },
+  shushi: { tall: [["broadleaf", 2], ["fir", 1]], low: [["outcrop", 2], ["bush", 1]] },
+  stepanakert23: { tall: [["broadleaf", 2], ["poplar", 1]], low: [["outcrop", 1], ["bush", 2]] },
+};
 // Sky and skyline come from the level's own backdrop painters, which read nothing but THEME;
 // the caller swaps THEME in and restores it. The ground strip and its road are painted here.
 function briefScene(crop, w, h, seed) {
@@ -70727,7 +70989,16 @@ function briefScene(crop, w, h, seed) {
   }
   s.restore();
 
-  // the plain before the walls: the level's ground tones, lighter and hazier toward the skyline
+  // (art 1) The plain before the walls is painted in the battlefield's own vocabulary, not as a poster's flat
+  // gradient: the field's three ground values in inked patches, worn road shoulders, its tufts, scrub and
+  // stones, and the biome's own inked props (BRIEF_KIT) with their cast shadows, large by the viewer and
+  // small toward the gate. Reviewers named the plate's lower two fifths "empty ... reads as a poster".
+  const gh = h - hy, tones = terrGroundTones(), snowy = !!B.snow;
+  // a ground tone at a row of the plate: the same three stops as the wash below
+  const toneAt = (kind, y) => {
+    const u = Math.max(0, Math.min(1, (y - hy) / gh)), st = tones.set[kind] || tones.set.base;
+    return u < 0.14 ? st[0] : u < 0.5 ? terrMix(st[0], st[1], (u - 0.14) / 0.36) : terrMix(st[1], st[2], (u - 0.5) / 0.5);
+  };
   const ground = s.createLinearGradient(0, hy, 0, h);
   // (polish 176) the plain's first stop takes a little of the sky, not a third: at .3 it drew a near-white line along
   // the horizon, under the skyline's pale foot veil ("a pale horizontal band ... like a compositing seam", both
@@ -70747,92 +71018,238 @@ function briefScene(crop, w, h, seed) {
     s.fillStyle = v;
     s.fillRect(0, hy - 30 * q, w, 46 * q);
   }
-  // long dry brush strokes following the lie of the land, shorter and fainter with distance
-  for (let i = 0; i < 70; i++) {
-    const t = Math.pow(rand(), 1.4), y = hy + 8 + (h - hy - 8) * t, len = (30 + rand() * 120) * (0.3 + t);
-    const x = rand() * (w + len) - len;
-    s.strokeStyle = terrCss(rand() < 0.5 ? B.dry : B.blade, 0.1 + 0.16 * rand());
-    s.lineWidth = 1.5 + 3.5 * t;
-    s.lineCap = "round";
-    s.beginPath();
-    s.moveTo(x, y);
-    s.quadraticCurveTo(x + len * 0.5, y - 3 - 5 * t, x + len, y + (rand() - 0.5) * 4);
-    s.stroke();
-  }
 
   // the road: it leaves the foot of the leaf and narrows to the gate
   const roadX = t => mix(crop.gate * w, w * 0.44, t) + Math.sin(t * Math.PI) * w * 0.11;
   const roadY = t => hy + 3 + (h - hy - 3) * Math.pow(t, 1.35);
   const roadHalf = t => 4 + 122 * Math.pow(t, 1.5);
-  const edge = side => {
+  const depthAt = y => Math.pow(Math.max(0, Math.min(1.2, (y - hy - 3) / (gh - 3))), 1 / 1.35);
+  // how large a thing stands at depth t (1 at the foot of the leaf)
+  const sizeAt = t => 0.13 + 0.87 * Math.pow(Math.min(1.1, t), 1.25);
+  // true where the span x0..x1 at row y lies on the road (or within `pad` of its edge)
+  const onRoad = (x0, x1, y, pad) => {
+    if (y < hy) return false;
+    const t = Math.min(1.15, depthAt(y)), cx = roadX(Math.min(1, t)), half = roadHalf(t) + pad;
+    return x1 > cx - half && x0 < cx + half;
+  };
+  // the emblem is the plate's subject: it is painted once on a scratch leaf to learn where it stands, and
+  // nothing of the ground's furniture is set on those cells
+  const CELL = 8, mw = Math.ceil(w / CELL), mh = Math.ceil(h / CELL);
+  const motif = BRIEF_MOTIFS[crop.motif && BRIEF_MOTIFS[crop.motif] ? crop.motif : "host"];
+  let emblem = null;
+  try {
+    const probe = document.createElement("canvas");
+    probe.width = w; probe.height = h;
+    motif(probe.getContext("2d"), w, h, hy, roadX, roadY, roadHalf, mulberry32(seed + 17));
+    const small = document.createElement("canvas");
+    small.width = mw; small.height = mh;
+    const sc = small.getContext("2d");
+    sc.drawImage(probe, 0, 0, mw, mh);
+    emblem = sc.getImageData(0, 0, mw, mh).data;
+  } catch (err) { emblem = null; }
+  const onEmblem = (x0, y0, x1, y1) => {
+    if (!emblem) return false;
+    const ax = Math.max(0, Math.floor(x0 / CELL)), bx = Math.min(mw - 1, Math.floor(x1 / CELL));
+    const ay = Math.max(0, Math.floor(y0 / CELL)), by = Math.min(mh - 1, Math.floor(y1 / CELL));
+    for (let y = ay; y <= by; y++) for (let x = ax; x <= bx; x++) if (emblem[(y * mw + x) * 4 + 3] > 36) return true;
+    return false;
+  };
+
+  // patches of the field's lush and dry ground, lying flat: broad by the viewer, slivers toward the walls
+  const shadeCss = a => (snowy ? "rgba(70, 100, 160, " + a + ")" : "rgba(30, 20, 8, " + a + ")");
+  for (let i = 0; i < 26; i++) {
+    const t = 0.05 + 0.95 * Math.pow(rand(), 0.85), y = roadY(t), k = sizeAt(t);
+    const kind = rand() < 0.55 ? "lush" : "dry", rx = (70 + rand() * 150) * k + 14, ry = rx * (0.16 + rand() * 0.09) + 1.5;
+    const x = rand() * (w + rx) - rx * 0.5, f = terrCutShape(rand, 17, 0.36), tone = toneAt(kind, y);
+    // the lip a patch of turf throws on the ground beside it, then the patch, then its inked edge
+    s.fillStyle = shadeCss(0.1);
+    s.beginPath(); terrShapePath(s, x + 1.5 * k, y + 2.5 * k + 0.6, rx, ry, f, 1.02); s.fill();
+    s.fillStyle = terrCss(tone, snowy ? 0.6 : 0.8);
+    s.beginPath(); terrShapePath(s, x, y, rx, ry, f, 1); s.fill();
+    s.strokeStyle = terrCss(tones.lit(tone, -0.3), 0.5);
+    s.lineWidth = 0.8 + 1.4 * k;
+    s.lineJoin = "round";
+    s.stroke();
+    // a second, smaller value inside the larger patches
+    if (rx > 60) {
+      s.fillStyle = terrCss(tones.lit(tone, kind === "lush" ? -0.1 : 0.1), 0.6);
+      s.beginPath(); terrShapePath(s, x - rx * 0.12, y - ry * 0.1, rx * 0.56, ry * 0.5, terrCutShape(rand, 13, 0.36), 1); s.fill();
+    }
+  }
+
+  const edge = (side, reach) => {
     const pts = [];
     for (let i = 0; i <= 26; i++) {
       const t = i / 26;
-      pts.push([roadX(t) + side * roadHalf(t), roadY(t)]);
+      pts.push([roadX(t) + side * (roadHalf(t) + reach * sizeAt(t)), roadY(t)]);
     }
     return pts;
   };
-  const left = edge(-1), right = edge(1);
+  const band = (a, b) => {
+    s.beginPath();
+    a.forEach((p, i) => (i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1])));
+    for (let i = b.length - 1; i >= 0; i--) s.lineTo(b[i][0], b[i][1]);
+    s.closePath();
+  };
+  // the shoulders: ground worn dark either side of the bed, as the field's roads have them
+  s.fillStyle = snowy ? terrCss(terrMix(B.earth, [150, 164, 214], 0.6), 0.3) : terrCss(tones.lit(toneAt("base", hy + gh * 0.6), -0.4), 0.3);
+  band(edge(-1, 20), edge(1, 20)); s.fill();
+  band(edge(-1, 9), edge(1, 9)); s.fill();
+  const left = edge(-1, 0), right = edge(1, 0);
   const bed = s.createLinearGradient(0, hy, 0, h);
   bed.addColorStop(0, terrCss(terrMix(B.crown, terrRgb(THEME.sky[2]), 0.25)));
   bed.addColorStop(0.3, terrCss(B.crown));
   bed.addColorStop(1, terrCss(B.bed));
   s.fillStyle = bed;
-  s.beginPath();
-  left.forEach((p, i) => (i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1])));
-  for (let i = right.length - 1; i >= 0; i--) s.lineTo(right[i][0], right[i][1]);
-  s.closePath();
+  band(left, right);
   s.fill();
+  // the bed is lit along its west edge and shaded along its east, like every raised thing on the field
+  s.save();
+  s.clip();
   s.lineJoin = "round";
+  for (const pass of [[right, terrCss(B.rut, 0.42)], [left, terrCss(terrLit(B.crown, 0.3), 0.6)]]) {
+    s.strokeStyle = pass[1];
+    for (let i = 1; i <= 26; i++) {
+      s.lineWidth = 2 + 22 * sizeAt(i / 26);
+      s.beginPath(); s.moveTo(pass[0][i - 1][0], pass[0][i - 1][1]); s.lineTo(pass[0][i][0], pass[0][i][1]); s.stroke();
+    }
+  }
+  s.restore();
   for (const pts of [left, right]) {
-    s.strokeStyle = terrCss(TERR_INK, 0.5);
-    s.lineWidth = 2.6;
-    s.beginPath();
-    pts.forEach((p, i) => (i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1])));
-    s.stroke();
+    s.strokeStyle = terrCss(TERR_INK, 0.6);
+    for (let i = 1; i <= 26; i++) {
+      s.lineWidth = 1.2 + 2.6 * sizeAt(i / 26);
+      s.lineCap = "round";
+      s.beginPath(); s.moveTo(pts[i - 1][0], pts[i - 1][1]); s.lineTo(pts[i][0], pts[i][1]); s.stroke();
+    }
   }
   for (const lane of [-0.34, 0.34]) {
-    s.strokeStyle = terrCss(B.rut, 0.5);
-    s.beginPath();
-    for (let i = 3; i <= 26; i++) {
-      const t = i / 26;
-      const x = roadX(t) + lane * roadHalf(t), y = roadY(t);
-      if (i === 3) s.moveTo(x, y); else s.lineTo(x, y);
+    s.strokeStyle = terrCss(B.rut, 0.55);
+    for (let i = 4; i <= 26; i++) {
+      const t0 = (i - 1) / 26, t = i / 26;
+      // the ruts break off here and there, as wheel tracks do
+      if ((i * 7 + (lane > 0 ? 3 : 0)) % 9 === 0) continue;
+      s.lineWidth = 0.8 + 3.2 * sizeAt(t);
+      s.beginPath(); s.moveTo(roadX(t0) + lane * roadHalf(t0), roadY(t0)); s.lineTo(roadX(t) + lane * roadHalf(t), roadY(t)); s.stroke();
     }
-    s.lineWidth = 2.4;
-    s.stroke();
+  }
+  // stones kicked to the edges of the bed
+  for (let i = 0; i < 22; i++) {
+    const t = 0.12 + 0.88 * rand(), k = sizeAt(t), side = rand() < 0.5 ? -1 : 1;
+    const x = roadX(t) + side * (roadHalf(t) + (rand() - 0.25) * 12 * k), y = roadY(t), rr = (2.2 + rand() * 3.6) * k + 0.8;
+    if (onEmblem(x - rr, y - rr, x + rr, y + rr)) continue;
+    terrInkStone(s, x, y, rr, rr * 0.7, terrLit(B.pebble, (rand() - 0.5) * 0.3), rand, 0);
   }
 
-  // inked tussocks either side of the road, larger toward the viewer
-  for (let i = 0; i < 46; i++) {
-    const t = 0.08 + 0.9 * Math.pow(rand(), 0.8), y = roadY(t), reach = roadHalf(t) + 14 + 40 * t;
-    const off = reach + rand() * w * 0.5, x = roadX(t) + (rand() < 0.5 ? -off : off);
-    if (x < -10 || x > w + 10) continue;
-    const k = 3 + 15 * t;
-    s.lineCap = "round";
-    for (const pass of [[terrCss(TERR_INK, 0.55), 2.4], [terrCss(rand() < 0.4 ? B.tip : B.blade, 1), 1.3]]) {
-      s.strokeStyle = pass[0];
-      s.lineWidth = pass[1] * (0.5 + t);
-      s.beginPath();
-      for (const lean of [-0.7, -0.2, 0.3, 0.8]) {
-        s.moveTo(x + lean * k * 0.35, y);
-        s.quadraticCurveTo(x + lean * k * 0.5, y - k * 0.6, x + lean * k * 1.05, y - k * (1 - Math.abs(lean) * 0.35));
+  // the ground's small growth: the field's tufts, scrub, pebbles and flowers, off the road and off the emblem
+  const growth = [];
+  for (let i = 0; i < 150; i++) {
+    const t = 0.06 + 0.98 * Math.pow(rand(), 0.75), y = roadY(Math.min(1, t)) + Math.max(0, t - 1) * 30, k = sizeAt(t), x = rand() * w, roll = rand(), pick = rand();
+    if (onRoad(x - 8 * k, x + 8 * k, y, 6 * k) || onEmblem(x - 12 * k, y - 16 * k, x + 12 * k, y + 3)) continue;
+    growth.push({ x, y, k, roll, pick });
+  }
+  growth.sort((a, b) => a.y - b.y);
+  for (const g of growth) {
+    const { x, y, k, roll, pick } = g;
+    if (roll < 0.14) terrInkStone(s, x, y, (3 + pick * 5) * k + 1, ((3 + pick * 5) * k + 1) * 0.68, terrLit(B.pebble, (pick - 0.5) * 0.3), rand, 0);
+    else if (roll < 0.24 && B.scrubs) terrScrub(s, x, y, (5 + pick * 6) * k + 1.5, terrQuietTone(B.scrub, toneAt("base", y), 1, 0.3));
+    else if (roll < 0.32 && B.flowers && B.flowers.length && k > 0.3) {
+      // a drift of the field's flowers: dots with a dark foot
+      const hue = B.flowers[Math.floor(pick * B.flowers.length)];
+      for (let j = 0; j < 7; j++) {
+        const fx = x + (rand() - 0.5) * 46 * k, fy = y + (rand() - 0.5) * 12 * k, fr = (1.1 + rand() * 1.3) * k + 0.5;
+        s.fillStyle = "rgba(30, 20, 8, .4)";
+        s.beginPath(); s.arc(fx + fr * 0.3, fy + fr * 0.5, fr, 0, Math.PI * 2); s.fill();
+        s.fillStyle = terrCss(hue);
+        s.beginPath(); s.arc(fx, fy, fr, 0, Math.PI * 2); s.fill();
       }
-      s.stroke();
+    } else terrTuft(s, x, y, (7 + pick * 9) * k + 2, terrCss(snowy ? B.blade : terrMix(B.blade, toneAt("lush", y), 0.25)), terrCss(B.tip), snowy ? 3 : [0, 1, 0, 3, 2][Math.floor(pick * 5)]);
+  }
+
+  // the biome's own inked props, set in bands of depth either side of the road. Each must stand clear of
+  // the road at every row it covers, of the gate above the road's end, of the emblem and of its neighbours.
+  let kit = BRIEF_KIT[THEME.backdrop] || (B.snow ? BRIEF_KIT.gyumri : BRIEF_KIT.urartu);
+  if (B.snow) kit = { tall: kit.tall, low: kit.low.map(e => e[0] === "stack" ? ["stump", e[1]] : e) };   // no haystacks under snow: they read as igloos
+  const TALL = { broadleaf: [1, 0.36], apricot: [0.78, 0.4], poplar: [1.25, 0.15], fir: [1.12, 0.27], bare: [0.95, 0.33] };
+  const props = [], boxes = [];
+  const boxOf = (kind, x, y, k) => {
+    const H = BRIEF_TREE * k;
+    if (TALL[kind]) return [x - H * TALL[kind][0] * TALL[kind][1], y - H * TALL[kind][0], x + H * TALL[kind][0] * TALL[kind][1], y + 4 * k];
+    if (kind === "hut") return [x - 62 * k, y - 118 * k, x + 104 * k, y + 8 * k];
+    if (kind === "outcrop") return [x - 52 * k, y - 46 * k, x + 56 * k, y + 14 * k];
+    if (kind === "stack") return [x - 36 * k, y - 82 * k, x + 40 * k, y + 6 * k];
+    return [x - 46 * k, y - 34 * k, x + 50 * k, y + 8 * k];   // bush, stump
+  };
+  const fits = (b, loose) => {
+    if (b[1] < hy - 34) return false;   // nothing of the foreground climbs far up the skyline
+    for (let i = 0; i <= 6; i++) if (onRoad(b[0], b[2], b[1] + (b[3] - b[1]) * i / 6, 6)) return false;
+    if (b[1] < hy + 4 && b[2] > crop.gate * w - 46 && b[0] < crop.gate * w + 46) return false;
+    if (onEmblem(b[0] - 18, b[1] - 18, b[2] + 18, b[3] + 18)) return false;
+    const m = loose ? 0.3 : 0.08;   // the trees of a far grove may overlap; near things stand apart
+    return boxes.every(o => b[2] - (b[2] - b[0]) * m < o[0] || b[0] + (b[2] - b[0]) * m > o[2] || b[3] < o[1] || b[1] > o[3] + (o[3] - o[1]) * 0.05);
+  };
+  const pickKind = list => {
+    let roll = rand() * list.reduce((n, e) => n + e[1], 0);
+    for (const e of list) { if (roll < e[1]) return e[0]; roll -= e[1]; }
+    return list[0][0];
+  };
+  // [nearest t, farthest t, how many a side, which list of the kit]
+  for (const bandOf of [[0.9, 1.04, 1, "low"], [0.62, 0.86, 1, "tall"], [0.4, 0.58, 2, "any"], [0.2, 0.34, 2, "tall"], [0.07, 0.16, 3, "tall"]]) {
+    for (const side of [-1, 1]) {
+      const list = bandOf[3] === "any" ? kit.tall.concat(kit.low) : kit[bandOf[3]];
+      for (let made = 0, tries = 0; made < bandOf[2] && tries < 14; tries++) {
+        const t = bandOf[0] + rand() * (bandOf[1] - bandOf[0]), y = roadY(Math.min(1, t)) + Math.max(0, t - 1) * 60, k = sizeAt(t) * (0.85 + rand() * 0.3);
+        const cx = roadX(Math.min(1, t)), reach = roadHalf(t) + 20 * k, room = side < 0 ? cx - reach : w - cx - reach;
+        // near things keep to the leaf's edges, where they frame the picture; far ones may stand anywhere
+        const x = cx + side * (reach + room * (t > 0.6 ? 0.45 + rand() * 0.6 : rand() * 1.02));
+        const kind = pickKind(list), b = boxOf(kind, x, y, k);
+        if (b[2] < 12 || b[0] > w - 12 || !fits(b, t < 0.36)) continue;
+        boxes.push(b);
+        props.push({ kind, x, y, k, seed: Math.floor(rand() * 1e9) });
+        made++;
+      }
+    }
+  }
+  props.sort((a, b) => a.y - b.y);
+  for (const p of props) {
+    const r = mulberry32(p.seed), k = p.k, H = BRIEF_TREE * k * (TALL[p.kind] ? TALL[p.kind][0] : 1), x = p.x, y = p.y;
+    // the shadow a standing thing throws on the ground, down and to the east as on the field
+    if (TALL[p.kind] || p.kind === "hut" || p.kind === "stack") {
+      const sw = p.kind === "hut" ? 96 * k : p.kind === "stack" ? 44 * k : H * (TALL[p.kind][1] + 0.12);
+      s.fillStyle = shadeCss(snowy ? 0.3 : 0.24);
+      s.beginPath(); s.ellipse(x + sw * 0.62, y + sw * 0.07, sw, sw * 0.2, 0.05, 0, Math.PI * 2); s.fill();
+    }
+    try {
+      if (p.kind === "broadleaf") terrBroadleaf(s, x, y, H, B.leaf, r, null, { variant: Math.floor(r() * 3) });
+      else if (p.kind === "apricot") terrBroadleaf(s, x, y, H, B.leaf, r, B.fruit || [232, 150, 52]);
+      else if (p.kind === "poplar") terrPoplar(s, x, y, H, B.leaf, r);
+      else if (p.kind === "fir") terrFir(s, x, y, H, B.leaf, r, B.snow, { variant: r() < 0.5 ? 0 : 1 });
+      else if (p.kind === "bare") terrBareTree(s, x, y, H, r, B.snow);
+      else if (p.kind === "bush") terrBush(s, x, y, 34 * k, B.leaf, r);
+      else if (p.kind === "outcrop") terrOutcrop(s, x, y, 40 * k, B, r());
+      else if (p.kind === "stack") terrHaystack(s, x, y, 4.4 * k, r, B.snow);
+      else if (p.kind === "stump") terrStump(s, x, y, 3.4 * k, r() < 0.5 ? 0 : 1, B.leaf, r);
+      else if (p.kind === "hut") terrHut(s, x, y, 2.2 * k, { w: 48, wall: 34, h: 46, hw: 41 }, B, r);
+    } catch (err) {}   // a prop that cannot be painted is left out; the plate still opens
+    if (B.snow && (p.kind === "fir" || p.kind === "bare" || p.kind === "hut" || p.kind === "stack")) {
+      // snow banked against the foot
+      s.fillStyle = terrCss(B.snow, 0.9);
+      s.beginPath(); s.ellipse(x, y + 2 * k, (p.kind === "hut" ? 62 : 22) * k, 6 * k, 0, 0, Math.PI * 2); s.fill();
     }
   }
 
   // the battlefield's own emblem, painted large where the far skyline can only hint at it
   // (a field without an emblem of its own shows who stands on it: the host drawn up either side of the road)
-  BRIEF_MOTIFS[crop.motif && BRIEF_MOTIFS[crop.motif] ? crop.motif : "host"](s, w, h, hy, roadX, roadY, roadHalf, mulberry32(seed + 17));
+  motif(s, w, h, hy, roadX, roadY, roadHalf, mulberry32(seed + 17));
 
-  // a wash of parchment over the whole picture, browned toward its edges: pigment on vellum
+  // (art 1) the parchment wash and the edge burn are cut to a third: the plate's colour now matches the
+  // field's, with only enough browning at the edges for the picture to sit on the page
   s.globalCompositeOperation = "multiply";
-  s.fillStyle = "#f8eed2";
+  s.fillStyle = "#fdfaf0";
   s.fillRect(0, 0, w, h);
   const burn = s.createRadialGradient(w / 2, h * 0.52, h * 0.3, w / 2, h * 0.52, h * 0.78);
   burn.addColorStop(0, "rgba(255, 255, 255, 1)");
-  burn.addColorStop(1, "rgba(206, 172, 120, 1)");
+  burn.addColorStop(1, "rgba(239, 227, 210, 1)");
   s.fillStyle = burn;
   s.fillRect(0, 0, w, h);
   s.globalCompositeOperation = "source-over";
@@ -70846,14 +71263,13 @@ function briefScene(crop, w, h, seed) {
 // keep their big stones.
 // The stones fly in from the four corners of the leaf along spinning arcs, four streams that meet
 // in the middle; each settles into lime bedding with a small click. A sheen of light then passes
-// over the finished floor, and the picture stays a mosaic, grout and all.
+// over the finished floor, and under it the stones give way to the painting itself (art 1).
 let briefMosaic = null, briefPainting = null, briefPaintingLevel = -1;
 // MOSAIC_SPLIT: colour spread (rgb std dev) that splits a 22 px and an 11 px cell, and the spread of
 // an 11 px cell's quarters that cuts it three by three; MOSAIC_SHARP: unsharp amount on the cartoon
 // the big and middle stones are 2.1 times finer than the first floor's (22 px cells): 10.5 and 5.2 px; the
 // finest stay at 2.6 px, about the smallest a stone can be and still show its grout on a retina screen
-const MOSAIC_CELL = 22 / 2.1, MOSAIC_SPLIT = [12, 16, 55], MOSAIC_SHARP = 0.8, MOSAIC_GAP = 2.2 / 2.1, MOSAIC_LAY = 3.9, MOSAIC_FLY = 1.15, MOSAIC_SHEEN = 1.5;
-const MOSAIC_PAINT = 0.84;   // (polish 180: .46 -> .66: the stones still read as "low-resolution noise", both, rounds 150 to 155) (polish 262: .66 -> .84: a painting with a mosaic finish, not stones: "the tiled mosaic texture ... reads as a pixel grid or noise", "two art styles", both, rounds 176 to 182)
+const MOSAIC_CELL = 22 / 2.1, MOSAIC_SPLIT = [12, 16, 55], MOSAIC_SHARP = 0.8, MOSAIC_GAP = 2.2 / 2.1, MOSAIC_LAY = 3.9, MOSAIC_FLY = 1.15, MOSAIC_SHEEN = 1.5, MOSAIC_GHOST = 0.07;   // (art 1: replaces MOSAIC_PAINT .84, polish 262: the leaf now finishes on the painting with the stones at .07 over it)
 const mosaicFinal = new Map();   // level -> finished mosaic leaf, so a reopened chronicle need not recut its stones
 function mosaicEase(t) { return 1 - Math.pow(1 - t, 3); }
 // one stone: an irregular quad in its own colour, a lit upper-left edge and a shaded lower-right,
@@ -71186,21 +71602,30 @@ function startBriefMosaic(lvl) {
   briefArchPath(l, x0, y0, x1, y1);
   l.clip();
   const bake = t => { l.save(); l.translate(t.x, t.y); l.rotate(t.rot); mosaicStone(l, t); l.restore(); };
-  const finish = () => {
+  const final = () => {
     let fin = mosaicFinal.get(level);
     if (!fin) {
       if (!tiles) { tiles = mosaicTilesFor(level, W, H, x0, y0, x1, y1); tiles.forEach(bake); }
       fin = document.createElement("canvas");
       fin.width = W; fin.height = H;
       const f = fin.getContext("2d");
+      // (art 1) the leaf finishes on the painting, not on the stones: the laid floor stays only as a faint
+      // overlay (MOSAIC_GHOST), enough grout to remember how the picture arrived. The reviewers' "flat poster
+      // art with a mosaic texture" was the stones' grid showing through sky and plain.
+      f.drawImage(briefPainting, 0, 0);
+      f.save();
+      briefArchPath(f, x0, y0, x1, y1);
+      f.clip();
+      f.globalAlpha = MOSAIC_GHOST;
       f.drawImage(bed, 0, 0);
       f.drawImage(laid, 0, 0);
-      // (polish 127) the finished floor takes the cartoon's own drawing back through its stones: the painting laid
-      // over the mosaic at a little under half. Its lines and faces are whole again and the stones are a texture,
-      // not a filter ("reads as a low-resolution dither", "crude, stiff figures", both reviewers, rounds 113 to 118)
-      f.save(); briefArchPath(f, x0, y0, x1, y1); f.clip(); f.globalAlpha = MOSAIC_PAINT; f.drawImage(briefPainting, 0, 0); f.restore();
+      f.restore();
       mosaicFinal.set(level, fin);
     }
+    return fin;
+  };
+  const finish = () => {
+    const fin = final();
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.drawImage(fin, 0, 0);
   };
@@ -71259,6 +71684,10 @@ function startBriefMosaic(lvl) {
       const st = (t - end) / MOSAIC_SHEEN;
       if (st >= 1) { briefMosaic = null; finish(); return; }
       if (st > 0) {
+        // (art 1) under the passing light the stones melt into the painting they were cut from
+        c.globalAlpha = st * st * (3 - 2 * st);
+        c.drawImage(final(), 0, 0);
+        c.globalAlpha = 1;
         c.save();
         briefArchPath(c, x0, y0, x1, y1);
         c.clip();
@@ -94436,8 +94865,8 @@ function runSelftest() {
         for (const a of P) {
           if (a.x < 13 || a.y < 13 || a.x + a.w > MAP_W - 13 || a.y + a.h > MAP_H - 13) throw new Error("map: " + LEVELS[a.i].name + "'s plate crosses the frame" + at);
           for (const b of P) if (b !== a && a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h) throw new Error("map: " + LEVELS[a.i].name + "'s plate overlaps " + LEVELS[b.i].name + "'s" + at);
-          const px = Math.max(a.x, Math.min(n.x, a.x + a.w)), py = Math.max(a.y, Math.min(n.y - 2, a.y + a.h));
-          if (a.i !== s && Math.hypot(px - n.x, py - (n.y - 2)) < 31) throw new Error("map: " + LEVELS[a.i].name + "'s plate covers the ring of " + LEVELS[s].name + when);
+          const px = Math.max(a.x, Math.min(n.x, a.x + a.w)), py = Math.max(a.y, Math.min(n.y + MAP_RING_Y, a.y + a.h));
+          if (a.i !== s && Math.hypot(px - n.x, py - (n.y + MAP_RING_Y)) < MAP_RING_R + 3) throw new Error("map: " + LEVELS[a.i].name + "'s plate covers the ring of " + LEVELS[s].name + when);
         }
       }
     };

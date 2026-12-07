@@ -4495,3 +4495,29 @@ and no bitmap assets.
 Art pass 1 (a workflow): (1)+(2) "plate", (3) "motif", (4)+(5) "map", (6) "units", each implemented by Fable 5.2 in
 its own worktree, each judged by a skeptical reviewer from before/after photos defaulting to "no better". (7) partly
 done in 306; (8) left: "men taller than towers" was a fault of earlier rounds; (9) after (1) and (4) land.
+
+## Art pass 1: verdicts and what was kept
+
+Each change was judged by a skeptical Fable 5.2 reader from its own before/after photos, told to default to "no better".
+- Plate, (1)+(2): better, high confidence. Kept whole. briefScene now paints the plain with the field's terrain kit:
+  inked ground patches, road shoulders and ruts with pebbles, up to 150 small growths, and props from a per-field
+  table (BRIEF_KIT: broadleaf, poplar, apricot, fir, bare tree, bush, outcrop, haystack, stump, hut) in five depth bands
+  with cast shadows, kept clear of the road, the gate and the emblem (a mask cut from the emblem itself). The leaf now
+  finishes on the painting with the stones at 7% over it (MOSAIC_GHOST, replacing polish 262's painting at 84% over
+  the stones), and the vellum wash is lighter. Bake about 59 ms a plate, was 44. Merged by hand onto this branch: the
+  workflow's worktrees were cut from master, not from this branch, so three hunks conflicted; this branch's skyline
+  veil (polish 176) was kept and the plate's own haze band dropped (its reader called the band "visible").
+  Follow-up fixed at once: snow fields paint stumps, not haystacks (a snow-capped stack read as an igloo).
+- Map, (4)+(5): better, moderate. Kept: forts 1.45x as small keeps with coursing, lit and shaded faces and plinth
+  shadows; locked forts desaturated; three-tone peaks with snow facets; lake depth and shore; tree clumps; labels kept
+  clear. Its reader listed 13 faults (hummocks, forts on Ararat, Lake Van, a river and the Sevan shore, trees against
+  forts, the selection ring hidden, blurry washes, "broccoli" trees, flat seas): art pass 2.
+- Motif, (3): no better. Its implementer worked on master's older figures, which polish 265 to 290 had already redrawn;
+  five size changes its reader liked are re-derived on this branch in art pass 2.
+- Units, (6): worse, high (Shushi's armoured car lost its read). Discarded.
+Tests on the merged build: check-page, selftest 151 + 57.
+
+## Art pass 2 (a workflow, running)
+
+Map, plate and motif, each on its own copy of this branch's page (not a worktree, so the base is right), each
+implemented by Fable 5.2, judged by a skeptical Fable 5.2 reader, revised, and judged again.
