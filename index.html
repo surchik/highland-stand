@@ -30387,9 +30387,13 @@ function timeOfDay() {
   // (stage 13: the dusk tones lifted and warmed. At 232/196/170 and 150/140/186 the field at sunset went one muddy
   // purple-brown, the art directors' fourth fault; the sun's side now takes the sunset's amber and the lee stays
   // violet without swallowing what stands in it)
+  // (polish 255) snow takes the sunset at half strength: white snow showed the amber sun side, the violet lee and the
+  // violet veil all at full, and the field went "one mid-tone ... grey trench road, grey-white snow, grey towers and
+  // grey vehicles" (B, medium, rounds 178 to 180; A's high of round 178 names it too)
+  const sk = snow ? 0.5 : 1, dk = (day, du) => day.map((v, i) => v + (du[i] - v) * sk);
   const sprite = blend([255, 255, 255], [255, 238, 214], [190, 200, 235]);
-  const sun = blend([255, 250, 238], [252, 226, 192], [122, 136, 192]);
-  const lee = blend([226, 232, 240], [198, 182, 208], [112, 128, 188]);
+  const sun = blend([255, 250, 238], dk([255, 250, 238], [252, 226, 192]), [122, 136, 192]);
+  const lee = blend([226, 232, 240], dk([226, 232, 240], [198, 182, 208]), [112, 128, 188]);
   // the terrain pass is multiplied again by the sprite tone, so it carries only the difference
   const under = tone => tone.map((v, i) => v / sprite[i] * 255);
   TOD.sprite = css(sprite);
@@ -30584,8 +30588,9 @@ function duskVeil(tod) {
   v.globalCompositeOperation = "copy";
   const fall = v.createLinearGradient(0, HORIZON, VW, VH);
   fall.addColorStop(0, rgbaOf(DUSK_VEIL.rgb, 0));
-  fall.addColorStop(0.3, rgbaOf(DUSK_VEIL.rgb, 0.3 * DUSK_VEIL.alpha * tod.dusk));
-  fall.addColorStop(1, rgbaOf(DUSK_VEIL.rgb, DUSK_VEIL.alpha * tod.dusk));
+  const va = DUSK_VEIL.alpha * tod.dusk * (tod.snow ? 0.45 : 1);   // (polish 255: a thinner veil on snow)
+  fall.addColorStop(0.3, rgbaOf(DUSK_VEIL.rgb, 0.3 * va));
+  fall.addColorStop(1, rgbaOf(DUSK_VEIL.rgb, va));
   v.fillStyle = fall;
   v.fillRect(0, 0, VW, VH);
   // nothing of it may climb into the sky
@@ -53135,18 +53140,38 @@ function drawRangeGhosts(t, x, y) {
       }
       p = best;
     }
-    const lx = Math.max(4, Math.min(VW - w - 4, p.x - w / 2)), ly = Math.max(4, p.y - h / 2);
+    // (polish 256) the name carries a dashed swatch like its ring's, and a leader to the ring where it stands off it:
+    // "the 'After upgrade' label floats on its own ... with no leader line to the circle it describes ... nothing says
+    // which ring is the current range and which is the upgraded one" (A and B, low, rounds 174 to 180)
+    const sw = fs * 1.5, W = w + sw;
+    const lx = Math.max(4, Math.min(VW - W - 4, p.x - W / 2)), ly = Math.max(4, p.y - h / 2), cxl = lx + W / 2, cyl = ly + h / 2;
+    let nr = pts[0], nd = 1e9;
+    for (const q of pts) { const d = Math.hypot(q.x - cxl, q.y - cyl); if (d < nd) { nd = d; nr = q; } }
+    const ex = Math.max(lx, Math.min(lx + W, nr.x)), ey = Math.max(ly, Math.min(ly + h, nr.y));
+    if (Math.hypot(nr.x - ex, nr.y - ey) > 3) {
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "rgba(30, 18, 6, .6)"; ctx.lineWidth = 3.4;
+      ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(nr.x, nr.y); ctx.stroke();
+      ctx.strokeStyle = "rgba(255, 240, 190, .95)"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(nr.x, nr.y); ctx.stroke();
+      ctx.fillStyle = "rgba(255, 240, 190, .95)";
+      ctx.beginPath(); ctx.arc(nr.x, nr.y, 2.6, 0, Math.PI * 2); ctx.fill();
+    }
     ctx.fillStyle = "rgba(28, 18, 8, .82)";
     ctx.beginPath();
-    ctx.roundRect ? ctx.roundRect(lx, ly, w, h, h / 2) : ctx.rect(lx, ly, w, h);
+    ctx.roundRect ? ctx.roundRect(lx, ly, W, h, h / 2) : ctx.rect(lx, ly, W, h);
     ctx.fill();
     ctx.strokeStyle = "rgba(240, 207, 133, .7)";
     ctx.lineWidth = 1;
     ctx.stroke();
+    ctx.setLineDash([fs * 0.3, fs * 0.22]);
+    ctx.strokeStyle = "rgba(255, 240, 190, .95)"; ctx.lineWidth = Math.max(1.4, fs * 0.13);
+    ctx.beginPath(); ctx.moveTo(lx + fs * 0.55, cyl); ctx.lineTo(lx + fs * 0.55 + sw * 0.85, cyl); ctx.stroke();
+    ctx.setLineDash([]);
     ctx.fillStyle = "#fff0c4";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(g.tag, lx + w / 2, ly + h / 2 + 0.5);
+    ctx.fillText(g.tag, lx + sw + w / 2, ly + h / 2 + 0.5);
   });
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
@@ -62084,10 +62109,12 @@ let lastStandRim = null;
 function drawLastStandRim(time) {
   if (!document.body.classList.contains("lastStand") || (photo && photo.plain)) return;
   if (!lastStandRim) {
-    lastStandRim = ctx.createRadialGradient(VW / 2, VH / 2, VH * 0.42, VW / 2, VH / 2, VH * 0.98);
+    // (polish 255: the rim kept to the field's edge, a step lower: at .14 from half way out it tinted the whole of a
+    // dusk snow field pink, "the pink-violet ... washes over the whole field", B, round 180)
+    lastStandRim = ctx.createRadialGradient(VW / 2, VH / 2, VH * 0.55, VW / 2, VH / 2, VH * 0.98);
     lastStandRim.addColorStop(0, "rgba(170, 20, 10, 0)");
-    lastStandRim.addColorStop(0.55, "rgba(170, 20, 10, .14)");
-    lastStandRim.addColorStop(1, "rgba(150, 10, 4, .42)");
+    lastStandRim.addColorStop(0.5, "rgba(170, 20, 10, .06)");
+    lastStandRim.addColorStop(1, "rgba(150, 10, 4, .38)");
   }
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   ctx.save();
@@ -62095,7 +62122,7 @@ function drawLastStandRim(time) {
   ctx.fillStyle = lastStandRim;
   ctx.beginPath();
   ctx.rect(0, 0, VW, VH);
-  ctx.arc(VW / 2, VH / 2, VH * 0.42 - 1, 0, Math.PI * 2, true);
+  ctx.arc(VW / 2, VH / 2, VH * 0.55 - 1, 0, Math.PI * 2, true);
   ctx.fill();
   ctx.restore();
 }

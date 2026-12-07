@@ -4051,3 +4051,37 @@ polish cannot reach:
 Polish now also costs: three of the last ten cycles (245, 249's pink, 250) drew new faults and were taken back.
 The next step that could move the score needs a decision: start the graphics pass now, and/or a phone layout
 redesign. Asked of the owner with this entry.
+
+## Measured (after round 180): the phone field's share is held by the levels' pads, not by a choice of layout
+
+The owner's goal asks for layout decisions to be made here, so the one left open in the standing entry above was
+measured. At 852 x 393 with the iPhone's insets the field is 606 x 341 (62% of the screen); it is bound by width:
+59 + 54 (inset, spells) on the left, 74 + 59 (towers, inset) on the right. Floating the spells over the field, as
+the zoom button already floats, would make it height-bound at about 660 x 371 (73%). But 10 of the 17 battlefields
+have build pads within 130 world units of the left edge (Avarayr 40,540; Sevan 60,480; Ani 50,580; Mari 30,330 and
+10,145; Gyumri 90,300 and 70,480; Sardarapat 120,650; Stepanakert 1991 80,500; Shushi 65,590; Stepanakert 2023
+20,470): spell buttons over them would cover pads the player must tap, and moving pads changes the levels (and their
+balance pins). The tower rail on the right is worse placed still (its tiles span the whole height, and the island
+sits mid-height on one side). The insets themselves cannot take controls (the Dynamic Island, the corners). So the
+share stays; the phone's zoom (pzoom) is the existing answer for reading the field close.
+
+## Polish cycle 255: snow takes the dusk at half strength; the last stand's rim kept to the edge
+
+The Stepanakert snow field at dusk: "the pink-violet dusk tint washes over the whole field. The grey trench road,
+grey-white snow, grey towers and grey vehicles merge into one mid-tone" (B, medium, rounds 178 to 180). On white
+snow the dusk's three layers (the sun side's amber, the lee's violet, the violet veil) all showed at full. On a
+snow field they now go half way (the veil to .45). And 243's last-stand rim, on in that review picture (6
+defenders), tinted the whole field pink from half way out: it now starts at 55% of the way out, .06 there to .38 at
+the corners. Seen at 1600 x 900 on Stepanakert 1991, wave 8, 6 defenders: the snow whiter, the middle of the field
+untinted, the red at the edges.
+
+## Polish cycle 256: the upgrade ring's name tied to its ring
+
+"The 'After upgrade' tag ... floats at the lower left of the dashed ring, away from the tower and over trees ...
+nothing says which ring is the current range and which is the upgraded one" (A and B, low, most rounds since 174).
+The name now carries a short dashed swatch like its ring's ("- - - After upgrade"), and where it stands off its ring
+(set clear of a crowd, or held inside the field's edge) a leader with a dot runs from it to the ring's nearest point.
+The same for the masteries' names. Seen at 1600 x 900 on Tushpa with the panel open.
+
+Verified (255 and 256): on 256 selftest 151 + 57, check-page, iphone at six sizes (504 states, 0 failures),
+fixtures 8/8; the full regression runs on 256 with review round 181.
