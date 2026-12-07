@@ -3661,3 +3661,13 @@ Send-wave line 16.5, panel labels 14.0, panel numbers 16.8, the Upgrade figures 
 Desktop: "leads this wave. Stand fast!"; phone: "leads this wave" (207 had left desktop on "commands this wave",
 "the same information is worded differently on each platform", A, round 172).
 Verified (211): selftest 151 + 57; waves, film 2/2.
+
+## Polish cycle 212: on snow, the towers stand on a deep, filled blue
+
+On a snowbound field (backdropSnowy: Gyumri, Stepanakert 1992) a tower's ring is the deeper blue of a garrison
+man's (52, 132, 232) on a darker rim, with a light blue fill: the pale ring (118, 190, 246) vanished on white ground,
+"grey-green soldiers, vehicles and emplacements on grey snow with little contrast" (B, medium, round 171). Other
+fields are unchanged. Seen at 1600 x 900 on Stepanakert 1992 and Gyumri.
+A first art fix inside the goal: the owner queued the graphics pass for after it; this answers one named fault and
+changes no art.
+Verified (212): selftest 151 + 57; film, live, dance10 3/3.
