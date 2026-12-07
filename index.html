@@ -398,6 +398,7 @@
   body.wRail .trayCap.right #waveBtn { height: 40px; font-size: 17px; }
   body.wRail .trayCap.right #waveBtn.underway, body.wRail .trayCap.right #waveBtn.done, body.wRail .trayCap.right #waveBtn.auto { height: 34px; margin: 0; border-radius: 17px; font-size: 14.5px; }
   .briefKey { display: none; }
+  #overlay.brief .briefKey .mk.arm.hvy { background: linear-gradient(180deg, #c25a50, #64251f); margin-left: -2px; }
   #overlay.brief .briefKey.two:not(:empty) { display: grid; grid-template-columns: auto auto; justify-content: center; justify-items: start; }
   @media (min-width: 900px) and (min-height: 820px) {
     #overlay.brief .briefKey:not(:empty) { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px 14px; margin: 2px 0 0; font: 600 13px/1.3 var(--face); color: #4a3620; }
@@ -1151,6 +1152,12 @@
   #overlay .ovDebrief.past { opacity: .45; }
   .ovDebrief .dbRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 6px; }
   .ovDebrief .dbLbl { font-variant: small-caps; letter-spacing: .8px; font-weight: 700; color: var(--bronze-hi); margin-right: 4px; }
+  /* (polish 309) the chips wrap in a column of their own beside their label: the second row "starts left of the label
+     column" and the rows "wrap raggedly" (A and B, round 190) */
+  .ovDebrief .dbGates { flex-wrap: nowrap; align-items: flex-start; }
+  .ovDebrief .dbGates > .dbLbl { flex: none; align-self: center; }
+  .ovDebrief .dbChips { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: inherit; min-width: 0; }
+  @media (max-height: 500px), (max-width: 500px) { .ovDebrief .dbGates { flex-wrap: wrap; align-items: center; } .ovDebrief .dbChips { display: contents; } }   /* (a phone's column is too narrow for a label column) */
   .ovDebrief .dbChip {
     position: relative; display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 7px 0 3px; border-radius: 5px;
     white-space: nowrap; font-weight: 700; color: #fff3d6; font-variant-numeric: tabular-nums lining-nums;
@@ -1721,7 +1728,9 @@
   .briefHint:empty { display: none; }
   .briefLen b { font-style: normal; }
   #ovRubric .rubLen { display: none; }
-  @media (max-height: 500px), (max-width: 500px) { #overlay.brief #ovRubric .rubLen { display: inline; } #overlay.brief #briefLen { display: none; } }
+  /* (polish 309) a phone's date line no longer repeats the battle's length: the plan's first line, on the same page,
+     says "11 waves." ("The phone header says '11 waves' and the first bullet repeats '11 waves'", B, round 190) */
+  @media (max-height: 500px), (max-width: 500px) { #overlay.brief #briefLen { display: none; } }
   #overlay.brief #ovRubric.noLen .rubLen { display: none !important; }
   .briefLen:not(:empty) + .briefHint { margin-top: 0; }
   /* under the miniature, the hero who holds the field, and his name in Armenian letters when he was a real person */
@@ -17874,8 +17883,9 @@ function renderCouncil(el, layAs) {
     (lay === "side" ? '<span class="wcFoot"><button type="button" class="btn wcCapBtn" id="wcCapBtn" aria-pressed="' + capOn + '">' + icon(capOn ? "star" : "crown") + "<span>" + (capOn ? "Council" : "Hero levels") + "</span></button>" + reset + "</span>" : "") + "</div>";
   const head = '<div class="wcHead"><h2>War Council</h2><span class="wcCount"><b>' + unspent + "</b> " + (unspent === earned ? starsWord(unspent) + " to spend" : lay === "side" ? "of " + earned + " to spend" : "of " + earned + " stars to spend") + "</span>" +
     // (polish 164) the wide card says what its discs mean: "bought, available and selected perks are hard to tell
-    // apart ... no legend" (A, round 142)
-    (lay === "side" ? "" : '<span class="wcKey" aria-hidden="true"><i class="k own"></i>Taken<i class="k can"></i>Can take<i class="k next"></i>Next in line<i class="k lock">' + icon("lock") + "</i>Opens later</span>") +
+    // apart ... no legend" (A, round 142). (polish 309) "Locked", as the phone's key says: "The legend says 'Locked'
+    // here but 'Opens later' on the desktop" (A and B, round 190)
+    (lay === "side" ? "" : '<span class="wcKey" aria-hidden="true"><i class="k own"></i>Taken<i class="k can"></i>Can take<i class="k next"></i>Next in line<i class="k lock">' + icon("lock") + "</i>Locked</span>") +
     (lay === "side" ? "" : reset) + "</div>";
   const box = document.createElement("div");
   box.className = "wc wc-" + lay + (names ? "" : " noNames");
@@ -18652,12 +18662,14 @@ function debriefHtml() {
     return '<span class="dbChip" title="' + escapeHtml(u.name + " \u00d7" + r.n + ": " + r.lost + (r.lost === 1 ? " defender" : " defenders") + " lost" + (by ? " (" + by + ")" : "")) + '">' +
       icon(roleIcon(k, u)) + (fly ? icon("wing", "fly") : "") + (i < named ? '<span class="nm">' + escapeHtml(u.name) + "</span>" : "") + "<b>\u00d7" + r.n + "</b>" +
       // the defenders it cost, on the HUD's own shield, where they differ from how many got through
-      (r.lost !== r.n ? "<i>" + icon("shield", "lost") + "took " + r.lost + " defenders</i>" : "") + "</span>";
+      // (polish 309) "−3" on the shield, not "took 3 defenders": the words made the chip "twice as long as the others"
+      // (A and B, round 190); its title and a tap still say it whole
+      (r.lost !== r.n ? "<i>" + icon("shield", "lost") + "\u2212" + r.lost + "</i>" : "") + "</span>";
   });
   // the first battlefield on Normal, never yet won on any difficulty: a word on Easy, where a new commander learns
   const learn = curLevel === 0 && curDiff === 1 && !levelRecord(0).stars.some(x => x > 0) ? "Easy gives you more defenders and gold while you learn." : "";
   const tip = [debriefTip(), learn].filter(Boolean).join(" ");
-  return '<div class="dbRow"><span class="dbLbl">Through the gates</span>' + chips.join("") + "</div>" +
+  return '<div class="dbRow dbGates"><span class="dbLbl">Through the gates</span><span class="dbChips">' + chips.join("") + "</span></div>" +
     '<div class="dbRow dbRoads"><span class="dbLbl">Defenders lost</span> ' + roadKeys.map(k => "<b>" + roads[k] + "</b> " + escapeHtml(roadName(k))).join(" \u00b7 ") + "</div>" +
     (tip ? '<div class="dbTip"><span class="dbLbl">Tip</span>' + tip + "</div>" : "");
 }
@@ -62472,7 +62484,7 @@ function escapeHtml(str) {
 
 // gameplay strings still carry emoji; the HUD shows the kit's drawn icons instead
 function richText(str) {
-  let html = escapeHtml(str);
+  let html = escapeHtml(str).replace(/\n/g, "<br>");   // (polish 309) a line break where the text asks for one
   ERAS.forEach((E, i) => { html = html.split(E.icon).join(icon("era" + i)); });
   for (const [glyph, name] of TEXT_ICONS) html = html.split(glyph).join(icon(name));
   return html.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, "");
@@ -65732,6 +65744,7 @@ function buildWorldTerrain(id, phone) {
     }
     tc.restore();
   }
+  const names = [];
   for (const t of spec.towns || []) {
     tc.beginPath(); tc.arc(t[1], t[2], 2.3, 0, Math.PI * 2);
     tc.fillStyle = "#a8322a"; tc.fill();
@@ -65747,8 +65760,15 @@ function buildWorldTerrain(id, phone) {
     tc.fillStyle = "#3a2612";
     tc.fillText(t[0], t[1] + t[3][0], t[2] + t[3][1]);
     tc.textAlign = "left";
+    // (polish 309) the names written on the chart, kept for the chosen plate's drop (renderWorldMap), which must not cover one
+    const tw = tc.measureText(t[0]).width, tx = t[1] + t[3][0], ty = t[2] + t[3][1], fs = isPhone() ? 15.5 : 9.5;
+    names.push([Math.min(t[1] - 3, t[3][0] < 0 ? tx - tw : tx), ty - fs * 0.8, Math.max(t[1] + 3, t[3][0] < 0 ? tx : tx + tw), ty + 3]);
   }
-  for (const l of spec.labels) mapLabel(tc, l[0], l[1], l[2], l[3], l[4], l[5]);
+  for (const l of spec.labels) {
+    mapLabel(tc, l[0], l[1], l[2], l[3], l[4], l[5]);
+    if (!l[5]) { const fs = l[3] * (isPhone() ? 1.35 : 1); tc.font = "italic 600 " + fs.toFixed(1) + "px " + UI_FONT; const lw = tc.measureText(l[0]).width; names.push([l[1] - lw / 2, l[2] - fs * 0.8, l[1] + lw / 2, l[2] + 3]); }
+  }
+  canvas.hsNames = names;
 
   mapCompass(tc, spec.compass[0], spec.compass[1], spec.compass[2]);
 
@@ -66345,12 +66365,30 @@ function renderWorldMap() {
       : rec.stars ? ""
       : !unlocked ? (plateK > 1 ? "" : "Locked")   // (polish 115: a phone's larger plate leaves the word to the padlock on the fort: with it the plate lay over its neighbour's castle, B, high, round 107)
       : best > 0 ? "Best: wave " + best : plateK > 1 ? "" : "Unconquered";
-    mapPlatesDrawn.push(Object.assign({ i }, drawMapPlate(m, n.x + pl[0], n.y + MAP_PLATE_Y + pl[1], LEVELS[i].name,
-      plateK > 1 ? "" : hyName("field", LEVELS[i].name), status, Object.assign({ sel, locked: !unlocked, rec: rec.stars ? rec : null, edge: pl[2] }, plateK > 1 ? { k: plateK } : {}))));
+    const hyLine = plateK > 1 ? "" : hyName("field", LEVELS[i].name);
+    const look = Object.assign({ sel, locked: !unlocked, rec: rec.stars ? rec : null, edge: pl[2] }, plateK > 1 ? { k: plateK } : {});
+    let top = n.y + MAP_PLATE_Y + pl[1];
+    // (polish 309) the chosen plate hangs clear of its own gold ring: drawn last, it covered the ring's lower arc ("The
+    // 'Dvin Gates' plaque covers the bottom of the selected castle's gold medallion", A, round 190; the map's reader of
+    // art pass 2 on Dvin, Avarayr, Van, Shushi and Halidzor). Measured on a scratch canvas, lowered at most 16 units
+    // and never past the chart's foot
+    if (sel) {
+      const r = drawMapPlate(mapPlateScratch(), n.x + pl[0], top, LEVELS[i].name, hyLine, status, look);
+      const cy = n.y + MAP_RING_Y, R = MAP_RING_R + 4, dx = Math.max(r.x - n.x, 0, n.x - (r.x + r.w));
+      let drop = dx < R ? Math.max(0, Math.min(16, cy + Math.sqrt(R * R - dx * dx) - r.y, MAP_H - 14 - r.h - r.y)) : 0;
+      // ...unless the drop would lay it over a name written on the chart (Erebuni's over "Artashat")
+      const hides = d => (terrain.hsNames || []).some(b => r.x - 2 < b[2] && b[0] < r.x + r.w + 2 && r.y + d - 2 < b[3] && b[1] < r.y + d + r.h + 2);
+      while (drop > 0 && hides(drop) && !hides(0)) drop = Math.max(0, drop - 1);
+      if (drop > 0 && hides(drop)) drop = 0;
+      top += drop;
+    }
+    mapPlatesDrawn.push(Object.assign({ i }, drawMapPlate(m, n.x + pl[0], top, LEVELS[i].name, hyLine, status, look)));
   }
   MapLife.after();
 }
 
+let mapPlateCtx = null;
+function mapPlateScratch() { return mapPlateCtx || (mapPlateCtx = document.createElement("canvas").getContext("2d")); }
 // how much larger a phone draws the map's plates (1 elsewhere): the map is drawn a little over half its size there
 function mapPlateK() {
   if (!isPhone()) return 1;
@@ -66402,7 +66440,7 @@ function selectMapLevel(i) {
   applyEraLabels();
   if (menuMode === "map") showRecord(0, 0, null);
   $("ovSub").textContent = LEVELS[i].date + " · " + ERAS[curEra].icon + " " +
-    ERAS[curEra].name + " · " + levelWaves(i) + " waves. " + LEVELS[i].tag;
+    ERAS[curEra].name + " · " + levelWaves(i) + " waves\n" + LEVELS[i].tag;   // (polish 309: the field's line on a line of its own; "11 waves." ended the dated line with "an odd period", A, round 190)
   subFieldName(i);
   buildMenu();
 }
@@ -72416,9 +72454,12 @@ function briefPage() {
   // took it for the wave a foe first comes in), the chevrons speed, the wing a foe that leaves the road
   {
     const seen = { armor: 0, fast: 0, fly: 0, pow: 0 };
-    for (const role of BRIEF_ROLES) for (const x of foeTraits(role, foeUnit(role))) if (x.k in seen) seen[x.k] = x;
+    let heavy = false;
+    for (const role of BRIEF_ROLES) for (const x of foeTraits(role, foeUnit(role))) { if (x.k in seen) seen[x.k] = x; if (x.k === "armor" && x.n >= 10) heavy = true; }
     const parts = [];
-    if (seen.armor) parts.push('<span class="bk"><span class="mk arm"></span>armor rating</span>');   // (polish 194: the bare
+    // (polish 309) a roster with a red badge (armor 10 and more) shows the red one in the key beside the steel: "Armor
+    // badges come in two colours ... but the legend shows only a grey shield" (A, round 190)
+    if (seen.armor) parts.push('<span class="bk"><span class="mk arm"></span>' + (heavy ? '<span class="mk arm hvy"></span>' : "") + "armor rating</span>");   // (polish 194: the bare
     // shield alone left "2, 7, 3, 6 and a red 12 on the portraits" unexplained, A, round 164)   // (polish 184) the bare shield everywhere:
     // a number in it read as every foe's armor ("'12 armor' contradicts the 2, 7, 3 and 6 on the roster", A, round 157)
     if (seen.fast) parts.push('<span class="bk">' + icon(seen.fast.ic) + "fast</span>");
@@ -94423,7 +94464,7 @@ function photoMenu(brief) {
   applyEraLabels();
   gameOver = true;
   const L = LEVELS[curLevel], E = ERAS[L.era];
-  showMenu("🏔️", "Highland Stand", L.date + " · " + E.icon + " " + E.name + " · " + levelWaves(curLevel) + " waves. " + L.tag, "Take Command");
+  showMenu("🏔️", "Highland Stand", L.date + " · " + E.icon + " " + E.name + " · " + levelWaves(curLevel) + " waves\n" + L.tag, "Take Command");
   subFieldName(curLevel);
   if (brief) {
     showBrief();
@@ -98390,7 +98431,7 @@ function runSelftestPlay() {
     drawMapPlate = (m, cx, top, name, hy, status, look) => { plates[name] = status; return plate0(m, cx, top, name, hy, status, look); };
     try { renderWorldMap(); } finally { drawMapPlate = plate0; }
     if (plates[LEVELS[0].name] !== "Best: wave 10") fail("Erebuni's plate: " + plates[LEVELS[0].name]);
-    if (!$("ovSub").textContent.includes("· 12 waves.")) fail("the map's subtitle: " + $("ovSub").textContent);
+    if (!$("ovSub").textContent.includes("· 12 waves") || !$("ovSub").querySelector("br")) fail("the map's subtitle: " + $("ovSub").textContent);   // (polish 309: the field's line under a break, no period)
     // (Tushpa's own victory above opens its road too: it is taken back to ask Erebuni's alone)
     localStorage.removeItem(bestKey(1, LEVELS[1].era));
     if (levelUnlocked(1)) fail("a lost stand of 15 opened the road");

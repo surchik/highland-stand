@@ -4587,3 +4587,23 @@ do not touch. Their mediums:
 - the Council's small numbers (both; the owner's ruling on values; the wording is mine to change).
 Next: a workflow on the phone battle HUD and the desktop battle type, each on a copy of this page, gated by the iPhone
 suite and the selftests, judged from photos before it is merged.
+
+## Polish 309 (round 190's lows, while the HUD workflow runs)
+
+- Phone chronicle: the date line no longer repeats the battle's length (".rubLen" hidden): the plan's first line on the
+  same page says "11 waves." (B).
+- Council: the desktop key says "Locked", as the phone's does (A and B: "'Locked' here but 'Opens later' there").
+- Phone title: "640 AD · Caliphate Invasion · 11 waves" ends its line; the field's tagline stands under it on a line
+  of its own (richText turns "\n" into a break) instead of following "11 waves." (A: "an odd period"). Suite 2's
+  subtitle check reads the new form.
+- Map: the chosen plate hangs clear of its own gold ring (A: "the 'Dvin Gates' plaque covers the bottom of the
+  selected castle's gold medallion"; the map's reader of art pass 2 named five fields). It is measured on a scratch
+  canvas and lowered up to 16 units, never past the chart's foot and never over a name written on the chart (the
+  terrain bake now keeps its towns' and regions' name boxes, hsNames): Erebuni's first drop covered "Artashat".
+- Briefing key: a roster with a red armor badge (10 and more) shows the red badge beside the steel one in the key
+  (A: "the legend shows only a grey shield ... a player can't tell what red means").
+- Defeat page: on desktop the gate chips wrap in a column of their own beside "Through the gates" (A and B: the
+  second row "starts left of the label column"); a commander's cost is "−3" on the shield, not "took 3 defenders"
+  ("twice as long as the others"); the chip's title and a tap still say it whole. A phone keeps its full-width wrap:
+  a label column there pressed the chips into five rows.
+Tests: check-page, selftest 151 + 57.
