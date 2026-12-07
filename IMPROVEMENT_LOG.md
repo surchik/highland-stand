@@ -3632,3 +3632,12 @@ battlefields and the daily at 852 x 393 and 667 x 375: no first page cut.
 Verified (208): selftest 151 + 57; iphone at six sizes (504 states).
 Checked, not a fault: round 171's "the phone's first rail card (Bowmen) has no price between waves" (A). The pack's
 picture shows its badge, 50, as the others'.
+
+## Polish cycle 209: Sevan's victory line stands on its own
+
+"So the shore was held in 921: Ashot the Iron King put seventy of his best archers into boats, and their arrows
+drove Beshir's host from the shore of Lake Sevan." (was "...cleared this shore the same way", which "points back to
+something the player hasn't seen", B, round 171; 921 is the chronicle's first date).
+Measured and left: making every desktop tray name one size would set Avarayr's and Stepanakert 2023's whole bars
+at 82-83% (about 11 px): the "uneven" note traded for "too small", which the readers mark as often.
+Verified (209): selftest 151 + 57; vic, iphone 2/2.
