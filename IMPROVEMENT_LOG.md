@@ -4459,3 +4459,7 @@ What the readers' highs now name, every round, is:
 None of these is a polish item. A 9 from both readers would need the phone battle layout redesigned (a different
 control scheme for building and the panel, not a new place for the same bar) and the art pass; the first is a design
 decision with a large blast radius on a game that is live, the second the owner's own queued phase.
+Update after Polish 306 and rounds 188 and 189: 8/8, then 7/8 on nearly the same build. Both readers have now reached
+8 together once; B gave 8 in every category in 189; story is 9 from both in four of the last five rounds. The two
+readers' highs are unchanged in kind (A: the phone field's share; B, until 189: the phone units' size), and both are
+the structural items above.
