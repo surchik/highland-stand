@@ -53855,14 +53855,19 @@ function drawEnemy(e, p) {
   if (e.poseVis !== pose || !sprite) {
     // (polish 21) a foe on the field wears a thin crimson rim, baked into its sprite: with the disc under its feet,
     // the second mark of the enemy's side. Twenty-one rounds of review still read the sides as one palette
-    const key = d.name + d.color + "|" + view + "|" + frame + "|" + step + "|rim";
-    unitRim = "rgba(196, 30, 22, .78)";
+    // (polish 306) on a snow field the rim is twice as thick and whole: red parts a foe from the white snow and the dark
+    // mud alike. The darker wash alone (293) sank them into the road they walk on ("dark grey and black ... on a
+    // dark-brown muddy track", B, round 189)
+    const snowRim = !look.air && tod.snow;
+    const key = d.name + d.color + "|" + view + "|" + frame + "|" + step + "|rim" + (snowRim ? "S" : "");
+    unitRim = snowRim ? "rgba(214, 34, 24, 1)" : "rgba(196, 30, 22, .78)";
+    unitRimR = snowRim ? 2 : 1.1;
     try {
       sprite = unitSprite(key, q, look, dir < 0, () => {
         unitPhase = frame / UNIT_FRAMES * turn;
         unitPaintPose(e, p, d, dir);
       });
-    } finally { unitRim = null; }
+    } finally { unitRim = null; unitRimR = 1.1; }
     if (e.iceVis) sprite = unitFrostSprite(key + "|" + light + "|ice", sprite, q, look, top);
     // (polish 293) on snow a foe on the ground is drawn a shade darker, so it stands off the white: "grey-uniformed
     // infantry, grey armour and grey-white entrenchments share one tonal range" (A), "grey vehicles and grey-helmeted
@@ -54228,6 +54233,7 @@ function unitView(p) {
 // look.back and look.front are the figure's reach behind and ahead of its feet; a mirrored pose swaps them.
 // A pose is baked once per light of day, so the bucket is part of the key it is stored under.
 let unitRim = null;   // (set by the caller for one bake: a rim of this colour about the silhouette)
+let unitRimR = 1.1;   // (and its thickness)
 function unitSprite(key, q, look, mirrored, paint) {
   const light = unitLightBucket(timeOfDay());
   key += "|" + light;
@@ -54260,7 +54266,7 @@ function unitSprite(key, q, look, mirrored, paint) {
     // the silhouette, in the rim's colour, laid eight ways about the sprite and the sprite over it
     const o = document.createElement("canvas");
     o.width = c.width; o.height = c.height;
-    const og = o.getContext("2d"), r = 1.1;
+    const og = o.getContext("2d"), r = unitRimR;
     for (let i = 0; i < 8; i++) og.drawImage(c, Math.cos(i * Math.PI / 4) * r, Math.sin(i * Math.PI / 4) * r);
     og.globalCompositeOperation = "source-in";
     og.fillStyle = unitRim;
@@ -54435,7 +54441,7 @@ function unitSnowSprite(sprite) {
   const g = c.getContext("2d");
   g.drawImage(sprite.c, 0, 0);
   g.globalCompositeOperation = "source-atop";
-  g.fillStyle = "rgba(16, 22, 34, .42)";
+  g.fillStyle = "rgba(16, 22, 34, .15)";   // (polish 306: .15, was .42; the thicker rim does the parting now)
   g.fillRect(0, 0, c.width, c.height);
   return (sprite.snowS = { c, ox: sprite.ox, oy: sprite.oy });
 }
@@ -62524,7 +62530,9 @@ function trickText(key) {
       what: "A second road lies quiet at the edge of the field. Partway through a wave, the enemy sends part of its host down it.",
       // (polish 302: "a road mark heads the next wave's list" was "jargon ... a new player cannot tell what a 'road mark'
       // looks like or where 'the list' is", B, round 187)
-      watch: "Dust and a far horn on the quiet road before it opens. In the wave it comes, a road sign stands first among the next wave's foes.",
+      // (polish 305: "In the wave it comes, a road sign stands first among the next wave's foes" was "hard to parse", B,
+      // round 189)
+      watch: "Dust and a far horn on the quiet road before it opens. The wave before it opens, a road sign leads the list of foes coming next.",
       answer: "Before it opens, build a tower or two that reach the quiet road. Your hero can hold it too." },
     hunters: { title: "Tower Hunters",
       what: "Some foes leave the road to wreck your towers. Your towers can now be damaged and wrecked.",

@@ -4423,6 +4423,23 @@ Bar NOT MET (392 reads); six rounds since 183: 7/7, 7/7, 8/7, 7/8, 8/7, 8/8.
 Verified (304): full regression 16/16 on a frozen copy (1640 s); selftest 151 + 57, check-page, fixtures 8/8,
 iPhone suite at six sizes (504 states, 0 failures).
 
+## Whole-game round 189 (on Polish 304): 7 / 8
+
+A: 8, 7, 7, 7, 7, 8 = 7. B: 8, 8, 8, 8, 8, 9 = 8 (B's first round with no category under 8). So the pair swings: 8/8
+in 188, 7/8 here, on almost the same build. Against my own work again: the trick card's line from 302 is "hard to
+parse" (B, low), and the snow field's darkened foes (293) now "blend into" the dark mud road they walk on (B,
+medium): darker parted them from the snow and sank them into the road. A's high is the phone field's share; B lists
+the phone panel as low. Bar NOT MET (394 reads).
+
+## Polish cycles 305 and 306: two of my own changes put right
+
+- 305: the Ambush Road card: "The wave before it opens, a road sign leads the list of foes coming next."
+- 306: on a snow field a foe's red rim is 2 px and whole (was 1.1 px at .78), and the dark wash .15 (was .42 in 293):
+  red parts a foe from the white snow and the dark mud alike. Seen on Stepanakert 1991: the riflemen and the tank on
+  the road and the snow both carry a clear red edge, their slate paint lighter than the mud again; Gyumri's too.
+Verified (305, 306): full regression 16/16 on a frozen copy (1604 s); selftest 151 + 57, check-page, fixtures 8/8,
+iPhone suite at six sizes (504 states, 0 failures).
+
 ## Where the loop stands (after Polish 303, round 187)
 
 Rounds 183 to 187: 7/7, 7/7, 8/7, 7/8, 8/7. 390 reads since round 1, none a 9. Since round 184 each reader has given
