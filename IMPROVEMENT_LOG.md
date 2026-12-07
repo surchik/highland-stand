@@ -3846,3 +3846,43 @@ turn the chapter, and the phone, whose only chapter control the arrows are, keep
 
 Verified (227 to 234): full regression 16/16 and fixtures 8/8 on 228 (a frozen copy); on the final page selftest
 151 + 57, check-page, iphone at six sizes (504 states, 0 failures); a second full regression runs on 234.
+
+## Whole-game round 176 (on Polish 234): 8 / 8
+
+A: 8, 7, 7, 7, 8, 9 = 8. B: 8, 7, 8, 7, 8, 9 = 8. The first 8 / 8 since round 165. Gone from both lists: the wave
+rail over the field, the defeat report's size, the Council's badges and heading, the poor price, the toast over the
+tower, the history line, Hold Forever. Still: the phone's tower bar over the field (A high, B medium; at 72 px its
+Upgrade plate needs 24 to 36 px more, so it keeps 90), the phone's wave chip with two kinds and "+N" (A high; the
+room between the top plaques holds two at 852 wide, four at 932), the commander's ribbon (both, medium), the foes'
+bars and their glyphs (both, medium), the briefing's small left column (A), the snow field's contrast (B, art).
+Bar NOT MET (358 reads).
+
+## Polish cycle 236: thicker desktop bars; a phone's ribbon a size smaller and further from its commander
+
+The foes' bars on a desktop 4.2 -> 5.4 field units thick and 1.35 -> 1.5 times their look's width (about 7 x 29 px
+at 1600 x 900): "health bars are tiny, about 3 px tall on desktop" (B, medium), "about 20x5 px" (A, medium, round
+176); one function (foeBarH) now gives the thickness to the bar, the crown and the hourglass. The ribbon's clearance
+from its commander is reckoned from its full width plus 60 units (A put "the crowned General half under its left
+end"), and a phone draws the ribbon at 86% ("across the top road and the towers there", B, medium). Seen at 1600 x
+900 and 852 x 393 (DSF 3).
+
+## Polish cycle 237: a battle in the open falls in its own words
+
+Every defeat was headlined "The Citadel Falls" and began "... forces breach the gates": "the text says the player
+'held the passes' at Mari, a field and pass battle. The heading looks generic" (A, low, round 176). The five
+battlefields fought in the open now fall in their own words: Avarayr "The Plain Is Lost", Mari "The Passes Are
+Lost", Sardarapat "Sardarapat Is Lost", Musa Dagh "Musa Dagh Falls", Sevan "The Shore Is Lost"; their line says the
+foe "break through", not "breach the gates". (Sardarapat's first try, "The Road to Yerevan Opens", said what its own
+defeat line says next: withdrawn.) The twelve fortress fields keep "The Citadel Falls". The self-test checks and the
+fit check of every field's defeat page now expect each field's own words. Measured at 667 x 375, 852 x 393 and 1280 x
+720: each title on one line.
+
+## Polish cycle 238: the briefing's roster a size up on a full desktop window
+
+"The threat roster, the part a player most needs, gets the smallest type" (A, medium, round 176): at 1400 x 820 and
+up the roster's names 13.5 -> 15 px, the key 14 -> 15, the trick chips 13.5 -> 14.5. Measured on all 17 fields at
+1440 x 900 and 1600 x 900: the left column never overflows; airBriefLeft steps two names down where they would touch
+(Dvin's to 14, Avarayr's and Ani's to 13.5), as it did before. Seen at 1600 x 900 on Dvin.
+
+Verified (236 to 238): full regression 16/16 on 234 (a frozen copy); on 238 selftest 151 + 57, check-page, iphone at
+six sizes (510 states, 0 failures), fixtures 8/8; a full regression runs on 238.

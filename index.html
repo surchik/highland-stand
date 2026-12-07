@@ -1782,6 +1782,12 @@
     #overlay.brief .briefTricks, #overlay.brief .briefKit, #overlay.brief .briefHint { padding-left: 0; }   /* (clear of the emblem at the page's corner) */
     #overlay.brief .briefKey:not(:empty) { font-size: 14px; gap: 3px 16px; }
     #overlay.brief .briefTricks .tbg { font-size: 13.5px; }
+    /* (polish 238) the roster, its key and its chips a size up again: "the threat roster, the part a player most needs,
+       gets the smallest type" (A, medium, round 176). Measured on all 17 fields at 1440 and 1600 wide: no overflow;
+       airBriefLeft still steps two names down where they would touch */
+    #overlay.brief .briefHost .nm { font-size: 15px; }
+    #overlay.brief .briefKey:not(:empty) { font-size: 15px; }
+    #overlay.brief .briefTricks .tbg { font-size: 14.5px; }
   }
   /* a narrow window stacks the spread: miniature and host first, then the text */
   @media (max-width: 860px) {
@@ -18046,6 +18052,12 @@ document.addEventListener("click", (e) => {
 let growthStars = 0;   // stars the victory just earned (set before the records take it)
 // (polish 220) the invitation says what the mode is: "the phone explains 'Hold Forever' in a caption, but the desktop
 // doesn't, so the mode is an unexplained button" (B, low, round 174)
+// (polish 237) a battlefield fought in the open falls in its own words: "the defeat page is headlined 'THE CITADEL
+// FALLS', but the text says the player 'held the passes' at Mari, a field and pass battle" (A, low, round 176). The
+// titles keep clear of each field's own defeat line (Avarayr's "The line breaks", Sardarapat's "The front breaks")
+const FALL_TITLES = { avarayr: "The Plain Is Lost", mari: "The Passes Are Lost", sardarapat: "Sardarapat Is Lost", musadagh: "Musa Dagh Falls", sevan: "The Shore Is Lost" };
+function fallTitle(L) { return (L && FALL_TITLES[L.id]) || "The Citadel Falls"; }
+function breachWords(L) { return L && FALL_TITLES[L.id] ? "break through" : "breach the gates"; }
 const ENDLESS_INVITE = "Your army still stands: hold forever against waves that never end, if you dare.";
 let growthNew = 0, growthCut = false;   // this victory's new stars; whether the phone's line took the invitation's place
 let heroGrowth = null;   // what the battle just ended gave the hero's chapter (heroGain): { ch, from, to, xp }
@@ -18513,7 +18525,7 @@ function endFall() {
   if (endless) {
     const beyond = Math.max(0, lastCleared - totalWaves()), diff = DIFFS[curDiff].name;
     showMenu("🔥", "The Endless Stand Ends",
-      foes + " breach the gates at wave " + waveIdx +
+      foes + " " + breachWords(L) + " at wave " + waveIdx +
       (beyond ? ". You held " + beyond + (beyond === 1 ? " wave" : " waves") + " beyond the chronicle on " + diff + ", and your victory here still stands."
         : (waveIdx > totalWaves() + 1 ? ", before a wave beyond the chronicle is cleared." : ", the first wave beyond the chronicle.") +
           " Your victory here on " + diff + " still stands.") +
@@ -18521,8 +18533,8 @@ function endFall() {
       "Try Again");
     showRecord(0, 0, best);
   } else {
-    showMenu("🔥", "The Citadel Falls",
-      foes + " breach the gates at wave " + waveIdx + " of " + totalWaves() + ". " +
+    showMenu("🔥", fallTitle(L),
+      foes + " " + breachWords(L) + " at wave " + waveIdx + " of " + totalWaves() + ". " +
       // a battlefield that counts its time held closes on it (Mari's waves, Sis's days) where others urge a new try
       (dailyRun ? dailyDoneLine(false) : L.defeat ? L.defeat + " " + defeatClose(L, lastCleared)
         : "The highlands will remember this stand. Choose your ground and try again."),
@@ -53637,7 +53649,7 @@ function drawEnemy(e, p) {
 
   // the health bar and status marks are painted after the night light-map, so the dark never dims them
   e.markX = sp.x; e.markY = headY; e.markK = k;
-  e.markW = (look.barW || 16) * (isPhone() ? 1.6 : PHONE_UNIT_K > 1 ? 1.6 : 1.35);   // (polish 147: a full desktop window's bars as wide as a phone's)   // (polish 120: a phone's bars a fifth wider)   // (polish 35: a third wider and taller: "slivers a few pixels high" at 1600 x 900)
+  e.markW = (look.barW || 16) * (isPhone() ? 1.6 : PHONE_UNIT_K > 1 ? 1.6 : 1.5);   // (polish 236: a desktop's 1.35 -> 1.5)   // (polish 147: a full desktop window's bars as wide as a phone's)   // (polish 120: a phone's bars a fifth wider)   // (polish 35: a third wider and taller: "slivers a few pixels high" at 1600 x 900)
   // where the figure stands on screen this frame, for a tower in front of it to see (towerVeil)
   e.seenAt = drawStamp; e.seenY = sp.y; e.seenH = Math.max(1, top * k); e.seenHalf = Math.max(1, look.shadow * k);
 }
@@ -53744,10 +53756,13 @@ function unitBarPlate(x, y, w, h, r) {
 // hp + status: bars appear only once a foe is wounded (bosses always); one fixed width per class
 // (polish 197) the commander's crown over his bar, ringed while his banner hangs. (polish 203) drawn again over the
 // banner, so the ribbon never hides the man it names: "the banner overlaps his crown marker and health bar" (both, 169)
+// (polish 236) a foe's bar thickness, in field units: a desktop's 4.2 -> 5.4 ("health bars are tiny, about 3 px tall on
+// desktop", B, medium; "about 20x5 px", A, medium, round 176); a tablet's 5.6 and a phone's 11 as they were
+function foeBarH() { return isPhone() ? 11 : PHONE_UNIT_K > 1 ? 5.6 : 5.4; }
 function drawCmdCrown(e, by) {
   if (foeUnseen(e) || !(e.markW > 0)) return;
   {
-    const hb = isPhone() ? 11 : PHONE_UNIT_K > 1 ? 5.6 : 4.2, cx = e.markX, cy = by - 5 - (hb - 4.2), w = 11, h = 13;
+    const hb = foeBarH(), cx = e.markX, cy = by - 5 - (hb - 4.2), w = 11, h = 13;
     if (waveBannerT > 0) {
       // (a ring, dark rimmed: a gold glow vanished on a dusk sky's orange)
       const t = performance.now() / 1000, r = 17 + Math.sin(t * 6) * 3;
@@ -53776,7 +53791,7 @@ function drawEnemyMarks(e) {
     // sides wear the same green, and the bars were the same too)
     ctx.fillStyle = "rgba(168, 30, 22, .96)";   // (polish 17: the rim is crimson in fact, as the comment above always said)
     // (polish 96) a phone's bars are half again as thick: at its scale 4.2 units were "hairlines about 2 points high"
-    const hb = isPhone() ? 11 : PHONE_UNIT_K > 1 ? 5.6 : 4.2;   /* (polish 202: 8 -> 11: "health bars about 2 points thick", B, high, round 168) (polish 120: a phone's 6.4 -> 8: "about 3 pt thick", A, high, round 111) */   // (polish 117: and a full desktop window's a third: "tiny 20-pixel slivers", both reviewers, rounds 99 to 108)
+    const hb = foeBarH();   /* (polish 202: 8 -> 11: "health bars about 2 points thick", B, high, round 168) (polish 120: a phone's 6.4 -> 8: "about 3 pt thick", A, high, round 111) */   // (polish 117: and a full desktop window's a third: "tiny 20-pixel slivers", both reviewers, rounds 99 to 108)
     unitBarPlate(bx - 1.5, by - 2.7 - (hb - 4.2), bw + 3, hb + 3, 2);
     ctx.fillStyle = "#2a1410";
     ctx.fillRect(bx, by - 1.2 - (hb - 4.2), bw, hb);
@@ -53796,7 +53811,7 @@ function drawEnemyMarks(e) {
     // (polish 217) a plate a little taller than the bar, the glass in it twice the size: at 5 units it was "a tiny
     // black-and-white status glyph ... it can't be read as any particular status, so it looks like a rendering
     // artefact" (B, low, round 174)
-    const hb = isPhone() ? 11 : PHONE_UNIT_K > 1 ? 5.6 : 4.2, ps = Math.max(10.5, hb + 4.5);
+    const hb = foeBarH(), ps = Math.max(10.5, hb + 4.5);
     const midY = barred ? by - 2.7 - (hb - 4.2) + (hb + 3) / 2 : by + 1, px = barred ? bx + bw + 3 : e.markX - ps / 2, py = midY - ps / 2;
     ctx.fillStyle = "rgba(22, 13, 6, .94)";
     unitBarPlate(px, py, ps, ps, 2.5);
@@ -61932,20 +61947,24 @@ function drawWaveBanner() {
   // (polish 227) a commander standing under the ribbon has it slide to the field's other side, so the man it names is
   // in the clear: "it covers the strip where the Caliph's General himself (with the crown marker) and the units beside
   // him are marching" (B, medium; A, high, round 175). Eased, so it makes way for one who comes on mid-banner
+  // (polish 236) a phone's ribbon a size smaller: it still lay "over the upper third of the field, across the top road
+  // and the towers there" (B, medium, round 176)
+  const rk = isPhone() ? 0.86 : 1;
   let cx = VW / 2;
   if (boss) {
-    const half = RIBBON_W / 2 - 30, B = enemies.find(e => e.type === "boss" && !foeUnseen(e));
+    const half = RIBBON_W / 2 * rk, B = enemies.find(e => e.type === "boss" && !foeUnseen(e));
     if (B && B.markW > 0) {
       // (his marks are his head, laid each frame: the crown over it, his feet some way under it)
       const bx = B.markX, top = B.markY - 34, foot = B.markY + 56 * (B.markK || 1);
-      if (top < hang + 48 && foot > hang - 48 && Math.abs(bx - VW / 2) < half + 50)
-        cx = Math.max(half + 8, Math.min(VW - half - 8, bx < VW / 2 ? bx + 50 + half : bx - 50 - half));
+      if (top < hang + 48 && foot > hang - 48 && Math.abs(bx - VW / 2) < half + 60)
+        cx = Math.max(half + 4, Math.min(VW - half - 4, bx < VW / 2 ? bx + 60 + half : bx - 60 - half));
     }
   }
   waveBannerX = waveBannerX === null ? cx : waveBannerX + (cx - waveBannerX) * 0.14;
+  if (rk !== 1) { ctx.translate(waveBannerX, hang - rise); ctx.scale(rk, rk); ctx.translate(-waveBannerX, -(hang - rise)); }
   const band = drawRibbonBanner(waveBannerX, hang - rise, waveBannerMain, sub, {
     size: boss ? 32 : 40, tone: boss ? "boss" : "gold", emblem: sub === waveBannerSub ? -1 : curEra, sheer: true,
-  });
+  }) * rk;
   ctx.restore();
   // on a phone the toast would lie over the ribbon (both hang at the top of a small field): a toast that shows
   // while the ribbon does stands under it, and stays there until the next toast
@@ -94084,8 +94103,8 @@ function runSelftest() {
         if (($("endlessBtn").style.display === "none") !== !!L.noEndless) throw new Error("endless offer on " + lv + " (none where the battlefield ends where history did)");
         if (Number(localStorage.getItem(bestKey(lv, L.era))) !== 21) throw new Error("best wave not kept on " + lv);
         gameOver = false; waveIdx = totalWaves() - 1; lives = 0; defeat(); endFall();   // a two-figure wave, the longest line
-        if (!/Falls/.test($("ovTitle").textContent)) throw new Error("no defeat page on " + lv);
-        if (prose(lv, "defeat") !== foeName() + " forces breach the gates at wave " + (totalWaves() - 1) + " of " + totalWaves() + ". " + L.defeat + " " +
+        if ($("ovTitle").textContent !== fallTitle(L)) throw new Error("no defeat page on " + lv);
+        if (prose(lv, "defeat") !== foeName() + " forces " + breachWords(L) + " at wave " + (totalWaves() - 1) + " of " + totalWaves() + ". " + L.defeat + " " +
           defeatClose(L, lastCleared)) {
           throw new Error("defeat text on " + lv + ": " + $("ovSub").textContent);
         }
@@ -94102,7 +94121,7 @@ function runSelftest() {
           [100, 99, "at wave 100. You held " + (99 - T) + " waves" + beyond + " on Normal, "]]) {
           gameOver = false; endless = true; waveIdx = w; lastCleared = cleared; lives = 0; defeat(); endFall();
           const t = prose(lv, "endless defeat");
-          if ($("ovTitle").textContent !== "The Endless Stand Ends" || !t.startsWith(foeName() + " forces breach the gates " + held) ||
+          if ($("ovTitle").textContent !== "The Endless Stand Ends" || !t.startsWith(foeName() + " forces " + breachWords(L) + " " + held) ||
             t.includes(" of " + T) || t.includes(L.defeat) || /twenty/i.test(t)) throw new Error("endless defeat on " + lv + " at wave " + w + ", " + cleared + " cleared: " + t);
           fits(lv, "endless defeat");
         }
@@ -94284,7 +94303,7 @@ function runSelftest() {
       if (placing || heroSelected) throw new Error("the tray or the hero answers in the beat: " + [placing, heroSelected]);
       draw(PHOTO_TIME);
       endFall();
-      if (fallen || overlayEl.classList.contains("hidden") || $("ovTitle").textContent !== "The Citadel Falls" || !heard.includes("lose")) throw new Error("no defeat page after the beat");
+      if (fallen || overlayEl.classList.contains("hidden") || $("ovTitle").textContent !== fallTitle(LEVELS[curLevel]) || !heard.includes("lose")) throw new Error("no defeat page after the beat");
       const db = $("ovDebrief"), txt = db.textContent;
       if (!db.classList.contains("on") || !txt.includes("Through the gates") || !txt.includes(eraUnit("ram").name) ||
         !/on the upper road/.test(txt) || !/on the lower road/.test(txt) || !/off the road/.test(txt) || !db.querySelector(".dbTip")) throw new Error("debrief: " + txt);
@@ -94359,7 +94378,7 @@ function runSelftest() {
       lives = 1; debriefHtml = () => { throw new Error("unreadable"); };
       leakAt("spearman", 0); update(0.001); endFall();
       debriefHtml = realDebrief;
-      if (fallen || overlayEl.classList.contains("hidden") || $("ovTitle").textContent !== "The Citadel Falls" || $("ovDebrief").classList.contains("on")) throw new Error("no defeat page without its debrief");
+      if (fallen || overlayEl.classList.contains("hidden") || $("ovTitle").textContent !== fallTitle(LEVELS[curLevel]) || $("ovDebrief").classList.contains("on")) throw new Error("no defeat page without its debrief");
       // and the National Assembly of 2023 smokes, but never burns
       curLevel = levelIndexOf("stepanakert23"); resetGame(); overlayEl.classList.add("hidden"); lives = 2; draw(PHOTO_TIME);
       d = fort();
