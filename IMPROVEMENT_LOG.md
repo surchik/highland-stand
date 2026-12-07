@@ -3615,3 +3615,20 @@ On a phone the commander's ribbon reads "<name> / leads this wave" (was "command
 narrows to its words, and the crown over the man (197, 203) says who. "Across the top third of the live field" (A,
 medium, round 170). Seen at 852 x 393 on Dvin's wave 6. Desktop keeps the full line.
 Verified (207): selftest 151 + 57; iphone, waves 2/2.
+
+## Whole-game round 171 (on Polish 207): 8 / 7
+
+A: 8, 8, 8, 8, 7, 9 = 8. B: 8, 7, 7, 7, 7, 8 = 7. B's new high: today's daily (Shushi, 2020) on a phone cut "The
+Stand" mid-sentence: its date line took two lines (the date is the longest; the daily's field changes by the day),
+and 189's longer armor line left the plan no room. A's new medium: between waves the phone's first rail card
+(Bowmen) showed no price (to check). Bar NOT MET (348 reads).
+
+## Polish cycle 208: a phone's date line on one line; the plan refitted under it
+
+On a phone the chronicle's date line keeps to one line: the waves' count gives way first (the plan's first line
+says it), then the size (to 11 px); only then may it wrap. The plan page is fitted again after the line settles
+(250 ms, fonts in). Today's Shushi daily at 852 x 393: one line, all four lines of The Stand whole. All 17
+battlefields and the daily at 852 x 393 and 667 x 375: no first page cut.
+Verified (208): selftest 151 + 57; iphone at six sizes (504 states).
+Checked, not a fault: round 171's "the phone's first rail card (Bowmen) has no price between waves" (A). The pack's
+picture shows its badge, 50, as the others'.
