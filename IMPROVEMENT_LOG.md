@@ -3685,3 +3685,11 @@ The Mortar Barrage spell's short form is "Barrage" (the 82 mm Mortar Crew keeps 
 "AA Gun", "Radio Post", "Field Gun", "Maxim Gun", "Tank Ditch"; the briefing key says "off the road" (it marks
 climbers and fliers both). Seen at 852 x 393 on Stepanakert 1992.
 Verified (213): selftest 151 + 57; iphone at six sizes (504 states).
+
+## Polish cycle 214: the War Council's lines in fewer words (values unchanged)
+
+"Rallying towers: nearby towers hit 1% harder", "Hero returns within 16 s", "Interest cap 70 a wave, not 60",
+"Towers 5% sturdier, mend 2% more a wave", "Sales refund 80%, not 70%; land 10% cheaper", "masteries 15% cheaper";
+the grid's short form of the age towers is the Captains' subtitle's "each age's own tower" (was "the special towers
+of some ages"). The longest cell (Captains V) 5 lines -> 3 and its chapter note. The numbers stay the owner's call.
+Verified (214): selftest 151 + 57 (the Council's fit and its long line included); iphone, doors 2/2.
