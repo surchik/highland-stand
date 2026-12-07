@@ -4568,3 +4568,22 @@ noose (a shallower bend arriving from the south-east); the plume's head is one o
 drifts, not "a string of beads", with a lighter outline, and Musa Dagh's is lower and paler than the banner beside
 it; Halidzor's shot is three balls at the wheel's right foot, not a heap on the trail.
 Tests: check-page, selftest 151 + 57, fixtures 8/8; the full regression and the iPhone suite follow.
+
+## Round 190 (after art passes 1 and 2, polish 307 and 308)
+
+A 8/7/8/7/7/9, overall 7; B 8/7/7/7/7/9, overall 7 (visual, layout, clarity, mobile, polish, story). Visual held at 8
+from both after the plates, the map and the emblems were redone and judged better by skeptical readers; story 9 from
+both. B's best names "one cohesive illuminated-manuscript art direction from title map to battlefield", which is what
+the art passes were for, but it does not move the number. Overall fell back from 189's 7/8 on faults the art passes
+do not touch. Their mediums:
+- phone battle HUD (both): the NEXT WAVE tab hangs below the top bar onto the field; the wave preview is icons and
+  counts with no names and a cryptic "+2"; ability circles about 40 pt; the commander banner and the wave-held toast
+  cover the field's top band (on desktop they sit in the sky); the left slab does not line up with the field;
+  one-word tray names ("Horse", "Stores", "Squad", "Exhortation") that no longer name the tower;
+- desktop battle type and marks (both): health bars and status icons small, the wave rail's names in two- and
+  three-line stacks, spell names small; the tray's art cropped under the price badge and thin sprites as slivers,
+  and (A) 307's two-line names "fill the strip edge to edge while one-line names float", an uneven row (the fault
+  307 answered was "mixed type sizes": the row draws a fault either way);
+- the Council's small numbers (both; the owner's ruling on values; the wording is mine to change).
+Next: a workflow on the phone battle HUD and the desktop battle type, each on a copy of this page, gated by the iPhone
+suite and the selftests, judged from photos before it is merged.
