@@ -1346,6 +1346,9 @@
   .chTab .chStars .ic { width: 10px; height: 10px; vertical-align: 0; }
   .chTab.selected .chStars { color: #f6dc9a; }
   .chStory { padding: 4px 14px 4px 11px; font-size: 13px; margin-left: 6px; }
+  /* (polish 254) a button, not a row of the list: "'Chapter story' is a weak outline pill that looks disabled" (A, low,
+     round 180). A plate of its own in the column's bronze, its words in cream */
+  #overlay:not(.brief):not(.victory) .chapterBar:has(.chTabs) .chStory { border-radius: 8px; min-height: 34px; font-size: 14px; color: #fff3d6; border-color: var(--bronze); background: linear-gradient(180deg, #5a3f22, #3a2814); box-shadow: inset 0 1px 0 rgba(240,207,133,.35), 0 2px 6px rgba(0,0,0,.5); }
   .chBlurb { display: none; margin: 0; }
   .chField .fx { display: none; }
   .chStory .ic { width: 14px; height: 14px; vertical-align: 0; color: var(--bronze-hi); }
@@ -7399,15 +7402,16 @@ function syncCapTitle() {
   el.parentElement.classList.add("titled");
   requestAnimationFrame(fitCapTitle);
 }
-// (polish 250) the plate's date line in the longest form its width holds: the whole line, the year with the age, the
-// year with the age's short name ("Artsakh Wars", "Caliphate"), the year alone. 231's compact plate gave the year
+// (polish 250, 253) the plate's date line in the longest form its width holds: the whole line, the year with the age,
+// the year alone. 231's compact plate gave the year
 // alone everywhere: "05 Stepanakert shows only '1991' with no conflict name" (A, low, round 179)
 function fitCapTitle() {
   const el = $("capTitle"), L = LEVELS[curLevel], sp = el && el.querySelector(".tt span");
   if (!sp || !L || !sp.offsetParent) return;
   const year = (String(L.date).match(/\d{3,4}(?: BC| AD)?/) || [L.date])[0], era = ERAS[L.era].name;
-  const short = era.replace(/^The /, "").replace(/ Invasion$/, "");   // (never cut mid-name: "Genocide and Rebirth" whole or not at all)
-  for (const t of [L.date + " · " + era, year + " · " + era, year + " · " + short, year]) {
+  // (the age's name whole or not at all: its short forms, "451 AD · Persian", "640 AD · Caliphate", read as "cuts the era
+  // name inconsistently", B, medium, round 180)
+  for (const t of [L.date + " · " + era, year + " · " + era, year]) {
     sp.textContent = t;
     if (sp.scrollWidth <= sp.clientWidth + 0.5) return;
   }

@@ -4016,3 +4016,24 @@ the chip's end (pale type, a dark-red ground, a lighter rim). Seen on Mari's def
 
 Verified (250 to 252): full regression 16/16 on 249 (a frozen copy); on 252 selftest 151 + 57, check-page, iphone at
 six sizes (510 states, 0 failures), fixtures 8/8.
+
+## Whole-game round 180 (on Polish 252): 7 / 7
+
+A: 8, 7, 7, 7, 7, 8 = 7. B: 8, 7, 7, 7, 7, 8 = 7. Highs: desktop battle type (A; measured and closed in 172) and the
+7-tile tray's names and the foes' bars (B). One new medium is mine: 250's short age names on the tray plate ("cuts
+the era name inconsistently: '782 BC · Assyrian Invasion' on one level but '451 AD · Persian', '640 AD · Caliphate'",
+B). Four rounds running the scores sit at 7 to 8 with the same structural list. Bar NOT MET (366 reads).
+
+## Polish cycle 253: the plate's age name whole or not at all
+
+The short-name step of 250 is taken out: the plate shows the whole line, or the year with the whole age, or the year
+alone (231's form, which drew only a low). Checked on all 17 battlefields at 1600 x 900.
+
+## Polish cycle 254: "Chapter story" a button, not a row of the list
+
+"'Chapter story' is a weak outline pill that looks disabled" (A, low, round 180). Where the chapter list stands it
+is now a plate of its own (8 px corners, a bronze rim, cream words, 34 px tall) rather than a sixth pill of the list.
+Seen at 1600 x 900; the chapter blurbs below it re-measured at 1500 x 880, 1600 x 900 and 1920 x 1080 (no overlap).
+
+Verified (253 and 254): full regression 16/16 on 252 (a frozen copy); on 254 selftest 151 + 57, check-page, iphone at
+six sizes (504 states, 0 failures), fixtures 8/8.
