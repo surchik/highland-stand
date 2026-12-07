@@ -3608,3 +3608,10 @@ sentence case (B). Bar NOT MET (346 reads). Rounds 163 to 170: 7/7, 7/8, 8/8, 8/
 2. "BM-21 Grad Battery", "Defense Army Riflemen / Squad / Volunteer", "Osa SAM Launcher", "ZU-23-2 AA Gun"
    (exact matches; no ruleset pin moved). Twists and guard names ("Shield wall", "Forced march") stay phrases.
 Verified (206): selftest 151 + 57; iphone, doors, live 3/3; fixtures 8/8.
+
+## Polish cycle 207: a phone's commander ribbon in three words
+
+On a phone the commander's ribbon reads "<name> / leads this wave" (was "commands this wave. Stand fast!"): the band
+narrows to its words, and the crown over the man (197, 203) says who. "Across the top third of the live field" (A,
+medium, round 170). Seen at 852 x 393 on Dvin's wave 6. Desktop keeps the full line.
+Verified (207): selftest 151 + 57; iphone, waves 2/2.
