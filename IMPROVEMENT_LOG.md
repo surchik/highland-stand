@@ -3786,3 +3786,63 @@ and 667 x 375: the tower at the top of Erebuni's field clear.
 Verified (216 to 226): full regression 16/16 (its early suites, the hit-testing ones included, on 216; its later
 ones on the later cycles as they landed) and fixtures 8/8; then on the final page: selftest 151 + 57, check-page,
 iphone at six sizes (504 states, 0 failures).
+
+## Polish cycle 227: the commander's ribbon makes way for the commander
+
+Both readers of round 175 put the commander's ribbon over the man it names: "it covers the strip where the Caliph's
+General himself (with the crown marker) and the units beside him are marching" (B, medium; A, high, on the phone
+and the desktop). The ribbon already hangs in the sky for 2.6 s; now, while a commander stands under its band (his
+head-to-foot span from his marks crossing the band, within its width), it slides to the field's other side, as far
+as the field allows, his crown 20 field units clear of its tail; eased, so it moves aside for one who comes on
+mid-banner, and back to the middle for the next banner. Seen on Dvin's wave 6 at 1600 x 900 and 852 x 393 (DSF 3).
+
+## Polish cycle 228: a phone's tower bar keeps its numbers' words, reaching over the towers' rail
+
+Held sideways, the tower bar stood between the two rails (598 px at 852 x 393 with the insets) and, 32 px short,
+dropped its numbers' captions: "the stat block also drops its labels on phone and shows only bare numbers next to
+icons (22, 152, 0.48s)" (A, high, round 175); "the tower rail stays fully visible beside it ... the panel could have
+used that space" (B, medium). Where the captions do not fit, the bar now first reaches over the towers' rail on the
+right (672 px), the rail's cards standing aside while it is up as they do for the side panel (body.pBarWide); only
+if that fails too does it drop the captions as before. Measured: 844 x 390, 852 x 393 and 932 x 430 now read "22
+damage / 152 range / 0.48s reload" with the name on one line; 667 x 375 keeps its sheet (unchanged).
+
+## Polish cycles 229 and 230: the short price in pale numerals; the phone Council's heading in plain case
+
+229: a tower the purse cannot pay keeps its dimmed picture (tuned over rounds 62 to 72) but its price is set in
+pale numerals on a clear red plate: "dark red with red numerals ... contrast is poor, so you can't read the price at
+a glance" (A, medium, round 175). Seen at 1600 x 900 and 852 x 393 (DSF 3).
+230: the phone Council's heading is the branch's name, its sense under it in italic plain case (it was one capital
+line wrapping to two, A, medium); a tier that can be taken leaves its price to the button that says it ("'Costs 1
+star.' floats alone", A; on the desktop card too); the phone's locked tiers at .56 opacity, not .42 ("their roman
+numerals barely show", B, low). Seen at 852 x 393 (DSF 3) and 1600 x 900.
+
+## Polish cycle 231: every battle's plate carries its date
+
+With six or seven tiles the tray's left plate kept the crest, the name and the Armenian name but dropped the date
+line: "the same element changes content depending on how many towers a level has" (A, low, round 175). The compact
+plate now shows the year alone ("640 AD", "451 AD", "1918", "2020": the first three- or four-digit year of the
+battlefield's date). Checked on all 17 battlefields at 1600 x 900, 1440 x 900 and 1366 x 768: no plate overflows.
+
+## Polish cycle 232: the defeat report's losses line labelled as its chips are
+
+"The breakdown line 'Defenders lost: 9 on the right road · ...' is small grey text on brown ... though it is the most
+useful part of the page" (A, low, round 175; it was 15 px since 225, in the dim parchment). "Defenders lost" is now a
+small-caps bronze label as "Through the gates" is, and the line a lighter cream on a full desktop window. Seen at
+1600 x 900 and 852 x 393 (DSF 3).
+
+## Polish cycle 233: a level gained wears a gold tag
+
+The victory's hero line said "Level 3 · new!" in the level's own amber: "the 'new!' level-up gets no emphasis" (A,
+low, round 175). "New!" is now a small gold tag with a glow beside the level. Seen at 1600 x 900 on Sevan (the
+phone's one-line form, built apart, unchanged).
+
+## Polish cycle 234: one chapter control on the desktop title
+
+Beside the list of five chapters the desktop title also had a "‹ Chapter story ›" bar whose arrows paged through
+the same chapters: "two separate chapter controls ... it isn't clear what the arrows page through" (A, low, round
+175). Where the list stands the arrows are gone and "Chapter story" spans the column; the Left and Right keys still
+turn the chapter, and the phone, whose only chapter control the arrows are, keeps them. Seen at 1600 x 900, 1280 x
+720 and 852 x 393.
+
+Verified (227 to 234): full regression 16/16 and fixtures 8/8 on 228 (a frozen copy); on the final page selftest
+151 + 57, check-page, iphone at six sizes (504 states, 0 failures); a second full regression runs on 234.
