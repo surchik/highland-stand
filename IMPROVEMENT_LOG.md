@@ -3671,3 +3671,17 @@ fields are unchanged. Seen at 1600 x 900 on Stepanakert 1992 and Gyumri.
 A first art fix inside the goal: the owner queued the graphics pass for after it; this answers one named fault and
 changes no art.
 Verified (212): selftest 151 + 57; film, live, dance10 3/3.
+
+## Whole-game round 173 (on Polish 212): 7 / 7
+
+A: 8, 7, 7, 7, 7, 8 = 7. B: 8, 7, 7, 7, 7, 8 = 7. Highs: the phone's unit scale (both) and its panel band (B),
+both standing. New and answerable: the spell "Mortar" beside the tower "Mortar" on Stepanakert's phone rail; short
+names in lower case ("AA gun", "Radio post"); the key's "leaves the road" under a jet that "flies over the roads"
+(all B). Bar NOT MET (352 reads).
+
+## Polish cycle 213: one name for one thing; the short names in Title Case; "off the road"
+
+The Mortar Barrage spell's short form is "Barrage" (the 82 mm Mortar Crew keeps "Mortar"); the phone's short names
+"AA Gun", "Radio Post", "Field Gun", "Maxim Gun", "Tank Ditch"; the briefing key says "off the road" (it marks
+climbers and fliers both). Seen at 852 x 393 on Stepanakert 1992.
+Verified (213): selftest 151 + 57; iphone at six sizes (504 states).
