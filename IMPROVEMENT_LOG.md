@@ -3693,3 +3693,16 @@ Verified (213): selftest 151 + 57; iphone at six sizes (504 states).
 the grid's short form of the age towers is the Captains' subtitle's "each age's own tower" (was "the special towers
 of some ages"). The longest cell (Captains V) 5 lines -> 3 and its chapter note. The numbers stay the owner's call.
 Verified (214): selftest 151 + 57 (the Council's fit and its long line included); iphone, doors 2/2.
+
+## Whole-game round 174 (on Polish 214; full regression 16/16 and fixtures 8/8 first): 7 / 7
+
+A: 8, 7, 7, 7, 7, 9 = 7. B: 8, 7, 7, 7, 7, 9 = 7. A's highs: desktop text size (measured, 172) and the "Wave N
+next" rail "laid over the playfield" (B, medium). Bar NOT MET (354 reads).
+
+## Tried and withdrawn (215): the wave rail kept inside the frame
+
+Measured: the rail is set at 85 px (the 92 px band less 7) but stands in the big HUD's 1.14 zoom, so it draws 97 px
+and lies 11 px over the field at 1600 and 1920 wide. Set in the band's own pixels (74, drawing 84) it cleared the
+field (1510 against 1508), but its names no longer fit and fitWaveChips dropped them all (six kinds, icons and
+counts only): worse than an 11 px overlap. Small enough names would be about 12 px, the size the readers already
+mark. The field could give the room only by shrinking. Left as it was.
