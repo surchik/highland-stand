@@ -4520,4 +4520,20 @@ Tests on the merged build: check-page, selftest 151 + 57.
 ## Art pass 2 (a workflow, running)
 
 Map, plate and motif, each on its own copy of this branch's page (not a worktree, so the base is right), each
-implemented by Fable 5.2, judged by a skeptical Fable 5.2 reader, revised, and judged again.
+implemented by Fable 5.2, judged by a skeptical Fable 5.2 reader, revised, and judged again. A container restart
+stopped the first run after the plate and motif implementers had finished and the map implementer had done about an
+hour's work; a second run (art-pass-2b) sends the finished two straight to their judges and tells the map implementer
+to continue from its own edits rather than start over.
+
+## Polish 307 and 308 (while art pass 2 runs)
+
+- 307, desktop tray names: a name too long for one line (Ghevond's Exhortation, Footmen of the Houses, Self-Defense
+  Riflemen, Basement Radio Post, 82 mm Mortar Crew) now takes two lines at the row's own size; its strip rises to
+  33 px and the picture shrinks to sit whole above it (object-fit contain). Before, fitCardNames shrank such a name to
+  about 11 px beside 15 px names ("mixed type sizes", "squashed", both readers, rounds 188 and 189). A first try
+  that laid the taller strip over the picture hid most of the Exhortation and Radio Post pictures, and was dropped.
+  The phone tray is unchanged (its short names, TOWER_SHORT).
+- 308, phone War Council: the star note (wcHint) takes margin-top auto beside the foot's own, so the room between the
+  Take button and Hero levels / Reset is split above and below the note instead of lying as one ~45 pt band
+  ("a ~100pt dead gap", A and B, round 189). On a phone 780 px wide and more the perk list is 13.5 px (was 12.5)
+  and the note 13 px; on the SE the note still gives way to the list as before.
