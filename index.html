@@ -371,6 +371,7 @@
   body.wRail .trayCap.right #waveBtn { height: 40px; font-size: 17px; }
   body.wRail .trayCap.right #waveBtn.underway, body.wRail .trayCap.right #waveBtn.done, body.wRail .trayCap.right #waveBtn.auto { height: 34px; margin: 0; border-radius: 17px; font-size: 14.5px; }
   .briefKey { display: none; }
+  #overlay.brief .briefKey.two:not(:empty) { display: grid; grid-template-columns: auto auto; justify-content: center; justify-items: start; }
   @media (min-width: 900px) and (min-height: 820px) {
     #overlay.brief .briefKey:not(:empty) { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px 14px; margin: 2px 0 0; font: 600 13px/1.3 var(--face); color: #4a3620; }
     .briefKey .bk { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
@@ -1139,6 +1140,16 @@
     }
     #overlay:not(.brief):not(.victory) .ovDebrief.on .dbRoads { font-size: 13.5px; }
   }
+  /* (polish 225) a full desktop window's report a size up: "the defeat summary packs a tip, six enemy chips and a
+     road-by-road loss line into one bordered box in roughly 12-13px type. The most useful information on the page,
+     which tower to build next, is the hardest text to read" (B, low, round 174) */
+  @media (min-width: 1280px) and (min-height: 781px) {
+    #overlay:not(.brief):not(.victory) .ovDebrief.on:not(.past) { font-size: 15px; gap: 7px; }
+    #overlay:not(.brief):not(.victory) .ovDebrief.on:not(.past) .dbTip { font-size: 17.5px; text-wrap: balance; }
+    #overlay:not(.brief):not(.victory) .ovDebrief.on:not(.past) .dbRoads { font-size: 15px; }
+    #overlay:not(.brief):not(.victory) .ovDebrief.on:not(.past) .dbChip { height: 29px; }
+    #overlay:not(.brief):not(.victory) .ovDebrief.on:not(.past) .dbChip .ic { width: 22px; height: 22px; }
+  }
   /* on a short window (a laptop at 720 px, an iPad Mini held wide) every pixel saved goes to the map */
   @media (max-height: 780px) {
     #overlay:not(.brief):not(.victory) .ovDebrief.on, #overlay.victory.dailyEnd .ovDebrief.on { padding: 3px 14px 4px; gap: 2px; font-size: 13px; line-height: 1.3; }
@@ -1304,7 +1315,7 @@
     color: #f6dc9a; border-color: var(--bronze-hi); background: radial-gradient(circle at 36% 30%, #de5f51, var(--crimson) 60%, #74201a);
   }
   /* a chapter not yet open: dimmed, but its name still read (cycle 1: at half opacity it was all but lost) */
-  .chTab.locked { cursor: default; opacity: .72; font-style: italic; color: #d9c7a0; }
+  .chTab.locked { cursor: default; opacity: .92; font-style: italic; color: #e2d1aa; }   /* (polish 224: .72 -> .92: "the locked chapter names ... are dim italic grey on brown and hard to read", A, low, round 174; the lock and the italic still say shut) */
   /* a chapter newly reached and not yet opened glows until its story has been read */
   .chTab.fresh { border-color: var(--bronze-hi); box-shadow: 0 0 0 1px var(--bronze-sh), 0 0 12px rgba(255,200,90,.65); animation: chFresh 1.6s ease-in-out infinite alternate; }
   @keyframes chFresh { from { box-shadow: 0 0 0 1px var(--bronze-sh), 0 0 4px rgba(255,200,90,.3); } to { box-shadow: 0 0 0 1px var(--bronze-sh), 0 0 16px rgba(255,200,90,.8); } }
@@ -1380,7 +1391,9 @@
   .leafPlan .lpTowers span.lpStruck s { text-decoration-thickness: 2px; text-decoration-color: #9a2a1a; }
   .leafPlan .lpTowers span { display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px 3px 6px; border: 1px solid rgba(138,106,54,.6); border-radius: 15px; background: rgba(255,247,222,.55); font-weight: 700; font-size: .84em; color: #3a2410; white-space: nowrap; }
   .leafPlan .lpTowers .ic { width: 18px; height: 18px; color: #8a2a1f; filter: brightness(.55) contrast(1.4) saturate(1.3); }
-  .leafPlan .lpMore { display: block; margin-top: 12px; font-style: italic; font-size: .86em; color: #7a5a2e; }
+  .leafPlan .lpMore { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 5px 14px 5px 10px; border: 1px solid rgba(138,42,31,.55); border-radius: 16px; background: rgba(255,247,222,.6); font: 700 .86em/1.2 var(--face); letter-spacing: .2px; color: #8a2a1f; cursor: pointer; box-shadow: 0 1px 0 rgba(255,255,255,.5) inset; }
+  #ovSub .leafPlan .lpMore .ic { width: 18px; height: 18px; flex: none; color: #8a2a1f; opacity: 1; filter: none; }
+  .leafPlan .lpMore:hover { background: rgba(255,240,205,.95); border-color: #8a2a1f; }
   @media (max-height: 500px) { .leafPlan h4 { margin-bottom: 4px; font-size: 11px; } .leafPlan p { margin-bottom: 4px; gap: 7px; line-height: 1.26; font-size: 13.5px; } .leafPlan p .ic { width: 16px; height: 16px; margin-top: 2px; } .leafPlan .lpMore { display: none; } }
   .leafArt { float: right; height: 150px; width: auto; aspect-ratio: 480 / 470; margin: 3px 0 4px 12px; border-radius: 2px; box-shadow: 0 3px 8px rgba(70,40,10,.5); }
   #overlay.brief.leafArtOn #briefArt { display: none !important; }
@@ -2852,7 +2865,9 @@
     #toast { top: calc(52px + var(--sat)); left: calc(var(--fl, 50vw) + var(--fw, 0px) / 2); max-width: calc(var(--fw, 100vw) - 24px);
       padding: 6px 14px; font-size: 13.5px; }
     body.hasNote:not(.onMenu) #toast { top: max(calc(52px + var(--sat)), var(--noteBottom, 0px)); }
-    body:not(.onMenu):has(.trayCap.right.lblTab) #toast { top: max(calc(80px + var(--sat)), var(--noteBottom, 0px)); }
+    /* (polish 226: 80 -> 62, just under the "Wave N next" tab, over the sky: "the 'Wave 1 held · +28 gold · +3 interest'
+       toast is placed at the top of the map and covers a built tower", A, medium, round 174) */
+    body:not(.onMenu):has(.trayCap.right.lblTab) #toast { top: max(calc(62px + var(--sat)), var(--noteBottom, 0px)); }
     /* the victory page fills the height held sideways: its title is where the toast would stand, so the toast ("A new
        road opens" is told in the Next battle button instead) goes to the foot of the screen, under the buttons */
     body.onMenu:has(#overlay.victory) #toast { top: auto; bottom: calc(10px + var(--sab)); left: 50%; transform: translateX(-50%); }
@@ -3229,6 +3244,7 @@
   }
   #ovStars .num .hs { display: inline-flex; align-items: center; gap: 2px; margin-left: 6px; color: #ffcf9a; }
   #ovStars .num .hs .ic { width: 12px; height: 12px; color: #ff9f6a; }
+  #ovStars .num .hs i { margin-left: 3px; font: 600 11px/1 var(--face); font-style: normal; letter-spacing: .3px; color: #f0c8a0; }
   .wc { box-sizing: border-box; color: var(--parch); font-size: 14px; line-height: 1.35; }
   .wc button { font-family: var(--face); touch-action: manipulation; }
   .wc .wcHead { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -3263,7 +3279,8 @@
   }
   .wc .wcCost .ic, .wc .wcOwn .ic, .wc .wcLock .ic { width: 10px; height: 10px; vertical-align: 0; }
   .wc .wcMed.s-own { color: #3a2408; border-color: #f0cf85; background: radial-gradient(circle at 36% 30%, #ffe7a8, #e0b45a 58%, #a87a2c); }
-  .wc .wcMed.s-own .wcOwn { background: #a87a2c; border-color: #ffe7a8; }
+  .wc .wcMed.s-own .wcOwn { background: #a87a2c; border-color: #ffe7a8; color: #fff6dc; }
+  .wc .wcMed .wcOwn .ic { width: 11px; height: 11px; }
   .wc .wcMed.s-open { color: #fff3d6; border-color: #f0cf85; box-shadow: inset 0 0 0 1px rgba(240,207,133,.5), 0 0 10px rgba(240,207,133,.45); }
   .wc .wcMed.s-short { color: #eadfc4; border-color: var(--bronze); }
   .wc .wcMed.s-branch, .wc .wcMed.s-chapter, .wc .wcMed.s-later { opacity: .55; }
@@ -4460,6 +4477,7 @@
   </symbol>
   <symbol id="i-pzin" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15 15l6 6M7 10h6M10 7v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></symbol>
   <symbol id="i-pzout" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15 15l6 6M7 10h6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="i-tick" viewBox="0 0 24 24"><path d="M4.5 12.8l4.8 4.7L19.5 6.8" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.200C9.800 4.600 6.600 4.200 3 4.800v13.400c3.600-.6 6.800-.2 9 1.400 2.200-1.600 5.400-2 9-1.400V4.800c-3.600-.6-6.800-.2-9 1.400z" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linejoin="round"/><path d="M12 6.200v13.400M6 8.600c1.400-.1 2.700.1 3.800.6M6 11.800c1.400-.1 2.700.1 3.800.6M18 8.600c-1.400-.1-2.700.1-3.800.6M18 11.800c-1.400-.1-2.700.1-3.800.6" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round"/></symbol>
   <symbol id="i-r-elephant" viewBox="0 0 24 24">
     <path d="M3.600 21.800v-9.400c0-3.600 2.600-6 6.200-6h4.600c1-.9 2.300-1.400 3.700-1.400 2.900 0 4.900 2.200 4.900 5.200v5.200c0 1.300-.5 2.300-1.500 2.900l-1.300-1.500c.5-.3.7-.8.700-1.400v-2.600c-.9.9-2 1.400-3.300 1.500v7.500h-3.600v-4.600H9.400v4.600z" fill="#b9b3a6" stroke="#1c140d" stroke-width="1.100" stroke-linejoin="round"/>
@@ -5416,6 +5434,7 @@ function phoneFold(el, brief) {
 }
 // a length the phone's rules set on :root (the tray's height, the side columns' widths), in px
 function rootPx(name) { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) || 0; }
+var skyStrip = false;   // (polish 216: the strip over a field made a step smaller; var, as resize() runs before the lets below are made)
 function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, dprCap);
   const w = Math.round(window.innerWidth || 1280), h = Math.round(window.innerHeight || 720);
@@ -5436,6 +5455,29 @@ function resize() {
   offX = (w - VW * scale) / 2;
   offY = h - trayH - VH * scale;
   syncWaveRail();
+  // (polish 216) the field fits between the two rails: the spells' name plates on the left (as wide as they may grow)
+  // and the wave rail on the right. The rail drew 97 px in the big HUD's zoom and lay 11 px over the field ("laid over
+  // the playfield instead of sitting in the frame", A, high, round 174); the plates already filled the left band, so
+  // the field is centred between them and made at most a step smaller (under 1% at 1600 px). Narrowing the rail
+  // dropped its names (215)
+  skyStrip = false;
+  try {
+    const wi = document.getElementById("waveInfo"), sp = document.querySelector("#spellbar .spell[data-spell]");   // ($ is not made yet on the first call)
+    if (!isPhone() && document.body.classList.contains("wRail") && wi && sp) {
+      // (the rail's width is set, not grown from its tiles: it is measured shown even while it waits for a wave)
+      const was = wi.style.display; wi.style.display = "flex";
+      const R = wi.getBoundingClientRect().left - 1;
+      wi.style.display = was;
+      const br = sp.getBoundingClientRect(), k = br.width / (sp.offsetWidth || br.width), cs = getComputedStyle(sp, "::after");
+      const L = (br.left + br.right) / 2 + (parseFloat(cs.maxWidth) + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)) * k / 2 + 1;
+      if (isFinite(L) && isFinite(R) && R - L > VW * scale * 0.94 && (offX < L || offX + VW * scale > R)) {
+        scale = Math.min(scale, (R - L) / VW);
+        offX = L + (R - L - VW * scale) / 2;
+        offY = h - trayH - VH * scale;
+        skyStrip = offY > 0.5 && offY < 24;
+      }
+    }
+  } catch (err) {}
 }
 // (polish 15) the wave rail: the next wave stands in the band right of the field where that band is wide enough for
 // named tiles (74 px and more), as the spells stand in the band left of it; else it keeps its row in the tray's corner
@@ -17553,7 +17595,9 @@ function renderCouncil(el, layAs) {
   const med = (B, t) => {
     const st = tierState(c.own, B.id, t, unspent), T = B.tiers[t - 1], k = COUNCIL_COSTS[t - 1];
     const label = B.name + " " + ROMAN[t - 1] + ": " + tierLine(T) + ". " + tierWhy(c.own, B.id, t, unspent);
-    const mark = st === "own" ? '<span class="wcOwn">' + icon("star") + "</span>"
+    // (polish 219) a taken tier's badge is a tick, a price is what can still be paid: "taken nodes show a bare star,
+    // open ones '1★' or '2★'" (A, low, round 174)
+    const mark = st === "own" ? '<span class="wcOwn">' + icon("tick") + "</span>"
       : st === "chapter" || st === "later" ? '<span class="wcLock">' + icon("lock") + "</span>"
       : '<span class="wcCost">' + k + icon("star") + "</span>";
     return '<button type="button" class="wcMed s-' + st + (B.id === sel.b && t === sel.t ? " sel" : "") + '" data-b="' + B.id + '" data-t="' + t +
@@ -17608,7 +17652,7 @@ function renderCouncil(el, layAs) {
     '<p class="wcLine">' + escapeHtml(tierLine(ST) + ".") + "</p>" + '<p class="wcWhy">' + escapeHtml(tierWhy(c.own, sel.b, sel.t, unspent)) + "</p>" + take +
     // (polish 75) a phone's Council says where stars come from, in the room under the button ("the whole lower-right
     // quadrant is empty", both reviewers, rounds 52 to 71), and its other page is named for what it shows
-    (lay === "side" ? '<p class="wcHint">Stars come from victories: one to three for the defenders you never lost, and one more for a victory on Hard. Reset is free, at any time outside a battle.</p>' : "") +
+    (lay === "side" ? '<p class="wcHint">A victory earns one to three stars, by how many of your defenders you kept, and one more on Hard. Reset is free, at any time outside a battle.</p>' : "") +
     (lay === "side" ? '<span class="wcFoot"><button type="button" class="btn wcCapBtn" id="wcCapBtn" aria-pressed="' + capOn + '">' + (capOn ? "Council" : "Hero levels") + "</button>" + reset + "</span>" : "") + "</div>";
   const head = '<div class="wcHead"><h2>War Council</h2><span class="wcCount"><b>' + unspent + "</b> " + (unspent === earned ? starsWord(unspent) + " to spend" : lay === "side" ? "of " + earned + " to spend" : "of " + earned + " stars to spend") + "</span>" +
     // (polish 164) the wide card says what its discs mean: "bought, available and selected perks are hard to tell
@@ -17621,7 +17665,7 @@ function renderCouncil(el, layAs) {
     // (polish 183) the phone's Council says what its discs mean too, in the band under the grid ("the phone council has
     // no Taken / Can take / Opens later legend", A, round 155)
     '<span class="wcKey" aria-hidden="true"><i class="k own"></i>Taken<i class="k can"></i>Can take<i class="k lock">' + icon("lock") + "</i>Opens later</span>") + "</div>" + strip : head + tree + strip + capts +
-    '<p class="wcNote">Stars come from victories: one to three for the defenders you never lost, and one more for a victory on Hard. Reset is free, at any time outside a battle.</p>';
+    '<p class="wcNote">A victory earns one to three stars, by how many of your defenders you kept, and one more on Hard. Reset is free, at any time outside a battle.</p>';
   el.appendChild(box);
   // (polish 183) the phone's star hint shows whole or in its short form, never cut mid-sentence: at 667 points it
   // read "Stars come from victories: one to three for the" and stopped
@@ -17632,7 +17676,7 @@ function renderCouncil(el, layAs) {
     const h = box.querySelector(".wcHint");
     if (!h || !h.offsetParent) return;
     h.style.display = "";
-    for (const t of ["Stars come from victories: one to three for the defenders you never lost, and one more for a victory on Hard. Reset is free, at any time outside a battle.",
+    for (const t of ["A victory earns one to three stars, by how many of your defenders you kept, and one more on Hard. Reset is free, at any time outside a battle.",
       "Stars come from victories. Reset is free outside a battle.", "Victories earn stars. Reset is free."]) {
       h.textContent = t;
       if (h.scrollHeight <= h.clientHeight + 1) return;
@@ -17719,6 +17763,15 @@ function onSavesChanged() {
 // down to the 1 px of a full leaf). Two reviewers of round 52: "packed too tightly ... a blank band sits unused"
 function airBriefLeft() {
   try {
+    // (polish 221) a key of four that wraps stands as two rows of two: "the legend wraps so that 'special power' sits
+    // alone on its own line" (B, low, round 174)
+    const bk = $("briefKey");
+    if (bk) {
+      bk.classList.remove("two");
+      if (bk.children.length === 4 && bk.offsetParent && new Set([...bk.children].map(c => c.offsetTop)).size > 1) bk.classList.add("two");
+    }
+  } catch (err) {}
+  try {
     const e = document.querySelector("#ovPage .briefLeft");
     if (!e) return;
     const over = () => e.scrollHeight - e.clientHeight;
@@ -17802,7 +17855,7 @@ function syncCampaignTally() {
   const all = starTally(LEVELS.map((_, i) => i)), seals = LEVELS.reduce((n, _, i) => n + hardSeal(i), 0), unspent = councilUnspent();
   const el = $("ovStars");
   el.innerHTML = '<span class="lbl">Campaign</span><span class="num">' + icon("star") + all.won + "/" + all.of +
-    (seals ? '<span class="hs">' + icon(DIFF_SEAL[2]) + seals + "</span>" : "") + "</span>";
+    (seals ? '<span class="hs">' + icon(DIFF_SEAL[2]) + seals + "<i>Hard</i></span>" : "") + "</span>";   // (polish 223: the word: "the flame '1' next to '6/51' is never explained", A, low, round 174)
   el.title = (unspent ? "War Council: " + unspent + " " + starsWord(unspent) + " to spend. " : "") +
     "Stars won across the campaign: " + (all.won + seals) + " of " + STARS_ALL + (seals ? ", " + seals + " of them Hard seals" : "");
   el.setAttribute("aria-label", el.title);
@@ -17975,7 +18028,9 @@ document.addEventListener("click", (e) => {
 // War Council". On a phone held sideways the page is full to the pixel, so there it is one line of text in place of
 // the last line of the page's prose, and the map's tally is the door. (The hero's strip joins it with the heroes, G3.)
 let growthStars = 0;   // stars the victory just earned (set before the records take it)
-const ENDLESS_INVITE = "Your army still stands: hold forever, if you dare.";
+// (polish 220) the invitation says what the mode is: "the phone explains 'Hold Forever' in a caption, but the desktop
+// doesn't, so the mode is an unexplained button" (B, low, round 174)
+const ENDLESS_INVITE = "Your army still stands: hold forever against waves that never end, if you dare.";
 let growthNew = 0, growthCut = false;   // this victory's new stars; whether the phone's line took the invitation's place
 let heroGrowth = null;   // what the battle just ended gave the hero's chapter (heroGain): { ch, from, to, xp }
 let growthTight = false;   // the page has no room for the row: it takes the phone's one line (renderGrowth)
@@ -18323,7 +18378,7 @@ function debriefTip() {
   const b = s => "<b>" + escapeHtml(s) + "</b>", T = type => b(towerName(type));
   // the foes of a kind, costliest first and at most two, each with its count past one: " (Siege Ram ×3)"
   const who = kind => " (" + of[kind].sort((x, y) => leaks[y].lost - leaks[x].lost || leaks[y].n - leaks[x].n).slice(0, 2)
-    .map(k => b(eraUnit(k).name) + (leaks[k].n > 1 ? " \u00d7" + leaks[k].n : "")).join(", ") + ")";
+    .map(k => b(eraUnit(k).name) + (leaks[k].n > 1 ? "\u00a0\u00d7" + leaks[k].n : "")).join(", ") + ")";   // (polish 225: no break before the count)
   // a tower named in the plural ("Village Hunters", "Trench and Wire") takes a plural verb
   const many = type => { const n = towerName(type); return / and /.test(n) || (/(s|men)$/i.test(n) && !/ss$/i.test(n)); };
   const vb = (type, one, more) => (many(type) ? more : one);
@@ -29911,7 +29966,8 @@ function washedGround(G) {
 function drawFieldBands(w, h) {
   phoneEdgeShade = [];
   if (photo && photo.zoom) return;
-  const L = offX, R = offX + VW * scale, top = Math.max(0, offY), bot = Math.min(h, offY + VH * scale);
+  const L = offX, R = offX + VW * scale, bot = Math.min(h, offY + VH * scale);
+  let top = Math.max(0, offY);
   if (L < 6 || bot <= top) return;
   // (polish 20) the land runs on under the bands: the field's own ground, mirrored at its edge and in shadow, so the
   // rails of spells and of the next wave stand over country and not over "two near-black columns" (twenty rounds
@@ -29927,6 +29983,9 @@ function drawFieldBands(w, h) {
   // (polish 106) a phone held sideways has them too: the land mirrored under its rails, in every shade tried from
   // cycle 43 to cycle 97, was to both reviewers of round 98 still "dimmed, blurred copies of the map", "a smeared frame"
   if ((!isPhone() && document.body.classList.contains("wRail")) || (isPhone() && phoneWide())) {
+    // (polish 216) a field made a step smaller to stand between the rails leaves a strip over its sky (7 px at
+    // 1600 x 900): the rails rise with it to the window's top, and draw() runs the sky's top row on into it
+    if (skyStrip) top = 0;
     for (const [x0, x1, inward] of [[0, L, 1], [R, w, -1]]) {
       const g = ctx.createLinearGradient(x0, 0, x1, 0), a = inward > 0 ? 0 : 1;
       g.addColorStop(a, "#1c130b"); g.addColorStop(0.5, "#3a2a19"); g.addColorStop(1 - a, "#2a1d12");
@@ -30122,6 +30181,12 @@ function draw(time) {
   // (the bands' tone was measured for the first time this frame: they are laid again with it, so no frame, a still
   // photograph included, shows them untinted)
   if (pzOn) ctx.restore();
+  // (polish 216) the strip over a field made a step smaller to stand between the rails takes the sky's top row, as
+  // drawn this frame (its hour, its weather, its vignette): the field reaches the window's top as it did before
+  if (skyStrip && !pzOn && !(photo && photo.zoom)) {
+    const x = Math.round(offX * DPR), t = Math.ceil(offY * DPR), fw = Math.round(VW * scale * DPR);
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(canvas, x, t + 1, fw, 1, x, 0, fw, t + 1); ctx.restore();
+  }
   if (bandFresh) { bandFresh = false; ctx.save(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); if (pzOn) baseBands(); else drawFieldBands(w, h); ctx.restore(); }
   // the battle camera closes in on the finished picture (the last blow, the fall, a heavy hit's shake)
   if (!(photo && photo.zoom)) Cam.paint(ctx);
@@ -53712,17 +53777,22 @@ function drawEnemyMarks(e) {
   if (e.type === "boss") drawCmdCrown(e, by);
   if (paceOf(e) < 1) {
     // slowed (an altar's fire or a stone's stagger): a small hourglass on its own plate at the end of the bar
-    const ix = barred ? bx + bw + 3 : e.markX - 2.5, iy = by - 1;
-    ctx.fillStyle = "rgba(22, 13, 6, .92)";
-    unitBarPlate(ix - 1.5, iy - 1.5, 8, 8, 2);
+    // (polish 217) a plate a little taller than the bar, the glass in it twice the size: at 5 units it was "a tiny
+    // black-and-white status glyph ... it can't be read as any particular status, so it looks like a rendering
+    // artefact" (B, low, round 174)
+    const hb = isPhone() ? 11 : PHONE_UNIT_K > 1 ? 5.6 : 4.2, ps = Math.max(10.5, hb + 4.5);
+    const midY = barred ? by - 2.7 - (hb - 4.2) + (hb + 3) / 2 : by + 1, px = barred ? bx + bw + 3 : e.markX - ps / 2, py = midY - ps / 2;
+    ctx.fillStyle = "rgba(22, 13, 6, .94)";
+    unitBarPlate(px, py, ps, ps, 2.5);
+    const g = ps * 0.2, gx = px + g, gy = py + g * 0.8, gw = ps - 2 * g, gh = ps - 1.6 * g, fb = Math.max(1, ps * 0.09);
     ctx.fillStyle = "#ffb24a";
     ctx.beginPath();
-    ctx.moveTo(ix, iy); ctx.lineTo(ix + 5, iy); ctx.lineTo(ix + 2.5, iy + 2.5); ctx.closePath();
-    ctx.moveTo(ix + 2.5, iy + 2.5); ctx.lineTo(ix + 5, iy + 5); ctx.lineTo(ix, iy + 5); ctx.closePath();
+    ctx.moveTo(gx + 0.4, gy + fb); ctx.lineTo(gx + gw - 0.4, gy + fb); ctx.lineTo(gx + gw / 2, gy + gh / 2); ctx.closePath();
+    ctx.moveTo(gx + gw / 2, gy + gh / 2); ctx.lineTo(gx + gw - 0.4, gy + gh - fb); ctx.lineTo(gx + 0.4, gy + gh - fb); ctx.closePath();
     ctx.fill();
     ctx.fillStyle = "#fff0c8";
-    ctx.fillRect(ix, iy, 5, 0.8);
-    ctx.fillRect(ix, iy + 4.2, 5, 0.8);
+    ctx.fillRect(gx - 0.6, gy, gw + 1.2, fb);
+    ctx.fillRect(gx - 0.6, gy + gh - fb, gw + 1.2, fb);
   }
   if (e.hid || e.guard) drawTrickMarks(e, bx, by, bw);
   if (e.spotAmp > 0) drawSpotMark(e, by);
@@ -64989,6 +65059,10 @@ function buildWorldTerrain(id, phone) {
     tc.strokeStyle = MAP_INK; tc.lineWidth = 0.8; tc.stroke();
     tc.font = "600 " + (isPhone() ? 13 : 9.5) + "px " + UI_FONT;
     tc.textAlign = t[3][0] < 0 ? "right" : "left";
+    // (polish 222) a parchment halo under the name, as a printed map has: the Araxes ran through "Artashat" ("the
+    // river line runs through the 'Artashat' marker and label", A, low, round 174)
+    tc.save(); tc.lineJoin = "round"; tc.lineWidth = isPhone() ? 4 : 3; tc.strokeStyle = "rgba(240, 226, 188, .94)";
+    tc.strokeText(t[0], t[1] + t[3][0], t[2] + t[3][1]); tc.restore();
     tc.fillStyle = "#3a2612";
     tc.fillText(t[0], t[1] + t[3][0], t[2] + t[3][1]);
     tc.textAlign = "left";
@@ -70565,7 +70639,9 @@ function briefPlanPage() {
       return n === 3 ? [first, pg(rest + kitHtml())] : rest ? [first, pg(rest), pg(kitHtml())] : [first, pg(kitHtml())];
     }
     return LEAF_PLAN + '<div class="leafPlan"><h4>The stand</h4>' + lines.slice(0, !isPhone() ? 4 : innerHeight >= 380 ? 3 : 2).map(l => "<p>" + icon(l[0]) + "<span>" + l[1] + "</span></p>").join("") + kit +
-      '<p class="lpMore">The history of this battlefield follows ›</p></div>';
+      // (polish 218) a button, not a faint line: "the only sign that the history pages exist is a faint grey italic
+      // line ... the 6-page chronicle is the game's main storytelling, and it is easy to skip" (B, low, round 174)
+      '<button type="button" class="lpMore">' + icon("book") + "<span>Read the history of " + escapeHtml((LEVELS[curLevel] && LEVELS[curLevel].name) || "this battlefield") + "</span> ›</button></div>";
   } catch (err) { return ""; }
 }
 function leafWithPlan(pages) { const p = briefPlanPage(); return p ? [].concat(p, pages) : pages; }
@@ -70700,6 +70776,7 @@ function clearLeaf() {
   $("ovPager").classList.remove("on");
 }
 $("pgPrev").addEventListener("click", () => turnLeaf(-1));
+$("ovSub").addEventListener("click", (e) => { if (e.target && e.target.closest && e.target.closest(".lpMore")) turnLeaf(1); });
 $("pgNext").addEventListener("click", () => turnLeaf(1));
 $("pgDots").addEventListener("click", (e) => {
   const k = e.target && e.target.dataset ? Number(e.target.dataset.k) : NaN;
@@ -94186,7 +94263,7 @@ function runSelftest() {
       };
       const one = (role, lost, road) => ({ [role]: { n: lost, lost, roads: { [road || "0"]: lost } } });
       let t = tipFor(0, one("ram", 9));
-      if (!t.startsWith("Armor got through (<b>Siege Ram</b> \u00d79)") || !t.includes(towerName("ballista")) || !t.includes(towerName("fire"))) throw new Error("armour tip: " + t);
+      if (!t.startsWith("Armor got through (<b>Siege Ram</b>\u00a0\u00d79)") || !t.includes(towerName("ballista")) || !t.includes(towerName("fire"))) throw new Error("armour tip: " + t);
       t = tipFor(levelIndexOf("van"), one("shield", 6));
       if (!t.includes("Barricade and Trench</b> slow and wear it down")) throw new Error("plural tower: " + t);
       t = tipFor(1, one("flyer", 5, "off"));
@@ -94200,7 +94277,7 @@ function runSelftest() {
       if (JSON.stringify(savedLeaks({ ram: { n: 2, lost: 6, roads: { "0": 3, "2": 3, off: 1, x: 2 } } }).ram.roads) !== '{"0":3,"off":1}') throw new Error("stale roads kept");
       // the subject is the kind of foe, which reads the same for one or many; the foes' names come in brackets
       t = tipFor(levelIndexOf("van"), one("raider", 6));
-      if (!t.startsWith("Fast foes outran your towers (<b>" + escapeHtml(eraUnit("raider").name) + "</b> \u00d76)")) throw new Error("fast tip: " + t);
+      if (!t.startsWith("Fast foes outran your towers (<b>" + escapeHtml(eraUnit("raider").name) + "</b>\u00a0\u00d76)")) throw new Error("fast tip: " + t);
       t = tipFor(levelIndexOf("gyumri"), one("boss", 1));
       if (!t.startsWith("The strongest foe got through (<b>" + escapeHtml(eraUnit("boss").name) + "</b>). A commander leads wave 7 and wave 13 here")) throw new Error("commander tip: " + t);
       t = tipFor(levelIndexOf("shushi"), one("boss", 6, "off"));

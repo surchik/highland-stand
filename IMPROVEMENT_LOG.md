@@ -3706,3 +3706,83 @@ and lies 11 px over the field at 1600 and 1920 wide. Set in the band's own pixel
 field (1510 against 1508), but its names no longer fit and fitWaveChips dropped them all (six kinds, icons and
 counts only): worse than an 11 px overlap. Small enough names would be about 12 px, the size the readers already
 mark. The field could give the room only by shrinking. Left as it was.
+
+## Polish cycle 216: the field stands between the two rails (the wave rail no longer lies over it)
+
+Measured first: the spells' name plates already filled the left band (they end at 91.5 px, the field began at 92),
+so shifting the field left (the first idea) would only have moved the 11 px overlap to the other side. Instead
+resize() takes the plates' furthest reach (the medallion's centre plus half their largest width, in the spells'
+zoom) and the rail's left edge (measured shown, its width is set and not grown from its tiles), and when the field
+crosses either it is centred between them and made at most a step smaller: 1416 -> 1404 px wide at 1600 x 900
+(0.8%), 1736 -> 1724 at 1920 x 1080; at 1366 x 768 it moves 4 px right (the plates touched it there too). The
+field still stands on the tray; the 7 px it leaves over its sky takes the sky's top row as drawn that frame (its
+hour, weather and vignette; checked seamless to the pixel), and the walnut rails rise to the window's top with it.
+The first resize runs before `$` is made: the code uses getElementById, and its flag is a var.
+Seen at 1600 x 900 (Tushpa, Sardarapat) and 1920 x 1080 (Avarayr): rail 1497 / field 1496, plates 91.5 / field 92.
+
+## Polish cycle 217: the "slowed" hourglass at a size that reads
+
+The hourglass at the end of a slowed foe's bar was 5 units on an 8-unit plate (about 5 px at 1600 x 900): "a tiny
+black-and-white status glyph ... can't be read as any particular status, so it looks like a rendering artefact" (B,
+low, round 174). Its plate is now a little taller than the bar it ends (10.5 units on a desktop, the bar's height
+and 4.5 more on a phone) and centred on it; the glass inside is twice the size, its frame bars thicker. Seen at
+1600 x 900 (DSF 1 and 2) on Sardarapat with every other foe staggered: about 12 px, an hourglass.
+
+## Polish cycle 218: "Read the history of Dvin Gates" is a button
+
+The desktop briefing's plan page ended in a faint grey italic line, "The history of this battlefield follows ›":
+"the only sign that the history pages exist ... the 6-page chronicle is the game's main storytelling, and it is
+easy to skip" (B, low, round 174). It is now a pill in the leaf's own red with the book icon, naming the battlefield,
+and a click turns to the first history page (checked: page 0 -> 1 of 5). Seen at 1600 x 900 (Dvin, the daily's
+Shushi) and 1280 x 720. (A phone's plan page never showed the line; unchanged.)
+
+## Polish cycle 219: the War Council's badges say one thing each; its footer in plain words
+
+A taken tier's badge was a bare star, beside prices ("1★", "2★") on the rest: "the cost badges are inconsistent"
+(A, low, round 174). A taken tier now wears a tick (a new i-tick symbol) on its gold badge; a price stays what can
+still be paid (gold where it can be taken now, dark where not yet), a lock what opens later. (Tried first: the
+price on taken tiers too; on the phone a taken "1★" and a can-take "1★" were the same gold, withdrawn for the tick.)
+The footer "one to three for the defenders you never lost" ("clumsy and unclear", A) now reads "A victory earns one
+to three stars, by how many of your defenders you kept, and one more on Hard" (three stars ask 85% kept, so not
+"no losses"). Seen at 1600 x 900 and 852 x 393 (DSF 3).
+
+## Polish cycle 220: the victory's invitation says what Hold Forever is
+
+"Your army still stands: hold forever, if you dare" named a button without saying what it does: "the phone explains
+'Hold Forever' in a caption, but the desktop doesn't" (B, low, round 174). It reads "hold forever against waves that
+never end, if you dare" (the phone, which cuts the line for its own caption, is unchanged). Seen at 1600 x 900 and
+1280 x 720: still three lines.
+
+## Polish cycle 221: the briefing's key of four wraps as two and two
+
+On a phone the key under the host wrapped three and one, "special power" alone on its own line (B, low, round 174).
+airBriefLeft now sets a key of four that wraps as a grid of two columns (armor rating, fast / off the road, special
+power); a key on one line is untouched. Seen at 852 x 393 (DSF 3) on Dvin.
+
+## Polish cycles 222 to 224: the campaign map's small print
+
+222: the towns' names on the chart (Ani, Vagharshapat, Artashat) stand on a parchment halo, as a printed map's do:
+the Araxes ran through "Artashat" (A, low, round 174). 223: the campaign pill's flame and number say "1 Hard" ("the
+flame '1' next to '6/51' is never explained", A); the phone's pill, which hides the seals, is unchanged. 224: the
+locked chapters' names at .92 opacity and a lighter cream, still italic with their lock ("dim italic grey on brown
+and hard to read", A). Seen at 1600 x 900.
+
+## Polish cycle 225: the defeat's report a size up on a full desktop window
+
+"The defeat summary packs a tip, six enemy chips and a road-by-road loss line into one bordered box in roughly
+12-13px type. The most useful information on the page, which tower to build next, is the hardest text to read" (B,
+low, round 174). At 1280 wide and 781 tall and more: the tip 15.5 -> 17.5 px with its lines balanced, the chips and
+the roads' line 14 / 13.5 -> 15 px, the chips 26 -> 29 px tall. The count is bound to its foe's name by a no-break
+space ("Hama Contingent ×7" broke before "×7"); the two self-test checks that pin the tip's words now expect it.
+Seen at 1600 x 900 and 1920 x 1080 on Mari.
+
+## Polish cycle 226: a phone's toast hangs just under the wave tab, over the sky
+
+Held sideways with the "Wave N next" tab showing, the toast stood at 80 px: "the 'Wave 1 held · +28 gold · +3
+interest' toast is placed at the top of the map and covers a built tower" (A, medium, round 174; B, low). It stands
+at 62 px, just under the tab (its foot at about 57), over the sky. Seen at 852 x 393 with the iPhone's insets (DSF 3)
+and 667 x 375: the tower at the top of Erebuni's field clear.
+
+Verified (216 to 226): full regression 16/16 (its early suites, the hit-testing ones included, on 216; its later
+ones on the later cycles as they landed) and fixtures 8/8; then on the final page: selftest 151 + 57, check-page,
+iphone at six sizes (504 states, 0 failures).
