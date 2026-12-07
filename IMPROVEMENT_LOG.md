@@ -4463,3 +4463,16 @@ Update after Polish 306 and rounds 188 and 189: 8/8, then 7/8 on nearly the same
 8 together once; B gave 8 in every category in 189; story is 9 from both in four of the last five rounds. The two
 readers' highs are unchanged in kind (A: the phone field's share; B, until 189: the phone units' size), and both are
 the structural items above.
+
+## Decision (after round 189): the phone radial panel set aside; the art review begun now
+
+- A radial (ring-of-buttons) phone panel, the genre's usual answer, was weighed and set aside. The phone panel is no
+  longer the binding fault (A medium in 188 and 189, B low in 189, after being high from round 104); the binding one
+  is the phone field's scale, which a new panel does not touch. The panel carries a dozen kinds of action (rally, lay
+  the charge, fire, target, upgrade, two masteries with their lines, repair, rebuild, clear, sell with its confirm),
+  and the iPhone suite holds its box, its safe area, its own tower uncovered and a tap on open ground closing it.
+  The cost is hours, with a large blast radius, for a medium fault.
+- The art is the lever left: both readers hold visual at 8 and name "three art styles" every round. The owner queued a
+  graphics review "on the Fable 5.2 model" for after this goal; since this goal cannot reach 9 without the art, that
+  review is begun now: a Fable 5.2 reviewer, read-only, asked for a ranked list of art changes toward one direction,
+  each with where in the code and how to check it. Its findings will be implemented and tested here, one at a time.
