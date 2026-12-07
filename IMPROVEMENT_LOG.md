@@ -3978,9 +3978,41 @@ snow) and 852 x 393 (DSF 3). The rest of that fault (towers, props and foes in o
 
 "'Hero levels' and 'Reset' are big buttons of the same weight as 'Take it', so a destructive reset looks as important
 as the main action" (A, low, round 178). "Take it" is gold where it can be pressed (as a tier that can be taken is
-lit); on the phone the footer's Hero levels and Reset are outlined on a darker ground, Reset's word in a faint red
-(its armed state, "Tap again to reset", keeps its own look). Seen at 852 x 393 (DSF 3) and 1600 x 900.
+lit); on the phone the footer's Hero levels and Reset are outlined on a darker ground (Reset's word was first set in a
+faint red: "drawn in pink, unlike every other", round 179; taken back). Seen at 852 x 393 (DSF 3) and 1600 x 900.
 
 Verified (246 to 249): full regression 16/16 on 245 (a frozen copy; 246 only removes 245's code); on 249 selftest
 151 + 57, check-page, iphone at six sizes (504 states, 0 failures), fixtures 8/8 (the iphone and fixtures rerun
 after a second container restart). A full regression on 249 follows.
+
+## Whole-game round 179 (on Polish 249): 7 / 7
+
+A: 8, 7, 7, 7, 7, 9 = 7. B: 8, 7, 7, 7, 7, 8 = 7. Both highs are the phone field's share of the screen (the rails and
+the header leave it about 60%; tried both ways in earlier cycles). Two lows trace to my own recent cycles: the
+phone's Reset "drawn in pink" (249) and the compact plate's bare year ("Stepanakert shows only '1991' with no
+conflict name", 231). Bar NOT MET (364 reads).
+
+## Polish cycle 250: the plate's date line in the longest form it holds; Reset's pink taken back
+
+The tray plate now chooses its date line by measure (fitCapTitle, on drawing and on resize): the whole line ("782 BC
+· Assyrian Invasion"), else the year with the age, else the year with the age's short name ("1991 · Artsakh Wars",
+"640 AD · Caliphate", "1727 · Syunik Rising"), else the year alone (Ani's "1041"; 1915 and 1918, whose "Genocide and
+Rebirth" is never cut mid-name). Checked on all 17 battlefields at 1600 x 900 and 1366 x 768: none cut or
+overflowing. The Council's Reset on the phone is in the footer's cream again (249's faint red read as pink).
+
+## Polish cycle 251: the drone and the loitering munition drawn apart
+
+"The 'Bayraktar TB2' and 'Harop Strike Wave' roster icons are almost the same red aircraft; only the armor badge
+differs" (A, medium, round 179): both took the jet's icon. Two new role icons: the TB2 (and any drone) a grey
+long-winged airframe with a V-tail seen from above; the Harop (a loitering munition) a red delta with a pale
+warhead and canards. Jets keep theirs. They show wherever role icons do (the briefing's roster, the wave chips and
+rail). Seen at 1600 x 900 (DSF 2) on the daily's Shushi.
+
+## Polish cycle 252: what a foe took, on a red tag of its own
+
+"The red 'took 3 defenders' is crammed inside the Emir's chip" (A, low), "in the same weight as the unit names, so
+the key fact is easy to miss" (B, low, round 179; both readers in earlier rounds too). It now stands on a red tag at
+the chip's end (pale type, a dark-red ground, a lighter rim). Seen on Mari's defeat at 1600 x 900 and 852 x 393.
+
+Verified (250 to 252): full regression 16/16 on 249 (a frozen copy); on 252 selftest 151 + 57, check-page, iphone at
+six sizes (510 states, 0 failures), fixtures 8/8.
