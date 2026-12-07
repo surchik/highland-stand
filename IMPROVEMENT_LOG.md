@@ -4373,6 +4373,18 @@ says what changed). The defeat Tip has no frame of its own inside the report's. 
 the rest of their row. The phone's page of towers is two even columns of chips with a shared left edge. The Ambush
 Road card's watch line: "In the wave it comes, a road sign stands first among the next wave's foes" (was "a road mark
 heads the next wave's list").
+## Polish cycle 303: the wave track's pips sized by their count (and an overflow found)
+
+A full desktop window's track: up to 11 waves 12 px diamonds 8 apart, 12 to 15 waves 11 px 6 apart, the crowns to
+match (A, low, round 187: "tiny ... about 10 px diamonds"). Looking at it found a fault nobody had named: a track of
+16 to 20 waves (five fields: Sis and Mari at 20, two at 18, one at 16) ran past both edges of its box at every size,
+its first and last pips cut off by the frame. Those tracks now take 8 px pips 4 apart. Seen on Erebuni (10),
+Stepanakert 1991 (14) and Sis (20) at 1600 x 900, and Sis at 1280 x 720 and 1920 x 1080. The phone hides the track.
+Verified (303): full regression 16/16 on a frozen copy (1630 s); selftest 151 + 57, check-page, fixtures 8/8,
+iPhone suite at six sizes (504 states, 0 failures).
+Not changed from round 187: the phone HUD's buttons (40 x 40 drawn; their touch areas already reach 50 x 52 through
+::after insets) and the phone panel bar (every place for it tried and faulted by both readers, rounds 104 to 134).
+
 Verified (302): full regression 16/16 on a frozen 302 copy, run alone (1722 s); selftest 151 + 57, check-page,
 fixtures 8/8, iPhone suite at six sizes (504 states, 0 failures).
 
@@ -4388,3 +4400,23 @@ owner's goal asks for judgement calls to be made here, the open ones were measur
 What the readers' highs and most mediums now ask for is the art: unit scale and palette, the plates' figures and
 style against the cartoon field, the modern battles in a storybook style. The owner queued that as its own phase,
 on a named model, after this goal. That order is the owner's to change. A 9 needs it, so this is the blocker.
+
+## Where the loop stands (after Polish 303, round 187)
+
+Rounds 183 to 187: 7/7, 7/7, 8/7, 7/8, 8/7. 390 reads since round 1, none a 9. Since round 184 each reader has given
+an 8 (A in 185 and 187, B in 186), never both in one round; story is now 9 from both. What 265 to 303 closed: the
+plates' figures (no reader names them since 185), the vehicles' scale, the aircraft's altitude, the snow field's grey
+units, the victory and defeat pages' composition (after two of my own missteps that the readers caught: 283's hugged
+Tip, 297's doubled level number), the Council's states and Hero Levels, the phone title's doors and map names, the
+modern commanders' wording, and an overflow on five fields' wave tracks found while answering a low.
+
+What the readers' highs now name, every round, is:
+- the phone's tower panel over the field (A, high): every place for it has been tried and faulted by both (104-134);
+- the phone field's share and unit size (B, high): measured, held by the levels' pads (round 183's entry);
+- desktop type at 11 to 13 px (B): measured at 14 to 16.5 px; the readers estimate low, and a larger HUD zoom
+  overflowed (175);
+- the Council's small values (B, medium): the owner's ruling, and today's values already exceed the agreed bound;
+- one art direction across the map, the plates and the field (B, low): the art pass, queued by the owner.
+None of these is a polish item. A 9 from both readers would need the phone battle layout redesigned (a different
+control scheme for building and the panel, not a new place for the same bar) and the art pass; the first is a design
+decision with a large blast radius on a game that is live, the second the owner's own queued phase.
