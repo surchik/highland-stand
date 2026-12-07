@@ -1630,6 +1630,7 @@
   .briefLen b { font-style: normal; }
   #ovRubric .rubLen { display: none; }
   @media (max-height: 500px), (max-width: 500px) { #overlay.brief #ovRubric .rubLen { display: inline; } #overlay.brief #briefLen { display: none; } }
+  #overlay.brief #ovRubric.noLen .rubLen { display: none !important; }
   .briefLen:not(:empty) + .briefHint { margin-top: 0; }
   /* under the miniature, the hero who holds the field, and his name in Armenian letters when he was a real person */
   .briefHero { display: none; }
@@ -70776,7 +70777,20 @@ const BRIEF_ROLES = ["raider", "spearman", "shield", "cavalry", "ram", "flyer", 
 // Artsakh Wars") are set smaller and tighter until they fit the column, rather than breaking over two lines
 function fitRubric() {
   const el = $("ovRubric");
-  el.style.fontSize = ""; el.style.letterSpacing = "";
+  el.style.fontSize = ""; el.style.letterSpacing = ""; el.style.whiteSpace = ""; el.classList.remove("noLen");
+  if (isPhone() && overlayEl.classList.contains("brief") && el.clientWidth) {
+    const lh = parseFloat(getComputedStyle(el).lineHeight) || 20, two = () => el.offsetHeight > lh * 1.5;
+    if (two()) el.classList.add("noLen");
+    if (two()) {
+      el.style.whiteSpace = "nowrap";
+      const cs = getComputedStyle(el), fs = parseFloat(cs.fontSize), ls = parseFloat(cs.letterSpacing) || 0;
+      for (let k = 0.97; k > 0.7 && fs * k >= 11 && el.scrollWidth > el.clientWidth; k -= 0.03) {
+        el.style.fontSize = (fs * k).toFixed(2) + "px"; el.style.letterSpacing = (ls * k * k).toFixed(2) + "px";
+      }
+      if (el.scrollWidth > el.clientWidth) { el.style.whiteSpace = ""; el.style.fontSize = ""; el.style.letterSpacing = ""; }
+    }
+    return;
+  }
   if (!overlayEl.classList.contains("brief") || !el.clientWidth || el.scrollWidth <= el.clientWidth) return;
   const cs = getComputedStyle(el), fs = parseFloat(cs.fontSize), ls = parseFloat(cs.letterSpacing) || 0;
   for (let k = 0.97; k > 0.6 && fs * k >= 10; k -= 0.03) {   // never under 10 px
@@ -70827,8 +70841,12 @@ function briefPage() {
   $("ovRubric").innerHTML = escapeHtml(L.date + " · " + E.name) + '<span class="rubLen"> · ' + (dailyRun ? DAILY_WAVES : levelWaves(curLevel)) + " waves</span>";
   // (polish 206) fitted again once the page has its final layout (the daily's card, the fonts): measured at once it
   // passed, and "27 September to 10 November 2020 · The Artsakh Wars" ran into the rope border (both, round 170)
-  fitRubric(); requestAnimationFrame(fitRubric); setTimeout(fitRubric, 250);
-  try { document.fonts.ready.then(() => { if (overlayEl.classList.contains("brief")) fitRubric(); }); } catch (err) {}
+  // (polish 208) a phone's line keeps to one line too: the waves' count gives way (the plan's first line says it), then
+  // the size; and the plan page is fitted again under it ("THE STAND cut off in the middle of a sentence", B, high,
+  // round 171: Shushi's 2020 dates took two lines)
+  const refit = () => { fitRubric(); if (isPhone() && phoneWide() && menuMode === "brief" && leafIsPlan(leafPages[leafPage])) showLeafPage(leafPage); };
+  fitRubric(); requestAnimationFrame(fitRubric); setTimeout(refit, 250);
+  try { document.fonts.ready.then(() => { if (overlayEl.classList.contains("brief")) refit(); }); } catch (err) {}
   syncDailyCard();
   fitRubric();
   setLeafPages(leafWithPlan(levelPages(L)));
