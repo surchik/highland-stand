@@ -53678,10 +53678,10 @@ function drawEnemy(e, p) {
     e.iceVis = false;
   }
   if (e.iceVis) frame = e.iceFrame || 0;
-  // (polish 259) an aircraft stands 20 units above its shadow, so a gap of open ground shows between them: drawn from
+  // (polish 259) an aircraft stands 28 units above its shadow (263: 20 sat on a tower's roof line, B, round 182), so a gap of open ground shows between them: drawn from
   // the ground point "the Su-25 jets ... read as parked or overlapping sprites" (A, low, round 181). Its bar and marks
   // rise with it (headY); its shadow stays on the ground
-  const bob = (e.stunT > 0 && !e.orbit ? 0 : Math.abs(Math.sin(e.wobble)) * (look.bob || 0) * k) + (look.air ? 20 * k : 0);
+  const bob = (e.stunT > 0 && !e.orbit ? 0 : Math.abs(Math.sin(e.wobble)) * (look.bob || 0) * k) + (look.air ? 28 * k : 0);
 
   // directional soft shadow + contact shadow, both sized to the figure; the cast part follows
   // the sun: long at dusk, drawn in under the feet by moonlight
@@ -53694,7 +53694,7 @@ function drawEnemy(e, p) {
     // the old .3 blot was the snow's own shading)
     ctx.fillStyle = "rgba(24, 16, 26, .42)";
     ctx.beginPath();
-    ctx.ellipse(sp.x + half * 0.45, sp.y + 4 * k, half, half * 0.36, 0, 0, Math.PI * 2);
+    ctx.ellipse(sp.x + half * 0.7, sp.y + 6 * k, half * 0.9, half * 0.32, 0, 0, Math.PI * 2);
     ctx.fill();
   } else {
     // moonlight barely casts: by full night only the contact shadow is left
@@ -69695,32 +69695,62 @@ BRIEF_MOTIFS.caravan = function (s, w, h, hy, roadX, roadY, roadHalf, rand) {
   const ink = "#2c1e10", G = h - hy;
   s.save();
   s.lineJoin = "round"; s.lineCap = "round";
+  // (polish 261) a camel drawn as one: jointed legs, the long neck dipping and rising to a muzzled head, a single hump
+  // under a saddle cloth with the bags hanging on its flank. It was "a crate on four sticks" (A, rounds 160 to 182)
   const camel = (cx, by, H, load) => {
-    const lw = Math.max(1.8, H * 0.03);
-    s.beginPath(); s.ellipse(cx, by + 2, H * 0.55, H * 0.07, 0, 0, Math.PI * 2); s.fillStyle = "rgba(40, 24, 10, .22)"; s.fill();
-    // legs
-    s.strokeStyle = ink; s.lineWidth = H * 0.085;
-    for (const dx of [-0.3, -0.2, 0.2, 0.3]) { s.beginPath(); s.moveTo(cx + dx * H, by - H * 0.42); s.lineTo(cx + dx * H * 1.05, by); s.stroke(); }
-    s.strokeStyle = "#b58a52"; s.lineWidth = H * 0.05;
-    for (const dx of [-0.3, -0.2, 0.2, 0.3]) { s.beginPath(); s.moveTo(cx + dx * H, by - H * 0.42); s.lineTo(cx + dx * H * 1.05, by); s.stroke(); }
-    // body with its hump, neck and head (walking away up the road, seen from the side and a little behind)
+    const lw = Math.max(1.8, H * 0.028);
+    s.beginPath(); s.ellipse(cx + H * 0.05, by + 2, H * 0.6, H * 0.07, 0, 0, Math.PI * 2); s.fillStyle = "rgba(40, 24, 10, .24)"; s.fill();
+    const hide = "#c79a5e", hideDk = "#9a7040";
+    // legs, the far pair darker: thigh, knee, shin, a broad foot; one fore and one hind leg stepping
+    const leg = (hx, kx, fx, col, far) => {
+      s.lineCap = "round"; s.strokeStyle = ink; s.lineWidth = H * (far ? 0.075 : 0.09);
+      s.beginPath(); s.moveTo(cx + hx * H, by - H * 0.5); s.lineTo(cx + kx * H, by - H * 0.24); s.lineTo(cx + fx * H, by - H * 0.02); s.stroke();
+      s.strokeStyle = col; s.lineWidth = H * (far ? 0.045 : 0.058);
+      s.beginPath(); s.moveTo(cx + hx * H, by - H * 0.5); s.lineTo(cx + kx * H, by - H * 0.24); s.lineTo(cx + fx * H, by - H * 0.02); s.stroke();
+      s.beginPath(); s.ellipse(cx + fx * H + H * 0.02, by - H * 0.01, H * 0.05, H * 0.025, 0, 0, Math.PI * 2); s.fillStyle = col; s.fill(); s.strokeStyle = ink; s.lineWidth = lw * 0.8; s.stroke();
+    };
+    leg(-0.26, -0.3, -0.24, hideDk, true); leg(0.24, 0.27, 0.3, hideDk, true);
+    leg(-0.32, -0.25, -0.33, hide, false); leg(0.3, 0.33, 0.24, hide, false);
+    // body and hump, then the neck dipping low before it rises to the head (seen from the side)
     s.beginPath();
-    s.moveTo(cx - H * 0.42, by - H * 0.42);
-    s.quadraticCurveTo(cx - H * 0.46, by - H * 0.7, cx - H * 0.2, by - H * 0.72);
-    s.quadraticCurveTo(cx, by - H * 0.98, cx + H * 0.16, by - H * 0.72);
-    s.quadraticCurveTo(cx + H * 0.34, by - H * 0.72, cx + H * 0.42, by - H * 0.98);
-    s.quadraticCurveTo(cx + H * 0.46, by - H * 1.12, cx + H * 0.6, by - H * 1.1);
-    s.lineTo(cx + H * 0.66, by - H * 1.0); s.lineTo(cx + H * 0.54, by - H * 0.96);
-    s.quadraticCurveTo(cx + H * 0.52, by - H * 0.6, cx + H * 0.4, by - H * 0.42);
+    s.moveTo(cx - H * 0.4, by - H * 0.46);
+    s.quadraticCurveTo(cx - H * 0.5, by - H * 0.62, cx - H * 0.36, by - H * 0.72);
+    s.quadraticCurveTo(cx - H * 0.1, by - H * 1.04, cx + H * 0.14, by - H * 0.74);
+    s.quadraticCurveTo(cx + H * 0.3, by - H * 0.7, cx + H * 0.4, by - H * 0.62);
+    s.quadraticCurveTo(cx + H * 0.56, by - H * 0.56, cx + H * 0.6, by - H * 0.74);
+    s.quadraticCurveTo(cx + H * 0.62, by - H * 0.96, cx + H * 0.7, by - H * 1.0);
+    s.quadraticCurveTo(cx + H * 0.8, by - H * 1.02, cx + H * 0.86, by - H * 0.94);
+    s.lineTo(cx + H * 0.84, by - H * 0.9);
+    s.quadraticCurveTo(cx + H * 0.76, by - H * 0.9, cx + H * 0.72, by - H * 0.86);
+    s.quadraticCurveTo(cx + H * 0.68, by - H * 0.66, cx + H * 0.56, by - H * 0.5);
+    s.quadraticCurveTo(cx + H * 0.46, by - H * 0.44, cx + H * 0.36, by - H * 0.44);
+    s.quadraticCurveTo(cx, by - H * 0.38, cx - H * 0.4, by - H * 0.46);
     s.closePath();
-    const g = s.createLinearGradient(0, by - H, 0, by - H * 0.4);
-    g.addColorStop(0, "#d9b27a"); g.addColorStop(1, "#a87a44");
+    const g = s.createLinearGradient(0, by - H * 1.02, 0, by - H * 0.4);
+    g.addColorStop(0, "#e2bd86"); g.addColorStop(1, "#a97c46");
     s.fillStyle = g; s.fill(); s.strokeStyle = ink; s.lineWidth = lw; s.stroke();
-    // the load: two bales slung over the hump under a striped cloth
-    s.beginPath(); s.rect(cx - H * 0.3, by - H * 0.86, H * 0.5, H * 0.3);
-    s.fillStyle = load; s.fill(); s.stroke();
-    s.strokeStyle = "rgba(255, 240, 200, .6)"; s.lineWidth = lw * 0.9;
-    for (const k of [0.25, 0.5, 0.75]) { s.beginPath(); s.moveTo(cx - H * 0.3 + H * 0.5 * k, by - H * 0.86); s.lineTo(cx - H * 0.3 + H * 0.5 * k, by - H * 0.56); s.stroke(); }
+    // eye and ear
+    s.fillStyle = ink; s.beginPath(); s.arc(cx + H * 0.74, by - H * 0.95, Math.max(1, H * 0.014), 0, Math.PI * 2); s.fill();
+    s.beginPath(); s.moveTo(cx + H * 0.68, by - H * 0.99); s.lineTo(cx + H * 0.66, by - H * 1.04); s.lineWidth = lw; s.stroke();
+    // the saddle cloth over the hump, the bags hanging from it on the flank
+    s.beginPath();
+    s.moveTo(cx - H * 0.3, by - H * 0.8);
+    s.quadraticCurveTo(cx - H * 0.1, by - H * 1.02, cx + H * 0.1, by - H * 0.82);
+    s.lineTo(cx + H * 0.14, by - H * 0.6); s.lineTo(cx - H * 0.3, by - H * 0.6); s.closePath();
+    s.fillStyle = load; s.fill(); s.strokeStyle = ink; s.lineWidth = lw; s.stroke();
+    s.strokeStyle = "rgba(255, 236, 190, .75)"; s.lineWidth = lw * 0.9;
+    s.beginPath(); s.moveTo(cx - H * 0.29, by - H * 0.66); s.lineTo(cx + H * 0.13, by - H * 0.66); s.stroke();
+    // (two saddlebags hanging below the cloth, each with its flap: as rounds they read as a cart's wheels)
+    for (const [bx, bw] of [[-0.25, 0.15], [-0.07, 0.15]]) {
+      const x0 = cx + bx * H, x1 = x0 + bw * H, t = by - H * 0.62, b2 = by - H * 0.4, r = bw * H * 0.35;
+      s.beginPath(); s.moveTo(x0, t); s.lineTo(x1, t); s.lineTo(x1, b2 - r); s.quadraticCurveTo(x1, b2, x1 - r, b2);
+      s.lineTo(x0 + r, b2); s.quadraticCurveTo(x0, b2, x0, b2 - r); s.closePath();
+      s.fillStyle = "#6e4a28"; s.fill(); s.strokeStyle = ink; s.lineWidth = lw; s.stroke();
+      s.beginPath(); s.moveTo(x0, t + H * 0.06); s.lineTo(x1, t + H * 0.06); s.strokeStyle = "rgba(255, 236, 190, .5)"; s.lineWidth = lw * 0.8; s.stroke();
+    }
+    // the lead rope from the head to the driver's hand
+    s.beginPath(); s.moveTo(cx + H * 0.8, by - H * 0.9); s.quadraticCurveTo(cx + H * 0.9, by - H * 0.6, cx + H * 1.02, by - H * 0.56);
+    s.strokeStyle = ink; s.lineWidth = Math.max(1, lw * 0.6); s.stroke();
   };
   const driver = (x, y, H, cloak) => {
     s.strokeStyle = ink; s.lineWidth = Math.max(1.6, H * 0.035);
@@ -69731,10 +69761,10 @@ BRIEF_MOTIFS.caravan = function (s, w, h, hy, roadX, roadY, roadHalf, rand) {
     s.beginPath(); s.moveTo(x + H * 0.2, y); s.lineTo(x + H * 0.24, y - H * 1.05); s.strokeStyle = ink; s.lineWidth = H * 0.05; s.stroke();
   };
   // the string of three along the road's edge, the nearest the largest
-  for (const [t, load, cloak] of [[0.2, "#8c2f2a", "#35608a"], [0.52, "#2f5d5c", "#7a2f2a"], [0.93, "#c9a23c", "#4a5a6a"]]) {
+  for (const [t, load, cloak] of [[0.2, "#2f5d5c", "#35608a"], [0.52, "#3c4a7a", "#7a2f2a"], [0.93, "#9a2f26", "#4a5a6a"]]) {
     const y = roadY(t), H = G * (0.09 + 0.46 * t * t), x = roadX(t) + roadHalf(t) * (t > 0.8 ? -0.15 : 0.1);
     camel(x, y, H, load);
-    driver(x - H * 0.78, y + H * 0.04, H * 0.62, cloak);
+    driver(x + H * 1.08, y + H * 0.02, H * 0.82, cloak);   // (walking ahead with the lead rope, a man's height beside the beast)
   }
   s.restore();
 };
@@ -70247,7 +70277,7 @@ let briefMosaic = null, briefPainting = null, briefPaintingLevel = -1;
 // the big and middle stones are 2.1 times finer than the first floor's (22 px cells): 10.5 and 5.2 px; the
 // finest stay at 2.6 px, about the smallest a stone can be and still show its grout on a retina screen
 const MOSAIC_CELL = 22 / 2.1, MOSAIC_SPLIT = [12, 16, 55], MOSAIC_SHARP = 0.8, MOSAIC_GAP = 2.2 / 2.1, MOSAIC_LAY = 3.9, MOSAIC_FLY = 1.15, MOSAIC_SHEEN = 1.5;
-const MOSAIC_PAINT = 0.66;   // (polish 180: .46 -> .66: the stones still read as "low-resolution noise", both, rounds 150 to 155)
+const MOSAIC_PAINT = 0.84;   // (polish 180: .46 -> .66: the stones still read as "low-resolution noise", both, rounds 150 to 155) (polish 262: .66 -> .84: a painting with a mosaic finish, not stones: "the tiled mosaic texture ... reads as a pixel grid or noise", "two art styles", both, rounds 176 to 182)
 const mosaicFinal = new Map();   // level -> finished mosaic leaf, so a reopened chronicle need not recut its stones
 function mosaicEase(t) { return 1 - Math.pow(1 - t, 3); }
 // one stone: an irregular quad in its own colour, a lit upper-left edge and a shaded lower-right,

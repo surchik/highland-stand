@@ -4120,3 +4120,30 @@ and of the panel).
 
 Verified (257 to 260): full regression 16/16 on 256 (a frozen copy); on 260 selftest 151 + 57, check-page, iphone at
 six sizes (504 states, 0 failures), fixtures 8/8.
+
+## Whole-game round 182 (on Polish 260): 7 / 7
+
+A: 8, 7, 7, 7, 7, 9 = 7. B: 8, 7, 7, 7, 7, 8 = 7. A's one high is desktop HUD type (the wave rail's names, closed
+in 172 and 215). The rest are the standing structural list, now also the chronicle plates (both, medium: "a flat,
+tiled vector style that does not match the painted cartoon style ... the Dvin plate's awkward camel carrying a
+yellow box, with a tiny rider"). Bar NOT MET (370 reads).
+
+## Polish cycles 261 and 262: Dvin's caravan redrawn; the plates more painting than stones
+
+261: Dvin's camels were "a crate on four sticks" carrying "a yellow box" (A, rounds 160 to 182). Each is now drawn as
+one animal: jointed legs (the far pair darker, one fore and one hind stepping), a single hump under a saddle cloth
+(teal, indigo, madder red, the near one no longer yellow) with two saddlebags hanging on its flank, the long neck
+dipping and rising to a muzzled head with an eye and ear, and a lead rope to its driver, who now walks ahead of it
+at a man's height (.82 of the camel's, was .62 behind it). (First try: round bags, which read as a cart's wheels;
+made hanging bags with flaps.) 262: the plates' painting laid over their stones at .84, not .66 (180 raised it from
+.46): "the tiled mosaic texture ... reads as a pixel grid or noise", "two art styles" (both, rounds 176 to 182). The
+stones stay as a fine finish. Seen at 1600 x 900 on Dvin's briefing and Sevan's victory.
+
+## Polish cycle 263: aircraft a little higher
+
+"Air units sit on top of ground towers with no shadow or altitude cue" (B, low, round 182, after 259's 20 units):
+lifted 28 units, the shadow cast further out from under the machine. Seen at 1600 x 900 on Stepanakert 1991: the
+Su-25 passing over the AA gun's emplacement now clears its roof line.
+
+Verified (261 to 263): full regression 16/16 on 260 (a frozen copy); on 263 selftest 151 + 57, check-page, iphone at
+six sizes (510 states, 0 failures), fixtures 8/8.
