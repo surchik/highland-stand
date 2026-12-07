@@ -1272,6 +1272,14 @@
     .chField .fx .fhero { flex: 0 0 100%; }
     .chField .fx .fhero i { font-style: normal; font-size: 11px; letter-spacing: 1.3px; text-transform: uppercase; color: var(--bronze-hi); margin-right: 6px; }
     .chBlurb b { display: block; font-style: normal; font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--bronze-hi); margin-bottom: 3px; }
+    /* (polish 244) a tall window's chapter words a size up, into the band they left: "a dead band separates the chapter
+       blurb from the Dvin Gates card" (A, low), "the chapter blurb is about 13px italic" (B, low, round 177). At 900
+       tall the longest (chapter III's) has no room for it: measured, 15 px there met the Chapter story button */
+    #overlay.plainMap:not(.brief):not(.victory):not(:has(#ovDebrief.on)) .chapterBar.blurbS:not(.noBlurb) .chBlurb { padding-top: 4px; padding-bottom: 5px; font-size: 13px; line-height: 1.34; }
+    @media (min-width: 1500px) and (min-height: 1000px) {
+      #overlay.plainMap:not(.brief):not(.victory):not(:has(#ovDebrief.on)) .chapterBar:not(.noBlurb) .chBlurb { font-size: 16px; line-height: 1.45; padding: 9px 14px 10px; color: #e6d4ac; }
+      .chBlurb b { font-size: 12px; margin-bottom: 4px; }
+    }
     #overlay:not(.brief):not(.victory) .chFields.gone { display: none; }
     #overlay:not(.brief):not(.victory) .ovFoot { grid-column: 2; grid-row: 3; width: 100%; box-sizing: border-box; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 10px; padding: 0 4px 2px; }
     #overlay:not(.brief):not(.victory) .diffRow { justify-content: center; gap: 6px; }
@@ -2591,6 +2599,7 @@
       left: 1px; right: 1px; bottom: 1px; top: auto; height: 13px; padding: 0 1px; font-size: 11px; line-height: 13px; letter-spacing: 0;
       white-space: nowrap; overflow: hidden; text-overflow: clip; border-radius: 0 0 4px 4px;
     }
+    #shop .card.nmTight .nm { letter-spacing: -.6px; word-spacing: -1px; }   /* (polish 245: a whole name a few pixels long, set closer: fitCardNames) */
     /* (a name with no short form: two lines over the picture's foot, light on a dark band) */
     #shop .card.nm2 .nm {
       height: auto; max-height: 24px; line-height: 12px; white-space: normal; color: #fff3d6; text-shadow: 0 1px 0 rgba(0,0,0,.8);
@@ -12335,10 +12344,15 @@ function fitCardNames() {
       // (polish 10) one line on a strip under the picture: the whole name, or its short form (TOWER_SHORT, written
       // for the purpose: "Bowmen", "AA gun", "Mortar"). Only a name with neither takes two lines over the picture's
       // foot. (8b's last word gave "gun", "crew", "post"; 8c's two lines for all hid the pictures.)
-      card.classList.remove("nm2");
+      card.classList.remove("nm2", "nmTight");
       nm.textContent = towerName(type);
       const fits = () => !nm.clientWidth || (nm.scrollWidth <= nm.clientWidth + 0.5 && nm.scrollHeight <= nm.clientHeight + 1.5);
       if (fits()) return;
+      // (polish 245) a whole name a few pixels too long is set a step tighter before it gives way to its short form:
+      // "'Bolt-Thrower' becomes 'Bolts' ... these no longer match the names the chronicle teaches" (B, medium, round 177)
+      card.classList.add("nmTight");
+      if (fits()) return;
+      card.classList.remove("nmTight");
       const short = towerShort(type);
       // (polish 76) a tile tall enough for it (five to a phone's rail) sets the WHOLE name on two lines before it
       // shortens it: "Standard", "Squad", "Bolts" "lose their meaning" (a high fault of rounds 70 and 72)
@@ -65890,9 +65904,18 @@ function fitChapterFields() {
   const box = $("chFields"), bar = $("chapterBar");
   if (!box) return;
   box.classList.remove("tight", "gone");
-  bar.classList.remove("noBlurb");
+  bar.classList.remove("noBlurb", "blurbS");
   if (!box.offsetParent) return;
-  const over = () => bar.scrollHeight > bar.clientHeight + 1;
+  // (polish 244) the chapter's words also count as too many where they reach over the Chapter story button or the
+  // battlefield's card (their row is a share of the column, so the column never scrolls for them): a size down first
+  const clash = () => {
+    const bl = bar.querySelector(".chBlurb"), st = $("chStory");
+    if (!bl || !bl.offsetParent || bar.classList.contains("noBlurb")) return false;
+    const r = bl.getBoundingClientRect(), f = box.getBoundingClientRect(), sb = st && st.offsetParent ? st.getBoundingClientRect().bottom : -1e9;
+    return r.top < sb - 0.5 || (box.offsetParent && r.bottom > f.top + 0.5);
+  };
+  if (clash()) bar.classList.add("blurbS");
+  const over = () => bar.scrollHeight > bar.clientHeight + 1 || clash();
   if (over()) bar.classList.add("noBlurb");
   if (over()) box.classList.add("tight");
   if (over()) box.classList.add("gone");

@@ -3919,3 +3919,27 @@ every 2.6 s (steady with reduced motion), its middle clear. Seen at 1600 x 900 o
 
 Verified (239 to 243): full regression 16/16 on 238 (a frozen copy); on 243 selftest 151 + 57, check-page, iphone at
 six sizes (510 states, 0 failures), fixtures 8/8; a full regression runs on 243.
+
+## Polish cycle 244: the chapter's words fitted to their band
+
+Both readers of round 177 marked the title's right column: "a dead band separates the chapter blurb from the Dvin
+Gates card" (A, low), "the chapter blurb is about 13px italic" (B, low). Measured on all five chapters first: at
+1600 x 900 the band has no room to spare for the longest (chapter III's, 117 px for 113), and at 1500 x 880 and 1536
+x 864 chapters III and V already overlapped the Chapter story button or the card by 2 to 8 px (their row is a share
+of the column, so the column's own overflow check never saw it). Now: from 1000 px tall the words are 16 px (the
+band there is 110 px); fitChapterFields counts a blurb that reaches the button or the card as too much, sets it a
+size down (13 px, tighter) and drops it only if that fails too (chapter III at 1536 x 864, where it overlapped).
+Checked on all five chapters at 1500 x 880, 1536 x 864, 1600 x 900 and 1920 x 1080; seen at the last two.
+
+## Polish cycle 245: a phone's tray keeps fifteen more whole names
+
+"The phone tower rail cuts tower names down to one word ... 'Bolt-Thrower' becomes 'Bolts' ... these no longer match
+the names the chronicle teaches" (B, medium, round 177). Measured: "Bolt-Thrower" needs 67 px of the card's 62. The
+fitting now tries the whole name set closer (letter-spacing -.6 px, its type size unchanged) before the short form.
+Over all 17 battlefields at 667 x 375, 852 x 393 and 932 x 430, fifteen names now stand whole: Bolt-Thrower, Field
+Ballista, Stone-Hurlers, Boiling Pitch, Shore Guard, Castle Guard, Men-at-Arms, Fortified Pass, Village Stores,
+Village Drums, Powder Mine, Lookout Post, Trench Squad, Baggage Train, ATGM Team; none cut. The longer ones (Nakharar
+Horse, Self-Defense Squad, Ghevond's Exhortation) keep their short forms. Seen at 852 x 393 (DSF 3) on Dvin.
+
+Verified (244 and 245): full regression 16/16 on 243 (a frozen copy); on 245 selftest 151 + 57, check-page, iphone at
+six sizes (510 states, 0 failures), fixtures 8/8 (rerun after a container restart killed the first run).
