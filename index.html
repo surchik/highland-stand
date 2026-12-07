@@ -52828,7 +52828,9 @@ function drawTower(t, time) {
 
   if (t.hp != null) drawTowerHpBar(t, x, y, k);
   drawTowerRank(t, x, y, k);
-  if (selected === t) { drawRange(x, y, getStats(t).range, "rgba(255, 210, 122, .5)", s); drawWatchReach(t, x, y, s); }
+  // (polish 210) the selected tower's reach now is a solid ring, the next step's the dashed one: both dashed, "only one
+  // range ring is drawn ... the current range is not shown" (A, round 171)
+  if (selected === t) { drawRange(x, y, getStats(t).range, "rgba(255, 210, 122, .85)", s, true); drawWatchReach(t, x, y, s); }
 }
 
 // the ring is the region inGroundRange tests: a world ellipse, carried to the screen point by point (48 of them,
@@ -52851,14 +52853,15 @@ function traceRing(pts) {
   pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
   ctx.closePath();
 }
-function drawRange(x, y, r, color, s) {
+function drawRange(x, y, r, color, s, solid) {
   if (!(r > 0)) return;   // a tower with no reach (the Stores below Field Forge) draws no ring
   ctx.strokeStyle = color;
   ctx.fillStyle = color.replace(/[\d.]+\)$/, "0.08)");
   ctx.lineWidth = 1.6;
-  ctx.setLineDash([7, 6]);
+  ctx.setLineDash(solid ? [] : [7, 6]);
   traceRing(rangeRingPts(x, y, r));
   ctx.fill();
+  if (solid) { ctx.lineWidth = 3.4; const c = ctx.strokeStyle; ctx.strokeStyle = "rgba(40, 24, 8, .45)"; ctx.stroke(); ctx.strokeStyle = c; ctx.lineWidth = 1.8; }
   ctx.stroke();
   ctx.setLineDash([]);
 }

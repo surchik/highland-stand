@@ -3641,3 +3641,10 @@ something the player hasn't seen", B, round 171; 921 is the chronicle's first da
 Measured and left: making every desktop tray name one size would set Avarayr's and Stepanakert 2023's whole bars
 at 82-83% (about 11 px): the "uneven" note traded for "too small", which the readers mark as often.
 Verified (209): selftest 151 + 57; vic, iphone 2/2.
+
+## Polish cycle 210: the selected tower's reach now is a solid ring
+
+Both the tower's reach and the next step's were dashed, the first faint (.5): "only one range ring is drawn ...
+the current range is not shown, so before and after cannot be compared" (A, round 171). The reach now is a solid
+gold ring on a dark rim; the "After upgrade" ring stays dashed. Seen at 1600 x 900 on Tushpa.
+Verified (210): selftest 151 + 57; probe, iphone, film 3/3.
