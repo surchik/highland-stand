@@ -4867,3 +4867,47 @@ Held for the next round: the phone panel over the lowest road (B), the slim bar 
 page-1 picture.
 If the container restarts: Workflow({scriptPath: round-193-fixes-wf_d09abcd6-a4b.js, resumeFromRunId:
 wf_d09abcd6-a4b}).
+
+## round-193-fixes: verdicts (run wf_d09abcd6-a4b, 20 agents, all five revised once)
+
+Final judges: field better (moderate), dhud better (moderate), dpages better (moderate), council better (high), map
+better (high). Merged all five onto f430b23 with git merge-file (795 lines, no overlapping hunks); r322.
+- field (polish 340, 341): drawFoeMarks lays the foes' bars out near to far and lifts a bar that would lie on one
+  already placed (two rows at most, never under the header, eased, a tie line to its man); framed bar (dark keyline,
+  lighter empty track #4b2a24, fill-end line, quarter ticks on the empty part); hourglass 14.5 -> 16.5 on a full
+  window, 15.5 -> 22 on the phone, pale rim; guard shield after the glass (it hid the glass on a slowed guard);
+  crown x1.15 / x1.35; a soft dark keyline baked into foe sprites. Judge: in an 8-foe heap 5 or 6 bars read where
+  base showed one heap; the keyline is barely visible (the terrain half of B's fault remains); the marks pass costs
+  0.04 -> 0.09 ms (full draw within noise).
+- dhud (polish 342): tray width lending (1600x900: 5 -> 15 one-line names), rail heading 15.4 px, stats 22.8 px,
+  field count 17.7 px, 12-15-wave diamonds 18.5 px, hero label fits, road pill 14.5 px. Judge: the HUD still reads
+  at about base's scale (tray, rail and spell names unchanged at 15.4/16.5 px: base met most floors); 16-20-wave
+  diamonds still 13 px.
+- dpages (polish 340, 341): victory hero XP caption under the leaf with numbers; defeat wide layout; the '-N' key;
+  chronicle 586 px left column and the history link folded into the pager; daily struck tower as text with NOT
+  TODAY, rules upright 15 px.
+- council (polish 340, 341): 'Subject: effect' cells, one chapter gate line, captains' subtitle, 14 px upright hero
+  rows, 1320 px card, closed hero rows fitted to the room, a true per-branch sum (only where it adds up: 6 of 25),
+  'coached start'. KITSET pin intact.
+- map (polish 340 to 344): phone tab row of the chapter's battles with stars under the map; compact plates (name plus
+  one line); phone place names 11 px with moves and drops; pip inside the tally on the phone, 13.5 px on desktop,
+  none bare on victory; blurb 16 px; subtitle #efe0bc. One item dropped by the judge (locked chapter names: no
+  visible change).
+
+## Polish 345 (the final judges' medium regressions, and two lows)
+
+- A foe mark with no bar (a slowed foe's hourglass, a guard's shield, a hidden foe's eye) is no longer lifted: it
+  floated two rows up with no owner and landed on the Onager's pad (judge, medium). Checked with the judge's combo
+  probe: the guard and the slowed foe now lift 0 (were 35 and 29); bars still lift with their tie lines.
+- The hover reach runs on to a slowed guard's shield (judge, medium): the judge's tip probe now gets the shield's
+  words at dx 42.1 (was none).
+- Victory: the two-row XP strip from 1500x820 or 960 tall, the 48 px buttons from 1500x820 or 1400x960, the
+  Council button's 48 px with the two rows only (judge, medium: at 1440x900 the plate rose into the star pill and
+  the gear). 1440x900 now equals base (plT 73 / 88); 1600x900 plT 84 clears the pill's 78; 1400x1050 and 1280x1024
+  keep the two rows (plT 128, 144).
+- Defeat key: '-3 defenders that kind took; unmarked, one each' with the page's own first badge (the literal 'N'
+  read as a placeholder; unmarked chips looked free).
+- Map: the column's cap back to 300 px (a 264 px cap wrapped 'March on <battle>' for 6 of 17 at a Pro Max).
+Kept as judged low: the phone pip '7 to spend' inside the tally at 667/734; the reserved height of the Council's
+sum line (it keeps the card still between selections); nine place names left off the phone charts; closed hero
+rows naming later chapters' heroes; uneven tray tile widths; the road pill 19% larger.
