@@ -4768,3 +4768,56 @@ review (w192/<area>/review2.md) and binding directions: zero dock regressions in
 field at three desktop sizes; no rail figure smaller than base at any phone size; the Council heading true; the strip
 caption 12 px everywhere with correct singular and plural. A judge then compares base, prev and new; a revise and a
 final judge run only if the judge still asks for fixes.
+
+## Polish 330 to 332 and a tools fix (round 191's lows, while round-192-fixes ran)
+
+- 330: the campaign tally's red pip on the map page says "7 stars to spend at the Council" on desktop and
+  "7 stars to spend" beside the pill on a phone (round 191, B, medium: "a red '7' badge with no explanation").
+- 331: the phone victory line shows the level-up and XP where it fits on one line ("Ashot II Erkat · Level 2 → 3
+  · +300 XP · 4 stars to spend"), then drops the XP, then falls back to the old words. Four exact-wording test
+  regexes widened (selftest and iphone.js).
+- 332: the defeat page's "Through the gates" chips are a table of equal columns (3 on desktop, 2 on a phone),
+  fitted by fitGateChips on show and on resize.
+- tools/playtest-post.js and tools/regress/live.js draw the phone Auto plate with autoLabel() where the page has it.
+Skipped, with reasons: the desktop wave column over the field (a closed trade, three placements tried); the menu
+cartouche (structural); the citadel damage cue and the mixed "foes left"/"on the field" wording (no agreed fix);
+the chronicle page-1 empty area.
+
+## round-192-fixes: verdicts (run wf_0a218307-800, 16 agents, about 3 h 41 min)
+
+Every area: fix (fable) → judge → revise (fable) → final judge. All four final judges: better than base AND better
+than round 191's copies.
+- Panel (moderate): 0 desktop panels that docked in base now float (3920 states per size swept, all 17 fields); the
+  floating desktop panel back to 250 px; the phone mastery choice is the base sheet again and covers the tray in 0
+  states; 'Target: First' on one line at 852. Left: a damaged catapult's or Post's slim bar shows no numbers
+  (medium, as in round 191); a rich mastery sheet with no Target is 18 pt taller; the stud stands at the left
+  (xLeft) in 15 to 32 states per size; the desktop mastery dock row 8 px higher in 42 of 2300 states.
+  MEDIUM regression found by the final judge: a price that turns payable with the sheet open lay under the
+  stud's hit box. Fixed as polish 333 (below).
+- Rail (moderate): 0 of 460 tiles smaller than base at 667/734/852/932; the Riflemen back to base size; no tile top
+  cut; finials read whole; "Stores" restored; the unlock card's heading is base's. Not met: off the Pro Max the
+  pictures are no larger than base (26.3 vs 26.4 pt at 667) because the picture box is still 62x28 pt (medium, not a
+  regression). Low regressions vs round 191: the Aid Post, Spotter and Stores figures back to base size.
+- Council (high): at 1280x720, 1280x745 and 1366x768 the whole late-state Council fits with 0 px hidden (base hid
+  156/133/112 px); iPad cells 14 px; the SE Hero levels page keeps the tier being bought in view; the false ledger
+  is gone. Left: no words for what the taken tiers add up to (medium); fades at 900x700 and on the iPad read as
+  ghosted lines (low); "coached stand" is an internal term on the owned-tier strip (low).
+- Strip (moderate): 0 "…", 0 ", etc.", 0 overflow on 245 waves × 4 states × 4 sizes; every caption 12 px;
+  descenders clear the chips by 1 pt. Left: the "Next:" label costs a chip that round 191 showed on 72 of 245
+  waves at 852 with four-figure gold (medium regression vs round 191, still above base); chips 2 to 3 pt shorter
+  than base (low regression); the names line has no label of its own.
+All four merged onto HEAD with git merge-file: no conflicts.
+
+## Polish 333 (the panel judge's medium regression)
+
+refreshPanelBtns laid out only the slim bar again when a price turned payable. On the full phone sheet the first
+plate's price ('Battle Fury 220', 'Naphtha Fire 240') then lay under the close stud's 44 pt box, so a tap on the
+price closed the panel. placePanelPhone now leaves panelEl.hsRestud, which lays the first plate's line anew (the
+price on its own line, or the stud at the left as a last resort) and keeps the sheet's place and form; placePanel
+clears it for every other form. Probe (m192/flip.js) at 667, 734, 852 and 932 on avarayr panel=10 and panel=4:
+words under the stud after the flip 1 → 0 in each case; the plate below moves 1 px (base: 17 px up, because
+the shortfall line went away).
+
+Tests on the merged file (index.r320.html): check-page OK; selftest 1 PASS (151 checks, 132.1 s of 150);
+selftest 2 PASS (57, 128.8 s); fixtures PASS (8). On r321 (merge + 333): iPhone suite PASS at 6 sizes (504
+states, 0 fails, 328 s).
