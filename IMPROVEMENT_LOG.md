@@ -4607,3 +4607,77 @@ suite and the selftests, judged from photos before it is merged.
   ("twice as long as the others"); the chip's title and a tap still say it whole. A phone keeps its full-width wrap:
   a label column there pressed the chips into five rows.
 Tests: check-page, selftest 151 + 57.
+
+## Battle HUD workflow (polish 310 to 316): verdicts and what was merged
+
+A workflow took round 190's two biggest faults, each on its own copy of the page: the phone battle HUD and the
+desktop battle type. Each copy was built by an implementer, read from photos by a skeptical judge, revised, then
+read again by a second judge. Both second readers called their copy "better", with moderate confidence.
+
+Phone (merged):
+- the NEXT WAVE tab no longer hangs below the top bar; the strip names itself with a caption inside its well;
+- the three slabs are one lintel: the strip is a third panel of the same wood and moulding, level with the plaques
+  on every size;
+- the list button is one form and width everywhere: a list mark over "List" or "+N more";
+- the ability buttons' gilt ring is the button's own 44 pt edge;
+- "Theodoros" fits its strip;
+- the toast is a slim pill under the lintel and the commander ribbon hangs higher, in the sky;
+- the tray says "Rifle Squad", "Cavalry" and "Banner" in place of "Squad", "Horse" and "Standard".
+
+Desktop (merged):
+- the tray's price and key badges hang from each card's top edge, so the art is whole;
+- foe health bars go from 6 to 8 px and the hourglass from 11.6 to 16 px;
+- the wave rail fits every name on two lines, and a seven-group rail no longer runs into the shop bar. That overlap
+  was already in the base: Sevan wave 5 bottom 806 against the shop's 797.
+- the five-tower nameplate is the same width as in the other battles;
+- the upgrade box is a 2x2 grid.
+
+Dropped: polish 316's trick-card padding (46 to 51 pt). On the iPhone 15 it cut the card's closing history line and
+gave it a scroll bar.
+
+## Polish 317 (the second readers' "fix" items)
+
+- Desktop foe tooltip: a check now runs after the last move as well, at most one each 140 ms. The judge's probe (10
+  glides onto a slowed foe, 10 away): the tip shows on 10 of 10, against 2 of 10 on the workflow's copy and 7 of 10
+  in the judge's own run; it never stays on empty sky.
+- Phone caption: the "…" stands wherever a kind goes unnamed. A first name the line cannot hold whole with its "…"
+  is cut at a word ("Next: Smoke-and-Ladder…", "Next: Assyrian…") before the line falls back to "Next wave". The SE
+  now names a foe on two of the three screens photographed. The caption sits a point lower on the wide sizes.
+- Lintel joins: the strip's panel reaches 2 px over each plaque, across the transparent inner border the plaque's
+  moulding stopped short of. The moulding now runs unbroken through both joins. The panel's studs are spaced whole
+  between its ends, so none is cut at the right join.
+
+Not addressed:
+- desktop: the tray row is still uneven (two-line names on a taller strip), and thin towers (Haldi, the Prince's
+  Banner) are still slivers;
+- desktop: on the wave rail "Ladder Party" sits 3 px from its tile's edge;
+- desktop: on a foe both slowed and guarded, the shield covers the hourglass (already in the base);
+- phone: the lintel's left end is about 40 pt left of the map frame;
+- phone: the toast still covers the top of the Erebuni citadel between waves;
+- phone: the SE shows "Next wave" on 14 (a narrower panel there).
+
+## Polish 318 (round 190's lows, while the tests of 310 to 317 run)
+
+- Ambush card: "The wave before it opens, a road sign leads the list of foes coming next" (A and B: "a run-on
+  sentence ... does not say clearly where the road sign appears") is now "One wave earlier, a road sign appears
+  first in the list of the next wave's foes." This is the third attempt at this sentence (302, 305).
+- Phone Council, held sideways (A and B: "the close X floats in the dark left margin, away from the panel it
+  closes"): a Hall of one page has no tab column now, and the close button sits on the card's top right corner. The
+  tree takes 24 of the 72 points the column gave back. The cost badges now stand clear of the neighbouring rims and
+  of the divider ("overlap the rims of the neighbouring medallions ... reach the divider"). Photographed at 852x393
+  and at the SE, before and after; the X clears the selected line's box and the branch's description.
+Not changed:
+- the Council's values: the owner's ruling (KITSET 3). Each line states one tier's step, and no wording makes 2%
+  look like more without saying something untrue.
+- the tower panel's "152 → 182": the comparison is what the upgrade box is for (B: "the same stats twice").
+- the phone victory title (A and B: "not centred ... squeezed against the star counter"): it is centred on its
+  column; what reads as off centre is the column itself, beside the picture. Not a one-line fix.
+Tests on the merge (310 to 317, index.r310): check-page; selftest 151 + 57; fixtures 8/8; iPhone suite 504 states at
+six sizes, 0 failures.
+Tests on 318 (index.r311, then r312):
+- The full regression ran on r311. Thirteen suites passed; the container restarted before maplife and pzoom ran.
+- The iPhone suite failed 4 states: the close button "off the screen by div.hlTop". 318 had put `overflow: hidden` on
+  the zero-width tab column that still holds the button. The audit counts any clipping ancestor, not the containing
+  block, and the rule was wrong in any case, so it moved to the tab row alone.
+- On r312: iphone, maplife and pzoom pass; the iPhone suite passes at all six sizes (510 states, 0 failures);
+  selftest 151 + 57 pass.
