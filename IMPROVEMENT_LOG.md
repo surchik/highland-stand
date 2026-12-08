@@ -4681,3 +4681,34 @@ Tests on 318 (index.r311, then r312):
   block, and the rule was wrong in any case, so it moved to the tab row alone.
 - On r312: iphone, maplife and pzoom pass; the iPhone suite passes at all six sizes (510 states, 0 failures);
   selftest 151 + 57 pass.
+
+## Round 191 (after the battle HUD merge, 310 to 318)
+
+A 8/7/8/7/7/9, overall 8 (was 7); B 8/7/7/7/7/9, overall 7. The category scores are those of round 190; A's overall
+rose a point. The new top fault is my own: polish 317's "…" on the phone caption (and a first name cut at a word)
+reads as truncation, "cut off with an ellipsis on every battle screen" (B, high; A, medium). Round 190 had "no
+names"; the caption answered that, and its "…" drew the new fault.
+
+Highs and mediums:
+- phone next-wave caption read as cut off (B high, A medium); B adds that the strip is "squeezed between 'Wave n/m'
+  and an oversized 'Auto: Off' pill";
+- phone field about 60% of the screen; units about 20 pt; bars 10x4 pt; on the busy 05 the marks run together (B high).
+  Structural: the field is width-bound (606 of 852 pt at the iPhone 15: 59 + 59 pt safe areas, the 54 pt spell
+  column, the 74 pt tray). It does not grow without moving a rail into the safe areas, where the Dynamic Island is;
+- tower panel: no close control on either platform; the upgrade state is a red pill only; on the phone it covers the
+  bottom third and the tray (A and B, medium); desktop panel stats 12 to 13 px and faint (B medium, A low);
+- phone tower rail with six or seven towers: art a thin strip under the price badge, one-word names (A medium);
+- War Council: "a terse spreadsheet", "tiny percentages ... no sense of reward" (A and B, medium); its X straddles the
+  frame on both platforms (A low, B in a medium); desktop descriptions 13 px, locked rows low contrast;
+- desktop wave column and ability rail float over the field's edges (A medium);
+- menu: no Town on the phone, the star counter's red "7" unexplained (B medium).
+Lows: map plates against the art, victory page alignment and the phone's missing XP bar, the chronicle's empty page-1
+corner and the gear beside the main buttons, the citadel's damage barely shown, the Su-25s flat on the snow, the
+tray's uneven two-line names, the phone's missing wave diamonds, mixed wording ("19 foes left" against "15 on the
+field, 4 still to arrive").
+
+Next: a workflow (round-191-fixes), four areas each on its own copy of e117995, with the same chain as before
+(implement, skeptical judge, revise, second judge): the phone next-wave strip (no "…", no cut word, more room by
+making the Auto pill compact), the tower panel (close control, greyed upgrade with words, a smaller phone footprint,
+larger desktop stats), the phone tray with six and seven towers, and the War Council (close button inside the
+frame, larger type, a presentation that shows what the stars bought, no number changed).
