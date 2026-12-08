@@ -4712,3 +4712,13 @@ Next: a workflow (round-191-fixes), four areas each on its own copy of e117995, 
 making the Auto pill compact), the tower panel (close control, greyed upgrade with words, a smaller phone footprint,
 larger desktop stats), the phone tray with six and seven towers, and the War Council (close button inside the
 frame, larger type, a presentation that shows what the stars bought, no number changed).
+
+## Polish 319 (while round-191-fixes runs)
+
+- Su-25s trail two thin streaks of exhaust that thin out behind the tail: a smoky edge that shows on snow and a pale
+  core that shows on the road. B, round 191: "drawn flat on the snow at road level, with no shadow or altitude cue ...
+  like parked toys rather than aircraft attacking". Polishes 259, 263 and 291 already lift each jet 28 units over
+  its own cast silhouette, and the readers still saw it as parked. A trail is the first cue of speed rather than
+  height. Jets only (look.trail on E6_LOOKS.su25); the TB2 and Harop drones and the birds are unchanged. Photographed
+  on desktop (2x zoom) and on the phone. Cost: two short gradient fills per jet per frame.
+Tests: check-page; selftest 151 + 57; regression suites live and waves pass.

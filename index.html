@@ -54092,6 +54092,30 @@ function drawEnemy(e, p) {
   // (cast 20 units above the ground point: at the ground point it lay 60 px under the machine and read as a separate
   // dark shape, not its shadow)
   if (look.air && !ghost && !e.iceVis) unitAirShadow(sprite, m, sp.x + (look.span || 40) * 0.21 * k, sp.y - 20 * k);
+  // (polish 319) a jet trails two thin streaks of exhaust that thin out behind it: lifted over its own shadow it still read
+  // as "drawn flat on the snow at road level ... like parked toys rather than aircraft attacking" (B, round 191)
+  if (look.trail && !ghost && !e.iceVis) {
+    const tx = sp.x - dir * look.back * 0.8 * k, ty = sp.y - bob - look.trail * k, len = 64 * k;
+    const g = ctx.createLinearGradient(tx, 0, tx - dir * len, 0);
+    g.addColorStop(0, "rgba(58, 54, 64, .62)");
+    g.addColorStop(0.35, "rgba(70, 66, 76, .34)");
+    g.addColorStop(1, "rgba(80, 76, 86, 0)");
+    // (a pale core over the smoke, so the trail shows over a dark road as well as over snow)
+    const c = ctx.createLinearGradient(tx, 0, tx - dir * len * 0.7, 0);
+    c.addColorStop(0, "rgba(236, 232, 240, .6)");
+    c.addColorStop(1, "rgba(236, 232, 240, 0)");
+    for (const dy of [-2.6, 2.6]) {
+      const y = ty + dy * k;
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(tx, y - 1.3 * k); ctx.lineTo(tx - dir * len, y - 2.2 * k); ctx.lineTo(tx - dir * len, y + 2.2 * k); ctx.lineTo(tx, y + 1.3 * k);
+      ctx.fill();
+      ctx.fillStyle = c;
+      ctx.beginPath();
+      ctx.moveTo(tx, y - 0.5 * k); ctx.lineTo(tx - dir * len * 0.7, y - 0.15 * k); ctx.lineTo(tx - dir * len * 0.7, y + 0.15 * k); ctx.lineTo(tx, y + 0.5 * k);
+      ctx.fill();
+    }
+  }
   unitBlit(sprite, m, sp.x, sp.y - bob);
   if (ghost) {
     // the heat shimmer: a second figure a pixel off, wandering, and a pale outline
@@ -59957,7 +59981,7 @@ const E6_LOOKS = {
   gradBattery: { f: 0.95, back: 44,  front: 34,   up: 34, down: 3, top: 31, barW: 44, shadow: 30, feet: 26, rate: 0.7, bob: 0.25 },
   blockade:  { f: 0.95,  back: 45,   front: 32,   up: 33, down: 3, top: 30, barW: 44, shadow: 30, feet: 26, rate: 0.7, bob: 0.25 },
   // air: span is the wingspan that sizes the blot on the ground (drawEnemy), the machine flies about 36 up
-  su25:      { f: 1.45, back: 19,   front: 21,   up: 50, down: 2, top: 47, barW: 16, shadow: 12, feet: 0, rate: 2.2, bob: 0.8, air: true, span: 34 },
+  su25:      { f: 1.45, back: 19,   front: 21,   up: 50, down: 2, top: 47, barW: 16, shadow: 12, feet: 0, rate: 2.2, bob: 0.8, air: true, span: 34, trail: 40 },
   tb2:       { f: 1.45, back: 17,   front: 17,   up: 52, down: 2, top: 49, barW: 16, shadow: 12, feet: 0, rate: 2.6, bob: 1.1, air: true, span: 46 },
   harop:     { f: 2.0,  back: 13,   front: 13,   up: 47, down: 2, top: 44, barW: 16, shadow: 10, feet: 0, rate: 2.6, bob: 1.1, air: true, span: 22 },
   haropWave: { f: 0.78, back: 32,   front: 30,   up: 62, down: 2, top: 58, barW: 44, shadow: 18, feet: 0, rate: 2.6, bob: 1,   air: true, span: 64 },
