@@ -5007,3 +5007,9 @@ git merge-file in the order units, names, panel, dhud, phud, pages, council: no 
   or its nearer neighbour. Nothing is laid out larger.
 - Checked, left: the Mari mangonel's Upgrade plate keeps 10 px each side, nothing overflows (judge's 'touches' not
   reproduced at 1600x900).
+- Regression caught on r323 (first copy, md5 5e50046c): the iPhone suite at six sizes FAILED, 53 states at the SE,
+  Pro Max and compact sizes. A press on the battlefield opened a trick card: the chronicle's leaf keeps its size while
+  hidden over a battle, and the chips' 44 pt press reach (above) caught field taps. Fixed: the reach answers only a
+  press inside the visible chronicle overlay. Rerun at SE and Pro Max: PASS, 171 states, 0 fails. Probe on Sevan at
+  667x320, a fresh page per press: each chip's centre opens it, presses 7 pt under the top pair or the third chip
+  open the nearest chip, presses on foe names stay the foe's.

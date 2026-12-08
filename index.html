@@ -65205,8 +65205,11 @@ document.addEventListener("click", (e) => {
   // (polish 355) a chip set lower than a finger (an SE's three, two to a row and the third on a slim line: 32 and 24 points)
   // answers a press within 44 points of its middle, the nearest chip taking it: "The chips are tap targets ... but now measure
   // 32 pt and 24 pt tall" (judge, round 194, medium). Nothing is laid out larger, so the column's fit is untouched
-  const host = !b && document.getElementById("briefTricks");
-  if (host && host.offsetWidth && !(e.target.closest && e.target.closest("button, a, input, [role=button], .foe"))) {
+  // (only for a press inside the chronicle's own page: the leaf keeps its size while hidden over a battle, where a press on
+  // the field opened a trick card, iPhone suite on r323)
+  const host = !b && document.getElementById("briefTricks"), ov = document.getElementById("overlay");
+  if (host && host.offsetWidth && ov && ov.contains(e.target) && ov.contains(host) && overlayEl.classList.contains("brief") && getComputedStyle(ov).visibility !== "hidden" &&
+    !(e.target.closest && e.target.closest("button, a, input, [role=button], .foe"))) {
     let best = 1e9;
     for (const c of host.querySelectorAll(".tbg")) {
       const r = c.getBoundingClientRect(), d = Math.abs(e.clientY - (r.top + r.bottom) / 2);
