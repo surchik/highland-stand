@@ -4821,3 +4821,8 @@ the shortfall line went away).
 Tests on the merged file (index.r320.html): check-page OK; selftest 1 PASS (151 checks, 132.1 s of 150);
 selftest 2 PASS (57, 128.8 s); fixtures PASS (8). On r321 (merge + 333): iPhone suite PASS at 6 sizes (504
 states, 0 fails, 328 s).
+Full regression on r321 (run-all --quick, all 16 suites): PASS. The first run was cut off by my own 600 s
+background limit after 8 suites (padplace, plots, probe, vic, nag, dance10, live, doors all PASS); the other 8
+(iphone, waves, platform, music, film, cam, maplife, pzoom) were rerun with --only: 8/8 PASS in 1249 s.
+
+Next: review round 192 on r321 (rv/round-192).
