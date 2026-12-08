@@ -4920,3 +4920,40 @@ rows naming later chapters' heroes; uneven tray tile widths; the road pill 19% l
 - run-all --quick: 16 of 16 PASS. Ten suites passed in the first run (padplace, plots, probe, vic, nag, dance10,
   live, doors, iphone, waves) before a container restart cut it off; the other six were rerun with --only
   (platform 575 s, music, film 102 films and 1031 checks, cam, maplife 189 checks, pzoom).
+
+## Round 193 (after round-193-fixes and polish 345; r322)
+
+Scores: A 7 (visual 8, layout 7, clarity 7, mobile 7, polish 7, story 9); B 8 (visual 8, layout 7, clarity 8,
+mobile 8, polish 7, story 9). Round 192 was A 8 / B 8: A fell one point overall and on mobile. Checked against the
+packs: six phone photos are byte-identical to round 192 (02, 08, 11, 12, 13, 14) and the victory phone differs
+only by the removed bare pip, yet A newly rates its layout (empty band over the painting, present in 192 too) a
+medium fault, so part of the drop is reviewer variance. Two faults are of my making: the defeat key's new wording
+('ungrammatical', A medium) and the phone map's larger place names now touching the art (A low, as the round-193
+judge foresaw). No 9 yet.
+- HIGH (A): unit sizes: foot soldiers as tall as towers; the T-72, BRDM and Su-25 about one rifleman's size; the
+  jets on the infantry's red discs read as parked (checked in 05 desk: true).
+- Medium: tower names differ between desktop and phone, and the chronicle's counters use the long ones (A and B);
+  the phone field's share and its crowded top bar, Auto/Off crammed, phone bars about 6 pt (A); victory phone
+  columns misaligned (A); chronicle empty bands with packed content (A); defeat legend cryptic, phone has none,
+  'Defenders lost' red on brown (A); Council a wall of small text with filler-looking values (A and B, third
+  round); desktop HUD text very small (B, third round); phone tower panel hides the lower road, 'After upgrade' tag
+  away from its tower (B, second round).
+- Low: desktop HUD diamonds and rail names, top-right controls 34 px (A); banner covers a third of the field, its
+  words differ (A); phone map labels crowded, Daily easy to miss (A); wave label differs between waves (A, B);
+  smoke of the Smoke-and-Ladder Party a flat smudge (B); bars and marks still overlap in crowds (B); phone briefing
+  page 1 without art, 6 pages (B); desktop victory Council chip reads disabled, phone has no Council button (B);
+  daily box against the border (B); desktop chronicle hero line 13 px (B); the pip not attached to its badge (B);
+  phone wave preview 3 pt from the top edge (B).
+
+## round-194-fixes (run wf_1b0c379a-614)
+
+Seven areas on copies of a50a1f4 (w194/<area>), fix (fable) → judge → revise (fable) + final judge if needed, each
+with a stated territory so the merges do not collide: units (sizes by kind, aircraft aloft, the smoke), names (one
+tower vocabulary on desktop and phone, wave label and banner words), panel (phone panel off the road, the 'After
+upgrade' tag, disabled block contrast, slim bar numbers, desktop panel stats 15 px), dhud (a perceptible size-up
+of about 20%, field rectangle unchanged, phone byte-identical), phud (phone top bar, wave preview names, Auto
+toggle, field share; desktop byte-identical), pages (defeat legend, victory phone columns and Council button,
+chronicle bands, daily box, pip on its badge), council (desktop read as a choice: the phone's medallion-and-detail
+model or short cells, branch totals, locked tiers legible, pips 12 px; values untouched).
+If the container restarts: Workflow({scriptPath: round-194-fixes-wf_1b0c379a-614.js, resumeFromRunId:
+wf_1b0c379a-614}).
