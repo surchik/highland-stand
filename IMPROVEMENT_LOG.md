@@ -4722,3 +4722,17 @@ frame, larger type, a presentation that shows what the stars bought, no number c
   height. Jets only (look.trail on E6_LOOKS.su25); the TB2 and Harop drones and the birds are unchanged. Photographed
   on desktop (2x zoom) and on the phone. Cost: two short gradient fills per jet per frame.
 Tests: check-page; selftest 151 + 57; regression suites live and waves pass.
+
+## round-191-fixes: restarted after a container restart
+
+The container restarted at about 01:55, about 35 minutes into the workflow (run wf_e4dea237-3b7). No agent had
+reported. The strip and panel implementers had made their changes (81 and 148 changed lines, both parsing) and were in
+their final tests. The rail and Council copies were untouched.
+
+Relaunched as run wf_ebc0eb94-a75 with the same script and two additions:
+- strip and panel continue from their copies, with a note telling the new implementer what the old one had done and
+  that no earlier test result counts;
+- every agent keeps a running NOTES.md in its directory, so a later restart loses less.
+If the run dies again: resume with Workflow({scriptPath: round-191-fixes-wf_e4dea237-3b7.js, resumeFromRunId:
+wf_ebc0eb94-a75}). Finished agents come back from its cache, and an unfinished one can be relaunched with a
+CONTINUATION note of its own (args.cont).
