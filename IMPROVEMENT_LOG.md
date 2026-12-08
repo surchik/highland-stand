@@ -4736,3 +4736,35 @@ Relaunched as run wf_ebc0eb94-a75 with the same script and two additions:
 If the run dies again: resume with Workflow({scriptPath: round-191-fixes-wf_e4dea237-3b7.js, resumeFromRunId:
 wf_ebc0eb94-a75}). Finished agents come back from its cache, and an unfinished one can be relaunched with a
 CONTINUATION note of its own (args.cont).
+
+## round-191-fixes: verdicts (run wf_ebc0eb94-a75, 16 agents, about 2 h 5 min)
+
+All four areas came back "better" than base from both judges. The copies are in scratch (w192/<area>), not merged
+yet. The final judges still asked for fixes, so nothing is merged until a fix round passes.
+- Strip (high confidence): no "…" or cut word on any of 245 waves at 667, 734, 852 and 932 (was 107 to 230 per
+  size). The caption names two kinds where it used to show one plus "…". The Auto pill is now a 46 pt plate.
+  Between waves the counter reads "1/10 held" in green. Left open: the caption is 11 px on 64 of 245 waves; it says
+  "more" twice beside the door; ", etc." on the SE; the wave counter lost its medal; endless drops the ∞ between
+  waves.
+- Panel (moderate): close stud on every form; the upgrade you cannot pay is greyed and says "need 46 more gold";
+  the phone bar covers 37% less area and no longer covers the tray for ordinary towers; desktop stats 15 px at full
+  opacity. HIGH regression found by the judge, not by any suite: at 1600x900 the Garrison Post's panel no longer
+  docks (Tushpa, Avarayr, Stepanakert 92) and floats over the field. Also: the phone mastery column covers the tray at
+  852 and 932; clean SE mastery sheets fell into the squeeze layout; the stud hides the Y of "MASTERY" on the SE;
+  the floating desktop panel is 11% wider.
+- Rail (moderate): whole figures with no tops cut under the badge, names that say what the tower is (Priest,
+  Guardsmen, Spotter, Footmen, Catapult, Cauldron, Rockets), a 7-tile clamp that uses the Pro Max's height. Judged
+  worse: the Riflemen 25% smaller; "Supplies" dropped as a synonym; the unlock card's parenthetical names the wrong
+  rail word; desktop pad tray words changed although desktop was out of scope.
+- Council (moderate): X inside the frame on both platforms; desktop cells 14 to 15 px with "From Chapter" upright;
+  nothing cut at 1600x900 and 1366x768 (base sliced a hero row). Still open: the new ledger band repeats the grid
+  and costs 40 px; its heading "In force on every battlefield" is false (the Council is off in Standard, dailies and
+  the coached stand); the SE Hero levels page wraps to four lines and hides the tier "Take it" buys; 1000 to 1279 px
+  wide unchanged at 13 px.
+A trial three-way merge of all four onto HEAD has no conflicts and parses.
+
+Next: round-192-fixes (run wf_0a218307-800). Each area's fix implementer continues its own copy with the final
+review (w192/<area>/review2.md) and binding directions: zero dock regressions in a sweep of every tower on every
+field at three desktop sizes; no rail figure smaller than base at any phone size; the Council heading true; the strip
+caption 12 px everywhere with correct singular and plural. A judge then compares base, prev and new; a revise and a
+final judge run only if the judge still asks for fixes.
