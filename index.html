@@ -18511,8 +18511,17 @@ function renderGrowth(fill) {
         requestAnimationFrame(() => { if (hint.getBoundingClientRect().bottom > innerHeight - 4) hint.hidden = true; });
       }
     }
-    el.textContent = hg ? words : words.charAt(0).toUpperCase() + words.slice(1) + ".";
     el.classList.add("on", "line");
+    // (polish 331) the level-up moment in the line where it fits on one: "Ashot II Erkat · Level 2 → 3 · +300 XP · 4
+    // stars to spend", then without the XP, then as before: "The phone collapses this to 'Level 3 · 4 stars to spend'
+    // with no XP feedback, so the phone player loses the moment of levelling up" (B, low, round 191)
+    const lf = hg ? heroLevelOf(hg.from) : 0, lt = hg ? heroLevelOf(hg.to) : 0, spend = can ? [unspent + " " + starsWord(unspent) + " to spend"] : [];
+    const forms = !hg ? [words.charAt(0).toUpperCase() + words.slice(1) + "."] : [
+      [heroName(), lt > lf ? "Level " + lf + " \u2192 " + lt : "Level " + lt].concat(hg.xp > 0 ? ["+" + hg.xp + " XP"] : [], spend).join(" · "),
+      [heroName(), lt > lf ? "Level " + lf + " \u2192 " + lt : "Level " + lt].concat(spend).join(" · "),
+      words];
+    const lh = parseFloat(getComputedStyle(el).lineHeight) || 17;
+    for (const f of forms) { el.textContent = f; if (el.getBoundingClientRect().height <= lh * 1.5) break; }
     return;
   }
   el.innerHTML = (hg ? heroStripHtml(hg) : "") +
@@ -98184,7 +98193,7 @@ function runSelftestPlay() {
       lastCleared = totalWaves(); waveIdx = totalWaves(); lives = DIFFS[1].lives - 4;
       victory(); endCelebration();
       const sub = $("ovSub").textContent;
-      if (!g.classList.contains("line") || !/^Sarduri II · Level 3 · 5 stars to spend$/.test(g.textContent) || sub.includes(ENDLESS_INVITE) || !/to spare on Normal/.test(sub)) fail("the phone's line on Tushpa: " + g.textContent + " / " + sub);
+      if (!g.classList.contains("line") || !/^Sarduri II · Level (\d \u2192 )?3( · \+\d+ XP)? · 5 stars to spend$/.test(g.textContent) || sub.includes(ENDLESS_INVITE) || !/to spare on Normal/.test(sub)) fail("the phone's line on Tushpa: " + g.textContent + " / " + sub);
       leaveVictory();
       const sis = LEVELS.findIndex(L => L.noEndless);
       wonTo(sis, 3); localStorage.setItem(bestKey(sis, LEVELS[sis].era), "13");
@@ -98515,7 +98524,7 @@ function runSelftestPlay() {
       stage("sevan", 1);
       lastCleared = totalWaves(); waveIdx = totalWaves(); lives = DIFFS[1].lives - 4;
       victory(); endCelebration();
-      if (!g.classList.contains("line") || !new RegExp("^" + LEVELS[curLevel].hero.name + " · Level 4( · \\d+ stars? to spend)?$").test(g.textContent) || $("ovSub").textContent.includes(ENDLESS_INVITE)) fail("the phone's line: " + g.textContent);
+      if (!g.classList.contains("line") || !new RegExp("^" + LEVELS[curLevel].hero.name + " · Level (\\d \u2192 )?4( · \\+\\d+ XP)?( · \\d+ stars? to spend)?$").test(g.textContent) || $("ovSub").textContent.includes(ENDLESS_INVITE)) fail("the phone's line: " + g.textContent);
       leaveVictory();
     } finally { phoneWide = pw; }
     // the Call's one-time bubble on the medallion: put away, it is seen and told

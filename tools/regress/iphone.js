@@ -1014,7 +1014,7 @@ const LONG_TOAST = "The field is clear: tap or click Send Wave for wave 7, or sw
           if (id === "ani") {
             const gr = await g.ev(() => { const e = $("ovGrowth"), b = $("ogCouncil"); return { on: e.classList.contains("on"), line: e.classList.contains("line"), text: e.textContent, btn: b ? b.getBoundingClientRect().height : 0 }; });
             if (!gr.on) fail(label, "no row of growth after a victory that earned stars to spend");
-            else if (!C.upright && (!gr.line || !/^([^·]+ · Level \d( · \d+ stars? to spend)?|\d+ stars? to spend at the War Council\.)$/.test(gr.text))) fail(label, "held sideways the row of growth is not one line: " + JSON.stringify(gr));
+            else if (!C.upright && (!gr.line || !/^([^·]+ · Level (\d \u2192 )?\d( · \+\d+ XP)?( · \d+ stars? to spend)?|\d+ stars? to spend at the War Council\.)$/.test(gr.text))) fail(label, "held sideways the row of growth is not one line: " + JSON.stringify(gr));
             // (this page's victory is staged with every battlefield open, test mode: it gives the hero no experience, so
             // the line names the stars alone; gameplay's suite 2 holds the hero's line)
             else if (C.upright && gr.btn < 43.5) fail(label, "the Council's button is " + Math.round(gr.btn) + " px tall");
@@ -1065,7 +1065,7 @@ const LONG_TOAST = "The field is clear: tap or click Send Wave for wave 7, or sw
           });
           if (!gr.on) fail(label, "no row of growth after a victory that earned experience");
           else if (!C.upright) {
-            if (!gr.line || !/^Arkady Ter-Tadevosyan · Level 2( · \d+ stars? to spend)?$/.test(gr.text)) fail(label, "held sideways the hero's line reads " + JSON.stringify(gr.text));
+            if (!gr.line || !/^Arkady Ter-Tadevosyan · Level (1 \u2192 )?2( · \+\d+ XP)?( · \d+ stars? to spend)?$/.test(gr.text)) fail(label, "held sideways the hero's line reads " + JSON.stringify(gr.text));
             if (gr.h > gr.lh * 1.5 + 1) fail(label, "held sideways the hero's line takes " + Math.round(gr.h) + " px, more than one line of " + Math.round(gr.lh));
             if (gr.right > gr.sr + 0.5) fail(label, "the hero's line runs past the safe area: " + Math.round(gr.right) + " > " + Math.round(gr.sr));
           } else if (!gr.strip || !/Arkady Ter-Tadevosyan/.test(gr.text) || !/Level 2/.test(gr.text)) fail(label, "upright the hero's strip: " + JSON.stringify(gr.text));
