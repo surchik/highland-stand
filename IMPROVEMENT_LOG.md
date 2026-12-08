@@ -4911,3 +4911,12 @@ better (high). Merged all five onto f430b23 with git merge-file (795 lines, no o
 Kept as judged low: the phone pip '7 to spend' inside the tally at 667/734; the reserved height of the Council's
 sum line (it keeps the card still between selections); nine place names left off the phone charts; closed hero
 rows naming later chapters' heroes; uneven tray tile widths; the road pill 19% larger.
+
+### Regression on r322 (a349fee, md5 b2829963)
+- check-page: 1 inline script parse.
+- Selftests: suite 1 PASS, 151 checks, 130.3 s of 150; suite 2 PASS, 57 checks, 113.0 s.
+- Fixtures: PASS, 8 of 8.
+- iPhone suite, six sizes: PASS, 504 states, 0 fails, 340 s.
+- run-all --quick: 16 of 16 PASS. Ten suites passed in the first run (padplace, plots, probe, vic, nag, dance10,
+  live, doors, iphone, waves) before a container restart cut it off; the other six were rerun with --only
+  (platform 575 s, music, film 102 films and 1031 checks, cam, maplife 189 checks, pzoom).
