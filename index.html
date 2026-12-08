@@ -527,6 +527,7 @@
     font: 700 12.5px/1.1 var(--face); color: #fff3d6; border: 1px solid var(--bronze); border-radius: 8px; background: linear-gradient(180deg, #6a5032, #3a2a18); touch-action: manipulation; }
   #padTray button.poor { opacity: .55; }
   #padTray button b { max-width: 78px; text-align: center; }
+  #padTray.tight { gap: 3px; padding: 5px 3px; } #padTray.tight button { padding: 4px 3px; }
   #padTray::after { content: ""; position: absolute; left: var(--cx, 50%); width: 12px; height: 12px; margin-left: -6px; transform: rotate(45deg);
     background: #1f1710; border: solid var(--bronze-sh); border-width: 0 2px 2px 0; bottom: -8px; }
   #padTray.below::after { bottom: auto; top: -8px; background: #3a2a18; border-width: 2px 0 0 2px; }
@@ -720,7 +721,7 @@
   #panel.dock .actions .btn.up { flex: 2 1 0; }
   #panel.dock .actions .btn.sell { flex: .8 1 0; }
   #panel.dock .actions > .btn:not(.up):not(.sell) { flex: .65 1 0; }
-  #panel.dock .btn.poor .coin[data-need]:not([data-need=""])::after { content: " · need " attr(data-need) " more" !important; font-size: .86em; }   /* (polish 310: "'130 · need 46' is cryptic ... it does not say 'you need 46 more gold'", B, low, round 190) */
+  #panel.dock .btn.poor .coin[data-need]:not([data-need=""])::after { content: " · need " attr(data-need) " more gold" !important; font-size: .9em; }   /* (polish 310: "'130 · need 46' is cryptic ... it does not say 'you need 46 more gold'", B, low, round 190) */
   #panel.dock { padding: 5px 10px; }
   #panel.dock .stats { gap: 1px 14px; padding: 4px 10px; }
   #panel.dock .actions .btn { gap: 1px 6px; }
@@ -826,6 +827,108 @@
   #panel.tight .stats { margin: 6px 0 7px; padding: 6px 8px; }
   #panel.tight .actions { gap: 4px; overflow-y: auto; overscroll-behavior: contain; }
   #panel.tight .btn .small { display: none; }
+  /* (polish 320) a close stud in the panel's frame: "The tower panel has no visible close or deselect control on either
+     platform" (A, medium, round 191). It closes as a click on open ground does (hidePanel) */
+  #panel .pX { position: absolute; top: 9px; right: 7px; width: 26px; height: 26px; padding: 0; display: grid; place-items: center; cursor: pointer;
+    border: 1px solid var(--bronze-sh); border-radius: 50%; color: #fff3d6; background: radial-gradient(circle at 40% 32%, #5b4630, #241a10 78%);
+    box-shadow: inset 0 0 0 1px rgba(240,207,133,.55), 0 1px 3px rgba(0,0,0,.6); }
+  #panel .pX .ic { width: 12px; height: 12px; display: block; }
+  #panel .pX:hover { filter: brightness(1.3); }
+  #panel:not(.dock):not(.sheet):not(.side) .phead { padding-right: 24px; }
+  /* (the dock's stands at the row's end, a cap of the frame with its own gilt line) */
+  #panel.dock .pX { position: static; flex: none; align-self: stretch; width: 34px; height: auto; margin: -5px -10px -5px -6px; border: 0; border-left: 1px solid rgba(240,207,133,.45);
+    border-radius: 0 6px 6px 0; background: linear-gradient(90deg, rgba(0,0,0,.34), rgba(0,0,0,.12)); box-shadow: inset 1px 0 0 rgba(0,0,0,.5); }
+  #panel.dock .pX .ic { width: 26px; height: 26px; padding: 6px; box-sizing: border-box; border: 1px solid var(--bronze-sh); border-radius: 50%;
+    background: radial-gradient(circle at 40% 32%, #5b4630, #241a10 78%); box-shadow: inset 0 0 0 1px rgba(240,207,133,.55), 0 1px 3px rgba(0,0,0,.6); }
+  /* (polish 320) a step the purse cannot pay is a grey, hatched plate with grey lettering, beside the gilt of one it can:
+     "shown only by a red pill saying 'need 46', with no greyed-out button" (A, medium, round 191). Its figures keep
+     their strength (polish 283), and the pill says the shortfall in words */
+  #panel .btn.poor, #panel .btn.poor:hover:not(:disabled) { filter: none; color: #b4ac9c; border: 1px dashed #8d8676;
+    background: repeating-linear-gradient(135deg, rgba(255,255,255,.05) 0 5px, rgba(0,0,0,.1) 5px 10px), linear-gradient(180deg, #4b4844, #343230);
+    box-shadow: inset 0 2px 5px rgba(0,0,0,.5); text-shadow: none; cursor: not-allowed; }
+  #panel .btn.poor .ic:first-child, #panel .btn.poor > .lbl { opacity: .7; }
+  #panel .btn .nd { display: none; }
+  /* (polish 320) the dock's small print at 15 px on screen and more, at full strength: "'9 kills · 720 damage dealt', 'Hits
+     off the road' and the DPS arrows are about 12-13px grey-gold on brown" (B, medium; A, low, round 191) */
+  #panel.dock .st span, body.hudBig #panel.dock .st span { opacity: 1; font-size: 13.5px; color: #f4e7c6; }
+  #panel.dock .st.rec i { opacity: .7; }
+  #panel.dock .lvl { font-size: 12.5px; }
+  #panel.dock .btn .dl, body.hudBig #panel.dock .btn .dl { font-size: 14.5px; }
+  #panel.dock .btn .dl i { color: #fff3d6; }
+  #panel.dock .btn .dl s { font-size: 15px; opacity: 1; }
+  #panel.dock .btn .dl .ic { width: 14px; height: 14px; }
+  /* (polish 321) a crowded dock (a Repair beside Sell, a post's five figures: placePanelDock) sets its figures a half
+     size down, so the plate keeps its margins: "'Upgrade' is jammed against the plate's top border, the last row
+     sits on the bottom border" (reviewer of 320, medium) */
+  #panel.dock.crowd .btn .dl, body.hudBig #panel.dock.crowd .btn .dl { font-size: 13.5px; line-height: 1.12; }
+  #panel.dock.crowd .btn .dl s { font-size: 14px; }
+  #panel.dock.crowd .btn.poor .coin[data-need]:not([data-need=""])::after { font-size: .84em; }
+  #panel.dock.crowd .actions { gap: 5px; } #panel.dock.crowd .stats { padding: 4px 8px; gap: 1px 11px; }
+  #panel.dock.crowd .actions > .btn:not(.up):not(.spec) { min-width: 68px; padding-left: 4px; padding-right: 4px; }
+  #panel.dock.crowd .actions > .btn:is(.sell, .repair), #panel.dock.crowd:has(.btn.up .dl i:nth-child(5)) .actions > .btn:not(.up):not(.spec) { flex-shrink: 4; }
+  #panel.dock.crowd .btn.up.poor:has(.dl i:nth-child(5)) > .ic:first-child { display: none; }
+  /* (a mastery's two plates take back the room the close cap took: "The mastery plates narrowed from 209 to 185 px", low) */
+  #panel.dock:has(.btn.spec) .actions > .btn:not(.spec) { flex: 0 1 98px; padding-left: 4px; padding-right: 4px; }
+  #panel.dock.crowd .btn.up .dl:has(i:nth-child(5)) { display: grid; grid-template-columns: repeat(3, max-content); justify-content: center; justify-items: start; gap: 0 12px; }
+  /* (polish 322) a mastery's choice on the dock: the plain buttons stand in one column at the row's end, so each plate
+     has the width for its name and price on one line, its words whole on two, its figures two to a line at 14 px on
+     screen, and the row rises less over the field: "The first description is still truncated ('grea...'). The plate
+     titles touch the plate's top (1 px)" (reviewer of 321, low) */
+  #panel.dock:not(.dockB):has(.btn.spec) .actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(124px, max-content); grid-template-rows: minmax(0, 1fr); gap: 5px 7px; }
+  #panel.dock:not(.dockB):has(.btn.spec) .actions:has(> :first-child:not(.spec)) { grid-template-rows: repeat(2, minmax(0, 1fr)); }
+  #panel.dock:not(.dockB):has(.btn.spec) .actions:has(> :nth-child(5)) { grid-template-rows: repeat(3, minmax(0, 1fr)); }
+  #panel.dock:not(.dockB):has(.btn.spec) .actions:has(.row2) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(190px, max-content); }   /* (polish 323: the column as wide as "Target: Strongest", so that order too keeps the words whole) */
+  #panel.dock:not(.dockB):has(.btn.spec) .actions .row2 { gap: 5px; } #panel.dock:not(.dockB):has(.btn.spec) .actions .row2 .btn { flex-wrap: nowrap; white-space: nowrap; gap: 4px; padding: 2px 3px; }
+  #panel.dock:not(.dockB):has(.btn.spec) .actions .row2 .btn > .ic:first-child { display: none; }
+  #panel.dock:not(.dockB):has(.btn.spec) .actions > .btn.spec { grid-column: 1; grid-row: 1 / -1; max-width: none; padding: 3px 8px; row-gap: 0; }
+  #panel.dock:not(.dockB):has(.btn.spec) .actions > .btn.spec ~ .btn.spec { grid-column: 2; }
+  #panel.dock:not(.dockB):has(.btn.spec) .actions > :not(.spec) { grid-column: 3; min-width: 0; min-height: 0; }
+  #panel.dock:not(.dockB):has(.btn.spec) .actions > .btn.spec .small { white-space: normal; overflow: visible; text-wrap: balance; line-height: 1.2; }
+  #panel.dock:not(.dockB):has(.btn.spec) .actions > .btn.spec .dl { display: grid; grid-template-columns: repeat(2, max-content); justify-content: center; justify-items: start; gap: 0 14px; font-size: 12.5px; line-height: 1.15; }
+  #panel.dock:not(.dockB):has(.btn.spec) .actions > .btn.spec .dl s { font-size: 13px; } #panel.dock:not(.dockB):has(.btn.spec) .actions > .btn.spec .dl .ic { width: 12px; height: 12px; }
+  /* (polish 323) dock2, tried before a word is cut: the same two lines of words with the plate's leading drawn in, so the row
+     holds them at the height it had: "the first description is still cut: 'Dragunov marksman and spotter: great
+     rang...'" (reviewer of 322, low) */
+  #panel.dock.dock2:has(.btn.spec) .actions > .btn.spec { padding-top: 1px; padding-bottom: 1px; }
+  #panel.dock.dock2:has(.btn.spec) .actions > .btn.spec .small { line-height: 1.12; }
+  #panel.dock.dock2:has(.btn.spec) .actions > .btn.spec .dl { line-height: 1.08; }
+  #panel.dock.dock2:has(.btn.spec) .actions > .btn.spec .coin { padding-top: 0; padding-bottom: 0; }
+  #panel.dock.dock2:has(.btn.spec) .actions > .btn.spec.poor .coin { font-size: 13px; }
+  /* (dock1, the rung before the last: the same row with a plate's words kept to one line where two would lift the row higher than it stood before) */
+  #panel.dock.dock1:has(.btn.spec) .actions > .btn.spec .small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #panel .btn.poor .small { color: #e2d6bb; opacity: .92; }   /* (its words no dimmer on the grey plate than they were on the brown) */
+  /* (polish 322) the last rung before the dock gives up (placePanelDock): the figures at the sizes the dock had before
+     the close cap came, at full strength still (12.5 px x 1.12 = 14 on screen), and the cap's 30 px taken back from the
+     gaps: "the Garrison Post's panel no longer fits the dock ... a 311x405 floating box over the top-left of the
+     field" (reviewer of 321, high) */
+  #panel.dock.dockB { padding-left: 6px; gap: 7px; }
+  #panel.dock.dockB .pInfo { gap: 8px; } #panel.dock.dockB .stats { padding: 4px 8px; }
+  #panel.dock.dockB .pX { width: 28px; }
+  #panel.dock.dockB .st span, body.hudBig #panel.dock.dockB .st span { font-size: 12.5px; }
+  #panel.dock.dockB .lvl { font-size: 11.5px; }
+  #panel.dock.dockB .btn .dl, body.hudBig #panel.dock.dockB .btn .dl { font-size: 14px; }
+  #panel.dock.dockB .btn .dl s { font-size: 13px; } #panel.dock.dockB .btn .dl .ic { width: 12px; height: 12px; }
+  body.hudBig #panel.dock.dockB .actions > .btn.spec .dl { font-size: 12px; }
+  #panel.dock.dockB .btn.poor .coin[data-need]:not([data-need=""])::after { content: " · need " attr(data-need) " more" !important; font-size: .86em; }
+  /* (polish 322) the standing panel keeps its 250 px: "widened from 250 to 278 px ... every panel that floats on the
+     field now hides 11% more of it" (reviewer of 321, low). Its numbers' words and its steps' figures are 14 px on
+     screen at full strength inside that width (a full window's panel is zoomed 1.12: 12.5 px there) */
+  @media (min-height: 501px) and (min-width: 501px) {
+    #panel:not(.dock):not(.sheet):not(.side) .st span { font-size: 14px; opacity: 1; color: #f4e7c6; }
+    /* (a smaller window's panel is not zoomed: its lines pair off where two fit the row and stand alone where they do not,
+       so none runs past the box, and the frame's margins pay for the row that adds) */
+    body:not(.hudBig) #panel:not(.dock):not(.sheet):not(.side) { padding: 13px 9px 14px; }
+    body:not(.hudBig) #panel:not(.dock):not(.sheet):not(.side) .stats { display: flex; flex-wrap: wrap; gap: 3px 6px; margin: 5px 0 6px; padding: 5px 7px; font-size: 13px; }
+    body:not(.hudBig) #panel:not(.dock):not(.sheet):not(.side) .st { flex: 1 0 auto; min-width: calc(50% - 3px); max-width: 100%; box-sizing: border-box; align-items: baseline; gap: 4px; }
+    body:not(.hudBig) #panel:not(.dock):not(.sheet):not(.side) .st span { white-space: normal; line-height: 1.15; }
+    body:not(.hudBig) #panel:not(.dock):not(.sheet):not(.side) .st .ic { align-self: center; flex: none; }
+    body:not(.hudBig) #panel:not(.dock):not(.sheet):not(.side) .st.wide { flex-basis: 100%; }
+    body:not(.hudBig) #panel:not(.dock):not(.sheet):not(.side) .st.rec { margin-top: 1px; padding-top: 4px; }
+    body:not(.hudBig) #panel:not(.dock):not(.sheet):not(.side) .actions { gap: 5px; }
+    body.hudBig #panel:not(.dock):not(.sheet):not(.side) .st span { font-size: 12.5px; opacity: 1; color: #f4e7c6; }
+    #panel:not(.dock):not(.sheet):not(.side) .btn .dl { font-size: 14px; }
+    #panel:not(.dock):not(.sheet):not(.side) .btn .small { opacity: .95; }
+  }
 
   /* the foe card: a walnut plaque like the tower panel, its pointer aimed at the chip or medallion that opened it */
   #foeCard {
@@ -2711,6 +2814,11 @@
     /* five tiles or fewer stand taller, so the picture shows over its name */
     #shop:is([data-n="1"],[data-n="2"],[data-n="3"],[data-n="4"],[data-n="5"]) .card { max-height: 64px; }
     #shop[data-n="6"] .card { max-height: 56px; }
+    /* (polish 320) seven tiles take the rail's whole height on the taller phones (52 points on an iPhone 15, 56 on a Pro Max),
+       the room going to the pictures: "the tower art becomes a thin strip" (A, medium, round 191) */
+    /* (polish 321) ... and keep a few points of air at the rail's head and foot: "the top card sits flush against the screen
+       edge, which looks cramped beside the HUD bar" (review of 320) */
+    #shop[data-n="7"] .card { max-height: clamp(50px, calc((100vh - var(--sat) - var(--sab) - 14px) / 7), 56px); }
     .card:hover, .card.selected { transform: none; }
     /* (after review round 8: a picture and a price alone did not say which tower a tile is.) The tile is the
        desktop's in small: its picture, its price in the top corner, its name on a strip along the foot (the short
@@ -2785,12 +2893,59 @@
        chip and the door answer a finger over 44 points, the caption and the moulding included */
     #waveInfo:not(.open):has(.wvCap) { align-items: flex-end; justify-content: safe center; gap: 6px; padding: 0 46px 0 2px; overflow: visible; }
     #waveInfo .wvCap {
-      position: absolute; left: 1px; right: 45px; top: 1px; height: 12px; text-align: center; white-space: nowrap; pointer-events: none;
-      font: 700 11px/12px var(--face); letter-spacing: -.3px; color: #f3e3bd; text-shadow: 0 1px 0 rgba(0,0,0,.7);
+      position: absolute; left: 1px; right: 45px; top: -.33px; height: 12px; text-align: center; white-space: nowrap; pointer-events: none;
+      font: 700 12px/12px var(--face); letter-spacing: -.3px; color: #f3e3bd; text-shadow: 0 1px 0 rgba(0,0,0,.7);
     }
+    /* (polish 321) the line is 12 px on every wave and stands over chips of 22 points (19 on the smaller phones),
+       its descenders a point and more clear of their frames: "descenders (p, y and the comma) of the 12 px caption
+       sit on the gold top frame of the chip below" (final review of polish 320). A finger's reach is unchanged */
+    #waveInfo#waveInfo:not(.open):has(.wvCap) .chip:not(.moreChip) { height: 22px; }
+    #waveInfo:not(.open):has(.wvCap) .chip:not(.moreChip, .warn) > .ic:first-child { width: 20px; height: 20px; }
     #waveInfo .wvCap b { font-weight: 700; color: var(--bronze-hi); }
+    /* (polish 322) "Next:" heads the row of chips on every wave and every phone, and the line over them is all names:
+       "the caption drops its 'Next:' label ... mid-wave, the line can be read as the foes on the field now ... the
+       label appears and disappears" (97 of 245 waves on the SE; final review of polish 321) */
+    #waveInfo .wvNx {
+      order: -1; flex: none; height: 22px; margin-right: -1px; pointer-events: none; white-space: nowrap;
+      font: 700 12px/22px var(--face); letter-spacing: -.3px; color: var(--bronze-hi); text-shadow: 0 1px 0 rgba(0,0,0,.7);
+    }
+    #waveInfo.open .wvNx { display: none; }
+    /* ... and a row where the word would cost a foe its chip closes its gaps up to keep it (fitWaveChips: .nxT) */
+    #waveInfo#waveInfo.nxT:not(.open):has(.wvCap) { gap: 3px; }
+    #waveInfo#waveInfo.nxT .wvNx { margin-right: 0; }
+    /* (polish 322) the wing follows the smaller picture: "the .ic.fly overlay ... overlaps the count by 1 pt" */
+    #waveInfo:not(.open):has(.wvCap) .chip .ic.fly { left: 7px; }
+    #waveInfo .wvCap i { font-style: normal; color: #d9c08c; }
+    /* (polish 320) the strip gets the room of what squeezed it: "squeezed between 'Wave n/m' and an oversized 'Auto:
+       Off' pill" (B, round 191, high). Auto is a 46 point plate, the word over its lamp and state, as the list's door
+       is drawn; the plaques' stats and ends close up. The battlefield keeps every point it had */
+    #topbar #autoBtn { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: 46px; padding: 1px 0 0; }
+    #topbar #autoBtn::before, #topbar #autoBtn .ac { display: none; }
+    #topbar #autoBtn .aw { font: 700 11px/11px var(--face); letter-spacing: .2px; color: var(--bronze-hi); }
+    #topbar #autoBtn .as { display: flex; align-items: center; gap: 4px; font: 700 13px/13px var(--face); }
+    #topbar #autoBtn .as::before {
+      content: ""; width: 8px; height: 8px; border-radius: 50%; flex: none;
+      background: #150e08; box-shadow: inset 0 1px 2px #000, 0 0 0 1px var(--bronze-sh);
+    }
+    #topbar #autoBtn.on .as::before { background: radial-gradient(circle at 35% 30%, #e6f9b4, #86c04e); box-shadow: 0 0 7px #a6e06e, 0 0 0 1px #33552a; }
+    #topbar .hudPlaque.left { padding-right: 2px; }
+    #topbar .hudPlaque.right { padding-left: 6px; }
+    #topbar .hudPlaque.left .stat:not(.low) { padding-right: 6px; }
+    #topbar #speedBtn { padding: 0 7px 0 6px; }
+    #topbar #speedBtn::before { margin-right: 9px; }
+    /* ... and the counter is its words alone, "Wave 3/14": the word names it, so the swords' medal goes to the strip.
+       Between waves it reads "3/14 held" in green, no wider (the medal's tick of polish 161 went with the medal):
+       "'Wave 1/10' with a check mark ... can be read as 'you are on wave 1' rather than 'wave 1 done'" (A, low) */
+    #topbar .stat:has(#waveNum) .medal { display: none; }
+    #topbar .stat:has(#waveNum) { padding: 0 2px; }   /* (the SE's line holds both names of a two-kind wave) */
+    /* (polish 321) ... written over the counter's own place, so the plaque keeps its width and the strip its left edge:
+       "its width also changes between 'Wave 6/11' and '6/11 held', which moves the strip's left edge about 7 pt" */
+    #topbar #waveNum.done { position: relative; color: transparent; text-shadow: none; }
+    #topbar #waveNum.done::after { content: attr(data-held) " held"; position: absolute; left: -9px; right: -9px; top: 0; text-align: center; white-space: nowrap; color: #bfe89c; text-shadow: 0 1px 0 rgba(0,0,0,.7); }
+    /* (polish 322) the purse's three figures' room of polish 321 is WITHDRAWN: "about 6 pt more gap between gold and
+       lives than between lives and the counter ... the plaque looks unevenly spaced" at every battle's start */
     #waveInfo.open .wvCap { display: none; }
-    #waveInfo#waveInfo:not(.open):has(.wvCap) .chip::after { inset: -13px -3px -7px; }
+    #waveInfo#waveInfo:not(.open):has(.wvCap) .chip::after { inset: -15px -3px -7px; }
     #waveInfo#waveInfo:not(.open):has(.wvCap) .chip.moreChip {
       position: absolute; right: 1px; top: 1px; bottom: 1px; width: 43px; min-width: 0; height: auto; padding: 1px 0 0; flex-direction: column; gap: 2px; border-radius: 9px;
       font: 700 11px/11px var(--face); letter-spacing: -.5px; white-space: nowrap;
@@ -2819,6 +2974,10 @@
       position: fixed; z-index: 13; top: calc(48px + var(--sat)); left: var(--capL, 262px); width: max-content; max-width: min(330px, calc(100vw - var(--capL, 262px) - var(--ph-rcol) - var(--sar) - 8px));
       height: auto; flex-wrap: wrap; overflow: visible; padding: 8px 9px; gap: 12px 8px; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,.6);
     }
+    /* (polish 321) the list hangs from the strip's right end, under the door that opens it: the wider strip had moved
+       it 47 points left, so "the centred 'Wave 6 held' toast now overhangs the list's right edge by about 50 pt
+       instead of lining up with it" (final review of polish 320) */
+    #waveInfo.open { left: auto; right: var(--capR, 330px); max-width: min(330px, calc(100vw - var(--capR, 330px) - var(--sal) - 8px)); }
     /* (polish 19) opened, the wave is a list: each foe's picture, its count and its NAME, under the words "Next wave" */
     #waveInfo.open { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 5px; padding: 8px 10px 10px; min-width: 210px; }
     #waveInfo.open .lbl { display: block; margin: 0 0 2px; font-size: 11px; line-height: 13px; letter-spacing: 1.3px; text-align: center; }
@@ -2903,16 +3062,29 @@
        the plaques' 40 ... a visible step" (review of polish 311). Its well is 34 */
     .trayCap.right:has(#waveInfo:not(:empty)) { height: 40px; padding-top: 0; padding-bottom: 6px; }
     #waveInfo:not(.open) { height: 34px; border-top-width: 0; border-bottom-width: 0; border-radius: 0 0 10px 10px; box-shadow: inset 0 -1px 0 var(--bronze-sh); }
-    #waveInfo .wvCap { top: 1px; height: 11px; line-height: 11px; }
-    /* (the 34 point well holds the 11 point line a point clear of the screen's edge over chips of 22; they answer 44 by 40) */
-    #waveInfo#waveInfo:not(.open):has(.wvCap) .chip:not(.moreChip) { height: 22px; }
-    #waveInfo:not(.open):has(.wvCap) .chip:not(.moreChip, .warn) > .ic:first-child { width: 20px; height: 20px; }
+    #topbar #autoBtn { gap: 2px; padding: 0; }
+    /* (polish 321: the 34 point well holds the 12 px line inside the screen's edge over chips of 19; they answer 44 by 40) */
+    #waveInfo .wvCap { top: 1px; }
+    #waveInfo#waveInfo:not(.open):has(.wvCap) .chip:not(.moreChip) { height: 19px; }
+    #waveInfo:not(.open):has(.wvCap) .chip:not(.moreChip, .warn) > .ic:first-child { width: 17px; height: 17px; }
     #waveInfo:not(.open):has(.wvCap) { gap: 8px; }
-    #waveInfo#waveInfo:not(.open):has(.wvCap) .chip:not(.moreChip)::after { inset: -13px -4px -7px; }
+    #waveInfo .wvNx { height: 19px; line-height: 19px; margin-right: -3px; }
+    #waveInfo:not(.open):has(.wvCap) .chip .ic.fly { left: 6px; }
+    #waveInfo#waveInfo:not(.open):has(.wvCap) .chip:not(.moreChip)::after { inset: -16px -4px -7px; }
     #topbar .btn.icon, #topbar .btn.plaque { height: 34px; }
     #topbar .btn.icon { width: 36px; }
     #topbar .btn.icon .ic { width: 17px; height: 17px; }
     #topbar .btn.plaque { font-size: 13px; }
+  }
+  /* (polish 321) the narrowest phone closes its header up by 20 points for the line: at 12 px its strip named no
+     kind on four waves in ten ("'Next: 6 kinds' ... still gives no foresight by name", final review of polish 320) */
+  @media (max-height: 500px) and (max-width: 699.98px) {
+    #topbar .hudPlaque.right { padding-left: 3px; }
+    #topbar .hudPlaque.left { padding-left: 4px; padding-right: 1px; }
+    #topbar .hudPlaque.left .stat { gap: 4px; }
+    #topbar .hudPlaque.left .stat:not(.low) { padding-right: 4px; }
+    #topbar #speedBtn { padding: 0 5px 0 4px; }
+    .trayCap.right:has(#waveInfo:not(:empty)) { padding-left: 2px; padding-right: 2px; }
   }
   /* ---- phone, either way: the tower panel is a sheet of two columns (placePanelPhone sizes and places it) ---- */
   @media (max-height: 500px), (max-width: 500px) {
@@ -2989,6 +3161,116 @@
     #panel.sheet.squeeze .pMast { display: block; margin-top: 7px; font-size: 11.5px; line-height: 1.3; color: var(--parch); }
     #panel.sheet .pMast p + p { margin-top: 5px; }
     #panel.sheet .pMast b { color: #ffcf9a; }
+    /* (polish 320) a phone's close stud, 44 px to a finger, in the sheet's top corner; the first button gives it room */
+    #panel.sheet .pX, #panel.side .pX { top: 2px; right: 2px; width: 44px; height: 44px; border: 0; background: none; box-shadow: none; }
+    #panel.sheet .pX .ic, #panel.side .pX .ic { width: 28px; height: 28px; padding: 7px; box-sizing: border-box; border: 1px solid var(--bronze-sh); border-radius: 50%;
+      background: radial-gradient(circle at 40% 32%, #5b4630, #241a10 78%); box-shadow: inset 0 0 0 1px rgba(240,207,133,.55), 0 1px 3px rgba(0,0,0,.6); }
+    /* (polish 322) the sheet's stud takes no room from a mastery's plates: "pushes SE mastery sheets that were clean in base
+       into the 'squeeze' layout ... The first plate becomes narrower than the second" (reviewer of 321, medium) */
+    /* (polish 323) the sheet's portrait stands again, and the stud is a boss on the frame's top right corner, as on the column:
+       "every sheet loses its tower portrait" (reviewer of 322, low). A plain first button (Target) ends short of it and the
+       stud stands beside it; a mastery's first plate keeps its full width (placePanelPhone draws its title clear) */
+    #panel.sheet:not(.bar) .pX { top: -3px; right: -3px; place-items: start end; padding: 6px 6px 0 0; }
+    #panel.sheet .btn > .brk { flex: 0 0 100%; height: 0; }
+    #panel.sheet.xLeft .pport { visibility: hidden; } #panel.sheet.xLeft:not(.bar) .pX { right: auto; place-items: center; padding: 0; }
+    #panel.sheet:not(.bar) .pX .ic { width: 24px; height: 24px; padding: 6px; }
+    #panel.sheet:not(.bar) .actions > :first-child:not(.up):not(.spec) { margin-right: 37px; width: auto; align-self: stretch; }
+    #panel.sheet:not(.bar):has(.actions > :first-child:not(.up):not(.spec)) .pX { top: 6px; place-items: center; padding: 0; }
+    #panel.sheet:not(.bar):has(.actions > :first-child:not(.up):not(.spec)) .pX .ic { width: 28px; height: 28px; padding: 7px; }
+    #panel.sheet:not(.bar) .btn.poor .coin.cut[data-need]:not([data-need=""])::after { content: " · need " attr(data-need) " more" !important; }
+    #panel.side .phead { padding-right: 16px; } #panel.side .pX { top: 0; right: 0; width: 46px; height: 46px; place-items: start end; padding: 3px 3px 0 0; }
+    /* (polish 322) the column's stud is a boss on the frame's corner, and the level's line draws in clear of it: "puts the
+       46 px stud over the word 'MASTERY' and hides its last letter" (reviewer of 321, medium) */
+    #panel.side .pX .ic { width: 23px; height: 23px; padding: 5.5px; }
+    #panel.side .lvl { gap: 2px; letter-spacing: .2px; } #panel.side .lvl span { margin-left: 2px; }
+    #panel.side .phead { margin-bottom: 0; } #panel.side .stats { margin-bottom: 4px; padding-top: 4px; padding-bottom: 4px; }   /* (a name the stud sets on two lines costs 5 px: the column's own gaps pay them) */   /* (the column may shrink by a twentieth: 44 px to a finger still) */
+    /* (the bar of old, where the slim one has no room: its buttons end short of the stud) */
+    #panel.sheet.bar:not(.slim) .actions { right: 48px; } #panel.sheet.bar:not(.slim) .pX { top: 50%; margin-top: -22px; }
+    /* (polish 323) the stud's 48 px are paid by the portrait's 50, taken from the NAME's column, so the plates are as wide as
+       they were: "With the portrait gone, the name just runs wider; the plates get no room back" (reviewer of 322, medium).
+       Where the row has room to spare, the portrait stands again (barPt, placePanelBar) */
+    #panel.sheet.bar:not(.slim):not(.barPt) .pport { display: none; }
+    #panel.sheet.bar:not(.slim):not(.barPt) .phead { max-width: 122px; }
+    #panel.sheet.bar:not(.slim):not(.barPt).barS .phead { max-width: 100px; }
+    #panel.sheet.bar:not(.slim):not(.barPt).barT .phead { max-width: 78px; }
+    /* (polish 323) a bar whose plates were crushed under their words (barC): no plate is narrower than its longest word, and
+       a Repair | Sell pair takes its share and no more: "The Target plate reads 'Targe' / 'Firs'. The Upgrade plate is
+       about 30 pt wide ... its price pill spilling past the plate" (reviewer of 322, medium) */
+    #panel.sheet.bar.barC .actions { gap: 4px; }
+    #panel.sheet.bar.barC .actions .btn { min-width: min-content; padding-left: 3px; padding-right: 3px; }
+    #panel.sheet.bar.barC .actions .row2 { flex: 1.9 1 0; min-width: min-content; gap: 4px; }
+    #panel.sheet.bar:not(.slim):not(.barPt).barC.barNm .phead { max-width: 150px; }   /* (and the name its two lines back where the plates still hold their words) */
+    /* (polish 320) the slim bar (placePanelSlim): one row 64 px tall, as wide as its words and no wider, between the rails:
+       "a 110pt band across the whole bottom of the field and also covers the tower tray ... hides the lower third of the
+       map" (B, medium, round 191). A step's figures stand for the tower's own numbers, which they repeat */
+    #panel.sheet.bar.slim { display: flex !important; align-items: stretch; gap: 4px; padding: 5px 0 5px 7px; box-sizing: border-box;
+      /* (polish 321) its frame is the gilt double line alone, and its plates stand clear inside it: "The action plates ... run
+         over the frame's top and bottom gilt rails, half-hiding rivets" (reviewer of 320, low) */
+      background: var(--grain), linear-gradient(180deg, #43321f, var(--walnut-hi) 22%, var(--walnut) 68%, var(--walnut-deep)); }
+    #panel.sheet.bar.slim[style*="display: none"] { display: none !important; }
+    #panel.sheet.bar.slim .pInfo { position: static; flex: none; width: auto; max-width: none; gap: 7px; overflow: visible; }
+    #panel.sheet.bar.slim .phead { max-width: 190px; }
+    #panel.sheet.bar.slim .pport { width: 38px; height: 38px; }
+    #panel.sheet.bar.slim h3 { font-size: 14px; line-height: 1.06; } #panel.sheet.bar.slim .lvl { margin-top: 3px; flex-wrap: nowrap; white-space: nowrap; } #panel.sheet.bar.slim .lvl .ic { width: 12px; height: 12px; }
+    #panel.sheet.bar.slim .stats { padding: 4px 8px; gap: 2px 12px; }
+    /* (polish 321) the tower's numbers give way only to figures that SHOW: "the tower shows no numbers at all, because the
+       rule ... hides the stats box while barP/barT hide the .dl" (reviewer of 320, medium). Where they are hidden, the
+       numbers stand in a line under the name (and a damaged tower's strength with them) */
+    #panel.sheet.bar.slim:not(.barP):not(.barT):has(.btn.up .dl) .stats, #panel.sheet.bar.slim.barP:not(.barT):has(.btn.up:not(.poor) .dl) .stats { display: none; }
+    #panel.sheet.bar.slim:is(.barT, .barP:has(.btn.up.poor)) .pInfo { flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; }
+    #panel.sheet.bar.slim:is(.barT, .barP:has(.btn.up.poor)) .stats { display: flex; flex-wrap: nowrap; gap: 0 9px; padding: 0; border: 0; background: none; box-shadow: none; font-size: 12px; line-height: 1.1; }
+    #panel.sheet.bar.slim:is(.barT, .barP:has(.btn.up.poor)) .st { gap: 3px; } #panel.sheet.bar.slim:is(.barT, .barP:has(.btn.up.poor)) .st .ic { width: 12px; height: 12px; margin: 0; }
+    #panel.sheet.bar.slim:is(.barT, .barP:has(.btn.up.poor)) .st.hurt { display: flex; }
+    #panel.sheet.bar.slim:is(.barT, .barP:has(.btn.up.poor)) .lvl { margin-top: 2px; }
+    /* (more numbers than three, or a damaged tower's strength with them: two lines of them, in the level's place) */
+    #panel.sheet.bar.slim:is(.barT, .barP:has(.btn.up.poor)) .pInfo:has(.st.hurt, .st:nth-child(6) b) .stats { flex-wrap: wrap; max-width: 136px; gap: 2px 9px; }
+    #panel.sheet.bar.slim:is(.barT, .barP:has(.btn.up.poor)) .pInfo:has(.st.hurt, .st:nth-child(6) b) .lvl { display: none; }
+    #panel.sheet.bar.slim:is(.barT, .barP:has(.btn.up.poor)) .pInfo:has(.st.hurt, .st:nth-child(6) b) .phead { max-width: 150px; }
+    /* (the last resort of a row too full: no numbers, before the bar of old) */
+    #panel.sheet.bar.slim.barN .stats { display: none !important; } #panel.sheet.bar.slim.barN .lvl { display: flex !important; }
+    #panel.sheet.bar.slim:is(.barT, .barP:has(.btn.up.poor)) .pInfo:has(.st.hurt):has(.st b) .stats { max-width: 108px; }
+    #panel.sheet.bar.slim .st.hurt { display: flex; } #panel.sheet.bar.slim .stats:not(:has(.st)) { display: none; }
+    /* (polish 321) a tower with no step left (a mastery, a wreck) keeps EVERY line, three to a column: "The mastery's own
+       effects ... and '41 kills · 3749 damage dealt' are gone ... nowhere to read what a mastered tower does" (reviewer
+       of 320, high) */
+    #panel.sheet.bar.slim:not(.barL):not(:has(.btn.up)) .stats { grid-template-rows: repeat(3, auto); align-content: center; align-self: center; gap: 0 10px; padding: 1px 7px; font-size: 12px; line-height: 16px; }
+    #panel.sheet.bar.slim:not(.barL):not(:has(.btn.up)) .st { align-items: center; } #panel.sheet.bar.slim:not(.barL):not(:has(.btn.up)) .st .ic { width: 13px; height: 13px; margin: 0; }
+    #panel.sheet.bar.slim:not(.barL):not(:has(.btn.up)) .stats:not(:has(.st:nth-child(3))) { grid-template-rows: repeat(2, auto); gap: 3px 12px; padding: 4px 8px; }
+    #panel.sheet.bar.slim:not(.barL):not(:has(.btn.up)) :is(.st.wide, .st:not(:has(b))) { display: flex; grid-column: auto; }
+    #panel.sheet.bar.slim:not(.barL):not(:has(.btn.up)) .st span { display: inline; flex: none; }
+    #panel.sheet.bar.slim:not(.barL):not(:has(.btn.up)) .st.rec { border: 0; margin: 0; padding: 0; } #panel.sheet.bar.slim:not(.barL):not(:has(.btn.up)) .st.rec u { display: inline; }
+    #panel.sheet.bar.slim .actions { position: static; flex: none; width: auto; gap: 4px; }
+    #panel.sheet.bar.slim .actions .btn { flex: none; width: auto; min-width: 56px; padding: 2px 6px; white-space: nowrap; align-content: center; }
+    #panel.sheet.bar.slim .actions > .btn:not(.up):not(.sell):not(.repair):not(.clear) { flex-direction: column; flex-wrap: nowrap; gap: 2px; line-height: 1.1; }
+    /* (its words on one line where the row has the room: "'Target: First' wraps to 'Target:' / 'First'", low) */
+    #panel.sheet.bar.slim.barW .actions > .btn:not(.up):not(.sell):not(.repair):not(.clear) { max-width: 76px; white-space: normal; }
+    #panel.sheet.bar.slim .actions .btn:is(.sell, .repair) { flex-direction: column; flex-wrap: nowrap; gap: 3px; } #panel.sheet.bar.slim .btn.repair > .ic:first-child { display: none; }
+    #panel.sheet.bar.slim .actions .row2 { gap: 5px; }
+    #panel.sheet.bar.slim .actions .btn.up { display: grid; grid-template-columns: 1fr repeat(3, max-content) 1fr; align-content: center; align-items: center; padding: 1px 6px; gap: 1px 5px; }
+    #panel.sheet.bar.slim .actions .btn.up::before { content: ""; }   /* (the words and the price keep together at the plate's middle) */
+    #panel.sheet.bar.slim .actions .btn.up :is(.dl, .nd) { grid-column: 1 / -1; justify-self: center; }
+    #panel.sheet.bar.slim .actions .btn .dl { display: grid; grid-template-columns: repeat(2, max-content); justify-content: center; justify-items: start; gap: 0 12px; font-size: 12px; line-height: 1.16; }
+    #panel.sheet.bar.slim .actions .btn .dl:not(:has(i:nth-child(2))) { grid-template-columns: max-content; }
+    #panel.sheet.bar.slim .actions .btn .dl:has(i:nth-child(5)) { grid-template-columns: repeat(3, max-content); gap: 0 9px; }
+    #panel.sheet.bar.slim .btn.poor .coin[data-need]:not([data-need=""])::after { content: " · need " attr(data-need) " more gold" !important; font-size: 11px; }
+    #panel.sheet.bar.slim .pX { position: static; flex: none; width: 44px; height: auto; margin: -5px 0; border: 0; border-left: 1px solid rgba(240,207,133,.45); border-radius: 0 6px 6px 0;
+      background: linear-gradient(90deg, rgba(0,0,0,.34), rgba(0,0,0,.12)); box-shadow: inset 1px 0 0 rgba(0,0,0,.5); }
+    /* (a narrower screen: the name on two lines without its portrait, and the numbers without their words; then the shortfall's words on a
+       line of their own in the figures' place; then no figures) */
+    #panel.sheet.bar.slim.barS .phead { max-width: 158px; } #panel.sheet.bar.slim.barS .pport { display: none; }
+    /* (polish 322) the lite row's last rung: its numbers three to a column, before the taller bar of old is asked */
+    #panel.sheet.bar.slim.barL3 .stats { grid-template-rows: repeat(3, auto); align-self: center; gap: 0 10px; padding: 1px 7px; font-size: 12px; line-height: 16px; }
+    #panel.sheet.bar.slim.barL3 .st .ic { width: 13px; height: 13px; margin: 0; }
+    /* (polish 322, the first rung: the row's gaps drawn in, before a word is wrapped or a number dropped: "'Target: First' wraps
+       to two lines, while the payable state shows it on one line", reviewer of 321, low) */
+    #panel.sheet.bar.slim.barX { gap: 3px; padding-left: 5px; } #panel.sheet.bar.slim.barX .pInfo { gap: 5px; }
+    #panel.sheet.bar.slim.barX .stats { padding-left: 4px; padding-right: 4px; column-gap: 6px; }
+    #panel.sheet.bar.slim.barX .actions { gap: 3px; } #panel.sheet.bar.slim.barX .actions .btn { padding-left: 4px; padding-right: 4px; min-width: 52px; }
+    #panel.sheet.bar.slim.barK .actions, #panel.sheet.bar.slim.barK .actions .btn.up { flex: 1 0 auto; }   /* (polish 323: a row kept at its width as a step turns payable) */
+    #panel.sheet.bar.slim.barP .btn.poor .dl, #panel.sheet.bar.slim.barT .btn .dl { display: none; }
+    #panel.sheet.bar.slim:is(.barP, .barT) .btn.poor .coin[data-need]:not([data-need=""])::after { content: none !important; }
+    #panel.sheet.bar.slim:is(.barP, .barT) .btn.poor .nd { display: block; flex-basis: 100%; font-size: 12px; line-height: 1.2; color: #ffd9cc; white-space: nowrap; }
+    #panel.sheet.bar.slim.barT .phead { max-width: 110px; }
 
     /* the trick card: its text scrolls in its own frame, the button stands under it (never over the words) */
     #trickCard { padding: calc(8px + var(--sat)) calc(8px + var(--sar)) calc(8px + var(--sab)) calc(8px + var(--sal)); }
@@ -3540,6 +3822,8 @@
   .wc-side .wcKey .k { margin-left: 5px; margin-right: 1px; width: 13px; height: 13px; flex: none; }
   .wc-side .wcKey i.k:first-child { margin-left: 0; }
   .wc-wide .wcKey { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; margin-right: 18px; font-size: 13px; color: #e3d6b3; }
+  .wc-wide .wcReset { margin-left: 4px; } .wc-wide .wcKey { margin-right: 0; }   /* (polish 320) */
+  .wc-wide .wcReset:disabled { visibility: hidden; }   /* (polish 322) with nothing taken there is nothing to give back: "a disabled, dimmed 'Reset the Council' slab now sits right beside the title" (review of 321, low) */
   .wc .wcKey .k { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; margin-left: 10px; box-sizing: border-box; }
   .wc .wcKey .k.own { background: radial-gradient(circle at 40% 35%, #ffe7a0, #d6a640); box-shadow: 0 0 0 1px #6b4a18; }
   .wc .wcKey .k.can { border: 2px dashed #f0cf85; box-shadow: 0 0 6px rgba(240,207,133,.5); }
@@ -3569,6 +3853,72 @@
   .wc-wide .wcMed.s-branch { opacity: .92; } .wc-wide .wcCap2.s-branch { color: #e3d6b3; }
   .wc-wide .wcRow:has(.wcMed.s-chapter), .wc-wide .wcRow:has(.wcMed.s-later) { background: rgba(8,5,2,.42); }
   .wc-wide .wcMed.s-chapter, .wc-wide .wcMed.s-later { opacity: .6; } .wc-wide .wcCap2.s-chapter, .wc-wide .wcCap2.s-later { color: #c6b896; }   /* (polish 107: "dim brown on brown, close to unreadable"; the lock and "From Chapter IV" still say closed) */
+  /* (polish 320) a cell's subject over its gift, the figures in bold gilt; a closed tier's "From Chapter" upright. On a
+     desktop window the card is 1180 px and the cells' type 14 to 15 px: "node descriptions are about 13px
+     light-on-brown, and the locked rows ... are dimmed further" (A), "the locked rows in low-contrast italic" (B,
+     medium, round 191). A closed row keeps its dark ground, its lock and plain figures */
+  .wc-wide .wcCap2 .wcSub { font-style: normal; color: #dccca6; } .wc-wide .wcCap2 .wcSub::after { content: ": "; }
+  .wc-wide .wcCap2 .wcGift { color: #fff3d6; }
+  .wc-wide .wcCap2 b { font-weight: 700; color: #ffd98a; }
+  .wc-wide .wcCap2.s-own .wcSub { color: #f6e3b4; } .wc-wide .wcCap2.s-own .wcGift { color: #fff8e6; } .wc-wide .wcCap2.s-own b { color: #fff; text-shadow: 0 1px 0 rgba(80,50,10,.6); }
+  .wc-wide .wcCap2.s-branch .wcSub { color: #cdbd97; } .wc-wide .wcCap2.s-branch .wcGift { color: #efe4c8; } .wc-wide .wcCap2.s-branch b { color: #f0cf85; }
+  .wc-wide .wcCap2.s-chapter .wcSub, .wc-wide .wcCap2.s-later .wcSub { color: #b9aa86; }
+  .wc-wide .wcCap2.s-chapter .wcGift, .wc-wide .wcCap2.s-later .wcGift { color: #d8caa6; }
+  .wc-wide .wcCap2.s-chapter b, .wc-wide .wcCap2.s-later b { color: inherit; }
+  .wc-wide .wcCap2 em { font-style: normal; color: #f5bd7c; letter-spacing: .2px; }
+  .wc .wcLine b { font-weight: 700; color: #ffd98a; }
+  /* (polish 322) what a branch has reached, by its name: five pips, one a tier taken; a branch taken whole stands on
+     the taken rows' gilt. In the ledger band's place, which "repeats what the gold discs in the grid already show"
+     and took 40 px from the hero rows (review of 321, medium) */
+  .wc-wide .wcPips { display: inline-flex; gap: 3px; margin-left: 9px; vertical-align: 1px; }
+  .wc-wide .wcPips i { width: 9px; height: 9px; border-radius: 50%; box-sizing: border-box; border: 1.5px solid rgba(240,207,133,.85); background: rgba(20,13,7,.6); }
+  .wc-wide .wcPips i.on { border-color: #ffe7a0; background: radial-gradient(circle at 40% 35%, #fff0c0, #e0b24a); }   /* (polish 323) a taken pip as large as an empty one, and the empty one plain to see: "the filled pips render smaller than the hollow ones, and the hollow ones, at half opacity, are faint" (review of 322) */
+  /* (polish 323) the name's box grows with a third line of its branch's sense, the five kept alike by renderCouncil: on an iPad held upright "the third line of 'Rallying towers, guard posts and each age's own tower' is clipped" (review of 322, low; as base) */
+  .wc.wc-wide .wcName { box-sizing: border-box; padding-top: 4px; height: auto; min-height: 54px; overflow: visible; }
+  /* (polish 323) the banner falls away to nothing over the first row: its faint foot 4 px over the medallion "reads as unfinished rather than framed" (review of 322, low) */
+  .wc-wide .wcName.full { border-radius: 8px 8px 0 0; background: linear-gradient(180deg, rgba(214,162,58,.36), rgba(214,162,58,.14) 45%, rgba(214,162,58,0) 88%); box-shadow: inset 0 2px 0 #ffe7a8; }
+  .wc-wide .wcName.full b { color: #ffe7a8; } .wc-wide .wcName.full i { color: #efe0b8; }
+  @media (max-width: 999.98px) { .wc-wide .wcPips { gap: 2px; margin-left: 5px; } .wc-wide .wcPips i { width: 7px; height: 7px; border-width: 1px; } }   /* (polish 323) a narrow column keeps its branch's whole name beside them ("crowded by name plus pips", review of 322, low) */
+  @media (min-width: 1280px) {
+    #hall .hlCard:has(.wc-wide) { width: min(1180px, 100%); }
+    .wc-wide .wcCap2 { font-size: 15px; line-height: 1.2; }
+    /* (polish 321) the subject stands over its gift only where the type is larger: under 1280 px the split "adds a line
+       per cell without the larger type" (review of 320); and no gift ends on a word alone ("hit 1% / harder") */
+    .wc-wide .wcCap2 .wcSub, .wc-wide .wcCap2 .wcGift { display: block; } .wc-wide .wcCap2 .wcSub::after { content: none; }
+    .wc-wide .wcCap2 .wcGift { text-wrap: balance; } .wc-wide .wcCap2 .wcGift::first-letter { text-transform: uppercase; }
+    .wc-wide .wcCap2 .wcSub, .wc-wide .wcCap2 em { font-size: 14px; }
+    .wc-wide .wcName i { font-size: 13px; } .wc-wide .wcKey { font-size: 14px; }
+    .wc-wide .wcLine { font-size: 17px; }
+    /* (the room the larger type takes is found in the gaps, and the captains' note stands on their heading's line) */
+    .wc-wide .wcTree { margin-top: 9px; } .wc-wide .wcCol { gap: 5px; }
+    .wc-wide .wcStrip { margin-top: 8px; padding: 7px 12px; } .wc.wc-wide .wcNote { margin-top: 8px; }
+    .wc.wc-wide .wcName { min-height: 51px; } .wc-wide .wcHead { padding-bottom: 6px; }
+    .wc-wide .wcCapts { margin-top: 8px; row-gap: 6px; }
+    .wc-wide .wcCapts > .wcCapH { grid-column: 1; grid-row: 1; margin: 0; }
+    .wc-wide .wcCapts > .wcCapNote { grid-column: 2 / -1; grid-row: 1; margin: 0; text-align: right; }
+  }
+  /* (polish 322) a narrower desktop window and an iPad held sideways read the cells at 14 px too, in the band's room:
+     "cell text stays 13 px and 'From Chapter' 12.5 px" (review of 321, medium). No gift ends on a word alone, and no
+     figure stands against a can-take row's dashed edge ("its bold '10%' touches the dashed border and 'less' is orphaned") */
+  @media (min-width: 1000px) and (max-width: 1279.98px) {
+    .wc-wide .wcCap2 { font-size: 14px; line-height: 1.2; text-wrap: balance; } .wc-wide .wcCap2 em { font-size: 13.5px; }
+    .wc-wide .wcRow { padding: 4px 7px 4px 2px; gap: 8px; }
+    .wc-wide .wcTree { margin-top: 6px; } .wc.wc-wide .wcName { min-height: 50px; } .wc.wc-wide .wcStrip { margin-top: 8px; padding: 6px 12px; } .wc.wc-wide .wcCapts { margin-top: 8px; }
+  }
+  /* (polish 323) a Council longer than its window ends on a band that says so, set by renderCouncil between two lines
+     where it can: "the card's bottom edge cuts through the strip's text line ... mid-glyph", and on a touch screen
+     "nothing tells the player that row V, the captains' note and the star note lie below" (review of 322, low). It
+     follows the scroll and the window, and goes at the end; it takes the place of 322's margin, which "stays after the
+     player scrolls ... a stray blank line" */
+  .wc-wide .wcMore { display: none; position: sticky; bottom: 0; z-index: 2; height: 0; pointer-events: none; }
+  .wc-wide .wcMore.on { display: block; }
+  .wc-wide .wcMore::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--h, 28px); background: linear-gradient(180deg, rgba(21,14,7,0), rgba(21,14,7,.88) 70%, rgba(21,14,7,.96)); }
+  .wc-wide .wcMore.flat::before { background: linear-gradient(180deg, rgba(21,14,7,0), #150e07 4px); }
+  /* (its words stand on the frame's foot, a clasp on the rope: over the card's own margin, on no line of the Council) */
+  #hall .hlCard > .wcMoreCue { display: none; position: absolute; left: 50%; bottom: 2px; z-index: 3; transform: translateX(-50%); padding: 1px 13px 2px; border-radius: 10px; border: 1px solid var(--bronze); background: linear-gradient(180deg, #2c1f10, #1a1109);
+    font-size: 12px; font-style: normal; font-weight: 700; line-height: 15px; letter-spacing: 1.2px; text-transform: uppercase; white-space: nowrap; color: var(--bronze-hi); pointer-events: none; box-shadow: 0 1px 4px rgba(0,0,0,.6); }
+  #hall .hlCard > .wcMoreCue::before { content: "\25BE"; margin-right: 6px; }
+  #hall .hlCard:has(.wcMore.on) > .wcMoreCue { display: block; }
   @media (hover: hover) { .wc .wcMed:hover, .wc .btn:hover:not(:disabled) { filter: brightness(1.18); } }
   .wc .wcStrip { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "who take" "line take" "why take"; gap: 2px 14px; align-items: center;
     margin-top: 14px; padding: 10px 12px; border: 1px solid var(--bronze-sh); border-radius: 8px; background: rgba(20,13,7,.45); }
@@ -3618,7 +3968,20 @@
   .wc-side .wcLi i { font-style: normal; flex: 1 1 0; min-width: 0; white-space: normal; }
   /* (and where the strip is too short for the wrapped lines, the list scrolls in its own room: the buttons keep theirs) */
   .wc-side .wcList { flex: 0 1 auto; min-height: 3.4em; overflow-y: auto; }
+  .wc-side .wcLi i { text-wrap: pretty; }   /* (polish 322) no tier's line ends on a word alone ("cost 10% / less") */
+  /* (polish 323) a list with tiers out of sight says which way they lie: a thumb at its right edge, as the pages' columns
+     have (foldCue), with a gilt arrowhead over it while tiers lie above and under it while they lie below: "the list
+     now opens part-way down with no cue that tiers lie above ... the only cue below is a 1 px rule at 0.3 opacity"
+     (review of 322, low) */
+  .wc-side .wcRail { position: sticky; top: 0; z-index: 1; flex: none; height: 0; margin-bottom: -1px; pointer-events: none; }
+  .wc-side .wcList.rail { padding-right: 9px; } .wc-side .wcList.rail .wcLi { padding-right: 3px; }   /* (the marks stand beside the rows, on none of them) */
+  .wc-side .wcRail u { position: absolute; right: -6.5px; width: 3px; border-radius: 2px; background: rgba(214,170,84,.8); }
+  .wc-side .wcRail::before, .wc-side .wcRail::after { content: ""; display: none; position: absolute; right: -9px; border: 4px solid transparent; }
+  .wc-side .wcRail.up::before { display: block; top: 0; border-top-width: 0; border-bottom: 6px solid #ffd98a; }
+  .wc-side .wcRail.down::after { display: block; top: calc(var(--h, 40px) - 6px); border-bottom-width: 0; border-top: 6px solid #ffd98a; }
   .wc-side .wcWho, .wc-side .wcWhy, .wc-side .wcTake, .wc-side .wcFoot { flex: none; }
+  .wc-side .wcLi i b { flex: none; font-size: inherit; font-weight: 700; color: #ffd98a; }   /* (polish 320) the gift's figure in bold gilt, as on the wide card; a closed tier's stays plain */
+  .wc-side .wcLi.s-chapter i b, .wc-side .wcLi.s-later i b { color: inherit; }
   .wc-side .wcLi.s-own { color: #ffe7a8; }
   .wc-side .wcLi.s-chapter, .wc-side .wcLi.s-later { color: #a8966f; }
   .wc-side .wcLi.sel { background: rgba(240,207,133,.16); color: #fff3d6; box-shadow: inset 0 0 0 1px rgba(240,207,133,.45); }
@@ -3820,6 +4183,12 @@
   #hall.hlHidden { display: none; }
   /* (polish 59) a full desktop window sets the Hall a size up, as the battle's HUD (polish 56): "a dense wall of 12-13 px text" */
   @media (min-width: 1560px) and (min-height: 880px) and (pointer: fine) { #hall:has(.wcTree) { padding-top: 18px; padding-bottom: 12px; } #hall .hlCard:has(.wcTree) { zoom: 1.1; max-height: 100%; } }   /* (polish 84: a percentage here is already the zoomed box's; dividing it again cut the Council's two notes off at 1600 x 900) */
+  /* (polish 320) a short desktop window gives the Council's card the room over and under it: at 1366 x 768 the heroes stand over the fold (an iPad held sideways too) */
+  @media (min-width: 1000px) and (min-height: 500.02px) and (max-height: 879.98px) { #hall:has(.wc-wide) { padding-top: 14px; padding-bottom: 12px; } }
+  @media (min-width: 1280px) and (min-height: 500.02px) and (max-height: 879.98px) { #hall:has(.wc-wide) { padding-top: 10px; padding-bottom: 8px; } .wc-wide .wcRow { min-height: 62px; } }   /* (polish 321: at 1366 x 768 the Council stands whole, the five chapters' heroes and the star note too: no line "sliced ... by the card's bottom edge") */
+  /* (polish 322) with the ledger band gone the hero rows have their gaps back at 1366 x 768 ("hero rows sit 2 px apart ... it reads as squeezed"), and at 1280 x 720 the card ends on its star note: "Hero row IV ... is sliced through its descenders by the card's bottom edge" (review of 321, medium) */
+  /* (polish 323: to 767 px, not 739: "at 1280x740 to 1280x745 the star note still falls about 25 px below the fold", review of 322, low) */
+  @media (min-width: 1280px) and (min-height: 500.02px) and (max-height: 767.98px) { #hall:has(.wc-wide) { padding-top: 6px; padding-bottom: 6px; } .wc-wide .wcRow { min-height: 58px; } .wc-wide .wcCol { gap: 4px; } .wc-wide .wcTree { margin-top: 6px; } .wc-wide .wcStrip { padding: 5px 12px; } .wc-wide .wcCapts { row-gap: 2px; } .wc.wc-wide .wcNote { margin-top: 5px; } }
   #hall:focus, #hall .hlBody:focus { outline: none; }
   #hall .hlCard { position: relative; flex: none; width: min(720px, 100%); max-height: 100%; display: flex; flex-direction: column; padding: 18px 18px 20px; }
   #hall .hlTop { flex: none; display: flex; align-items: flex-start; gap: 10px; }
@@ -3835,6 +4204,12 @@
     #hall .hlCard:has(.hlTab:only-child) .hlTop { height: 0; }
     #hall .hlCard:has(.hlTab:only-child) .hlTabs { height: 0; padding: 0; overflow: hidden; }
     #hall .hlCard:has(.hlTab:only-child) .hlX { position: absolute; top: -16px; right: -16px; margin: 0; z-index: 3; }
+    /* (polish 320) the Council's close button is the last thing in its head row, inside the frame: "straddles the panel's
+       top-right border ... half outside the frame on desktop ... a button placed by coordinates rather than designed
+       into the frame" (A, low; B, round 191). Reset stands beside the stars it gives back, away from it */
+    #hall .hlCard:has(.hlTab:only-child):has(.wc-wide) .hlX { top: 22px; right: 18px; }
+    #hall .hlCard:has(.hlTab:only-child):has(.wc-wide) .hlBody { margin-top: 4px; }
+    #hall .hlCard:has(.hlTab:only-child) .wc-wide .wcHead { min-height: 44px; padding-right: 56px; }
   }
   #hall .hlTab {
     position: relative; flex: none; min-height: 44px; padding: 0 12px 0 10px; display: inline-flex; align-items: center; gap: 7px;
@@ -3939,6 +4314,14 @@
     #hall .hlCard:has(.hlTab:only-child) .hlTop { width: 0; }
     #hall .hlCard:has(.hlTab:only-child) .hlTabs { width: 0; overflow: hidden; }
     #hall .hlCard:has(.hlTab:only-child) .hlX { position: absolute; top: -4px; right: -4px; z-index: 3; }
+    /* (polish 320) inside the box's corner, the branch's heading wrapped clear of it: "overlapping the frame and crowding
+       the 'CAPTAINS' heading" (A, low, round 191) */
+    #hall .hlCard:has(.hlTab:only-child):has(.wc-side) .hlX { top: 5px; right: 5px; }
+    /* (polish 322) the button keeps only its own corner of the heading: the lines beside it run short, the ones under it
+       the column's width ("the close button's 58 pt clearance wraps the Captains description to four lines", review of
+       321, medium); and the list starts clear of its ring ("tight against the selection", low) */
+    #hall .hlCard:has(.hlTab:only-child) .wc-side .wcWho { min-height: 45px; box-sizing: border-box; }
+    #hall .hlCard:has(.hlTab:only-child) .wc-side .wcWho::before { content: ""; float: right; width: 47px; height: 43px; }
     #hall .hlCard:has(.hlTab:only-child) .wc-side .wcMain:not(:has(.wcCapts)) { flex-basis: 310px; padding-right: 8px; }
     #hall .hlTabs { flex: 0 1 auto; width: 64px; min-height: 0; padding: 0; flex-direction: column; align-items: center; overflow-x: hidden; overflow-y: auto; }
     #hall .hlBadge { top: 0; }
@@ -5152,7 +5535,7 @@
     <button class="btn icon" id="musicBtn" title="Music (M)"><svg class="ic"><use href="#i-music"/></svg></button>
     <button class="btn icon" id="sfxBtn" title="Sound (S)"><svg class="ic"><use href="#i-sound"/></svg></button>
     <button class="btn icon" id="gearBtn" title="Settings"><svg class="ic"><use href="#i-gear"/></svg></button>
-    <button class="btn plaque" id="autoBtn" title="Auto-send waves (A)">Auto: Off</button>
+    <button class="btn plaque" id="autoBtn" title="Auto-send waves (A)"><span class="aw">Auto</span><span class="ac">: </span><span class="as">Off</span></button>
     <button class="btn icon" id="hudPause" title="Pause (P)" aria-label="Pause"><svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg></button>
     <button class="btn plaque" id="speedBtn" title="Toggle speed (F)">1×</button>
   </div>
@@ -5280,6 +5663,7 @@
   <div class="pMast" id="pMast"></div>
   </div>
   <div class="actions" id="pActions"></div>
+  <button type="button" class="pX" id="pClose" aria-label="Close the panel" title="Close (Esc)"><svg class="ic"><use href="#i-close"/></svg></button>
 </div>
 
 <div id="foeCard" class="kit" role="dialog" aria-label="Foe"></div>
@@ -12450,6 +12834,23 @@ function towerShort(type) {
   const own = levelTower(type), name = towerName(type);
   return (own && own.short) || TOWER_SHORT[name] || "";
 }
+// (polish 322) a phone's rail and its pad tray name some towers by a plainer word than the desktop's short form, which is
+// left as it was: "labels are cut to single words like 'Exhortation', ... 'Guard' and 'Lookout', which no longer say what the
+// tower is" (A, medium, round 191); "'Thrower' ..., 'Pitch', ... 'Grad'" (review of 320). "Stores" stays the towers' own
+// word: "'Supplies' is a synonym ... it splits the naming across fields" (review of 321)
+const TOWER_RAIL = {
+  "Ghevond's Exhortation": "Priest", "Castle Stone-Thrower": "Catapult", "Wall Stone-Thrower": "Catapult", "BM-21 Grad Battery": "Rockets",
+  "Boiling Pitch": "Cauldron", "Fortified Pass": "Walled Pass", "Lookout Post": "Spotter", "Observation Post": "Spotter", "ATGM Team": "AT Missile",
+  "Castle Guard": "Guardsmen", "Shore Guard": "Guardsmen", "Gate Guard": "Guardsmen", "Road Guard": "Guardsmen", "Men-at-Arms": "Footmen",
+};
+// (polish 323) a field's own word for its tower comes first: "Ani's ... 'Gate Guard', which base and prev both showed, now
+// becomes 'Guardsmen'" (review of 322)
+function railShort(type) { const own = levelTower(type); return (own && own.short) || TOWER_RAIL[towerName(type)] || towerShort(type); }
+// the words a rail tile shows for a tower on this field (its whole name where that fits), for the pad tray and the new-tower card
+function railLabel(type) {
+  const nm = phoneWide() && document.querySelector('#shop .card[data-type="' + type + '"]:not(.nm2):not(.noNm) .nm');
+  return (nm && nm.offsetWidth && nm.textContent.trim()) || railShort(type);
+}
 // (polish 21) In the Artsakh wars the third call is the defenders' own howitzer, the D-30 both sides fielded: a storm's
 // bolt beside a mortar barrage and a smoke screen read as a leftover in twenty rounds of review. The numbers are
 // the storm's; only the name, the picture and the look change. 1915 to 1918 keep the storm: the defenders of Van and
@@ -12648,7 +13049,7 @@ function fitCardNames() {
       if (fits()) return;
       // (polish 245, WITHDRAWN in 246) a whole name set closer to fit read as "'FieldBallista', 'LookoutPost',
       // 'ShoreGuard' ... look like typos on the most-touched control" (A and B, medium, round 178): the short forms stay
-      const short = towerShort(type);
+      const short = railShort(type);   // (polish 322: the rail's own word, TOWER_RAIL)
       // (polish 76) a tile tall enough for it (five to a phone's rail) sets the WHOLE name on two lines before it
       // shortens it: "Standard", "Squad", "Bolts" "lose their meaning" (a high fault of rounds 70 and 72)
       // WITHDRAWN (polish 80): both reviewers of round 76 ranked the whole names over the art high; the short names are back
@@ -16514,7 +16915,7 @@ function resumeRun() {
     mineInit(t, tw.mine);
   });
   auto = !!r.auto;
-  autoBtn.textContent = auto ? "Auto: On" : "Auto: Off";
+  autoBtn.innerHTML = autoLabel();
   autoBtn.classList.toggle("on", auto);
   if (auto) autoT = 3;
   battleResume(r);
@@ -16619,7 +17020,9 @@ function syncHud() {
   // (polish 8: the counter reddens under a third, not a quarter: at 6 of 20 it was still calm)
   const low = (lives > 0 || !!fallen) && livesShare() < 0.34;
   if (hudCache.livesLow !== low) { livesEl.parentElement.classList.toggle("low", low); document.body.classList.toggle("lastStand", low); hudCache.livesLow = low; }
-  setHudText(waveNumEl, "wave", endless ? "Wave " + waveIdx + " ∞" : "Wave " + waveIdx + "/" + totalWaves());
+  const wTxt = endless ? "Wave " + waveIdx + " ∞" : "Wave " + waveIdx + "/" + totalWaves();
+  if (hudCache.wave !== wTxt) waveNumEl.dataset.held = wTxt.slice(5);   // (polish 320: the phone's "3/14 held" between waves; polish 321: endless keeps its mark, "12 ∞ held": "nothing in the HUD says the run is endless")
+  setHudText(waveNumEl, "wave", wTxt);
   // (polish 129) between waves the counter wears a tick: the wave it names is done ("the toast says 'Wave 1
   // repelled!', but the HUD still reads 'Wave 1/10'", B, rounds 99, 110 and 120). The words are unchanged
   try { waveNumEl.classList.toggle("done", waveIdx > 0 && phase !== "wave" && !gameOver); } catch (err) {}
@@ -16644,12 +17047,10 @@ function syncHud() {
 function fitWaveChips() {
   const el = waveInfoEl;
   if (!el) return;
-  const old = el.querySelector(".moreChip"), oldCap = el.querySelector(".wvCap");
-  if (old) old.remove();
-  if (oldCap) oldCap.remove();
+  for (const o of el.querySelectorAll(".moreChip, .wvCap, .wvNx")) o.remove();
   const chips = [...el.querySelectorAll(".chip")];
   for (const c of chips) c.style.display = "";
-  el.classList.remove("tight", "wrap2");
+  el.classList.remove("tight", "wrap2", "nxT");
   if (document.body.classList.contains("wRail")) {
     // (polish 311) two words that only just fit one line take two, as their neighbours do: on one line "Arab Raiders" ran
     // edge to edge of its tile ("labels flush to the last pixel", rounds 77 to 84) and left the tile a line short
@@ -16678,47 +17079,56 @@ function fitWaveChips() {
   more.setAttribute("aria-label", "Show the next wave with names");
   el.appendChild(more);
   // (polish 310) the strip's caption: "Next:" and its kinds by name in the chips' order, as many whole names as the
-  // line holds, "…" for the rest (the "Next wave" tab of polish 102 hung over the field's sky and is withdrawn)
+  // line holds (the "Next wave" tab of polish 102 hung over the field's sky and is withdrawn)
   el.classList.remove("noLbl");
   if (el.parentElement) el.parentElement.classList.remove("lblTab");
   const cap = document.createElement("span");
   cap.className = "wvCap";
   el.appendChild(cap);
+  // (polish 322) "Next:" stands at the head of the chips (the last child, set first by its order: the chips keep their places)
+  const nx = document.createElement("span");
+  nx.className = "wvNx";
+  nx.textContent = "Next:";
+  el.appendChild(nx);
   // (polish 316) the door is one form and one width, so its words never cost a foe its chip: the list mark over
   // "List", or over "+2 more" where kinds are out of sight
   const door = t => { more.innerHTML = icon("list") + '<span class="mcN">' + t + "</span>"; };   // ("List" and " more" are the stylesheet's)
   door("");
   // (the row is measured by its chips: the well does not clip now, and the chips' reach would count as overflow)
-  const avail = cap.clientWidth, span = i => chips[i].getBoundingClientRect().right - chips[0].getBoundingClientRect().left;
-  let hid = 0;
-  for (let i = chips.length - 1; i >= 1 && span(i) > avail + 1; i--) {
-    chips[i].style.display = "none";
-    hid++;
-    door("+" + hid);
-    more.setAttribute("aria-label", hid + " more kinds: show the whole wave");
-  }
+  const avail = cap.clientWidth, span = i => chips[i].getBoundingClientRect().right - nx.getBoundingClientRect().left;
+  // (polish 320: the last chip keeps 5 points clear of the door, whose touch reach lay over a count that ended beside it)
+  const fit = () => { let h = 0; for (const c of chips) c.style.display = ""; for (let i = chips.length - 1; i >= 1 && span(i) > avail - 5; i--) { chips[i].style.display = "none"; h++; } return h; };
+  let hid = fit();
+  // (polish 322) a row that hides a chip tries its gaps closed up, and keeps them so where that shows one more
+  if (hid) { el.classList.add("nxT"); const h = fit(); if (h < hid) hid = h; else { el.classList.remove("nxT"); fit(); } }
+  if (hid) { door("+" + hid); more.setAttribute("aria-label", hid + " more kinds: show the whole wave"); }
   // (polish 316) names only, in the chips' order: each chip under them gives its count ("3 T-72 Tank Column" and
-  // "1 Sajid Torch-Bearers" read as errors), and the "…" stays wherever kinds are left unnamed
+  // "1 Sajid Torch-Bearers" read as errors)
+  // (polish 320) the line is never cut: "The 'Next:' wave preview ... is cut off with an ellipsis on every battle
+  // screen" (B, round 191, high; the "…" and the cut word of polish 317 are WITHDRAWN). Every name whole; a nation
+  // its kinds share is said once ("Sajid Spearmen, Skirmishers") where that names more of them
+  // (polish 321) ... and always at 12 px: "still the smallest text in the top bar ... 11 px on 64/245 waves" (final
+  // review of polish 320; the 11 px line is WITHDRAWN). A line too short for the names says fewer of them, and
+  // last counts them ("6 kinds"). (polish 322) Its "Next:" heads the chips under it, on every wave: a line that
+  // dropped the word where it was short is WITHDRAWN, and the names have its room. The kinds left unnamed are
+  // "others", never the door's word: "& 2 others" beside "List", and no figure beside a door that counts its own
+  // hidden chips, "& others" by "+3 more" ("the strip says 'more' twice"; ", etc." was "clerical ... and wrong
+  // English for a single other kind": WITHDRAWN, as were a bare "+2", "& 5 others" beside "+2 more" and a name alone)
   const meas = document.createElement("span");
   meas.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap";
   cap.appendChild(meas);
-  const fits = h => { meas.innerHTML = h; return meas.offsetWidth <= avail; };
-  const list = [], names = chips.map(c => { const cn = c.querySelector(".cn"); return cn ? cn.textContent : ""; });
-  const line = (l, dots) => "<b>Next:</b> " + escapeHtml(l.join(", ")) + (dots && l.length < chips.length ? " …" : "");
-  for (const t of names) { if (!t || !fits(line(list.concat(t), true))) break; list.push(t); }
-  // (polish 317) the "…" stands wherever a kind goes unnamed ("the same Erebuni wave reads 'Next: Assyrian Spearmen …'
-  // in 03 but 'Next: Assyrian Spearmen' over two chips in 14 ... read as if the wave were that one kind", review of
-  // polish 316): a first name the line cannot hold whole with it is cut at a word, "Next: Smoke-and-Ladder…", before
-  // the line falls back to "Next wave"
-  let capH = list.length ? line(list, true) : chips.length === 1 && names[0] && fits(line(names, false)) ? line(names, false) : "";
-  if (!capH && names[0]) {
-    const parts = names[0].match(/[^\s-]+[\s-]*/g) || [];
-    for (let k = parts.length - 1; k >= 1 && !capH; k--) {
-      const head = parts.slice(0, k).join("").replace(/[\s-]+$/, "");
-      const h = "<b>Next:</b> " + escapeHtml(head) + "…";
-      if (head.length >= 4 && fits(h)) capH = h;
-    }
-  }
+  const fits = h => { meas.innerHTML = h; return meas.offsetWidth <= avail - 4; };   // (2 points clear at each end)
+  // (a warning's chip, "Ambush road", is no kind: it is neither named in the line nor counted)
+  const names = chips.filter(c => !c.classList.contains("warn")).map(c => { const cn = c.querySelector(".cn"); return cn ? cn.textContent.trim() : ""; }).filter(Boolean);
+  const once = names.map((t, i) => { const a = t.split(" "), b = i ? names[i - 1].split(" ") : []; return a.length > 1 && b.length > 1 && a[0] === b[0] ? a.slice(1).join(" ") : t; });
+  const n = names.length, rest = r => !r ? "" : " <i>&amp; " + (hid ? r > 1 ? "others" : "one other" : r > 1 ? r + " others" : "1 other") + "</i>";
+  const line = (l, k) => escapeHtml(l.slice(0, k).join(", ")) + rest(n - k);
+  let capH = "", capF = "";
+  for (let k = n; k >= 1 && !capH; k--) for (const l of k > 1 ? [names, once] : [names])
+    if (!capH && fits(line(l, k))) { capH = line(l, k); capF = k < n ? "some" : "all"; }
+  if (!capH && n > 1) { capH = n + " kinds"; capF = "kinds"; }
+  cap.dataset.f = capF || "wave";
+  if (!capH) nx.remove();   // (a wave with no kind to name: the line says "Next wave" itself)
   cap.innerHTML = capH || "<b>Next wave</b>";
 }
 document.addEventListener("click", e => {
@@ -17979,9 +18389,11 @@ let councilVisit = false;    // the panel has been told for this showing of the 
 let councilFrom = "";        // the door the Hall was opened by for the Council ("map", "brief", "victory")
 function starsWord(n) { return n === 1 ? "star" : "stars"; }
 // what a tier's state says on the strip
-function tierWhy(own, b, t, unspent) {
+function tierWhy(own, b, t, unspent, brief) {
   const st = tierState(own, b, t, unspent), B = COUNCIL[COUNCIL_IDS.indexOf(b)], c = COUNCIL_COSTS[t - 1];
-  if (st === "own") return "Owned. It counts on every battlefield.";
+  // (polish 323) where the Council is in force (battleKit): "'Owned. It counts on every battlefield.' ... overstates:
+  // the Council is off in Standard battles, dailies and the coached stand" (review of 322, low)
+  if (st === "own") return brief ? "Owned. Off in Standard battles, dailies and the coached stand." : "Owned. It counts in every battle but a Standard one, a daily and the coached stand.";
   if (st === "later") return COUNCIL_NEEDS[B.tiers[t - 1].needs] + ".";
   if (st === "chapter") return "Opens with Chapter " + CHAPTERS[t - 1].num + ".";
   if (st === "branch") return "Take " + B.name + " " + ROMAN[t - 2] + " first.";
@@ -17993,6 +18405,11 @@ function councilDefaultSel(own, unspent) {
   for (let t = 1; t <= 5; t++) for (const id of COUNCIL_IDS) if (tierState(own, id, t, unspent) === "open") return { b: id, t };
   for (let t = 1; t <= 5; t++) for (const id of COUNCIL_IDS) if (tierState(own, id, t, unspent) !== "own") return { b: id, t };
   return { b: COUNCIL_IDS[0], t: 5 };
+}
+// (polish 320) a line's figures set in bold gilt, the figure it replaces ("not 60") left plain: "the grid reads as a stat
+// table rather than a council" (A, medium, round 191). The words are the line's own
+function councilGift(s) {
+  return String(s).split(/((?:not )?\d+(?:\.\d+)?(?:%| s(?![a-z]))?)/).map((p, i) => i % 2 && p.slice(0, 4) !== "not " ? "<b>" + escapeHtml(p) + "</b>" : escapeHtml(p)).join("");
 }
 function renderCouncil(el, layAs) {
   const lay = layAs || hallLayout(), c = councilLoad(), earned = starsEarned(), unspent = Math.max(0, earned - councilSpent(c.own));
@@ -18034,11 +18451,22 @@ function renderCouncil(el, layAs) {
   const cap = (B, t) => {
     const st = tierState(c.own, B.id, t, unspent), txt = shortLine(B, t);
     const why = st === "chapter" || st === "later" ? tierWhy(c.own, B.id, t, unspent).replace(/^Opens with Chapter (\w+)\.?$/, "From Chapter $1") : "";
-    return '<span class="wcCap2 s-' + st + '" aria-hidden="true">' + escapeHtml(txt) + (why ? "<em>" + escapeHtml(why) + "</em>" : "") + "</span>";
+    // (polish 320) a cell in two parts: what the tier is given to, and under it the gift, its figures in bold gilt
+    // ("node descriptions are about 13px light-on-brown ... a terse spreadsheet", A, medium, round 191)
+    const at = txt.indexOf(": "), g = at < 0 ? txt : txt.slice(at + 2);
+    return '<span class="wcCap2 s-' + st + '" aria-hidden="true">' + (at < 0 ? "" : '<i class="wcSub">' + escapeHtml(txt.slice(0, at).replace(/^All three$/, "All three kinds")) + "</i>") +
+      '<span class="wcGift">' + councilGift(g) + "</span>" + (why ? "<em>" + escapeHtml(why) + "</em>" : "") + "</span>";
+  };
+  // (polish 322) the ledger band is gone: it "repeats what the gold discs in the grid already show" and cost the hero
+  // rows 40 px (review of 321, medium). What a branch has reached stands by its name instead, at no height: a pip a
+  // tier taken, and a branch taken whole wears the taken rows' gilt
+  const pips = (B) => {
+    const live = B.tiers.filter(tierLive).length, n = Math.min(live, B.tiers.slice(0, Math.max(0, Math.min(5, c.own[B.id] | 0))).filter(tierLive).length);
+    return (n && n === live ? " full" : "") + '"><b>' + escapeHtml(B.name) + '<span class="wcPips">' + B.tiers.map((T, i) => tierLive(T) ? '<i' + (i < (c.own[B.id] | 0) ? ' class="on"' : "") + "></i>" : "").join("") + "</span></b>";
   };
   const tree = '<div class="wcTree" role="group" aria-label="The five branches">' + COUNCIL.map(B =>
     '<div class="wcCol" role="group" aria-label="' + escapeHtml(B.name + ": " + B.about) + '">' +
-    (names ? '<div class="wcName"><b>' + escapeHtml(B.name) + "</b>" + (lay === "wide" ? "<i>" + escapeHtml(B.about) + "</i>" : "") + "</div>" : "") +
+    (names ? '<div class="wcName' + (lay === "wide" ? pips(B) : '"><b>' + escapeHtml(B.name) + "</b>") + (lay === "wide" ? "<i>" + escapeHtml(B.about) + "</i>" : "") + "</div>" : "") +
     [1, 2, 3, 4, 5].map(t => lay === "wide" ? '<div class="wcRow">' + med(B, t) + cap(B, t) + "</div>" : med(B, t)).join("") + "</div>").join("") + "</div>";
   const take = sst === "open" || sst === "short"
     ? '<button type="button" class="btn wcTake" id="wcTake"' + (sst === "short" ? " disabled" : "") + ">Take it · " + cost + " " + starsWord(cost) + "</button>"
@@ -18058,18 +18486,19 @@ function renderCouncil(el, layAs) {
       (100 * heroBarShare(xp)).toFixed(1) + '%"></i></span></div>';
   }).join("") + '<p class="wcCapNote">The captains of a chapter learn from each other\'s stands: they share one level.</p></div>';
   const capOn = lay === "side" && councilCapts;
+  const wcNote = '<p class="wcNote">A victory earns one to three stars, by how many of your defenders you kept, and one more on Hard. Reset is free, at any time outside a battle.</p>';
   // (polish 19) a phone held sideways has no room for words beside 25 discs: the strip lists the chosen branch's five
   // tiers, so a press on any disc of a column shows what the whole column gives ("a player must tap all 25")
   const list = lay !== "side" ? "" : '<div class="wcList" aria-hidden="true">' + [1, 2, 3, 4, 5].map(t => {
     const st = tierState(c.own, SB.id, t, unspent);
-    return '<span class="wcLi s-' + st + (t === sel.t ? " sel" : "") + '"><b>' + ROMAN[t - 1] + "</b><i>" + escapeHtml(tierLine(SB.tiers[t - 1], true)) + "</i></span>";
+    return '<span class="wcLi s-' + st + (t === sel.t ? " sel" : "") + '"><b>' + ROMAN[t - 1] + "</b><i>" + councilGift(tierLine(SB.tiers[t - 1], true)) + "</i></span>";
   }).join("") + "</div>";
   // (polish 230) a phone's heading is the branch's name, its sense under it in plain case ("an all-caps line that wraps
   // to two rows", A, medium, round 175); a tier that can be taken leaves its price to the button ("'Costs 1 star.'
   // floats alone in an empty band", A), which says it
   const strip = '<div class="wcStrip" aria-live="polite"><p class="wcWho">' + escapeHtml(lay === "side" ? SB.name : SB.name + " " + ROMAN[sel.t - 1]) +
     (lay === "side" ? '<span class="wcAbout">' + escapeHtml(SB.about) + "</span>" : "") + "</p>" + list +
-    '<p class="wcLine">' + escapeHtml(tierLine(ST) + ".") + "</p>" + '<p class="wcWhy">' + (sst === "open" ? "" : escapeHtml(tierWhy(c.own, sel.b, sel.t, unspent))) + "</p>" + take +
+    '<p class="wcLine">' + councilGift(tierLine(ST) + ".") + "</p>" + '<p class="wcWhy">' + (sst === "open" ? "" : escapeHtml(tierWhy(c.own, sel.b, sel.t, unspent, lay === "side"))) + "</p>" + take +
     // (polish 75) a phone's Council says where stars come from, in the room under the button ("the whole lower-right
     // quadrant is empty", both reviewers, rounds 52 to 71), and its other page is named for what it shows
     (lay === "side" ? '<p class="wcHint">A victory earns one to three stars, by how many of your defenders you kept, and one more on Hard. Reset is free, at any time outside a battle.</p>' : "") +
@@ -18078,15 +18507,16 @@ function renderCouncil(el, layAs) {
     // (polish 164) the wide card says what its discs mean: "bought, available and selected perks are hard to tell
     // apart ... no legend" (A, round 142). (polish 309) "Locked", as the phone's key says: "The legend says 'Locked'
     // here but 'Opens later' on the desktop" (A and B, round 190)
+    // (polish 320) on the wide card Reset stands beside the count, the key at the right before the close button
+    (lay === "wide" ? reset : "") +
     (lay === "side" ? "" : '<span class="wcKey" aria-hidden="true"><i class="k own"></i>Taken<i class="k can"></i>Can take<i class="k next"></i>Next in line<i class="k lock">' + icon("lock") + "</i>Locked</span>") +
-    (lay === "side" ? "" : reset) + "</div>";
+    (lay === "tall" ? reset : "") + "</div>";
   const box = document.createElement("div");
   box.className = "wc wc-" + lay + (names ? "" : " noNames");
   box.innerHTML = lay === "side" ? '<div class="wcMain">' + head + (capOn ? capts : tree +
     // (polish 183) the phone's Council says what its discs mean too, in the band under the grid ("the phone council has
     // no Taken / Can take / Opens later legend", A, round 155)
-    '<span class="wcKey" aria-hidden="true"><i class="k own"></i>Taken<i class="k can"></i>Can take<i class="k next"></i>Next in line<i class="k lock">' + icon("lock") + "</i>Locked</span>") + "</div>" + strip : head + tree + strip + capts +
-    '<p class="wcNote">A victory earns one to three stars, by how many of your defenders you kept, and one more on Hard. Reset is free, at any time outside a battle.</p>';
+    '<span class="wcKey" aria-hidden="true"><i class="k own"></i>Taken<i class="k can"></i>Can take<i class="k next"></i>Next in line<i class="k lock">' + icon("lock") + "</i>Locked</span>") + "</div>" + strip : head + tree + strip + capts + wcNote + '<i class="wcMore" aria-hidden="true"></i>';
   el.appendChild(box);
   // (polish 183) the phone's star hint shows whole or in its short form, never cut mid-sentence: at 667 points it
   // read "Stars come from victories: one to three for the" and stopped
@@ -18104,7 +18534,45 @@ function renderCouncil(el, layAs) {
     }
     h.style.display = "none";
   };
-  if (lay === "side") { fitHint(); requestAnimationFrame(fitHint); }
+  // (polish 322) a list too long for its room shows the chosen tier and ends between two tiers: on the smallest phone
+  // "the chosen tier IV that 'Take it · 2 stars' acts on is entirely out of view", on a larger one "row V ... is
+  // sliced mid-glyph at the fold" (review of 321, medium). It still scrolls
+  // (polish 323) and it says which way the tiers out of sight lie (.wcRail: a thumb and an arrowhead each way), the
+  // next tier's first whole lines shown where they fit, as base showed them: "tier V vanishes without a readable hint"
+  const fitList = () => {
+    const l = box.querySelector(".wcList");
+    if (!l || !l.offsetParent) return;
+    const old = l.querySelector(".wcRail");
+    if (old) old.remove();
+    l.style.maxHeight = ""; l.onscroll = null; l.classList.remove("rail");
+    if (l.scrollHeight <= l.clientHeight + 1) return;
+    l.classList.add("rail");
+    const rows = [...l.querySelectorAll(".wcLi")], H = l.clientHeight + 0.5, top = r => r.offsetTop - rows[0].offsetTop, bot = r => top(r) + r.offsetHeight;
+    let s = Math.max(0, rows.findIndex(r => r.classList.contains("sel"))), e = s;
+    if (bot(rows[e]) - top(rows[s]) > H) return;
+    while (s > 0 && bot(rows[e]) - top(rows[s - 1]) <= H) s--;
+    while (e < rows.length - 1 && bot(rows[e + 1]) - top(rows[s]) <= H) e++;
+    let hgt = bot(rows[e]) - top(rows[s]);
+    const nx = rows[e + 1];
+    if (nx) {
+      const lh = parseFloat(getComputedStyle(nx).lineHeight) || 16, pad = top(nx) - bot(rows[e]) + 1, k = Math.floor((H - hgt - pad) / lh);
+      if (k >= 1) hgt += pad + k * lh;
+    }
+    l.style.maxHeight = hgt + "px";
+    l.scrollTop = top(rows[s]);
+    const rail = document.createElement("i"), th = document.createElement("u");
+    rail.className = "wcRail"; rail.appendChild(th);
+    l.insertBefore(rail, l.firstChild);
+    const mark = () => {
+      const h = l.clientHeight, S = l.scrollHeight, room = h - 18, len = Math.max(10, room * h / S);
+      rail.style.setProperty("--h", h + "px");
+      th.style.height = len + "px"; th.style.top = 9 + (room - len) * l.scrollTop / Math.max(1, S - h) + "px";
+      rail.classList.toggle("up", l.scrollTop > 2); rail.classList.toggle("down", S - h - l.scrollTop > 2);
+    };
+    l.onscroll = mark;
+    mark();
+  };
+  if (lay === "side") { fitHint(); fitList(); requestAnimationFrame(() => { fitHint(); fitList(); }); }
   // (polish 33) the wide card's rows keep one height a tier across the five branches: a long line in one column
   // (the Captains' fourth) pushed its fifth below the others'
   if (lay === "wide") {
@@ -18113,6 +18581,41 @@ function renderCouncil(el, layAs) {
       const hgt = Math.max(0, ...cols.map(c => c[t] ? c[t].offsetHeight : 0));
       if (hgt) for (const c of cols) if (c[t]) c[t].style.minHeight = hgt + "px";
     }
+    // (polish 323) the names' boxes too: one with a third line of its branch's sense sets the height of all five
+    const nm = [...box.querySelectorAll(".wcName")], nh = Math.max(0, ...nm.map(n => n.offsetHeight));
+    if (nh) for (const n of nm) n.style.minHeight = nh + "px";
+    // (polish 322) where the window is too short for the whole Council, the card's edge falls between two of its
+    // lines, never through one: "sliced through its descenders by the card's bottom edge" (review of 321, medium).
+    // (polish 323) By a band over the fold (.wcMore), not a margin on the line under it: the margin "stays in the
+    // layout. Once the player scrolls, hero rows sit unevenly ... set only at render, so a window resize leaves a
+    // stale gap. It also ignores the strip" (review of 322). Unscrolled, the band starts under the last part that
+    // stands whole over the fold; scrolled, it is a plain fade; at the end it goes
+    const more = box.querySelector(".wcMore");
+    el.wcFold = () => {
+      if (!more.isConnected) return;
+      const rest = el.scrollHeight - el.clientHeight - el.scrollTop;
+      let h = 28;
+      if (rest > 4 && !el.scrollTop) {
+        const eb = el.getBoundingClientRect(), k = el.offsetHeight ? eb.height / el.offsetHeight : 1;
+        let edge = 0;
+        for (const r of box.querySelectorAll(".wcTree, .wcStrip, .wcCapH, .wcCap, .wcCapNote, .wcNote")) { const b = r.getBoundingClientRect(); if (b.height && b.bottom <= eb.bottom - 2 * k) edge = Math.max(edge, b.bottom); }
+        const need = edge ? (eb.bottom - edge) / k - 1 : 0;
+        if (need >= 2 && need <= 34) h = Math.round(need);
+      }
+      more.style.setProperty("--h", h + "px");
+      more.classList.toggle("flat", h !== 28);
+      more.classList.toggle("on", rest > 4);
+    };
+    if (!el.wcFoldOn) {
+      el.wcFoldOn = true;
+      const cue = document.createElement("i");
+      cue.className = "wcMoreCue"; cue.setAttribute("aria-hidden", "true"); cue.textContent = "More below";
+      if (el.parentNode) el.parentNode.appendChild(cue);
+      el.addEventListener("scroll", () => { if (el.wcFold) el.wcFold(); }, { passive: true });
+      if (window.ResizeObserver) new ResizeObserver(() => { if (el.wcFold) el.wcFold(); }).observe(el);
+    }
+    el.wcFold();
+    requestAnimationFrame(el.wcFold);
   }
   box.addEventListener("pointerdown", (e) => { const b = e.target.closest && e.target.closest("button"); if (b) b.dataset.ptr = e.pointerType || ""; });
   box.addEventListener("click", (e) => {
@@ -18602,6 +19105,11 @@ function showUnlockCard(what) {
       lines: ["It never fires. It marks the strongest foe in its reach, and every blow on that foe lands harder, from towers, men, hero, spells and fire. A mark on a commander counts half.",
         "It sees a marked scout, and it can mark outflankers too. Its Target button chooses whom it marks. One on a field."] } }[what];
   if (!T) return;
+  // (polish 322) a phone's card ties the tower to its tile in the words the rail itself shows on this field, in its text:
+  // "the title names the wrong rail word: ... (“Guardsmen” in the tray) while the tile reads 'Gate Guard'"; "a heading with a
+  // parenthetical ... reads as a patch" (review of 321)
+  const railWord = phoneWide() && TOWER_DEFS[what] && document.querySelector('#shop .card[data-type="' + what + '"]') ? railLabel(what) : "";
+  if (railWord && !railWord.toLowerCase().includes(T.title.split(/\s+/).pop().toLowerCase())) T.lines[0] += " The tile in the tray reads \u201c" + railWord + "\u201d.";
   $("tcBody").innerHTML = '<div class="tcText"><div class="tcSec"><div class="tcHead"><span class="disc">' + icon(T.icon || "star") + '</span><h2 id="tcTitle">' + escapeHtml(T.title) + "</h2></div>" +
     T.lines.map(l => "<p>" + escapeHtml(l) + "</p>").join("") + "</div></div>" + '<div class="tcBtns"><button type="button" class="btn big" id="tcBtn">' + escapeHtml(T.btn || "To the Council") + "</button>" +
     (T.btn ? "" : '<button type="button" class="btn" id="tcLater">Later</button>') + "</div>";
@@ -49246,7 +49754,8 @@ function paintPost(kind, lvl, spec) {
 function postLive(t, cx) {
   if (t.pad >= 0) return;
   const men = [{ x: t.x - 24, y: t.y + 14, face: 1 }, { x: t.x + 10, y: t.y + 18, face: -1 }];
-  for (const m of men) drawPostMan(Object.assign({ state: "stand", swing: 0, walk: 0, hp: 1, max: 1 }, m), cx.time);
+  // (polish 321) "their saturated blue rally rings ... read like selection rings" on a phone's rail (review of 320): bare there
+  for (const m of men) drawPostMan(Object.assign({ state: "stand", swing: 0, walk: 0, hp: 1, max: 1, bare: t.bare }, m), cx.time);
 }
 for (const [id, kind] of [["postguard", "guard"], ["postpalisade", "palisade"], ["postsandbag", "sandbag"], ["postdugout", "dugout"]]) {
   SKIN_ART[id] = {
@@ -49306,14 +49815,20 @@ function drawPostMan(m, time) {
   shadow(sp.x, sp.y + 1.2 * k, 7 * k, 2.6 * k);
   // the garrison's ground ring, the steel blue of its bars: in every age a man on a blue ring is one of ours,
   // as the commander is the man on the gold one
-  ctx.beginPath(); ctx.ellipse(sp.x, sp.y + 1.2 * k, 9.2 * k, 3.6 * k, 0, 0, Math.PI * 2);
-  ctx.fillStyle = "rgba(70, 150, 235, .36)"; ctx.fill();
-  ctx.strokeStyle = "rgba(126, 196, 244, .95)";
-  ctx.lineWidth = Math.max(1.4, 1.5 * k);
-  ctx.stroke();
+  if (!m.bare) {
+    ctx.beginPath(); ctx.ellipse(sp.x, sp.y + 1.2 * k, 9.2 * k, 3.6 * k, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(70, 150, 235, .36)"; ctx.fill();
+    ctx.strokeStyle = "rgba(126, 196, 244, .95)";
+    ctx.lineWidth = Math.max(1.4, 1.5 * k);
+    ctx.stroke();
+  }
   const plk = modern ? postLook() : null, era = curEra;
-  const key = "post|" + (plk ? plk.id : "e" + era) + (walking ? "w" : "i") + face + "|" + frame + "|" + sw + "|" + step;
-  const sprite = unitSprite(key, q, look, face < 0, () => {
+  // (polish 323) a rail tile's men are baked without the sun's rim, which at a tile's size read as "stray pale outline
+  // strokes on the two riflemen" (review of 322)
+  const key = "post|" + (plk ? plk.id : "e" + era) + (walking ? "w" : "i") + face + "|" + frame + "|" + sw + "|" + step + (m.bare ? "|b" : "");
+  unitNoRim = !!m.bare;
+  let sprite;
+  try { sprite = unitSprite(key, q, look, face < 0, () => {
     unitPhase = frame / UNIT_FRAMES * turn;
     const wave = Math.sin(unitPhase);
     unitFace(face);
@@ -49329,7 +49844,7 @@ function drawPostMan(m, time) {
       const kit = POST_KITS[era] || POST_KITS[0];
       unitPaintInfantry(sw ? Object.assign({}, kit, { tilt: (kit.tilt || 0) + 0.55 }) : kit, unitPalette(POST_PAL[0], POST_PAL[1]), walking ? wave : 0);
     }
-  });
+  }); } finally { unitNoRim = false; }
   const bob = walking ? Math.abs(Math.sin(m.walk || 0)) * 1.2 * k : 0;
   unitBlit(sprite, M, sp.x, sp.y - bob);
   m.markX = sp.x; m.markY = sp.y - bob - (modern ? 30 : 34) * k - 4; m.markS = s;
@@ -54514,6 +55029,7 @@ function unitView(p) {
 // look.back and look.front are the figure's reach behind and ahead of its feet; a mirrored pose swaps them.
 // A pose is baked once per light of day, so the bucket is part of the key it is stored under.
 let unitRim = null;   // (set by the caller for one bake: a rim of this colour about the silhouette)
+let unitNoRim = false;   // (polish 323: set by drawPostMan for a rail tile's men, baked without the sun's rim)
 let unitRimR = 1.1;   // (and its thickness)
 function unitSprite(key, q, look, mirrored, paint) {
   const light = unitLightBucket(timeOfDay());
@@ -54619,6 +55135,7 @@ function unitLightSprite(c, q, look, ox, oy, light) {
   }
 
   // moonlight has to survive the night's blue wash, so its rim is cut a little broader
+  if (unitNoRim) { g.globalCompositeOperation = "source-over"; return; }
   const inner = unitInkW * q * 0.5 + 0.4, outer = inner + Math.max(1.2, q * 0.95) * (tone.wide || 1);
   const rim = unitMask(w, h);
   rim.drawImage(c, inner, inner);
@@ -62746,6 +63263,8 @@ function crestIconName(crest) {
   return "crest";
 }
 
+// (polish 320) Auto's words in three parts, so the phone's header can stand "Auto" over its state (the words are the same)
+function autoLabel() { return '<span class="aw">Auto</span><span class="ac">: </span><span class="as">' + (auto ? "On" : "Off") + "</span>"; }
 function setHudText(el, key, txt) {
   if (hudCache[key] !== txt) { el.textContent = txt; hudCache[key] = txt; }
 }
@@ -64036,7 +64555,7 @@ function placePanel(t) {
 // (polish 198) a wide desktop's panel, docked over the tower tray as one row, where its row fits there; else false
 // (a mastery's choice, two specs with their lines, keeps the panel of old) and the panel stands on the field as before
 function placePanelDock() {
-  panelEl.classList.remove("dock");
+  panelEl.classList.remove("dock", "crowd", "dock1", "dock2", "dockB");
   document.body.classList.remove("panelDock");
   if (innerWidth < 1400 || isPhone()) return false;
   const pz = document.body.classList.contains("hudBig") ? 1.12 : 1;   // (the big HUD's panel is zoomed: placed in its own units)
@@ -64050,32 +64569,84 @@ function placePanelDock() {
   const T = Math.min(...cards.map(r => r.top)) - 3, B = Math.min(innerHeight - 2, Math.max(...cards.map(r => r.bottom)) + 3);
   panelEl.classList.remove("tight", "ptr-right");
   $("pActions").style.maxHeight = "";
-  panelEl.classList.add("dock");
+  panelEl.classList.add("dock"); panelEl.classList.remove("crowd", "dock1", "dock2", "dockB");
   Object.assign(panelEl.style, { display: "block", left: Math.round(L / pz) + "px", top: Math.round(T / pz) + "px", width: Math.round((R - L) / pz) + "px", height: Math.round((B - T) / pz) + "px" });
   const acts = $("pActions"), info = panelEl.querySelector(".pInfo");
-  const inner = () => [...acts.children].every(b => b.scrollHeight <= b.clientHeight + 2 && b.scrollWidth <= b.clientWidth + 2);
+  const inner = () => [...acts.children, ...acts.querySelectorAll(".row2 .btn")].every(b => b.scrollHeight <= b.clientHeight + 2 && b.scrollWidth <= b.clientWidth + 2);   // (polish 322: and the two halves of a Repair | Sell pair)
   const ok = () => acts.scrollWidth <= acts.clientWidth + 1 && acts.scrollHeight <= acts.clientHeight + 2 && inner() &&
     info.scrollHeight <= info.clientHeight + 2 && panelEl.scrollWidth <= panelEl.clientWidth + 1 && acts.clientWidth >= 96 * acts.children.length;
   // a taller row (a mastery's two choices, a tower of many lines) rises over the field's foot, up to 56 px, before it gives up
-  let up = 0;
-  while (!ok() && up < 56) { up += 8; panelEl.style.top = Math.round((T - up) / pz) + "px"; panelEl.style.height = Math.round((B - T + up) / pz) + "px"; }
-  const fits = ok();
-  if (!fits) { panelEl.classList.remove("dock"); Object.assign(panelEl.style, { display: "block", width: "", height: "" }); return false; }
+  // (polish 321) a plate filled to its borders is a crowded dock: its figures a half size down
+  // (polish 322) and at each height the row is tried three ways before it rises: as it is, crowded, and at the sizes the
+  // dock had before its close cap (dockB), so no panel that docked before it floats now ("Only 'Gate Guard' was
+  // tested", reviewer of 321, high)
+  const rg = document.createRange();
+  const roomy = (min) => [...acts.children].every(b => { rg.selectNodeContents(b); const c = rg.getBoundingClientRect(), o = b.getBoundingClientRect(); return c.top - o.top >= (min || 5) && o.bottom - c.bottom >= (min || 5); });
+  // (polish 323) a mastery's words are cut (dock1, dockB) only where the row 8 px higher cannot hold them whole either
+  let fits = false, cut = null; const spec2 = !!acts.querySelector(".btn.spec");
+  const rise = (up) => { panelEl.style.top = Math.round((T - up) / pz) + "px"; panelEl.style.height = Math.round((B - T + up) / pz) + "px"; };
+  for (let up = 0; up <= 56 && !fits && !(cut && up > cut.up + 8); up += 8) {
+    if (up) rise(up);
+    for (const c of spec2 ? (cut ? ["", "dock2"] : ["", "dock2", "dock1", "dockB"]) : ["", "crowd", "dock1", "dockB"]) {
+      panelEl.classList.remove("crowd", "dock1", "dock2", "dockB"); if (c) panelEl.classList.add(c); if (c === "dock2") panelEl.classList.add("crowd");
+      if (ok() && (c ? c !== "dock2" || roomy(2) : roomy())) { if (spec2 && (c === "dock1" || c === "dockB")) cut = { up, c }; else fits = true; break; }
+    }
+  }
+  if (!fits && cut) { rise(cut.up); panelEl.classList.remove("crowd", "dock1", "dock2", "dockB"); panelEl.classList.add(cut.c); fits = true; }
+  if (!fits) { panelEl.classList.remove("dock", "crowd", "dock1", "dock2", "dockB"); Object.assign(panelEl.style, { display: "block", width: "", height: "" }); return false; }
   document.body.classList.add("panelDock");
   return true;
 }
 function placePanelPhone(t, sx, sy) {
   const ins = safeInsets(), W = innerWidth, H = innerHeight, m = 4;
   const acts = $("pActions"), hud = $("topbar").getBoundingClientRect(), info = panelEl.querySelector(".pInfo");
-  panelEl.classList.remove("tight", "squeeze", "squeeze2", "ptr-right", "bar", "barS", "barT", "barH", "side");
-  panelEl.style.zoom = "";
+  panelEl.classList.remove("tight", "squeeze", "squeeze2", "ptr-right", "bar", "barS", "barT", "barH", "side", "slim", "barP", "barW", "barN", "barL", "barL3", "barX", "barC", "barPt", "barNm");
+  // (polish 322) a choice between two masteries keeps the sheet of old, clear of the tray: the column of 321 "stands
+  // over the entire tower tray, which the brief said must stay uncovered" (reviewer of 321, medium)
+  panelEl.style.zoom = panelEl.style.minWidth = ""; panelEl.classList.remove("xLeft", "barK"); $("pClose").style.left = $("pClose").style.top = "";
+  { const i0 = acts.querySelector(".btn > .ic[style]"), b0 = acts.querySelector(".btn > .brk"); if (i0) i0.style.marginLeft = ""; if (b0) b0.remove(); }
   document.body.classList.remove("pSideR", "pSideL", "pBarWide");
   acts.style.maxHeight = acts.style.overflowY = acts.style.left = "";
+  if (phoneWide() && placePanelSlim(t, sx, sy, ins, m, hud)) return;
   if (phoneWide() && placePanelSide(t, sx, sy, ins, m, hud, true)) return;
+  if (phoneWide() && !acts.querySelector(".btn.up") && (panelEl.classList.add("sheet"), placePanelSlim(t, sx, sy, ins, m, hud, true))) return;
   if (phoneWide() && placePanelBar(t, sx, sy, ins, m)) return;
-  panelEl.classList.remove("bar", "barS", "barT"); panelEl.style.width = panelEl.style.height = ""; acts.style.left = "";
+  panelEl.classList.remove("bar", "barS", "barT", "barH", "barC", "barPt", "barNm"); panelEl.style.width = panelEl.style.height = ""; acts.style.left = "";
   if (phoneWide() && placePanelSide(t, sx, sy, ins, m, hud)) return;
   let left, top, w, room, fill = true, overCap = false;
+  // (polish 322) the sheet as it is laid: a shortfall pill wider than its plate says "need N more" as before ("the pill ... lies over the
+  // plate's dashed border at both ends", reviewer of 321, low)
+  const trim = () => {
+    for (const c of acts.querySelectorAll(".btn.poor .coin")) { c.classList.remove("cut"); const o = c.parentElement.getBoundingClientRect(), q = c.getBoundingClientRect(); if (q.width && (q.left < o.left + 4 || q.right > o.right - 4)) c.classList.add("cut"); }
+  };
+  // (polish 323) the sheet keeps its portrait, and its close stud stands in the top right corner as the column's and the
+  // desktop panel's do: "every sheet loses its tower portrait ... a player looks for it in a different place on each
+  // form" (reviewer of 322, low). A plain first button ends short of it (CSS). A step's or a mastery's first plate keeps
+  // its width, and no word of it lies under the stud's 44 px: its first line draws aside, its price going to a line of
+  // its own where the line is too long for that (never at the cost of a squeezed sheet)
+  const f0 = acts.firstElementChild, ic0 = f0 && f0.matches(".btn.spec, .btn.up") && f0.querySelector(":scope > .ic"), rg0 = document.createRange();
+  const line1 = () => {
+    ic0.style.marginLeft = "";
+    const xr = $("pClose").getBoundingClientRect(), ir = ic0.getBoundingClientRect(); rg0.selectNodeContents(f0);
+    const ln = [...rg0.getClientRects()].filter(q => q.width > 1 && q.top < ir.bottom - 2 && q.bottom > ir.top + 2);
+    return { over: ir.top < xr.bottom ? Math.max(...ln.map(q => q.right)) - (xr.left - 3) : 0, free: Math.min(...ln.map(q => q.left)) - f0.getBoundingClientRect().left - 5, ir };
+  };
+  const aside = (brk) => {
+    if (!ic0) return;
+    const old = f0.querySelector(":scope > .brk"); if (old) old.remove();
+    let l = line1();
+    const c = f0.querySelector(":scope > .coin");
+    if (brk && l.over > l.free && c && c.getBoundingClientRect().top < l.ir.bottom - 2) { c.insertAdjacentHTML("beforebegin", '<i class="brk"></i>'); l = line1(); }
+    if (l.over > 0) ic0.style.marginLeft = -2 * Math.round(Math.max(0, Math.min(l.over, l.free))) + "px";
+  };
+  // (the words of the first plate, read at five points along each line as a finger would find them)
+  const underStud = () => {
+    if (!ic0) return false;
+    const xr = $("pClose").getBoundingClientRect(), wk = document.createTreeWalker(f0, NodeFilter.SHOW_TEXT);
+    for (let n = wk.nextNode(); n; n = wk.nextNode()) { rg0.selectNodeContents(n);
+      for (const q of rg0.getClientRects()) { const my = (q.top + q.bottom) / 2; if (q.width > 1 && my > xr.top && my < xr.bottom && [0.04, 0.3, 0.5, 0.7, 0.96].some(k => q.left + q.width * k > xr.left)) return true; } }
+    return false;
+  };
   // the columns' own heights: measured with the sheet at no height, so neither column is stretched to it
   const need = () => { panelEl.style.height = "0px"; const n = Math.max(acts.scrollHeight, info.scrollHeight) + 20; return n; };
   if (phoneWide()) {
@@ -64087,6 +64658,7 @@ function placePanelPhone(t, sx, sy) {
     // over it (the strip stepping aside) where they do not
     const strip = document.querySelector(".trayCap.right").getBoundingClientRect();
     panelEl.style.width = Math.round(w) + "px"; panelEl.style.display = "block";
+    trim(); aside(true);
     const under = strip.bottom + m, fitsUnder = need() <= H - ins.b - m - under;
     overCap = !fitsUnder && left < strip.right && left + w > strip.left;
     top = fitsUnder ? under : hud.bottom + m;
@@ -64098,6 +64670,7 @@ function placePanelPhone(t, sx, sy) {
     left = (W - w) / 2;
     panelEl.style.width = Math.round(w) + "px";
     panelEl.style.display = "block";
+    trim(); aside(true);
     const z = towerTapAxes(t, true), zTop = (z.y - z.ay) * scale + offY, zBot = (z.y + z.ay) * scale + offY;
     const top0 = hud.bottom + m, roomUp = zTop - 8 - top0, roomDown = H - ins.b - m - (zBot + 8), n = need();
     const up = n <= roomUp || roomUp >= roomDown;
@@ -64116,6 +64689,17 @@ function placePanelPhone(t, sx, sy) {
   if (!fits()) { panelEl.classList.add("squeeze"); need(); }
   if (!fits()) { panelEl.classList.add("squeeze2"); need(); }
   panelEl.style.height = Math.round(fill ? room : Math.min(room, need())) + "px";
+  // (polish 323) a price set on its own line never costs the sheet its words: it goes back to the title's line first; and
+  // where a word still lies under the stud, the stud takes the portrait's place at the head's corner (the sheet of 322)
+  const sq = () => { panelEl.classList.remove("squeeze", "squeeze2"); need(); if (!fits()) { panelEl.classList.add("squeeze"); need(); } if (!fits()) { panelEl.classList.add("squeeze2"); need(); }
+    panelEl.style.height = Math.round(fill ? room : Math.min(room, need())) + "px"; };
+  if (ic0 && f0.querySelector(":scope > .brk") && panelEl.classList.contains("squeeze")) { aside(false); sq(); }
+  else if (ic0 && panelEl.classList.contains("squeeze")) aside(false);   // (the squeezed plate's line is laid anew)
+  if (underStud()) {
+    aside(false); ic0.style.marginLeft = ""; panelEl.classList.add("xLeft"); sq();
+    const pr = $("pPortrait").getBoundingClientRect(), bx = panelEl.getBoundingClientRect(), xs = $("pClose").style;
+    xs.left = Math.round(pr.left + pr.width / 2 - 22 - bx.left - panelEl.clientLeft) + "px"; xs.top = Math.max(0, Math.round(pr.top + pr.height / 2 - 22 - bx.top - panelEl.clientTop)) + "px";
+  }
   fitPanelActs();
 }
 // (polish 17) A phone held sideways: the panel is a bar along the field's foot (along its head, under the header, for
@@ -64136,8 +64720,11 @@ function placePanelSide(t, sx, sy, ins, m, hud, spareFort) {
   const h = panelEl.offsetHeight + 2, w = panelEl.offsetWidth, z = Math.min(1, room / h);
   const onRight = sx < W / 2, left = onRight ? W - ins.r - m - w * z : ins.l + m;
   const zone = towerTapAxes(t, true), zx = zone.x * scale + offX, zr = zone.ax * scale;
+  // (polish 322) a choice between two masteries never stands over the towers' rail ("must stay uncovered"): the sheet serves there
+  if (onRight && $("pActions").querySelector(".btn.spec")) { panelEl.classList.remove("side"); panelEl.classList.add("sheet"); return false; }
   // (a button is never under 44 px to a finger: the panel shrinks by a twentieth at most, else the bar serves)
-  if (z < 0.957 || (onRight ? zx + zr > left - 6 : zx - zr < left + w * z + 6)) { panelEl.classList.remove("side"); panelEl.classList.add("sheet"); return false; }
+  // (polish 322: the column is 9 px shorter than it was; it is asked for where it fitted before and no oftener)
+  if (room / (h + 9) < 0.957 || (onRight ? zx + zr > left - 6 : zx - zr < left + w * z + 6)) { panelEl.classList.remove("side"); panelEl.classList.add("sheet"); return false; }
   // (polish 111) asked to spare the citadel, the column gives way where it would stand over it: the bar at the
   // field's foot is tried next ("hides the citadel ... while the wave is still running", both, high, round 103)
   if (spareFort) {
@@ -64154,6 +64741,64 @@ function placePanelSide(t, sx, sy, ins, m, hud, spareFort) {
   // the rail it stands over steps aside while it is up: no card or spell shows round its edge ("a sliver of the first
   // tower card pokes out above the panel ... reads as a layering bug", both reviewers, round 59)
   document.body.classList.add(onRight ? "pSideR" : "pSideL");
+  return true;
+}
+// (polish 320) a phone held sideways, first choice: the slim bar, one row 64 px tall and only as wide as its words, at
+// the field's foot on the side AWAY from the tower, between the rails (never over the tray): "a 110pt band across the
+// whole bottom of the field and also covers the tower tray on the right. It hides the lower third of the map,
+// including enemies, roads and the selected tower's own lower range" (B, medium, round 191; A the same). A choice
+// between two masteries, and a row that does not fit, fall to the column and the bar of old
+let slimPin = null;   // (refreshPanelBtns: the plate to keep in place, and where its left edge stood)
+function placePanelSlim(t, sx, sy, ins, m, hud, lite) {
+  const acts = $("pActions");
+  if (acts.querySelector(".btn.spec")) return false;
+  // (lite: a tower with no step left whose lines fit neither this row nor the column: the row with the bar of old's numbers)
+  panelEl.classList.toggle("barL", !!lite);
+  const W = innerWidth, H = innerHeight, lo = ins.l + m + rootPx("--ph-lcol"), hi = W - ins.r - m - rootPx("--ph-rcol"), hgt = 64;
+  panelEl.classList.add("bar", "slim");
+  Object.assign(panelEl.style, { display: "block", width: "max-content", height: hgt + "px", left: Math.round(lo) + "px", top: "0px" });
+  // (polish 323) laid again as a step turns payable, the row keeps the width it had (the step's plate takes the room the
+  // shortfall's words leave): "the bar goes from 591 to 535 pt and Sell and the X jump 63 pt left" (reviewer of 322, low)
+  if (slimPin && slimPin.w) { panelEl.style.minWidth = slimPin.w + "px"; panelEl.classList.add("barK"); }
+  const fits = () => panelEl.offsetWidth <= hi - lo + 0.5 && panelEl.querySelector(".phead").offsetHeight <= hgt - 18 &&
+    [...panelEl.querySelectorAll(".btn, .pInfo, .stats")].every(b => b.scrollHeight <= b.clientHeight + 1 && b.scrollWidth <= b.clientWidth + 1);
+  // (polish 321: a tower with no step left never drops its lines: it takes the column of old instead)
+  for (const c of acts.querySelector(".btn.up") ? ["barX", "barW", "barS", "barP", "barT", "barN"] : lite ? ["barX", "barW", "barS", "barL3"] : ["barX", "barW", "barS"]) { if (fits()) break; panelEl.classList.add(c); }
+  if (!fits()) { panelEl.classList.remove("bar", "slim", "barW", "barS", "barP", "barT", "barN", "barL", "barL3", "barX", "barK"); panelEl.style.width = panelEl.style.height = panelEl.style.minWidth = ""; return false; }
+  const w = panelEl.offsetWidth, foot = H - ins.b - m - hgt, head = hud.bottom + m;
+  const z = towerTapAxes(t, true), zBot = (z.y + z.ay) * scale + offY;
+  // the head only for a tower that stands at the foot (the rule of the bar of old, polish 133 and 134), or one whose
+  // reach the foot would cut by a tenth and more where the head cuts less; there it hangs UNDER the next wave's strip
+  const strip = document.querySelector(".trayCap.right").getBoundingClientRect(), zTop = (z.y - z.ay) * scale + offY;
+  const headY = strip.bottom > head && strip.bottom < head + 14 ? strip.bottom + 2 : head;
+  let top = zBot + 10 > foot ? headY : foot;
+  // along that edge it stands where it covers least of the tower's reach (the ring the field draws, the widest of
+  // it): the end away from the tower first, then the other end, then hard by the ring on either side
+  let ring = [];
+  try {
+    const pp = proj(t.x, t.y), R = TOWER_DEFS[t.type] && !t.wreck ? Math.max(getStats(t).range || 0, ...rangeGhosts(t).map(g => g.r || 0)) : 0;
+    if (R) ring = rangeRingPts(pp.x, pp.y, R).map(q => ({ x: q.x * scale + offX, y: q.y * scale + offY }));
+  } catch (err) { ring = []; }
+  const xs = ring.map(q => q.x), away = sx < (lo + hi) / 2 ? hi - w : lo;
+  const cover = (l, tp) => ring.filter(q => q.x > l && q.x < l + w && q.y > tp && q.y < tp + hgt).length;
+  const place = (tp) => {
+    let left = away, best = cover(away, tp);
+    for (const l of [away === lo ? hi - w : lo, Math.max(...xs, sx) + 6, Math.min(...xs, sx) - 6 - w]) {
+      if (!best) break;
+      if (l >= lo - 0.5 && l <= hi - w + 0.5 && cover(l, tp) < best) { left = l; best = cover(l, tp); }
+    }
+    return { left, best };
+  };
+  let at = place(top);
+  if (top === foot && at.best * 10 >= ring.length && zTop - 10 > headY + hgt) { const up = place(headY); if (up.best < at.best) { at = up; top = headY; } }
+  // (polish 321) laid again as a step turns payable, the step's plate keeps its place under the finger: "A tap aimed at
+  // the left of the grey Upgrade plate at that moment lands on Target" (reviewer of 320, low)
+  let left = at.left;
+  if (slimPin && slimPin.el.isConnected) { panelEl.style.left = Math.round(left) + "px"; left = Math.max(lo, Math.min(hi - w, left + slimPin.x - slimPin.el.getBoundingClientRect().left)); }
+  panelEl.style.left = Math.round(left) + "px";
+  panelEl.style.top = Math.round(top) + "px";
+  panelEl.hsRoom = 0;
+  document.body.classList.toggle("panelUp", top < strip.bottom && left < strip.right && left + w > strip.left);
   return true;
 }
 function placePanelBar(t, sx, sy, ins, m) {
@@ -64193,6 +64838,16 @@ function placePanelBar(t, sx, sy, ins, m) {
   if (!fits()) { panelEl.classList.add("barT"); lay(); }
   if (!fits()) { hgt = Math.max(hgt, 78); panelEl.classList.remove("barS", "barT"); panelEl.style.height = hgt + "px"; lay(); if (!fits()) { panelEl.classList.add("barS"); lay(); } if (!fits()) { panelEl.classList.add("barT"); lay(); } }
   if (!fits()) { panelEl.classList.remove("bar", "barS", "barT"); panelEl.style.height = ""; acts.style.left = ""; return false; }
+  // (polish 323) the row "fitted" with a plate crushed under its words (a pair counted as one plate): each plate now keeps
+  // its longest word's width, the numbers' words and the step's figures giving way first; where even that is too wide
+  // the column or the sheet serves. A row with room to spare takes its portrait back
+  const crush = () => acts.scrollWidth > acts.clientWidth + 1 || [...acts.querySelectorAll(".btn")].some(b => b.scrollWidth > b.clientWidth + 1);
+  if (crush()) {
+    panelEl.classList.add("barC"); lay();
+    for (const c of ["barS", "barT"]) { if (!crush()) break; panelEl.classList.add(c); lay(); }
+    if (crush() || !fits()) { panelEl.classList.remove("bar", "barS", "barT", "barC"); panelEl.style.height = ""; acts.style.left = ""; return false; }
+    panelEl.classList.add("barNm"); lay(); if (crush() || info.scrollHeight > info.clientHeight + 1 || [...acts.querySelectorAll(".btn")].some(b => b.offsetWidth < 44)) { panelEl.classList.remove("barNm"); lay(); }
+  } else { panelEl.classList.add("barPt"); lay(); if (!fits() || crush()) { panelEl.classList.remove("barPt"); lay(); } }
   const hud = $("topbar").getBoundingClientRect(), foot = H - ins.b - m - hgt, head = hud.bottom + m;
   const z = towerTapAxes(t, true), zBot = (z.y + z.ay) * scale + offY;
   // (polish 133) the bar hangs at the field's HEAD, over the sky and the skyline, where no road runs; at the foot
@@ -64232,12 +64887,13 @@ let portraitProbe = null;
 
 // `sink` is the share of the art's height allowed to drop below the frame: a shop tile shows the
 // tower from the parapet down to its plinth at twice the size a whole-figure fit would allow
-function renderTowerPortrait(cv, type, level, spec, maxUnitPx, anchorX, sink, avoid) {
+function renderTowerPortrait(cv, type, level, spec, maxUnitPx, anchorX, sink, avoid, slide) {
   const fake = {
     type, level, spec, x: 640, y: 600, pad: -1, cd: 0, aim: -0.5, flame: 2,
     beat: 3.1,   // the drum's aura pulse has all but faded at this phase
     novaT: 0, novaFx: 0, buffHaste: 0, buffMight: 0, stunnedT: 0, prio: "first",
     kills: 0, dmgDone: 0, placedAt: -1e9,
+    bare: !!slide,   // (polish 321: a rail tile's men stand without their blue rings, postLive)
   };
   const out = cv.getContext("2d");
   const M = Math.min(PORTRAIT_SRC, canvas.width, canvas.height);
@@ -64252,7 +64908,9 @@ function renderTowerPortrait(cv, type, level, spec, maxUnitPx, anchorX, sink, av
     ctx.rect(0, 0, M, M);
     ctx.clip();
     ctx.clearRect(0, 0, M, M);
-    ctx.setTransform(zoom, 0, 0, zoom, M / 2 - base.x * zoom, M * 0.9 - base.y * zoom);
+    // (polish 320) the men before a post stand below its foot: on a phone's rail the scratch square leaves them the
+    // room, where they stood cut off at the shins ("fragments", A, round 191)
+    ctx.setTransform(zoom, 0, 0, zoom, M / 2 - base.x * zoom, M * (slide && type === "post" ? 0.82 : 0.9) - base.y * zoom);
     drawTower(fake, 0);
     nightFlames.length = nightLit.length = 0;   // a portrait's fires must not be replayed onto the field
   } catch (err) {
@@ -64288,8 +64946,8 @@ function renderTowerPortrait(cv, type, level, spec, maxUnitPx, anchorX, sink, av
   const bx = x0 * u, by = y0 * u, bw = (x1 - x0 + 1) * u, bh = (y1 - y0 + 1) * u;
   const pad = Math.max(bw, bh) * 0.07, foot = pad * 0.5;
   const shown = bh * (1 - unit01(sink || 0));
-  let k = Math.min(cv.width / (bw + pad * 2), cv.height / (shown + pad + (sink ? 0 : foot)),
-    (maxUnitPx || 1.2) * PORTRAIT_BACKING / (zoom * base.s));
+  const cap = (maxUnitPx || 1.2) * PORTRAIT_BACKING / (zoom * base.s);
+  let k = Math.min(cv.width / (bw + pad * 2), cv.height / (shown + pad + (sink ? 0 : foot)), cap);
   let sw = cv.width / k, sh = cv.height / k;
   // a sunk portrait hangs from its top edge, unless the whole figure fits: then it stands on the sill like the others
   let sx = bx + bw / 2 - sw * (anchorX || 0.5), sy = sink ? Math.min(by - pad, by + bh + foot - sh) : by + bh + foot - sh;
@@ -64297,23 +64955,66 @@ function renderTowerPortrait(cv, type, level, spec, maxUnitPx, anchorX, sink, av
   // in the canvas's own px): "the tower art ... sits under the price badge" (A, medium, round 190)
   // (polish 311) by a step to one side or ONE step smaller, no more; failing both it keeps its size and the cap covers
   // a fringe: shrunk until clear, "one card loses 37%", "card sizes are uneven within a row" (review of 310)
-  if (avoid && avoid.length) {
+  if (slide || (avoid && avoid.length)) {
+    let top = pad, yT = by;
+    const ext = [];
     const lay = (kk, ax) => {
       k = kk; sw = cv.width / k; sh = cv.height / k;
-      sx = bx + bw / 2 - sw * ax; sy = sink ? Math.min(by - pad, by + bh + foot - sh) : by + bh + foot - sh;
+      sx = bx + bw / 2 - sw * ax; sy = sink || slide ? Math.min(yT - top, by + bh + foot - sh) : by + bh + foot - sh;
     };
     const hit = () => {
       let n = 0;
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
         if (px[(y * PORTRAIT_PROBE + x) * 4 + 3] <= 130) continue;
         const X = ((x + 0.5) * u - sx) * k, Y = ((y + 0.5) * u - sy) * k;
-        for (const a of avoid) if (X > a[0] && X < a[2] && Y > a[1] && Y < a[3]) { n++; break; }
+        for (const a of avoid || []) if (X > a[0] && X < a[2] && Y > a[1] && Y < a[3]) { n++; break; }
       }
+      for (const p of ext) { const X = (p[0] - sx) * k, Y = (p[1] - sy) * k; for (const a of avoid || []) if (X > a[0] && X < a[2] && Y > a[1] && Y < a[3]) { n++; break; } }
       return n;
     };
     const k0 = k, axs = [anchorX || 0.5, 0.44, 0.56];
     let best = null;
-    for (const kk of [k0, k0 * 0.95]) for (const ax of axs) {
+    // (polish 320) a phone's rail slides the tower left, clear of the price in the tile's corner: "the tower art becomes a
+    // thin strip under the price badge" (A, medium, round 191)
+    // (polish 321, WITHDRAWN in 322) the whole figure, drawn smaller until it stood clear: measured on every field at four
+    // phone sizes, 324 tiles of 460 came out smaller than before, to 0.6 of their size ("the Riflemen nest ... is drawn
+    // about 25% smaller", review of 321). So did the mast left out of the fit ("finials now touch or are clipped")
+    // (polish 322) no figure is drawn smaller than it was (kB: the size the sunk fit gave it), and it gains what a thinner
+    // margin over its head allows (slide.air, two and a half points); its plinth sinks under the name as it did
+    if (slide) {
+      const air = slide.air;
+      // (a finial too thin for the probe, a cross, an orb, a spear's point, still counts as the figure's head: the two probe
+      // rows over the solid figure are read at full size. "Finials now touch or are clipped by the picture's top edge",
+      // review of 321. Steam and smoke are not solid and do not count)
+      const ex = Math.floor(bx), ew = Math.ceil(bw), ey = Math.max(0, Math.round(by - u * 2)), eh = Math.round(by) - ey;
+      if (eh > 0 && ew > 0) {
+        const ed = ctx.getImageData(ex, ey, ew, eh).data;
+        for (let y = 0; y < eh; y++) {
+          let a = -1, b = -1;
+          for (let x = 0; x < ew; x++) if (ed[(y * ew + x) * 4 + 3] > 200) { if (a < 0) a = x; b = x; }
+          if (a < 0) continue;
+          if (yT === by) yT = ey + y;
+          ext.push([ex + a, ey + y], [ex + b, ey + y]);
+        }
+      }
+      // (the men before a post: the square cut them off at the shins, and the old fit measured them so)
+      const hB = type === "post" ? Math.min(bh, M * 0.92 - by - u) : bh, sB = unit01(slide.sink || 0), pB = Math.max(bw, hB) * 0.07;
+      const kB = Math.min(cv.width / (bw + pB * 2), (slide.h0 || cv.height) / (hB * (1 - sB) + pB + (sB ? 0 : pB * 0.5)), cap);
+      const k1 = Math.max(kB, Math.min(cap, (cv.width - 4) / bw, (cv.height - air) / (hB * (1 - sB) + by - yT)));
+      for (const kk of k1 > kB * 1.01 ? [k1, (k1 + kB) / 2, kB] : [kB]) {
+        const lo = (bw * kk / 2 + 3) / cv.width;
+        // (its head under the thin margin, or under the old one where that keeps more of it out from under the price)
+        for (const tp of [air / kk, pB]) for (let i = 0; i <= 6 && !(best && !best[2]); i++) {
+          const ax = 0.5 - Math.max(0, 0.5 - lo) * i / 6;
+          top = tp; lay(kk, ax);
+          const n = hit();
+          if (!best || n < best[2]) best = [kk, ax, n, tp];
+        }
+        if (!best[2]) break;
+      }
+      top = best[3];
+    }
+    else for (const kk of [k0, k0 * 0.95]) for (const ax of axs) {
       if (best && !best[2]) break;
       lay(kk, ax);
       const n = hit();
@@ -64341,7 +65042,8 @@ function renderShopPortraits() {
     // (a short tile lets the tower grow past the desktop's cap, so it fills the tile's height with its plinth sunk)
     // (polish 310) a desktop's tile tells the painter where its key cap and its price lie
     let avoid = null;
-    if (pw && ph && !isPhone()) {
+    const rail = pw && ph && isPhone() && PHONE_WIDE_MQ.matches;   // (polish 320: a phone's rail, below)
+    if (pw && ph && (rail || !isPhone())) {
       const pr = pic.getBoundingClientRect(), z = pr.width / (pic.offsetWidth || 1), kx = W / pw, ky = H / ph;
       avoid = [];
       card.querySelectorAll(".key, .pr").forEach(el => {
@@ -64349,7 +65051,11 @@ function renderShopPortraits() {
         if (r.width) avoid.push([((r.left - pr.left) / z - 2) * kx, 0, ((r.right - pr.left) / z + 2) * kx, ((r.bottom - pr.top) / z + 1) * ky]);
       });
     }
-    renderTowerPortrait(cv, card.dataset.type, 0, null, ph && ph < 60 ? 8 : 3.4, 0.5, ph && ph < 60 && pw < ph * 1.4 ? 0 : SHOP_PORTRAIT_SINK[card.dataset.type] || 0, avoid);
+    // (polish 322) the rail's fit is told the picture the tile had before (ph0: under a two-line name it was the tile's whole
+    // height) and the sink that went with it, so that no figure is drawn smaller than it was (renderTowerPortrait, slide)
+    const ph0 = rail && !towerShort(card.dataset.type) && railShort(card.dataset.type) && !card.classList.contains("nm2") ? card.clientHeight - 2 : ph;
+    renderTowerPortrait(cv, card.dataset.type, 0, null, ph && ph < 60 ? 8 : 3.4, 0.5, rail || (ph && ph < 60 && pw < ph * 1.4) ? 0 : SHOP_PORTRAIT_SINK[card.dataset.type] || 0, avoid,
+      rail && { air: 2.5 * H / ph, h0: H * ph0 / ph, sink: ph0 < 60 && pw < ph0 * 1.4 ? 0 : SHOP_PORTRAIT_SINK[card.dataset.type] || 0 });
   });
 }
 
@@ -64791,6 +65497,7 @@ function showPanel(t) {
       // a phone's squeezed panel tells what each Mastery does in the head's column, beside its button
       $("pMast").insertAdjacentHTML("beforeend", "<p><b>" + escapeHtml(sp.name) + "</b> " + escapeHtml(desc) + "</p>");
       b.insertAdjacentHTML("beforeend", statDeltaHtml(t.type, getStats(t), kitStatsOf(t.type, t.level, key)));
+      if (!isPhone()) b.title = sp.name + ": " + desc;   // (polish 322: a mouse reads the whole sentence where the dock keeps it to one line)
       // the mastery under the pointer, or under a finger while it is down, is the one whose reach the field shows
       b.addEventListener("pointerenter", () => { rangePreview = key; });
       b.addEventListener("pointerdown", () => { rangePreview = key; });
@@ -64840,7 +65547,15 @@ function hidePanel() {
 // keep upgrade buttons live: enable + light up the moment gold suffices
 function markShort(pb) {
   const c = pb.el.querySelector(".coin");
-  if (c) { const n = gold >= pb.cost ? "" : String(Math.max(1, Math.ceil(pb.cost - gold))), sh = n ? "need " + n + " more" : ""; if (c.dataset.short !== sh) { c.dataset.short = sh; c.dataset.need = n; } }
+  if (c) { const n = gold >= pb.cost ? "" : String(Math.max(1, Math.ceil(pb.cost - gold))), sh = n ? "need " + n + " more gold" : "";   // (polish 320: in words, "need 46 more gold": A, round 191)
+    if (c.dataset.short !== sh) {
+      c.dataset.short = sh; c.dataset.need = n;
+      // (a phone's slim bar sets the words on a line of their own where the price's pill has no room for them)
+      let nd = pb.el.querySelector(".nd");
+      if (!nd) { nd = document.createElement("span"); nd.className = "nd"; c.after(nd); }
+      nd.textContent = sh;
+    }
+  }
 }
 function refreshPanelBtns() {
   const up = selected && panelEl.style.display === "block";
@@ -64867,7 +65582,12 @@ function refreshPanelBtns() {
     const afford = gold >= pb.cost;
     if (pb.el.classList.contains("poor") && afford) pb.el.classList.add("lit");
     if (!afford) pb.el.classList.remove("lit");
+    // (polish 320) a phone's slim bar is laid out again when a step turns payable or not: its plate changes width
+    const flip = up && pb.el.classList.contains("poor") === afford && panelEl.classList.contains("slim");
+    // (polish 323: only a step that turns PAYABLE is held under the finger, at the row's width; one that turns out of reach is laid as it first was)
+    const pin = flip && afford ? { el: pb.el, x: pb.el.getBoundingClientRect().left, w: panelEl.offsetWidth } : null;
     setPoor(pb.el, !afford);
+    if (flip) { markShort(pb); slimPin = pin; placePanel(selected); slimPin = null; }
     // (polish 116) a step the purse cannot pay says how far short it is, under its price ("costs 130 with 84 gold in
     // hand, yet it is only marked by a reddish price pill", both reviewers, high, round 108)
     markShort(pb);
@@ -73246,10 +73966,18 @@ function openPadTray(padIdx) {
       });
       document.addEventListener("pointerdown", (ev) => { if (padTrayPad >= 0 && !padTrayEl.contains(ev.target)) closePadTray(); }, true);
     }
-    padTrayEl.innerHTML = types.map(type => { const c = towerCost(type);
+    // (polish 322) a phone's tray says the rail's words (railShort); a full window's keeps its own ("desktop tray words change
+    // ... although the brief said desktop must not change", review of 321)
+    const fill = short => { padTrayEl.innerHTML = types.map(type => { const c = towerCost(type);
       return '<button type="button" data-type="' + type + '"' + (gold < c ? ' class="poor"' : "") + ' aria-label="' + escapeHtml(towerName(type) + ", " + c + " gold") + '">' +
-        "<b>" + escapeHtml(towerShort(type) || towerName(type)) + "</b>" + coinBadge(c) + "</button>"; }).join("");
+        "<b>" + escapeHtml(short(type) || towerName(type)) + "</b>" + coinBadge(c) + "</button>"; }).join(""); };
+    // (polish 323) ... each tower by the very words its rail tile shows (railLabel): "the tray falls back to ... 'Thrower' and
+    // 'Guard' while the rail tiles beside it say 'Catapult' and 'Guardsmen'" (review of 322). A tray those words would break
+    // into two rows, Sis's seven on the smallest phone, closes its buttons up by a few points instead
+    fill(isPhone() ? railLabel : towerShort);
+    padTrayEl.classList.remove("tight");
     padTrayEl.style.display = "flex";
+    if (isPhone()) { const h2 = padTrayEl.offsetHeight; if (h2 > 80) { padTrayEl.classList.add("tight"); if (padTrayEl.offsetHeight >= h2) padTrayEl.classList.remove("tight"); } }
     const pp = proj(PADS[padIdx][0], PADS[padIdx][1]), sx = pp.x * scale + offX, sy = pp.y * scale + offY;
     const w = padTrayEl.offsetWidth, h = padTrayEl.offsetHeight, ins = safeInsets();
     const lo = ins.l + rootPx("--ph-lcol") + 4, hi = innerWidth - ins.r - rootPx("--ph-rcol") - 4 - w;
@@ -73359,7 +74087,7 @@ speedBtn.addEventListener("click", (e) => {
 autoBtn.addEventListener("click", () => {
   auto = !auto;
   coachEvent("auto");
-  autoBtn.textContent = auto ? "Auto: On" : "Auto: Off";
+  autoBtn.innerHTML = autoLabel();
   autoBtn.classList.toggle("on", auto);
   if (auto && phase === "idle" && !gameOver && waveIdx < totalWaves()) {
     autoT = waveIdx === 0 ? 1.5 : 3.5;
@@ -73511,6 +74239,8 @@ function togglePause() {
 $("pauseBtn").addEventListener("click", () => { togglePause(); if (isPhone()) closeSettings(); });
 // the close button in Settings' title row (shown on a phone only)
 $("setClose").addEventListener("click", (e) => { e.stopPropagation(); closeSettings(); });
+// (polish 320) the panel's close stud: as a tap on open ground
+$("pClose").addEventListener("click", (e) => { e.stopPropagation(); hidePanel(); });
 $("hudPause").addEventListener("click", togglePause);
 // Leaving the app (the iPad's app switcher, a call, a closed cover, a hidden tab) pauses the battle, and it stays
 // paused on return, under its banner, until the player resumes it. Two fields are left as they are: one the
@@ -97312,7 +98042,7 @@ function runSelftestPlay() {
       Math.random = rnd0;
       dropTrickCards(); stopTutorial();
       testAided = false; testUnlockAll = false; paused = false; auto = false; speedMult = 1; endless = false;
-      autoBtn.textContent = "Auto: Off"; autoBtn.classList.remove("on");
+      autoBtn.innerHTML = autoLabel(); autoBtn.classList.remove("on");
       dailyLeave(); syncDailyCard();
       clearRun(); gameOver = true; celebration = null; parley = null; fallen = null;
       standardBattle = false; kitTest = null; setKit(KIT_EMPTY); callCd = 0; callT = 0; heroGrowth = null; councilCapts = false;
