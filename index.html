@@ -3786,6 +3786,11 @@
     background: radial-gradient(circle at 38% 34%, #f0705c, #c8382a 55%, #8a1f17); border: 1.5px solid #17100a;
     box-shadow: 0 0 0 1px rgba(240,207,133,.55);
   }
+  /* (polish 330) on the map page the pip says what waits: "7 stars to spend", a crimson tag under the plaque */
+  #overlay:not(.brief):not(.victory) #ovStars.door.pip.pipw::after {
+    content: attr(data-pipw); top: calc(100% + 4px); right: auto; left: 50%; transform: translateX(-50%); height: 20px; padding: 0 9px;
+    border-radius: 10px; font: 700 12px/17px var(--face); letter-spacing: .2px; white-space: nowrap;
+  }
   /* Settings: the account's row, on the menu pages only and only while the platform is on (body.pfOn) */
   #settings #setAcct { display: none; }
   body.pfOn.onMenu #settings #setAcct { display: flex; }
@@ -3910,6 +3915,8 @@
   @media (max-height: 500px) {
     /* (the tally stands in the map page's grid here, not in the corner: it is the anchor of its own pip) */
     #overlay:not(.brief):not(.victory) #ovStars.door.pip { position: relative; top: auto; left: auto; }
+    /* (polish 330) held sideways the words stand to the tally's left, over the map's top margin, not on the title */
+    #overlay:not(.brief):not(.victory) #ovStars.door.pip.pipw::after { content: attr(data-pips); top: 50%; left: auto; right: calc(100% + 6px); transform: translateY(-50%); }
     /* Settings in two columns: the account's row under Replay tutorial (Pause's place, which a menu page leaves free) */
     #settings #setAcct { grid-row: 3; }
     #hall .hlCard { flex-direction: row; gap: 8px; }
@@ -89193,6 +89200,12 @@ function syncHallDoors() {
   // (polish 103) the pip carries its count (the stars to spend, the daily unplayed): a bare red dot was "unexplained"
   // to both reviewers of round 94
   { const n = door ? tabs.reduce((k, t) => k + hallBadge(t), 0) : 0; el.dataset.pip = n > 9 ? "9+" : n > 0 ? String(n) : ""; }
+  // (polish 330) the stars waiting at the Council in words on the map page: "a red '7' badge on the campaign star
+  // counter with no explanation" (B, medium, round 191). The bare count stays for anything else behind the door
+  { const c = door ? tabs.find(t => t.id === "council") : null, n = c ? hallBadge(c) : 0;
+    el.dataset.pips = n > 0 ? (n > 99 ? "99+" : n) + " " + starsWord(n) + " to spend" : "";
+    el.dataset.pipw = n > 0 ? el.dataset.pips + " at the Council" : "";
+    el.classList.toggle("pipw", n > 0); }
   if (door) { el.removeAttribute("role"); el.removeAttribute("tabindex"); el.setAttribute("aria-haspopup", "dialog"); }
   else { el.setAttribute("role", "img"); el.setAttribute("tabindex", "-1"); el.removeAttribute("aria-haspopup"); }
   // a door says where it leads: the tally's own words (syncChapterBar writes them), and ". Open the Hall" after
