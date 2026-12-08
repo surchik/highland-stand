@@ -4957,3 +4957,53 @@ chronicle bands, daily box, pip on its badge), council (desktop read as a choice
 model or short cells, branch totals, locked tiers legible, pips 12 px; values untouched).
 If the container restarts: Workflow({scriptPath: round-194-fixes-wf_1b0c379a-614.js, resumeFromRunId:
 wf_1b0c379a-614}).
+
+### round-194-fixes: verdicts
+All seven final judges rated their area better than base (units, names, panel, dhud, pages: moderate; phud, council:
+high for the final pass). Every final file's md5 equals the one the judge tested. Merged onto a50a1f4/r322 with
+git merge-file in the order units, names, panel, dhud, phud, pages, council: no conflicts.
+- units: foot drawn 10% smaller; machines scaled by kind (T-72 1.15, BMP and BRDM 1.4, cars 1.2); aircraft larger,
+  pitched along their line of flight, with a cast silhouette on the ground; smoke as inked two-tone puffs. Judge
+  faults: foot soldiers still taller than houses (high, not a regression); a jet's red ground ring on a BMP-2 read as
+  a target ring (medium, regression); the Strike Drone flying 26 units lower, over a tower's roof (medium,
+  regression); smoke hiding the ladder party (low).
+- names: phone tray in the towers' own words, '1/10 held' on desktop, the commander banner's whole line. Judge
+  faults: two-line names eat a quarter of the picture at 734/852 (medium, regression); the SE falls back to 'Horse',
+  'Squad', 'Standard', 'Thrower', 'Observation' (medium, regression); the pad tray splits two-word buttons even where
+  the tray had room (low).
+- panel: the slim bar chooses the edge that hides less (head or foot); the 'After upgrade' tag beside its tower; the
+  unaffordable plate a dark slate, no hatch; a damaged tower's strength on the slim bar; dock figures a size up.
+  Judge faults: a bar at the head keeps it when the wave is sent and hides the wave ribbon (medium, regression); Mari
+  mangonel plate tight to its dashed border (medium); 734/667 unchanged (medium, not a regression).
+- dhud: stats 16.5 to 19.5 px, rail names fit at 1366/1280, top-left numbers 22.8 to 26.2 px, field rect unchanged,
+  phone byte-identical. Judge: only part of the 20% asked (medium, not a regression); several names now 2-4 px from
+  their rims (low).
+- phud: the wave strip names every kind it can ('+N more' doors 350 to 36 at 852), Auto a switch, the counter in two
+  lines. Judge: field share and foe bars unchanged (medium, not regressions); chips 2 pt shorter (low).
+- pages: phone victory painting from the title's top with a 44 pt Council button; the defeat key on the phone; SE
+  enemy names 7 to 11 px. Judge: SE chronicle's three trick chips 32 and 24 pt tall (medium, regression).
+- council: desktop and iPad in the phone's form (5x5 medallions, a pane in 18 to 21 px), locked tiers 8:1, pips
+  13 px, the iPad fits with 0 px hidden. Judge: the values still read as filler (medium, KITSET untouched by
+  design); the In battle line ignores taken later tiers (low).
+
+### Polish 355 (merge fixes on the judges' medium regressions)
+- Aircraft: the red stroke round an aircraft's ground blot is gone (it ringed a BMP-2's bar; it read as a separate
+  marker 100 px under a jet). The soft blot and the cast silhouette stay. Photo: the silhouettes read as the jets'
+  shadows on the snow.
+- TB2 and Harop ride 8 and 14 over their painter's 36 (were -2 and -3): the Stepanakert 2023 drone now flies clear
+  of the Defense Army Squad's net roof (photo, base vs new).
+- Smoke heap laid at .84, not .93, so the ladder party shows through.
+- Phone rail: the two-line names are withdrawn; those towers take a distinctive word of their own: 'Nakharar',
+  'Self-Defense', 'Trench', 'Army Squad', 'Haldi' (TOWER_SHORT and the squads' level shorts). Probe over all 17
+  fields at 852, 734, 667 and 932: every tile one line; the stone-throwers ('Thrower') and Sis's 'Standard' remain,
+  'Stone-Thrower' and 'Royal Standard' being 71 and 74 px for a 62 px strip.
+- Pad tray: a two-word button splits only while the tray would break into two rows, widest first.
+- Phone slim bar: a bar kept at the field's head gives the head up to a wave's ribbon (headTaken in the kept test),
+  and startWave lays an open head bar again. Probe on Ani wave 4 between waves, 11 towers: the three that the round
+  put at the head now step to the foot on Send wave; the one at the head in base stays there (its tower stands at the
+  foot).
+- SE chronicle trick chips: a press within 44 pt of a short chip's middle (and 4 pt of its sides) opens the nearest
+  chip; a press on a foe's name stays the foe's. Probe on Sevan at 667x320: presses 8 pt outside each chip open it
+  or its nearer neighbour. Nothing is laid out larger.
+- Checked, left: the Mari mangonel's Upgrade plate keeps 10 px each side, nothing overflows (judge's 'touches' not
+  reproduced at 1600x900).
