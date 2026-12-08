@@ -161,7 +161,7 @@ const TYPES = ["archer", "ballista", "catapult", "fire", "drums", "archer"];
       // shields come on wave 4, so the card shows once wave 3 is repelled) put away by its button, then Settings,
       // Abandon, and Abandon again to confirm
       try {
-        await g.ev(() => { if (speedMult !== 1) setSpeed(1); auto = false; autoBtn.textContent = "Auto: Off"; autoBtn.classList.remove("on"); });
+        await g.ev(() => { if (speedMult !== 1) setSpeed(1); auto = false; if (typeof autoLabel === "function") autoBtn.innerHTML = autoLabel(); else autoBtn.textContent = "Auto: Off"; autoBtn.classList.remove("on"); });
         if (await g.ev(() => !!document.querySelector("#trickCard.on"))) {
           await g.press("#tcBtn");
           await g.frames(2);

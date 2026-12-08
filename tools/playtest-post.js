@@ -137,7 +137,7 @@ const wavesOpt = +((o.rest.find(a => a.startsWith("--waves=")) || "--waves=0").s
           }
           // the enemy's tricks were each told on an earlier play: no first-time card holds the battle (Auto keeps it going)
           trickCardsQuiet = () => true;
-          setSpeed(2); auto = true; autoBtn.textContent = "Auto: On"; autoBtn.classList.add("on");
+          setSpeed(2); auto = true; if (typeof autoLabel === "function") autoBtn.innerHTML = autoLabel(); else autoBtn.textContent = "Auto: On"; autoBtn.classList.add("on");
           window.__frames = []; let last = 0;
           const tick = ts => { if (last && !paused) window.__frames.push(ts - last); last = ts; if (!gameOver) requestAnimationFrame(tick); };
           requestAnimationFrame(tick);
