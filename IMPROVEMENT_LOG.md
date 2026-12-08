@@ -4826,3 +4826,44 @@ background limit after 8 suites (padplace, plots, probe, vic, nag, dance10, live
 (iphone, waves, platform, music, film, cam, maplife, pzoom) were rerun with --only: 8/8 PASS in 1249 s.
 
 Next: review round 192 on r321 (rv/round-192).
+
+## Round 192 (after the round-192-fixes merge and polish 333; r321)
+
+Scores: A 8 (visual 8, layout 7, clarity 7, mobile 8, polish 7, story 9); B 8 (visual 8, layout 7, clarity 7,
+mobile 8, polish 8, story 9). Round 191 was A 8 / B 7: B's overall and both mobile scores rose one point. No 9 yet.
+Checked against the pack myself: the faults hold (desktop text small at 1600x900; units' bars small; the phone map
+boxed above an empty band; desktop Council dense; desktop pages small and roomy).
+- HIGH (A): desktop battle text sized like a scaled-down phone UI (tray names 13 px, wave rail names, spell labels
+  14 px, road warning pill 11 px, progress diamonds tiny).
+- HIGH (B): units hard to read on the field (bars about 20x5 px, status marks 10 px, figures on busy terrain,
+  bunches unreadable).
+- Medium: desktop tower panel dense, hatched upgrade plate (A); desktop Council a wall of small text, inconsistent
+  phrasing, 90 px dead space (A, B); victory/defeat desktop leave space unused with small low-contrast text (A);
+  chronicle desktop left column cramped, doubled navigation (A); daily struck chip and 12 px italic rules (A);
+  phone map boxed with an empty band, plates covering landmarks, no stars on the phone (A, B); phone tower panel
+  hides the lowest road (B).
+- Low: phone chronicle gear placement; phone briefing page 1 without its picture (A, B); tray names wrap unevenly;
+  strip names line flush with the top; hero label 'Theodoros' fills the rail; the victory page's bare red '4'
+  pip; 'Captain of Shirak' reads as a placeholder (deliberate: an anonymous defender, kept); title subtitle contrast;
+  desktop vs phone wording ('Wave 1/10 ✓' vs '1/10 held'); the victory XP line; the defeat chip's '-3' badge.
+
+## round-193-fixes (run wf_d09abcd6-a4b)
+
+Five areas, each a fable implementer on its own copy (w193/<area>, base = f430b23), then a judge, then one revise
+and a final judge if the judge still asks for fixes:
+- field: foes' bars framed and readable by share, figures separated from busy terrain without a per-frame filter,
+  bunches readable, status marks about 14 px at 1600x900; frame time measured before and after. (Part of the
+  owner's graphics request.)
+- dhud: desktop HUD text sizes (tray 15, rail 14, spells 15, road pill 14, field count 15, stats 17, diamonds 18 px
+  wide), the field's rectangle unchanged, tray names consistent; phone photos byte-identical.
+- dpages: desktop victory, defeat, chronicle and daily: reading text 16 px at 4.5:1, plain XP line, the '-N' badge
+  explained, chronicle left column and doubled navigation, the daily's banned tower and rules.
+- council: one phrasing, even headers, 14 px hero rows, a true per-branch total, the dead space used, 'coached
+  start'; values untouched (KITSET pin).
+- map: the phone map fills its column, plates that do not hide their landmarks, stars on the phone, one style for
+  the red pip (words, none bare on victory), desktop subtitle contrast.
+Held for the next round: the phone panel over the lowest road (B), the slim bar without numbers, the strip's
+'Next:' chip at 852, the rail's picture size, the desktop tower panel's density (A), the phone chronicle gear and
+page-1 picture.
+If the container restarts: Workflow({scriptPath: round-193-fixes-wf_d09abcd6-a4b.js, resumeFromRunId:
+wf_d09abcd6-a4b}).
