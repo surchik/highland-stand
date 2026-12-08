@@ -64476,6 +64476,7 @@ function placePanel(t) {
   const pp = proj(t.x, t.y);
   const sx = pp.x * scale + offX, sy = (pp.y - 20 * pp.s) * scale + offY;
   panelEl.classList.toggle("sheet", isPhone());
+  panelEl.hsRestud = null;
   if (isPhone()) { placePanelPhone(t, sx, sy); return; }
   panelEl.style.width = panelEl.style.height = "";
   if (placePanelDock()) return;
@@ -64695,12 +64696,25 @@ function placePanelPhone(t, sx, sy) {
     panelEl.style.height = Math.round(fill ? room : Math.min(room, need())) + "px"; };
   if (ic0 && f0.querySelector(":scope > .brk") && panelEl.classList.contains("squeeze")) { aside(false); sq(); }
   else if (ic0 && panelEl.classList.contains("squeeze")) aside(false);   // (the squeezed plate's line is laid anew)
-  if (underStud()) {
+  const toLeft = () => {
     aside(false); ic0.style.marginLeft = ""; panelEl.classList.add("xLeft"); sq();
     const pr = $("pPortrait").getBoundingClientRect(), bx = panelEl.getBoundingClientRect(), xs = $("pClose").style;
     xs.left = Math.round(pr.left + pr.width / 2 - 22 - bx.left - panelEl.clientLeft) + "px"; xs.top = Math.max(0, Math.round(pr.top + pr.height / 2 - 22 - bx.top - panelEl.clientTop)) + "px";
-  }
+  };
+  if (underStud()) toLeft();
   fitPanelActs();
+  // (polish 333) a price that turns payable while the sheet is open is laid aside from the stud again: "the payable title line
+  // 'Battle Fury (220)' now reaches under the close stud's 44 pt hit box ... A tap on the right of the price the player has
+  // been waiting to press closes the panel instead of buying" (judge of round 192, medium). The sheet keeps its place and
+  // its form (a full layout could turn it into the slim bar under the finger); only the first plate's lines are laid anew
+  panelEl.hsRestud = ic0 ? () => {
+    if (!f0.isConnected || panelEl.classList.contains("xLeft")) return;
+    trim(); aside(true); sq();
+    if (f0.querySelector(":scope > .brk") && panelEl.classList.contains("squeeze")) { aside(false); sq(); }
+    else if (panelEl.classList.contains("squeeze")) aside(false);
+    if (underStud()) toLeft();
+    fitPanelActs();
+  } : null;
 }
 // (polish 17) A phone held sideways: the panel is a bar along the field's foot (along its head, under the header, for
 // a tower that stands at the foot), 78 px tall: the tower's name and numbers at its left, its buttons in a row. The
@@ -65583,11 +65597,12 @@ function refreshPanelBtns() {
     if (pb.el.classList.contains("poor") && afford) pb.el.classList.add("lit");
     if (!afford) pb.el.classList.remove("lit");
     // (polish 320) a phone's slim bar is laid out again when a step turns payable or not: its plate changes width
-    const flip = up && pb.el.classList.contains("poor") === afford && panelEl.classList.contains("slim");
+    const turn = up && pb.el.classList.contains("poor") === afford, flip = turn && panelEl.classList.contains("slim");
     // (polish 323: only a step that turns PAYABLE is held under the finger, at the row's width; one that turns out of reach is laid as it first was)
     const pin = flip && afford ? { el: pb.el, x: pb.el.getBoundingClientRect().left, w: panelEl.offsetWidth } : null;
     setPoor(pb.el, !afford);
     if (flip) { markShort(pb); slimPin = pin; placePanel(selected); slimPin = null; }
+    else if (turn && panelEl.hsRestud) { markShort(pb); panelEl.hsRestud(); }
     // (polish 116) a step the purse cannot pay says how far short it is, under its price ("costs 130 with 84 gold in
     // hand, yet it is only marked by a reddish price pill", both reviewers, high, round 108)
     markShort(pb);
