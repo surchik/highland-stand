@@ -1181,6 +1181,15 @@
   .ovDebrief .dbGates > .dbLbl { flex: none; align-self: center; }
   .ovDebrief .dbChips { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: inherit; min-width: 0; }
   @media (max-height: 500px), (max-width: 500px) { .ovDebrief .dbGates { flex-wrap: wrap; align-items: center; } .ovDebrief .dbChips { display: contents; } }   /* (a phone's column is too narrow for a label column) */
+  /* (polish 332) the chips in a table of equal columns where one fits (fitGateChips): "row 1 has three chips and row 2
+     is a different width", "three rows of different widths start at three different left edges" (B, low, round 191) */
+  .ovDebrief .dbChips.cols { display: grid; grid-template-columns: repeat(var(--dbk, 2), max-content); justify-content: start; max-width: 100%; }
+  .ovDebrief .dbChips.cols > .dbChip { justify-self: stretch; }
+  .ovDebrief .dbChips.cols > .dbChip > i { margin-left: auto; }
+  @media (max-height: 500px), (max-width: 500px) {
+    .ovDebrief .dbGates:has(> .dbChips.cols) { flex-direction: column; flex-wrap: nowrap; }
+    .ovDebrief .dbChips.cols { display: grid; }
+  }
   .ovDebrief .dbChip {
     position: relative; display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 7px 0 3px; border-radius: 5px;
     white-space: nowrap; font-weight: 700; color: #fff3d6; font-variant-numeric: tabular-nums lining-nums;
@@ -18866,11 +18875,30 @@ function debriefHtml() {
     '<div class="dbRow dbRoads"><span class="dbLbl">Defenders lost</span> ' + roadKeys.map(k => "<b>" + roads[k] + "</b> " + escapeHtml(roadName(k))).join(" \u00b7 ") + "</div>" +
     (tip ? '<div class="dbTip"><span class="dbLbl">Tip</span>' + tip + "</div>" : "");
 }
+// (polish 332) the chips as a table: the most equal columns that fit beside (or, held sideways, under) the label, rows
+// balanced (six chips are 3 + 3, not 4 + 2); none where fewer than three chips or nothing fits two abreast
+function fitGateChips() {
+  const box = document.querySelector("#ovDebrief.on .dbChips");
+  if (!box) return;
+  box.classList.remove("cols"); box.style.removeProperty("--dbk");
+  const n = box.querySelectorAll(":scope > .dbChip").length;
+  if (n < 3) return;
+  box.classList.add("cols");   // (held sideways the box is display: contents until it is a table)
+  if (!box.getClientRects().length) { box.classList.remove("cols"); return; }
+  const fits = (k) => { box.style.setProperty("--dbk", k); return box.clientWidth > 0 && box.scrollWidth <= box.clientWidth + 1.5; };   // (scrollWidth rounds up)
+  let k = Math.min(4, n);
+  while (k >= 2 && !fits(k)) k--;
+  if (k < 2 || !box.clientWidth) { box.classList.remove("cols"); box.style.removeProperty("--dbk"); return; }
+  const even = Math.ceil(n / Math.ceil(n / k));
+  if (even < k && !fits(even)) fits(k);
+}
+addEventListener("resize", () => requestAnimationFrame(fitGateChips));
 let debriefLevel = -1;     // the battlefield the debrief on the map page speaks of (-1: none shown)
 function showDebrief(html, lv) {
   const el = $("ovDebrief");
   el.innerHTML = html;
   el.classList.toggle("on", !!html);
+  if (html) { fitGateChips(); requestAnimationFrame(() => requestAnimationFrame(fitGateChips)); }
   debriefLevel = html ? lv : -1;
   el.classList.toggle("past", !!html && curLevel !== lv);
   // (polish 10) a fresh defeat is a page of its own on a wide desktop (the stylesheet's "defeat, its own page"):
