@@ -20,6 +20,9 @@ scenes=(
   "12-daily|shot=daily"
   "13-chronicle-next-page|shot=brief&lv=ani&leaf=1"
   "14-battle-between-waves|shot=battle&lv=erebuni&wave=1&calm"
+  # (polish 357) night: the last third of every battle is fought after dark (night begins at 0.66 of the waves) and
+  # no round before 195 ever saw it: the latest frame was Stepanakert 1992 at wave 8 of 14, which is dusk
+  "15-battle-night|shot=battle&lv=sevan&wave=14"
 )
 for s in "${scenes[@]}"; do
   n=${s%%|*}; q=${s#*|}

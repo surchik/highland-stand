@@ -5120,3 +5120,14 @@ Order proposed to the owner (nothing of it begun; the loop is paused):
    fields, Khojaly's sentences, the sign-in gate's funnel, backups on the server, a release through /next/.
 3. Larger, by return: spend and hit feedback; a first win inside ten minutes; the players' typeface measured, then
    embedded; CI and a WebKit run; score checks; an endless sink and trials; chapter palettes.
+
+## small-fixes-195 (run wf_d7b46c7f-8f2): the audit's small verified fixes, asked for by the owner
+
+Three areas on git worktrees of 7bb95c6 (/home/user/hs-wt/<area>), fix → judge → revise + final judge if needed, each
+with a stated territory: coach (the lighter first stand until Erebuni is first won and on resume; the coach back
+after a reload; the Auto step; tap or click by device; nag.js), boot (the two lookbehinds and check-page's gate;
+resize()'s order; a loading state on the first screen and a 'too old' line; BUILD_ID; the crash report's line,
+battlefield and wave), pages (the dance's 'continue' line; the defeat tip's foe name; a How to play card and the
+build in Settings; the first interest toast). The coordinator adds night frames to the review packs (tools only).
+If the container restarts: Workflow({scriptPath: small-fixes-195-wf_d7b46c7f-8f2.js, resumeFromRunId:
+wf_d7b46c7f-8f2}); the frozen base is scratchpad/sf/index.base.html (md5 0ec7240b).

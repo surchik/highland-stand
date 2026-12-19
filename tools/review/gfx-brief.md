@@ -6,11 +6,13 @@ means "art I would hold up as a reference: a strong, consistent identity, readab
 detail, no visible weak spot"; 9 "excellent, small faults"; 8 "very good, clear faults"; 7 "good, faults seen at
 once". Do not round up. A score above 8 needs you to say why no visible fault holds it lower.
 
-PACK is a folder of 18 screenshots at 1600x900, rendered by the game's own photo harness. Open every image (Read
+PACK is a folder of 21 screenshots at 1600x900, rendered by the game's own photo harness. Open every image (Read
 each PNG). 01 to 07 are seven battlefields across the ages with a battle on them and no HUD; 08 to 10 are close-ups
 of fights at about twice the play scale; 11 and 12 are the unit sheets of four ages (enemy kinds in rows), 13 and 14
 the tower sheets (kinds in rows, ranks and masteries in columns); 15 is a battlefield's chronicle page with its
-mosaic picture; 16 the campaign map; 17 the victory page; 18 a battle with its HUD and a commander's banner.
+mosaic picture; 16 the campaign map; 17 the victory page; 18 a battle with its HUD and a commander's banner; 19 and
+20 are two battlefields at night (every battle runs from day through dusk into night: its last third is fought
+after dark), 21 a night close-up.
 The sheets (11 to 14) are test charts on a plain ground: judge the figures on them, not the ground.
 
 Stills cannot show motion or sound: do not guess about them.

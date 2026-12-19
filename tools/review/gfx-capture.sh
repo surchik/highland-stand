@@ -25,6 +25,10 @@ scenes=(
   "16-campaign-map|shot=menu"
   "17-victory|shot=victory&lv=sevan"
   "18-battle-with-hud|shot=battle&lv=dvin&wave=6&banner"
+  # (polish 357) night, which no round before 195 held: two fields in the last third of their battle and a close-up
+  "19-field-night-ani-1064|shot=battle&lv=ani&wave=17&nohud"
+  "20-field-night-shushi-2020|shot=battle&lv=shushi&wave=13&open&nohud"
+  "21-closeup-night-ani|shot=battle&lv=ani&wave=17&nohud&zoom=2.3&cx=640&cy=400"
 )
 for s in "${scenes[@]}"; do
   n=${s%%|*}; q=${s#*|}
