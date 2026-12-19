@@ -5050,3 +5050,73 @@ git merge-file in the order units, names, panel, dhud, phud, pages, council: no 
   answer 'what other updates should we make'; it changes no file.
 - New container: the old scratch folder is gone (the frozen index.rNNN.html copies, the w194 area copies, myshot.js,
   crop.js, gridn.js, the review packs). tools/platform needs 'npm install --prefix tools/platform' once here (done).
+
+## Audit of 19 December 2026: what the screenshot loop never looked at (run wf_14947049-603)
+
+Asked by the owner ('what other updates do you see we should make?'). Six read-only auditors on r323, one lens each
+(new player, gameplay, art direction, tech, platform and release, writing and growth), then three skeptics told to
+refute every finding. 62 findings: 37 confirmed, 25 partly true, none refuted; 58 distinct (the privacy page, the
+typeface, the headers and the dead menu were each filed twice). The skeptics lowered most severities: 4 distinct
+highs remain. Every finding, its evidence (file and line, measurement, screenshot) and its verdict:
+docs/specs/reviews/audit-2026-12-19.json. Nothing was changed by the audit.
+
+High (verified):
+- newplayer/retry-after-coached-loss-is-harder (S): the lighter coached stand is tied to the tutorial flag, so Try
+  again after a lost first battle runs at full strength (wave 1 at 3.3 times the hit points, ranked). Fix: tutGentle
+  until Erebuni is first won (maybeStartTutorial, about :76451). With it newplayer/reload-mid-tutorial-drops-coach
+  (medium, S, wider than filed): ANY reload or discarded tab during the first battle loses the lighter stand
+  (resumeRun calls resetGame, :17609 clears tutGentle; one line after the resume).
+- platform/privacy-placeholders-live (S, the owner's values): the live page serves six unfilled places (name, contact,
+  retention days twice, country, date) with sign-in required.
+- platform/backup-misses-accounts (M): no scheduled off-server backup in the scripts; the ready-made nightly dump
+  leaves out the auth schema; the page clears the device copy when the account id differs (:93005-93012). Not
+  checkable without the server.
+- content/finale-celebration (S, the owner's ruling): Shushi 2020 and Stepanakert 2023 end in confetti, the dance and
+  a trophy titled 'Stands!' under text that says Artsakh fell. dance10.js expects a dance at Stepanakert 2023.
+
+Medium (verified), cheapest first:
+- tech/safari-lookbehind-dead-page (S): two regex lookbehinds (:64678, :91335) stop the whole script on Safari
+  before 16.4. Use text.replace(/([.!?])\s+/g, '$1\u0000').split('\u0000') (the auditor's own replacement splits
+  '7.62 mm'); add a grep for '(?<' to deploy/check-page.js.
+- skeptic's own find (S): resize() calls syncPhoneUnitK() at :6723 before body.hudBig is toggled at :6729, so one
+  resize across 1500x820 (maximise, F11) leaves men and towers at the old size until the next resize. Move the call
+  below the toggle. Any photo taken after setViewportSize, not after a fresh load, can show the wrong scale.
+- tech/boot-blocks-behind-live-looking-menu and newplayer/dead-take-command-during-load (S): the static menu looks
+  live for 1 to 6 s and is then replaced by another page. A loading state on the static button.
+- platform: release-guard-platform-off (S, update.sh has no content guard for master), crash-reports-unseen (S: no
+  line, column, stack, battlefield or wave; 'error' not in EV_KEEP; no Errors card), no-ci-syntax-only-gate (M),
+  forged-score-unflagged (M: lives max, the fast par, spent 10% of earned scores 9,850 with no flag),
+  recordings-no-licence-on-file (S, the owner's: no licence text or credit; update.sh never deletes a published
+  file, so removing a recording from the repository leaves it on the server), deploy-runs-repo-code-as-root (S,
+  hardening), email-signup-multiplies-limits (M, unknown whether on in production).
+- content: khojaly-omission (S, wording the owner must approve; the film follows the chronicle's text),
+  source-trail-gap (M: docs/history covers the first seven fields only), no-localisation (L, an option).
+- art: no-spend-feedback (M: build, upgrade and mastery change the picture in one frame; any settle must be off in
+  the harness), no-typeface (M: every review and fit check ran in Liberation Serif; first install a Palatino-metric
+  face and Noto Serif on the rig and rerun the quick suites), eras-blur (M), scale-four-multipliers (L, a ruling:
+  proportion against legibility).
+- tech: chromium-only-test-rig (M).
+- gameplay: endless-no-sink (M), normal-curve-sawtooth (M, the mix, not the tuned build), pacing-speed-hidden (M,
+  reopens rulings), stars-reward-easy (M, ruled already), age-towers-underperform (M: the Aid Post's spec row
+  fails), daily-long-thin-reward (M), progression-below-noise (L, reopens the kit), one-wave-script (L, the spec's
+  design).
+- newplayer: first-battle-17-min-and-lost (M: a won first battle is about 20 minutes at 1x; the auditor's losses
+  came from its bot's build order), sign-in-wall-before-first-tower (S: the mode in force is the server's, unread).
+
+Low (verified): the defeat tip's foe name, the Auto lesson, the mechanics never explained (sell, interest,
+targeting, pause, difficulty; armor is explained), the two videos before the first tower, the dance's missing 'tap
+to continue', the coach's wording by device, the untested bcd recipe, no optional goals, headers and brotli, no
+monitoring, the stale build stamp, the share link, no manifest, the 'made in code' sentence, four ethnic unit
+labels, no content note before chapters IV and V, the portals, the editor's list, towers' value contrast (add three
+night frames to both capture scripts: night is the last third of every battle and no pack holds one), no type or
+colour tokens, canvases kept per battlefield, the shipped bytes, the frame governor's one lever, keyboard play and
+#toast without aria-live, the single file and its 236 empty catches, two tabs on one saved run.
+
+Order proposed to the owner (nothing of it begun; the loop is paused):
+1. Small, verified, no ruling needed: the lighter first battle until first won and on resume; the two lookbehinds
+   with check-page's grep; resize()'s order; the loading state; night frames in the packs; the build stamp and the
+   crash report's line; the small tutorial and defeat-page items.
+2. The owner's to give or rule: the privacy values, the recordings' licence and credits, the finale of the two last
+   fields, Khojaly's sentences, the sign-in gate's funnel, backups on the server, a release through /next/.
+3. Larger, by return: spend and hit feedback; a first win inside ten minutes; the players' typeface measured, then
+   embedded; CI and a WebKit run; score checks; an endless sink and trials; chapter palettes.
