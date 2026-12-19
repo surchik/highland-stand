@@ -5013,3 +5013,40 @@ git merge-file in the order units, names, panel, dhud, phud, pages, council: no 
   press inside the visible chronicle overlay. Rerun at SE and Pro Max: PASS, 171 states, 0 fails. Probe on Sevan at
   667x320, a fresh page per press: each chip's centre opens it, presses 7 pt under the top pair or the third chip
   open the nearest chip, presses on foe names stay the foe's.
+
+### Regression on r323 (b80b94e, md5 4eff1f2a)
+- check-page: 1 inline script parse. Selftests: suite 1 PASS, 151 checks, 140.8 s of 150; suite 2 PASS, 57 checks,
+  123.5 s. Fixtures: PASS, 8 of 8. iPhone suite, six sizes: PASS, 504 states, 0 fails.
+- run-all --quick: 15 of 16 PASS (padplace, plots, probe, vic, nag, dance10, live, doors, iphone, waves, music, film,
+  cam, maplife, pzoom). platform FAILED, flow 5 only, at 1600x900: 'stopped: cannot click #startBtn: covered by
+  div#crashCard.on'. r322 passes flow 5, so the round brought it.
+
+### Polish 356 (the crash card raised by the browser's ResizeObserver notice; r324, md5 0ec7240b)
+- Cause: the window 'error' listener stops a live battle with the crash card for any error event that carries the
+  page's own address. The browser's notice 'ResizeObserver loop completed with undelivered notifications' is such an
+  event (the page's address, no error object), and it is no error of the script: the held-back sizes arrive with the
+  next frame. Round 194's wider tray fit (fitCardRow trying four type sizes and lending tile widths inside the tray's
+  ResizeObserver) made the browser send it at 1600x900 as a signed-in player's welcome card closed, so that player's
+  first battle stopped at once with 'Something went wrong'. A real player on that window size would have met it, not
+  only the test.
+- Fix: the listener returns for an event with no error object whose message names a ResizeObserver loop. Any error
+  of the page's own script still raises the card. Not changed: the tray still refits inside its observer, so the
+  browser still sends the notice (one more fit on the next frame, nothing a player sees).
+- Guard: tools/regress/iphone.js's crash-card step now sends that notice as the browser sends it and fails if the
+  card comes up, then sends a real error through the same listener and fails if the card does not (the step used to
+  call showCrashCard directly, which never passed the listener).
+- Checked, old against new. Platform flow 5 at 1600x900: the r323 copy FAIL in 14.7 s (covered by the crash card),
+  the fixed page PASS in 114 s. The iPhone crash step: the r323 copy FAIL at 667x320 and 852x393 ('the browser's
+  ResizeObserver notice raised it'), the fixed page PASS at six sizes.
+- Regression on r324: check-page 1 inline script parse; selftests suite 1 PASS, 151 checks, 117.2 s of 150, suite 2
+  PASS, 57 checks, 103.4 s; fixtures PASS, 8 of 8 (8 min 13 s on a machine shared with two other browsers: a first
+  try was cut off by my own 300 s limit, not by the game); iPhone walk at 667x320 and 852x393 PASS, 165 states, 0
+  fails; platform --quick PASS, all twelve flow and size runs (1, 2, 4, 5, 7, 11 at 1600x900 and 667x320), 756.8 s.
+  Not rerun: the other fourteen run-all suites, which passed on r323, a page that differs from r324 by this one
+  guard.
+- State of the loop: round 194 has no review score yet (the last scores are round 193's, A 7 / B 8). The owner paused
+  the loop; this fix was asked for by name. A read-only audit of six lenses (new player, gameplay, art direction,
+  performance and accessibility, platform and release, writing and growth) is running as workflow wf_14947049-603 to
+  answer 'what other updates should we make'; it changes no file.
+- New container: the old scratch folder is gone (the frozen index.rNNN.html copies, the w194 area copies, myshot.js,
+  crop.js, gridn.js, the review packs). tools/platform needs 'npm install --prefix tools/platform' once here (done).

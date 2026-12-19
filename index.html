@@ -96444,6 +96444,11 @@ function frame(time) {
 let crashShown = null;
 window.addEventListener("error", (ev) => {
   if (crashed || !ev || (ev.error && ev.error === crashShown)) return;
+  // (polish 356) the browser's "ResizeObserver loop completed with undelivered notifications" is no error of the
+  // script: the sizes it held back are delivered with the next frame. It comes as an error event with the page's own
+  // address and no error object, so it was taken for a crash and stopped a signed-in player's first battle with the
+  // card (the tray's names refitting at 1600x900 as the welcome card closed: platform flow 5 on r323)
+  if (!ev.error && /ResizeObserver loop/i.test(String(ev.message || ""))) return;
   if (String(ev.filename || "").split("#")[0] !== location.href.split("#")[0]) return;
   if (gameOver || photo || !overlayEl.classList.contains("hidden")) return;
   crashed = ev.error || new Error(ev.message || "error");

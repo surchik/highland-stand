@@ -980,8 +980,15 @@ const LONG_TOAST = "The field is clear: tap or click Send Wave for wave 7, or sw
       await step("crash", "crash card", async () => {
         if (!(await g.ev(() => !gameOver && overlayEl.classList.contains("hidden")))) { await begin(3); await rotateStep(); }
         const n0 = g.errs.length;
-        await g.ev(() => showCrashCard(new Error("a test error from tools/regress/iphone.js")));
+        // (polish 356) the browser's own notice of a ResizeObserver loop is no crash: sent as the browser sends it (the
+        // page's address, no error object) it must leave the battle running
+        await g.ev(() => window.dispatchEvent(new ErrorEvent("error", { message: "ResizeObserver loop completed with undelivered notifications.", filename: location.href.split("#")[0] })));
         await settle(2);
+        if (await shown("#crashCard")) { fail("crash card", "the browser's ResizeObserver notice raised it"); await g.ev(() => recoverToMap()); await begin(3); await rotateStep(); }
+        // (a real error of the page's own script, through the same listener, must still raise it)
+        await g.ev(() => { const e = new Error("a test error from tools/regress/iphone.js"); window.dispatchEvent(new ErrorEvent("error", { error: e, message: e.message, filename: location.href.split("#")[0] })); });
+        await settle(2);
+        if (!(await shown("#crashCard"))) { fail("crash card", "an error of the page's own script did not raise it"); await g.ev(() => showCrashCard(new Error("a test error from tools/regress/iphone.js"))); await settle(2); }
         g.errs.splice(n0).filter(e => !/test error from tools\/regress\/iphone/.test(e)).forEach(e => g.errs.push(e));
         await check("crash card", { root: "#crashCard .kit", primary: ["#crashReload", "#crashMap"], scroll: "inside", primaryRequired: true });
         await tap("crash card", "#crashMap", "cannot tap Return to map");
