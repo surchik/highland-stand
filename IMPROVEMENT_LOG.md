@@ -5174,3 +5174,28 @@ an inked field (b, medium); day skies thin, no light key per field (a, low); the
 fallen over (a, low); the cracked earth as wallpaper (b, low); smoke heaps opaque and larger than a tower (b, low).
 To keep (both): the one ink-and-flat-colour hand, the horizon set pieces, the early tower sheet, the page frames
 and type; a also names the warm torch pools at night.
+
+## The owner's go-ahead for the graphics work (20 December, 23:20 UTC)
+
+The owner, on the list of candidates: "go for it", then "include the medium and large graphics items too". So:
+implement what the skeptics of graphics-areas-196 confirm, small, medium and large. Not covered: anything a skeptic
+marks as needing the owner's ruling (play, history, the scale ruling K1, the finale) is listed for the owner and
+left alone; deploy, master and next stay untouched as before. The autonomous improvement loop itself is still
+paused ("pause it"); this is a named piece of work, not the loop resumed.
+Both workflows stopped on the account's weekly usage limit on 20 December (graphics-areas-196 with five lenses
+done; small-fixes-195 with boot's final judge done and pages and coach revised) and were resumed at 23:13 UTC after
+the reset: `resumeFromRunId` kept every finished agent's result.
+Order of work:
+1. small-fixes-195: when the final judges of pages and coach are in, merge boot, pages and coach onto the head
+   (a trial `git merge-file` of the three pages on r324 has no conflicts), apply the coach reviser's three
+   one-line edits outside its territory (`scratchpad/sf/coach/rev/coordinator-outside-territory.patch`: waveRowInfo,
+   foeCardHtml, the self-test beside it), carry tools/platform/p0.js, run the full regression, commit, push.
+2. graphics-areas-196: when the skeptics are in, log the ranked, verified list.
+3. Graphics batches on the merged head, each area in its own copy with a stated territory, fix, judge from
+   before-and-after pictures defaulting to "no better", revise, final judge; merged, regression-tested and scored
+   with `tools/review/gfx-review.sh` before the next batch starts: batch 1 the small items, batch 2 the medium,
+   batch 3 the large. Baseline for the scores: graphics round 10, 8 and 8.
+First results of the five finished lenses (62 findings, unverified until the skeptics rule) are in
+`scratchpad/gfx/lenses-partial.json`. A correction to the reviewers' brief: the quarter wash of the ground while a
+wave runs (polish 77) was not thrown out; "the trial stays" and the page still runs it (washedGround). Only the
+half-strength wash was dropped.
