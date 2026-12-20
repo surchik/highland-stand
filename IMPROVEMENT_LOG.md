@@ -5131,3 +5131,17 @@ battlefield and wave), pages (the dance's 'continue' line; the defeat tip's foe 
 build in Settings; the first interest toast). The coordinator adds night frames to the review packs (tools only).
 If the container restarts: Workflow({scriptPath: small-fixes-195-wf_d7b46c7f-8f2.js, resumeFromRunId:
 wf_d7b46c7f-8f2}); the frozen base is scratchpad/sf/index.base.html (md5 0ec7240b).
+
+## graphics-areas-196 (run wf_8cd446b4-ffa): where the graphics can still be improved (the owner's request, 20 December)
+
+Read-only. A wide pack of about 125 pictures of r324 (`scratchpad/gfx/capture.sh`, frozen page `sf/index.base.html`):
+all 17 fields by day and at night, six at dusk, close-ups, unit, tower and prop sheets, staged effects, the desktop
+pages and HUD, the town mode, and the phone at real pixels. Seven lens reviewers (terrain, night and light, figures,
+buildings, effects and motion with its own filmed bursts, pages and UI art, phone) each return findings with the
+picture, the drawing code and line, a fix, effort and what it would break; three skeptics (field, actors, pages)
+check every finding against the pictures, the code and this log and default to refuted. The known items (the six
+art findings of the 19 December audit and the five structural faults of the graphics phase) and the things tried
+and thrown out are given to the reviewers as not to be repeated without something new.
+Nothing is implemented by this run. If the container restarts:
+Workflow({scriptPath: graphics-areas-196-wf_8cd446b4-ffa.js, resumeFromRunId: wf_8cd446b4-ffa}); the pack must be
+captured again first if the scratch folder was cleared.
