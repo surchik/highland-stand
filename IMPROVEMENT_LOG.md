@@ -5145,3 +5145,32 @@ and thrown out are given to the reviewers as not to be repeated without somethin
 Nothing is implemented by this run. If the container restarts:
 Workflow({scriptPath: graphics-areas-196-wf_8cd446b4-ffa.js, resumeFromRunId: wf_8cd446b4-ffa}); the pack must be
 captured again first if the scratch folder was cleared.
+
+### Graphics round 10 (r324, the first with night frames): a 8, b 8
+
+a: identity 8.5, terrain 8, figures 7.5, buildings 8, readability 7.5, finish 7.5, ui_art 8.
+b: identity 8.5, terrain 7.5, figures 8, buildings 8, readability 8, finish 8, ui_art 8.
+Mean 8.0 (rounds 3 to 9: 7.75; best single round before: 8.0). By category against round 9 (mean of the two):
+identity 8.25 to 8.5, terrain 7.5 to 7.75, figures 8 to 7.75, buildings 7.5 to 8, readability 7.75 to 7.75,
+finish 7.75 to 7.75, ui_art 8 to 8. Two reviewers, one round: a quarter point is inside their noise. The bar is 9.5.
+Both replies are kept in docs/specs/reviews/gfx-round-10.json.
+Named by both:
+- high/high: the armoured vehicle seen from the front or rear is a slab of rectangles (10, 20); the modern posts are
+  low olive clutter with near-twin silhouettes (14, 07);
+- high/medium: the foe's marking is piled on (dark-red contour, red halo, red disc, red bar casing) and eats the
+  costume, worst on the Ottoman reds (05); one body and one black beard-mask face for every foot soldier (K11); the
+  roped plot with bricks and pennants, five to eight a field in every age, reads as scenery or as a second kind of
+  build pad (it is the buyable plot);
+- medium/high: the ground is three stamps on every field and its scarps float (strips of rock that begin and end
+  in flat ground); the dusk and night grade is one blanket tint that turns the ground to mud and the autumn trees
+  to brown lumps, with no rim light on what stands by a fire;
+- medium/medium: bars and the black hourglass chip outweigh the figures; the tray's tower cards are murky and the
+  unaffordable ones lose their picture;
+- low/low: the campaign map is thin (empty parchment, one zigzag range stamp); the "mosaics" show no tesserae.
+One reviewer each: the road is one pale cart track from 782 BC to 2023 (a, medium); scale inside one frame (a,
+medium, K1); two cast-shadow systems, a hard diagonal bar for towers and soft ellipses for the rest (a, medium);
+every citadel on the same oval plinth with the same fan of cobbles (b, medium); skyline facets without ink over
+an inked field (b, medium); day skies thin, no light key per field (a, low); the crawling foe reads as a sprite
+fallen over (a, low); the cracked earth as wallpaper (b, low); smoke heaps opaque and larger than a tower (b, low).
+To keep (both): the one ink-and-flat-colour hand, the horizon set pieces, the early tower sheet, the page frames
+and type; a also names the warm torch pools at night.
