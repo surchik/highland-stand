@@ -5199,3 +5199,27 @@ First results of the five finished lenses (62 findings, unverified until the ske
 `scratchpad/gfx/lenses-partial.json`. A correction to the reviewers' brief: the quarter wash of the ground while a
 wave runs (polish 77) was not thrown out; "the trial stays" and the page still runs it (washedGround). Only the
 half-strength wash was dropped.
+
+## graphics-areas-196: the verified list (20 December, 23:55 UTC)
+
+All ten agents finished (seven reviewers, three skeptics told to refute). 87 findings: 62 confirmed, 21 partly,
+2 refuted (terrain-11, the Tushpa flank line, which is the swimmers' own route; night-10, snow under stars, which
+is not visible and whose fix would harm the two best night frames), 2 added by the skeptics (field-own-1,
+skeptic-pages-1). By the skeptics' effort: 43 small, 37 medium, 5 large. The list with each gain and each
+correction is `docs/specs/reviews/gfx-areas-2026-12-20.md`; every reply in full is the `.json` beside it.
+Lowest lens scores: build and upgrade feedback 3.5, deaths 5, variety by age at night 5, crispness on a phone 5.5.
+For the owner, not implemented without a ruling: terrain-8 (the kept wave wash, polish 77), night-3 for the
+besieged towns of 1992, 2020 and 2023 only (lit windows under shelling is a history choice), phone-9 and
+buildings-6 (both the scale ruling K1), effects-8 (a foe standard and a breach on the citadels, and the finale
+ruling), and the parts of pages-4 and pages-10 on the Shushi 2020 and Stepanakert 2023 end pages.
+The skeptics' order. Field: night-7, night-1, field-own-1, night-6, terrain-2, terrain-1, terrain-4, night-2.
+Actors: effects-1, figures-1, effects-3, figures-2, figures-8, buildings-3, effects-4, effects-2. Pages and
+phone: phone-1, phone-4, pages-1, phone-6, phone-3, pages-5, pages-2, pages-4.
+Rules the implementers must keep (from the skeptics): timing and sprite extents are pinned by the eight replay
+fixtures, so effects-3, effects-11, figures-3, figures-8 and figures-10 are draw-only; new effects use fxRnd or an
+id hash, never Math.random, and are skipped under the photo harness; terrain-6 must not add a per-frame spill
+(bake it, and do field-own-1 first); terrain-1 and night-1 share one new sky mask; figures-1 must skip the early
+exit at 56037 when the hero is in reach; buildings-3 changes the two call sites, not A6_Z; pages-10 adds a new
+symbol and leaves i-trophy alone; phone-1 is unproven on a device (bake time and memory grow 2.25x) and needs the
+governor's step-down; phone-3 reopens a knob closed after three tunings and stands only if a judge defaulting to
+"no better" passes it.
