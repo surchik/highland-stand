@@ -5305,3 +5305,7 @@ Left out: pages-14 (no measurable gain, 34 films to render again) and the four t
 Briefs: `scratchpad/gfx-m/briefs/<area>.md`, built by `scratchpad/gfx-m/build-briefs.py` from
 `docs/specs/reviews/gfx-areas-2026-12-20.json` (the builder holds the coordinator's scope per item; if the
 scratchpad is lost, the scope lines are the list above plus the skeptics' corrections in the review document).
+The owner, 03:33 UTC: "show me the small batch results when it ends". So when run wf_e9fcd0a5-9f3 ends, the first
+thing is a report to the owner of every item's fate (implementer's status, judge's verdict, reviser, last judge),
+with pictures; then the merge, the regression and the score, reported as well; then the medium batch.
+At 03:34 UTC: six of seven implementers had reported (phone still at work), three judges at work.
