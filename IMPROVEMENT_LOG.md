@@ -5309,3 +5309,20 @@ The owner, 03:33 UTC: "show me the small batch results when it ends". So when ru
 thing is a report to the owner of every item's fate (implementer's status, judge's verdict, reviser, last judge),
 with pictures; then the merge, the regression and the score, reported as well; then the medium batch.
 At 03:34 UTC: six of seven implementers had reported (phone still at work), three judges at work.
+
+## The large graphics batch: standing order and plan (21 December)
+
+The owner: "start the large batch once the medium one scores". So the chain is: small batch ends, results shown to
+the owner, merged, regression, scored; medium batch; merged, regression, scored; large batch, without a further
+word between them. Each batch starts only on a head that passed the full regression and did not score below the
+batch before it; otherwise fix first and tell the owner.
+Plan for the large batch (five areas; briefs to be built from the review JSON at launch, on the merged head):
+- vehicles: the rest of figures-8 (the four vehicles beyond tank and armoured car), only if the medium batch's
+  tank and armoured car passed their judge
+- slots: buildings-4 (the slot key of the 1915-18 kit on Van, Musa Dagh and Sardarapat, carried on period things:
+  shutters, awnings, blankets, crates; no pennants)
+- deaths: effects-6 (a three-frame fall for footmen, then baked bodies per type; plain tone on the 1915 fields)
+- plains: terrain-9 (the far plains of Van and Musa Dagh only)
+- frames: pages-11 (the narrow step only: the plate's band on the Council card and the end-page panel)
+Left out: effects-8 (the fall of the citadel) waits on the owner, including its "safe part" (banner lowered and
+smoke on walled citadels), because the defeat beat is the owner's.
