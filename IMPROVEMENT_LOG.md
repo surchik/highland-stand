@@ -5278,3 +5278,30 @@ Resume after a stop: `Workflow({scriptPath: "/root/.claude/projects/-home-user/1
 When it ends: merge the seven areas on the head with `git merge-file` (base = the frozen page), withdraw any item a
 last judge did not pass, full regression, a fresh picture pack, `tools/review/gfx-review.sh` (baseline 8 and 8),
 log, commit, push. Then the medium batch.
+
+## The medium graphics batch: standing order and plan (21 December, 02:30 UTC)
+
+The owner: "start the medium batch once the small one scores". So the order of work is fixed: the small batch
+ends, is merged, passes the full regression, is scored with `tools/review/gfx-review.sh`, is logged and pushed;
+then the medium batch starts without a further word. The autonomous loop stays paused otherwise.
+Plan, prepared while the small batch runs (nothing in the repository changes until then):
+34 work items in eleven areas, each in its own working copy detached at the merged head, same four stages as the
+small batch (implementer, judge with its own before-and-after pictures and a default of "no better", reviser,
+second judge), four agents at a time, comments tagged 360.
+- dusk (3): terrain-1, night-11 (the crossfade only), terrain-6
+- far (3): terrain-5 (Van and Musa Dagh), effects-13, night-3 (older towns' hearth windows, the glow under Van's
+  smoke, no birds at night; nothing on the towns of 1992, 2020 and 2023, which wait on the owner)
+- foes (4): figures-10, figures-12, figures-7 (the disc under large foes only), night-12 (the cheap form)
+- armour (2): figures-8 (tank and armoured car), figures-9
+- towers (4): buildings-5, buildings-8, buildings-11, buildings-12
+- citadel (2): buildings-10, buildings-9 (four citadels)
+- hits (4): effects-5, effects-11 (draw-only), effects-12, effects-14 (off the road)
+- smoke (2): effects-7, effects-4
+- map (3): pages-2 (four markers), pages-3, pages-13
+- book (3): pages-4 (not the mood of the two Artsakh plates), pages-8, pages-6
+- kit (4): pages-7, phone-6 (the town chrome to one row), pages-12, phone-7
+Left out: pages-14 (no measurable gain, 34 films to render again) and the four that wait on the owner
+(terrain-8, buildings-6, phone-9, the besieged towns' windows of night-3).
+Briefs: `scratchpad/gfx-m/briefs/<area>.md`, built by `scratchpad/gfx-m/build-briefs.py` from
+`docs/specs/reviews/gfx-areas-2026-12-20.json` (the builder holds the coordinator's scope per item; if the
+scratchpad is lost, the scope lines are the list above plus the skeptics' corrections in the review document).
