@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="booting">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -1235,6 +1235,51 @@
     border-top: 6.5px solid transparent; border-bottom: 6.5px solid transparent;
   }
   #settings .hint { font-size: 11px; opacity: .6; margin-top: 10px; line-height: 1.5; font-style: italic; }
+  /* (polish 358) the build, small and quiet at the foot: a player's screenshot of Settings names the release */
+  #settings .setBuild { font-size: 11px; line-height: 1.3; opacity: .55; margin-top: 8px; letter-spacing: .3px; }
+  /* (polish 358) a short window with a mouse: the box is a button, a line of keys and the build taller than it was, and
+     past the foot of a window under 600 px, so there it keeps inside the window and scrolls in itself, as a phone's
+     does ("runs 12 px past the window ... no scroll there", judge). The phones' own rules are further down */
+  @media (min-height: 501px) and (min-width: 501px) {
+    #settings { max-height: calc(100vh - 66px - var(--sat) - var(--sab)); max-height: calc(100dvh - 66px - var(--sat) - var(--sab)); overflow-y: auto; }
+    body.onMenu #settings { max-height: calc(100vh - 84px - var(--sat) - var(--sab)); max-height: calc(100dvh - 84px - var(--sat) - var(--sab)); }
+  }
+  /* (polish 358) Settings' "How to play": the trick card's frame (a scrim, the kit's walnut, one touch-sized button
+     under words that scroll in their own frame when the window is short), over Settings (29, 33) and the coach, under
+     the rotate plaque (40) */
+  #howCard { display: none; position: fixed; inset: 0; z-index: 38; align-items: center; justify-content: center; background: rgba(14,10,6,.6); padding: 16px; }
+  #howCard.on { display: flex; }
+  #howCard .kit { display: flex; flex-direction: column; width: min(580px, 100%); max-height: min(100%, 86vh); overflow: hidden; padding: 16px 20px; font-size: 14.5px; line-height: 1.42; text-align: left; }
+  body.hudBig #howCard .kit { zoom: 1.2; max-height: 74vh; }
+  #howCard .hcText { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 2px; }
+  #howCard h2 { font-size: 20px; line-height: 1.15; color: #fff3d6; text-shadow: 0 1px 0 rgba(0,0,0,.7); padding-bottom: 8px; border-bottom: 1px solid rgba(240,207,133,.25); }
+  #howCard p { margin: 8px 0 0; color: var(--parch); }
+  #howCard p b { color: var(--bronze-hi); margin-right: 3px; }
+  #howCard #howX { flex: none; display: block; margin: 14px auto 0; min-height: 46px; min-width: 160px; padding: 10px 26px; font-size: 16px; }
+  #howCard #howX:focus-visible { outline: 2px solid #ffd77a; outline-offset: 2px; }
+  @media (max-height: 500px), (max-width: 500px) {
+    #howCard { padding: calc(8px + var(--sat)) calc(8px + var(--sar)) calc(8px + var(--sab)) calc(8px + var(--sal)); }
+    #howCard .kit { width: min(600px, 100%); max-height: 100%; padding: 11px 16px 12px; font-size: 14px; line-height: 1.36; }
+    #howCard h2 { font-size: 18px; padding-bottom: 6px; }
+    #howCard p { margin-top: 6px; }
+    #howCard #howX { margin-top: 9px; min-height: 44px; }
+  }
+  /* (polish 358: the shortest phones held sideways, 320 to 343 points tall: every line in sight above Close, none
+     under the frame's fold) */
+  @media (max-height: 360px) {
+    #howCard .kit { padding: 9px 16px 10px; font-size: 13.5px; line-height: 1.32; }
+    #howCard h2 { font-size: 16px; padding-bottom: 4px; }
+    #howCard p { margin-top: 4px; }
+    #howCard #howX { margin-top: 7px; }
+  }
+  /* (polish 358) a phone held sideways: the button stands beside the Victory band, in the one row the second column had
+     free (the fifth), or right under Replay tutorial on a menu page that has nothing else there */
+  @media (max-height: 500px) {
+    #settings #howBtn { grid-row: 5; align-self: end; margin-bottom: 0; }
+    body.onMenu:not(.pfShare) #settings #howBtn { grid-row: 4; align-self: start; }
+    body.onMenu:not(.pfOn) #settings #howBtn { grid-row: 3; }
+    #settings .setBuild { grid-column: 1 / -1; margin-top: 5px; }
+  }
 
   /* the title screen is a room of its own: quilted leather over walnut, a double bronze frame, gilt corners */
   #vicArt { display: none; }
@@ -1371,6 +1416,52 @@
     transition: opacity .35s; overflow-y: auto; padding: 30px 0;
   }
   #overlay.hidden { opacity: 0; pointer-events: none; }
+  /* (polish 358) the first paint. The markup painted a finished menu (the Urartu blurb, the arrows, the gear, a red Take
+     Command) that could answer no press for the 1 to 6 seconds the script takes to run, and the script then put another
+     page in its place. While <html> has the class "booting" (set in the markup; the script's boot takes it off as its
+     last act) a veil of the menu's own ground and frame lies over all of it with the title and a Loading line. Nothing
+     under the veil is restyled (the script measures the page as it builds it), so the page after boot is the page of
+     before. The mark is a light that steps along three diamonds: opacity alone, which a browser animates while the
+     script holds the page, and in steps (under three changes a second), so the browser draws a frame for each step and
+     not sixty a second beside the script. It stands still for a player who asked for less motion */
+  #bootVeil { display: none; }
+  html.booting #bootVeil {
+    position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 9500; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+    padding: calc(30px + var(--sat)) calc(30px + var(--sar)) calc(30px + var(--sab)) calc(30px + var(--sal)); text-align: center;
+    font-family: var(--face); color: var(--parch);
+    background:
+      radial-gradient(ellipse 74% 70% at 50% 46%, rgba(120,84,44,.34), rgba(60,40,20,.1) 55%, transparent 78%),
+      radial-gradient(ellipse 92% 88% at 50% 48%, transparent 52%, rgba(6,3,1,.78)),
+      radial-gradient(circle, rgba(240,207,133,.13) 0 1.1px, rgba(0,0,0,.3) 1.3px 2.2px, transparent 2.6px) 0 0 / 22px 22px,
+      linear-gradient(45deg, transparent 47.4%, rgba(0,0,0,.3) 47.4% 50%, rgba(255,226,170,.05) 50% 52.6%, transparent 52.6%) 0 0 / 22px 22px,
+      linear-gradient(-45deg, transparent 47.4%, rgba(0,0,0,.3) 47.4% 50%, rgba(255,226,170,.05) 50% 52.6%, transparent 52.6%) 0 0 / 22px 22px,
+      linear-gradient(180deg, #3a2819, #2b1d12 50%, #1e140b);
+    box-shadow:
+      inset 0 0 0 9px #17100a, inset 0 0 0 10px var(--bronze-hi), inset 0 0 0 12px var(--bronze), inset 0 0 0 13px var(--bronze-sh),
+      inset 0 0 0 18px #1c140d, inset 0 0 0 19px var(--bronze-sh), inset 0 0 0 20px rgba(240,207,133,.5), inset 0 0 60px 22px rgba(0,0,0,.5);
+  }
+  #bootVeil .bvHead { display: flex; align-items: center; justify-content: center; gap: 18px; }
+  #bootVeil .bvHead .ic { width: 62px; height: 62px; vertical-align: 0; filter: drop-shadow(0 4px 8px rgba(0,0,0,.6)); }
+  #bootVeil .bvTitle {
+    font-size: clamp(26px, 4.4vw, 48px); font-weight: 700; letter-spacing: 4px; line-height: 1.08; text-transform: uppercase;
+    background: linear-gradient(180deg, #fff3c6 8%, #f0cf85 40%, #b98a3e 64%, #8a5f24 96%);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+    filter: drop-shadow(0 2px 0 #3d280c) drop-shadow(0 6px 14px rgba(0,0,0,.6));
+  }
+  #bootLine { max-width: 34em; font-size: 18px; line-height: 1.5; letter-spacing: .4px; color: var(--parch); }
+  #bootVeil .bvMark { display: inline-block; margin-left: 12px; white-space: nowrap; }
+  #bootVeil .bvMark i { display: inline-block; width: 7px; height: 7px; margin: 0 5px 2px; background: var(--bronze-hi); transform: rotate(45deg); opacity: .3; animation: bvMark 1.2s step-end infinite; }
+  #bootVeil .bvMark i:nth-child(2) { animation-delay: .4s; }
+  #bootVeil .bvMark i:nth-child(3) { animation-delay: .8s; }
+  @keyframes bvMark { 0% { opacity: 1; } 33.4%, 100% { opacity: .3; } }
+  @media (prefers-reduced-motion: reduce) { #bootVeil .bvMark i { animation: none; opacity: .65; } }
+  @media (max-height: 500px) {
+    html.booting #bootVeil { gap: 10px; box-shadow: inset 0 0 0 4px #17100a, inset 0 0 0 5px var(--bronze-hi), inset 0 0 0 6px var(--bronze-sh), inset 0 0 40px 10px rgba(0,0,0,.5); }
+    #bootVeil .bvHead { gap: 10px; }
+    #bootVeil .bvHead .ic { width: 40px; height: 40px; }
+    #bootVeil .bvTitle { letter-spacing: 2px; }
+    #bootLine { font-size: 16px; }
+  }
   /* the menu pages' gear sits inside the frame's top right corner, beside the gilt corner piece */
   #overlay #ovGear { position: fixed; top: calc(26px + var(--sat)); right: calc(80px + var(--sar)); z-index: 2; width: 44px; height: 44px; }
   #overlay #ovGear .ic { width: 22px; height: 22px; }
@@ -6282,12 +6373,23 @@
   </div>
   <button class="btn menuBtn" id="setAcct"><svg class="ic"><use href="#i-trophy"/></svg>Account and boards</button>
   <button class="btn menuBtn" id="tutBtn"><svg class="ic"><use href="#i-flag"/></svg>Replay tutorial</button>
+  <button type="button" class="btn menuBtn" id="howBtn" aria-haspopup="dialog"><svg class="ic"><use href="#i-book"/></svg>How to play</button>
   <button class="btn menuBtn" id="pauseBtn">Pause</button>
   <button class="btn menuBtn" id="menuBtn"><svg class="ic"><use href="#i-flag"/></svg>Abandon &amp; Level Select</button>
-  <div class="hint">Hotkeys: 1–5 towers · Space send wave · P pause · F speed · A auto · M music · S sound · Esc close</div>
+  <div class="hint">Hotkeys: 1–7&nbsp;towers · Q&nbsp;W&nbsp;E&nbsp;spells · R&nbsp;hero · T&nbsp;hero's&nbsp;Call · Space&nbsp;send&nbsp;wave · P&nbsp;pause · F&nbsp;speed · A&nbsp;auto · M&nbsp;music · S&nbsp;sound · Esc&nbsp;close</div>
+  <div class="setBuild" id="setBuild"></div>
 </div>
 
 <div id="toast"></div>
+
+<!-- (polish 358) the first paint: the title and a Loading line over the menu's shell while <html> has the class
+     "booting", which the game's script takes off when its boot is done (the veil goes with it). It stands before the
+     overlay it covers, so the overlay is never painted without it. Should the script be unable to run, the two small
+     scripts around it put plain words in the line's place -->
+<div id="bootVeil" role="status">
+  <div class="bvHead"><svg class="ic" aria-hidden="true"><use href="#i-crest"/></svg><div class="bvTitle">Highland Stand</div></div>
+  <p id="bootLine">Loading<span class="bvMark" aria-hidden="true"><i></i><i></i><i></i></span></p>
+</div>
 
 <div id="overlay">
   <canvas id="vicArt" width="960" height="940" aria-hidden="true"></canvas>
@@ -6450,6 +6552,30 @@
   </div>
 </div>
 
+<!-- (polish 358) a safety line for a browser that cannot run the game's script (the next one). Written as the oldest
+     browsers read script (var and function only), so it runs where that one is refused. A script with one line a browser
+     cannot parse does not run at all: an iPhone held at iOS 15 showed a finished menu that answered nothing, and no word
+     of why. hsBootFail puts plain words in the Loading line's place, and only while the class "booting" is still on
+     <html>: when the page's own script fails as it is read (a SyntaxError told to the window), and from the small
+     script after the game's, when that one has had its turn and its boot did not finish -->
+<script>
+(function () {
+  var root = document.documentElement;
+  function waiting() { return (" " + root.className + " ").indexOf(" booting ") >= 0; }
+  window.hsBootFail = function () {
+    if (!waiting()) return;
+    var line = document.getElementById("bootLine");
+    if (line) line.textContent = "This browser is too old to run Highland Stand. Please update it, or open the game in a current browser.";
+  };
+  function onError(ev) {
+    if (!waiting()) { window.removeEventListener("error", onError); return; }
+    var file = String((ev && ev.filename) || "").split("#")[0];
+    if (file && file !== String(location.href).split("#")[0]) return;   // another file's error (an extension's) is not the game's
+    if ((ev && ev.error && ev.error.name === "SyntaxError") || /syntax ?error/i.test(String((ev && ev.message) || ""))) window.hsBootFail();
+  }
+  window.addEventListener("error", onError);
+})();
+</script>
 <script>
 "use strict";
 
@@ -6720,8 +6846,7 @@ function resize() {
   if (w * h * DPR * DPR > 16e6) DPR = Math.max(1, Math.sqrt(16e6 / (w * h)));
   canvas.width = Math.round(w * DPR); canvas.height = Math.round(h * DPR);
   canvas.style.width = w + "px"; canvas.style.height = h + "px";
-  try { syncPhoneUnitK(); } catch (err) {}
-  if (isPhone()) { resizePhone(w, h); syncWaveRail(); return; }
+  if (isPhone()) { try { syncPhoneUnitK(); } catch (err) {} resizePhone(w, h); syncWaveRail(); return; }
   // the tower tray owns the bottom strip (--tray-h in the stylesheet, plus the safe area under it): the field
   // stands on its top edge, so the header can only ever overlap sky
   // (polish 56) a full desktop window sets the header and the tray a size up (body.hudBig: zoom 1.14), and the field
@@ -6729,6 +6854,10 @@ function resize() {
   const big = !isPhone() && w >= 1500 && h >= 820 && matchMedia("(pointer: fine)").matches;
   document.body.classList.toggle("hudBig", big);
   hudBigOn = big;
+  // (polish 358) the men's and towers' size is taken after the class is set, for it reads the class: taken before (as
+  // it was, above the phone's line), ONE resize across 1500 x 820 (a window maximized, restored, F11) changed the HUD
+  // and left the men and towers at the old size until the window changed again (1.0 where 1.42 belongs, and back)
+  try { syncPhoneUnitK(); } catch (err) {}
   const trayH = (big ? Math.round(90 * 1.14) : 90) + safeInsets().b;
   scale = Math.min(w / VW, (h - trayH) / VH);
   offX = (w - VW * scale) / 2;
@@ -17132,7 +17261,7 @@ function newBattle() {
     on: false,         // the clock runs (from the first wave's horn)
     started: false,    // battle_start has been sent for this battle on this page
     rules: RULESET,    // the ruleset the run was begun under: a resumed run keeps its own (0: before the rulesets)
-    tutorial: false,   // begun as the coached first stand
+    tutorial: false,   // begun as a lighter first stand of Erebuni (the coach, or Erebuni never won: tutLight)
     resumed: 0,        // how many times the run was resumed
     sec: 0, idleS: 0,                   // the clock; the part of it run between waves
     realS: 0, x1: 0, x2: 0, x4: 0,      // the player's own seconds on the same stretch, and at each speed
@@ -17387,7 +17516,9 @@ function spendGold(n, why) {
 }
 // the run as it stands this moment, in the shape hs_run stores
 // the build that wrote a saved run; a run from any build is resumed only once validRun has passed it
-const BUILD_ID = "2026-11-17";
+// (polish 358) raised with the release: it stood at 2026-11-17 through a month of changes, and every visit counted,
+// run saved and score posted carries it, so one release could not be told from the next. The crash card shows it
+const BUILD_ID = "2026-12-19";
 function runRecord() {
   return {
     // tricks: 1 marks a run of the build with the enemy's tricks; a run without it resumes without them (trickLegacy)
@@ -17598,6 +17729,7 @@ function resumeRun() {
   saveRun();
   syncHud();
   toast("The war resumes: wave " + (waveIdx + 1) + " awaits");
+  tutResume();   // (polish 358) and its coach comes back, if its lesson was not over
 }
 
 // the gold a battle begins with: the difficulty's, the age's, the battlefield's economy and the Stewards' first tier
@@ -18130,7 +18262,7 @@ function startWave() {
   if (waveIdx >= totalWaves() && !endless) return;
   // the coached first stand: the field holds still while a step is read, and the first wave waits for a tower
   if (tut && (coachFreeze() || !towers.length)) {
-    if (!towers.length) toast("Build a tower first: tap or click one in the tray");
+    if (!towers.length) toast("Build a tower first: " + tutTapL() + " one in the tray");
     return;
   }
   let early = 0;
@@ -18447,6 +18579,12 @@ function orbitPos(p, o) {
   };
 }
 
+// (polish 358) what interest is, in the numbers of the payout it explains: the war chest's rate, the cap this kit gives
+// (the Stewards may raise it) and, on a wave that pays for several of the chronicle's (payStep), how often it was paid
+function interestNote(step) {
+  return "Interest: " + Math.round(PAY.interestRate * 100) + "% of the gold you hold, up to " + kitInterestCap() + ", " +
+    (step > 1 ? "paid " + (step === 2 ? "twice" : step + " times") + " this wave" : "each wave");
+}
 function endWaveIfClear() {
   if (gameOver) return;
   if (phase === "wave" && spawnQueue.length === 0 && enemies.length === 0) {
@@ -18475,10 +18613,19 @@ function endWaveIfClear() {
     // (polish 177) a phone's line is the sum alone, short enough to leave the field's top row in sight: "the toast
     // hides the towers at the top centre" (both, rounds 148 to 153)
     // (polish 181: the interest named again, as the desktop names it: "the phone drops the interest mechanic", both, 155-156)
-    if (isPhone()) toast("Wave " + waveIdx + " held · +" + bonus + " gold" + (interest > 0 ? " · +" + interest + " interest" : "") + (stores > 0 ? " · +" + stores + " stores" : "") + (back ? " · a defender returns" : ""));
+    // (polish 358) the first interest a player is ever paid is told what it is, on a second line, once (hs_towers_seen, as
+    // the mine's first match is): "interest ... appears only as '+4 interest' in the wave toast and rewards holding
+    // gold" (audit of 19 December, new player). Its numbers are this payout's own: the rate, the cap this kit gives,
+    // and how often this wave paid it. It is gone before Auto's next wave hangs its ribbon (3.5 s of the game's time).
+    // It waits, unspent, for a clear that can show it whole: not during the lesson, where the coach's bubble lies over
+    // half of a phone's toast ("the right half of both lines is covered", judge), nor under Auto at 2x or 4x, where
+    // the next wave's own toast takes its place within two seconds
+    const intNote = interest > 0 && !photo && !tut && !(auto && speedMult > 1) && !towersSeen().includes("interest") ? "\n" + interestNote(step) : "";
+    if (intNote) markTowerSeen("interest");
+    if (isPhone()) toast("Wave " + waveIdx + " held · +" + bonus + " gold" + (interest > 0 ? " · +" + interest + " interest" : "") + (stores > 0 ? " · +" + stores + " stores" : "") + (back ? " · a defender returns" : "") + intNote, intNote ? (auto ? 3300 : 4600) : 0);
     else toast("Wave " + waveIdx + " held · +" + bonus + " gold" +   // (polish 178: the phone's word too: "the same moment worded differently", both, round 154)
       (interest > 0 ? " · +" + interest + " interest" : "") + (stores > 0 ? " · +" + stores + " stores" : "") +
-      (back ? ". A defender returns from the aid post." : ""));
+      (back ? ". A defender returns from the aid post." : "") + intNote, intNote ? (auto ? 3300 : 4600) : 0);
     waveRepelledCue();
     if (adaptMsg) {
       trickToastLater(adaptMsg, 1900);
@@ -20350,13 +20497,25 @@ function debriefTip() {
   // the enemy's tricks first: hidden scouts that cost three defenders or more, towers wrecked twice or more
   const lostAll = Object.keys(leaks).reduce((n, k) => n + leaks[k].lost, 0);
   const S = trickCfg("hidden"), Hn = trickCfg("hunters");
+  // (polish 358) the costlier cause, in one clause after a trick's tip: the list's first chip (debriefHtml's own order),
+  // where it is not the kind the tip has just named and it cost more defenders than the trick's own men did (own).
+  // It stands in a span of its own, which a phone with no room for it puts away (fitTipMore)
+  const top = Object.keys(leaks).filter(k => leaks[k].n > 0).sort((a, b) => leaks[b].lost - leaks[a].lost || leaks[b].n - leaks[a].n)[0];
+  const heaviest = (own, named) => (top && top !== named && leaks[top].lost > own ? '<span class="dbMore"> Your heaviest loss was <b>' + escapeHtml(eraUnit(top).name) + "</b>" +
+    (leaks[top].n > 1 ? "\u00a0\u00d7" + leaks[top].n : "") + ": " + leaks[top].lost + " defenders.</span>" : "");
   if (S && trickLeaks.hidden >= 3 && trickLeaks.hidden <= lostAll) {
-    return "Hidden scouts slipped through (<b>" + escapeHtml(S.name) + "</b>): build your <b>" + escapeHtml(towerName(trickWatch()[0])) +
-      "</b> where the road nears your walls, so they are seen in time.";
+    // (polish 358) the scouts by the name the list above the tip gives them (they are booked with their kind: leakFoe), not
+    // the trick's own: "the tip names 'Etiuni Scouts' while the list shows ... 'Etiuni Raiders x5' with no scouts chip"
+    // (audit of 19 December, new player). The trick still comes first; where the list's first chip is another kind that
+    // cost more defenders than the scouts did, one clause names it, so "9 of 20 defenders to three Siege Rams" is said too
+    return "Hidden scouts slipped through (<b>" + escapeHtml(leaks[S.role] ? eraUnit(S.role).name : S.name) + "</b>): build your <b>" + escapeHtml(towerName(trickWatch()[0])) +
+      "</b> where the road nears your walls, so they are seen in time." + heaviest(trickLeaks.hidden, S.role);
   }
   if (Hn && trickStand.wrecks >= 2) {
+    // (polish 358) the same clause after the wrecked towers' tip, which names no foe: the list's first chip, where it cost
+    // more defenders than the tower hunters themselves did ("the wrecked-towers trick tip still names no costlier cause", judge)
     return "Your towers were wrecked " + trickStand.wrecks + " times: build them so each covers another, keep your <b>" + escapeHtml(towerName("fire")) +
-      "</b> close, and repair between waves.";
+      "</b> close, and repair between waves." + heaviest(trickLeaks.hunter, "");
   }
   let heavy = null, onRoads = 0;
   for (const rd in roads) { onRoads += roads[rd]; if (heavy === null || roads[rd] > roads[heavy]) heavy = rd; }
@@ -20452,12 +20611,27 @@ function fitGateChips() {
   if (even < k && !fits(even)) fits(k);
 }
 addEventListener("resize", () => requestAnimationFrame(fitGateChips));
+// (polish 358) the tip's costlier cause (debriefTip's dbMore) is never what puts a phone's report past its fold. Held
+// sideways the report is laid out to end at its column's foot (six kinds through the gates under a two-line tip fill
+// a 667 by 320 screen exactly), and the clause's third line would send "Defenders lost" under the fold on the
+// smallest screens, where the page before it kept the whole report in sight. There the clause is put away; it stays
+// wherever the column holds it, and where the column scrolls without it too
+function fitTipMore() {
+  const m = document.querySelector("#ovDebrief.on .dbMore"), page = $("ovPage");
+  if (!m) return;
+  const over = () => page.scrollHeight - page.clientHeight;
+  m.style.display = "none";
+  const bare = over();
+  m.style.display = "";
+  if (phoneWide() && bare <= 1 && over() > 1) m.style.display = "none";
+}
+addEventListener("resize", () => requestAnimationFrame(fitTipMore));   // (after the chips' own fit, which may change the rows)
 let debriefLevel = -1;     // the battlefield the debrief on the map page speaks of (-1: none shown)
 function showDebrief(html, lv) {
   const el = $("ovDebrief");
   el.innerHTML = html;
   el.classList.toggle("on", !!html);
-  if (html) { fitGateChips(); requestAnimationFrame(() => requestAnimationFrame(fitGateChips)); }
+  if (html) { fitGateChips(); fitTipMore(); requestAnimationFrame(() => requestAnimationFrame(() => { fitGateChips(); fitTipMore(); })); }
   debriefLevel = html ? lv : -1;
   el.classList.toggle("past", !!html && curLevel !== lv);
   // (polish 10) a fresh defeat is a page of its own on a wide desktop (the stylesheet's "defeat, its own page"):
@@ -35601,6 +35775,40 @@ function drawCelebration(time) {
   confetti = confetti.filter(cf => cf.y < VH + 20);
 
   drawVictoryCard((t - 0.15) / 0.45);
+  drawDanceHint(t, fire);
+}
+// (polish 358) from the moment a press can end the dance (DANCE_MIN_MS, on the clock the canvas's press reads), one
+// small line at the foot of the field says so: "the dance cannot be left for 10 s ... No words on screen say that a
+// tap continues" (audit of 19 December, new player). Only a press on the field ends the dance, so the line names the
+// field. It stands over a phone's home bar (tagFoot), below every dancer's feet, and beside the fire where a crowded
+// field puts the fire at its very foot (celebrationStage lets it within 6 units of the edge); on a sheer dark plate,
+// so it reads on snow at noon as on a night field, and never under 13 px on a screen (a phone draws the field at
+// under half size). It is no caption for the dance (the owner had that one taken away, stage 6): it tells the way on
+let danceHintMq = null;
+function drawDanceHint(t, fire) {
+  const a = unit01((t - DANCE_MIN_MS / 1000) / 0.6);
+  if (a <= 0) return;
+  danceHintMq = danceHintMq || matchMedia("(pointer: coarse)");
+  const text = (danceHintMq.matches ? "Tap" : "Click") + " the field to continue";
+  const px = Math.max(17, 13 / (scale || 1)), h = px * 1.6;
+  ctx.save();
+  ctx.font = "700 " + px.toFixed(1) + "px " + UI_FONT;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const half = ctx.measureText(text).width / 2 + px * 0.8, top = tagFoot() - h - px * 0.4, reach = 44 * fire.s;
+  // (a phone's zoomed field shows PZ.cx at its middle, and its box's width of the field to either side of it)
+  const zoomed = PZ.z > 1 && isPhone() && !!phoneBox, mid = zoomed ? PZ.cx : VW / 2, vis = zoomed ? phoneBox.w / 2 / scale : VW / 2;
+  let cx = mid;
+  if (fire.y + 18 * fire.s > top - 4 && Math.abs(fire.x - cx) < half + reach) cx = fire.x < mid ? fire.x + reach + half : fire.x - reach - half;
+  cx = Math.max(mid - vis + half + 6, Math.min(mid + vis - half - 6, cx));
+  ctx.globalAlpha = a;
+  ctx.fillStyle = "rgba(22, 13, 6, .62)";
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(cx - half, top, half * 2, h, h / 2); else ctx.rect(cx - half, top, half * 2, h);
+  ctx.fill();
+  ctx.fillStyle = "#fff0d2";
+  ctx.fillText(text, cx, top + h / 2 + px * 0.04);
+  ctx.restore();
 }
 // ---- the kochari ensemble ----
 // The line dresses for the battlefield's age. Each period lists its seven dancers (man, woman,
@@ -64674,8 +64882,11 @@ function trickLore(key) {
 // saying. The data keeps its lore lines (their history checks read them); the cards, the foe card and the new
 // towers' cards show them through this
 const DISCLAIM = /\b(is|are) the game's\b|\bthe game's (invention|way)\b|\bgame (mechanic|system)s?\b|\bnot a record of\b/i;
+// (polish 358) the sentences are cut without a lookbehind in the pattern: Safari before 16.4 cannot parse one, and a
+// script it cannot parse does not run at all, so the whole game stayed a dead menu on an iPhone held at iOS 15. Each
+// end mark keeps its place and the space after it becomes a mark no text holds: the same pieces for every text
 function plainLore(text) {
-  return String(text || "").split(/(?<=[.!?])\s+/).filter(x => x && !DISCLAIM.test(x)).join(" ");
+  return String(text || "").replace(/([.!?])\s+/g, "$1\u0000").split("\u0000").filter(x => x && !DISCLAIM.test(x)).join(" ");
 }
 // one section of the card: the disc, the title, What / Watch for / Your answer and the lore line; `extra` is a line
 // of what this wave holds (the warning chip's read mode)
@@ -65007,7 +65218,7 @@ function dropTrickCards() {
 // the siege engines and the outflankers; then the rank and file, who give way first on a crowded row. A role is
 // never split: a chip whose foes carry a guard wears its mark
 function waveRowInfo(w) {
-  const groups = trickWave(w), plan = wavePlan(w);
+  const groups = tutorialWave(trickWave(w), w), plan = wavePlan(w);
   const gd = groups.map(() => ({ n: 0, k: 0, slot: null, name: "", adapted: 0 }));
   for (const q of plan) {
     const g = gd[q.gi];
@@ -65522,11 +65733,11 @@ function foeCardHtml(role, w, from, trick) {
     sub = "Wave " + w + " · " + diff;
   } else {
     // the chronicle speaks of the run its button begins: Erebuni with the coach still to come opens thinner
-    const gentle = curLevel === 0 && tutorialPending(), f = first || 1;
+    const gentle = curLevel === 0 && !dailyRun && (tutorialPending() || firstStandLight()), f = first || 1;
     const a = foeHp(role, u, f, gentle), b = foeHp(role, u, last, gentle);
     hp = a.toLocaleString("en-US") + (b !== a ? " → " + b.toLocaleString("en-US") : "");
     hpLbl = "HP, wave " + f + (b !== a ? " → " + last : "");
-    sub = (first ? "From wave " + first : "Not in this battle") + " · " + diff + (gentle && tutorialHp(f, true) < 1 ? " · Tutorial" : "");
+    sub = (first ? "From wave " + first : "Not in this battle") + " · " + diff + (gentle && tutorialHp(f, true) < 1 ? (tutorialPending() ? " · Tutorial" : " · First stand") : "");
   }
   let gold = foeBounty(u, from === "chip" ? w : first || 1);
   // a trick group's own numbers: a hidden scout stands stronger and slower and pays double; a hunter pays more
@@ -75809,6 +76020,64 @@ function togglePause() {
 $("pauseBtn").addEventListener("click", () => { togglePause(); if (isPhone()) closeSettings(); });
 // the close button in Settings' title row (shown on a phone only)
 $("setClose").addEventListener("click", (e) => { e.stopPropagation(); closeSettings(); });
+// (polish 358) Settings' "How to play": what the lesson never says, on one short card ("Sell ..., the Target: First
+// button, Pause, what Easy, Normal and Hard change, ... the hero falling and returning, or interest", audit of 19
+// December, new player). Every number is read where the game reads it (PAY and this kit's refund and cap, DIFFS, the
+// hero's return), so a change there changes the card. Settings stays open under it, which holds a battle still while
+// it is read; Escape or Close puts it away and the focus goes back to its button; no key reaches the game meanwhile
+let howCardEl = null;
+function howCardLines() {
+  const pct = (v) => Math.round(v * 100) + "%", E = DIFFS[0], N = DIFFS[1], H = DIFFS[2], K = kitNow();
+  return [
+    ["Sell", "A tower sells for " + pct(K.sell) + " of the gold spent on it, less if it is damaged."],
+    ["Interest", "A cleared wave pays " + pct(PAY.interestRate) + " of the gold you hold, up to " + K.interest + ". Late waves of a short battle pay it more than once."],
+    ["Targeting", "A tower that shoots has a Target button: " + PRIOS.map(p => PRIO_LABEL[p]).join(", ") + "."],
+    ["Pause", "The field holds still, and you can still build, upgrade and sell."],
+    // (polish 358: Easy's rank and file are tuned battlefield by battlefield, hpTune, and stand anywhere from 65% to
+    // 103% of Normal's, so "foes at 85%" was true on 2 fields of 17 (judge). Its commanders are the same share on
+    // every field: only they are given a number)
+    [E.name, E.lives + " defenders, " + (E.gold - N.gold) + " more gold to start, commanders at " + pct(E.cmd) + " of their strength."],
+    [N.name, N.lives + " defenders. Every battlefield is balanced for it."],
+    [H.name, H.lives + " defenders, " + (N.gold - H.gold) + " less gold, commanders " + Math.round((H.cmd - 1) * 100) + "% stronger. A victory earns one more star."],
+    ["Hero", "A fallen hero returns to the field after " + heroBack() + " seconds."],
+  ];
+}
+function howCardUp() { return !!howCardEl && howCardEl.classList.contains("on"); }
+function showHowCard() {
+  if (!howCardEl) {
+    howCardEl = document.createElement("div");
+    howCardEl.id = "howCard";
+    howCardEl.setAttribute("role", "dialog");
+    howCardEl.setAttribute("aria-modal", "true");
+    howCardEl.setAttribute("aria-labelledby", "howTitle");
+    // (a press on the card is the card's own: one that reached the page under it would put Settings away)
+    for (const t of ["pointerdown", "pointerup", "click"]) howCardEl.addEventListener(t, e => e.stopPropagation());
+    howCardEl.addEventListener("click", (e) => { if (e.target.closest("#howX") || e.target === howCardEl) closeHowCard(); });
+    document.body.appendChild(howCardEl);
+  }
+  howCardEl.innerHTML = '<div class="kit"><div class="hcText"><h2 id="howTitle">How to play</h2>' +
+    howCardLines().map(l => "<p><b>" + escapeHtml(l[0]) + "</b> " + escapeHtml(l[1]) + "</p>").join("") +
+    '</div><button type="button" class="btn big" id="howX">Close</button></div>';
+  howCardEl.classList.add("on");
+  howCardEl.setAttribute("aria-hidden", "false");
+  try { $("howX").focus({ preventScroll: true }); } catch (e) {}
+}
+function closeHowCard() {
+  if (!howCardUp()) return;
+  howCardEl.classList.remove("on");
+  howCardEl.setAttribute("aria-hidden", "true");
+  Snd.play("uiTick");
+  try { $("howBtn").focus({ preventScroll: true }); } catch (e) {}
+}
+$("howBtn").addEventListener("click", (e) => { e.stopPropagation(); Snd.init(); showHowCard(); });
+document.addEventListener("keydown", (e) => {
+  if (!howCardUp()) return;
+  // (Space would send a wave and Escape put Settings away behind the card: the card takes every key)
+  e.stopPropagation();
+  if (e.key === "Escape") { e.preventDefault(); closeHowCard(); }
+  else if (e.key === "Tab") { e.preventDefault(); try { $("howX").focus({ preventScroll: true }); } catch (err) {} }
+}, true);
+$("setBuild").textContent = "Build " + BUILD_ID;
 // (polish 320) the panel's close stud: as a tap on open ground
 $("pClose").addEventListener("click", (e) => { e.stopPropagation(); hidePanel(); });
 $("hudPause").addEventListener("click", togglePause);
@@ -76189,9 +76458,17 @@ function tutorialPending() {
   return levelBestAnyEra(0) <= 0;
 }
 function setTutorialState(v) { try { localStorage.setItem(TUT_KEY, v); } catch (e) {} }
-// the tutorial waves: the first three waves of a coached Erebuni bring three foes in five
-function tutorialWave(groups) {
-  if (!tutGentle || curLevel !== 0 || endless || waveIdx > 3) return groups;
+// (polish 358) The stand on the field is a lighter first stand: begun with the coach, or marked so in its own numbers
+// (battle.tutorial: maybeStartTutorial marks a stand of an Erebuni never won, and a saved run brings its mark back,
+// battleResume, one saved by an older page too). Only the page's flag was asked, and resetGame clears it, so a first
+// stand resumed after any reload or dropped tab came back at full strength: wave 2's spearmen at 121 hit points for
+// 60, and the rest of a 20-minute battle at 1.0 for 0.8. The mark is the run's and ends with it. tutGentle stays the
+// coach's alone: it also cuts the tray to the classic five and empties the kit (trayTypes, battleKit), and it stays
+// set on the menus after the stand, where it would cut the next chronicle's list of towers as well
+function tutLight() { return tutGentle || battle.tutorial; }
+// the tutorial waves: the first three waves of a coached Erebuni bring three foes in five (w: the wave asked about)
+function tutorialWave(groups, w = waveIdx) {
+  if (!tutLight() || curLevel !== 0 || endless || w > 3) return groups;
   return groups.map(g => Object.assign({}, g, { n: Math.max(1, Math.ceil(g.n * 0.6)), gap: g.gap * 1.25 }));
 }
 
@@ -76201,11 +76478,21 @@ function tutorialWave(groups) {
 // stand is never ranked, so its own strength is the game's to choose. The coached waves 1 to 3 keep their numbers.
 // `gentle` is this run's coach; the chronicle's foe card asks for the coming run's (tutorialPending)
 const TUT_LATE_HP = 0.8;
-function tutorialHp(w = waveIdx, gentle = tutGentle && !endless) {
+function tutorialHp(w = waveIdx, gentle = tutLight() && !endless) {
   if (!gentle || curLevel !== 0) return 1;
   return w > 3 ? TUT_LATE_HP : [1, 0.3, 0.5, 0.7][w] || 1;
 }
 const tutTouch = () => matchMedia("(hover: none)").matches;
+// (polish 358) The coach speaks to the hand it has: "Tap" to a finger and "Click" to a mouse (every step said "tap or
+// click", 14 times), and it names no key to a finger (Space, Q, W, E and R were read out on a phone)
+const tutTap = () => (tutTouch() ? "Tap" : "Click"), tutTapL = () => (tutTouch() ? "tap" : "click");
+// ... and on a phone it calls a tower by the word its tray tile shows ("Bowmen", "Javelins", "Hurlers", "Haldi":
+// fitCardNames), read off the tile itself so the two cannot differ: it said the whole names there ("Biainili Bowmen",
+// "Javelin Bastion", "Standard of Haldi") beside tiles that do not carry them. A desktop's tiles keep the whole names
+function tutTowerName(k) {
+  const nm = isPhone() ? document.querySelector('#shop .card[data-type="' + k + '"] .nm') : null;
+  return (nm && nm.textContent.trim()) || towerName(k);
+}
 // the free pad that watches the most road for a first archer
 function tutBestPad() {
   const r = TOWER_DEFS.archer.levels[0].range;
@@ -76242,23 +76529,23 @@ const TUT_STEPS = [
     html: () => "This is your <b>gold</b> " + icon("coin") + ". Towers cost gold, and every foe you fell pays more.",
     el: () => $("gold").parentElement },
   { id: "shop", freeze: true,
-    html: () => "Choose a tower: tap or click the <b>" + escapeHtml(towerName("archer")) + "</b> (archers) in the tray.",
+    html: () => "Choose a tower: " + tutTapL() + " the <b>" + escapeHtml(tutTowerName("archer")) + "</b> (archers) in the tray.",
     el: () => document.querySelector('#shop .card[data-type="archer"]'),
     done: () => !!placing || towers.length > 0 },
   { id: "pad", freeze: true,
-    html: () => "Now tap or click the <b>glowing pad</b> beside the road to build there. The circle shows how far the tower reaches." +
+    html: () => "Now " + tutTapL() + " the <b>glowing pad</b> beside the road to build there. The circle shows how far the tower reaches." +
       (tutTouch() ? " <i>On a touch screen, tap once to see its reach and again to build.</i>" : ""),
     world: () => { const p = PADS[tut.pad] || PADS[0]; return [p[0], p[1], 34, 0]; },
     enter: () => { if (tut.pad < 0 || towerAt(tut.pad)) tut.pad = tutBestPad(); },
     done: () => towers.length > 0, back: () => (!placing && !towers.length ? "shop" : null) },
   { id: "wave", freeze: false, enter: () => setPlacing(null), nag: true,
     html: () => {
-      const base = "Ready! Tap or click <b>Send Wave</b> (or press Space) to bring on the first wave. Later, calling a wave early " +
+      const base = "Ready! " + tutTap() + " <b>Send Wave</b> " + (tutTouch() ? "" : "(or press Space) ") + "to bring on the first wave. Later, calling a wave early " +
         "while foes are still marching pays bonus gold.";
       const n = tutNagLevel();
       return n === 0 ? base
-        : n === 1 ? "<b>The foe waits for your signal.</b> Tap or click the glowing red <b>Send Wave</b> button at the bottom right."
-        : "Nothing happens until you send the wave: tap or click <b>Send Wave</b> " + (tutTouch() ? "" : "or press <b>Space</b> ") +
+        : n === 1 ? "<b>The foe waits for your signal.</b> " + tutTap() + " the glowing red <b>Send Wave</b> button at the bottom right."
+        : "Nothing happens until you send the wave: " + tutTapL() + " <b>Send Wave</b> " + (tutTouch() ? "" : "or press <b>Space</b> ") +
           "and your archers will meet them.";
     },
     el: () => waveBtn,
@@ -76268,11 +76555,11 @@ const TUT_STEPS = [
     world: () => { const t = tutTower(); return t ? [t.x, t.y, 40, 26] : null; },
     done: () => tut.ev.kill || (phase === "idle" && waveIdx >= 1) },
   { id: "select", freeze: true,
-    html: () => "Tap or click your <b>tower</b> to open its panel.",
+    html: () => tutTap() + " your <b>tower</b> to open its panel.",
     world: () => { const t = tutTower(); return t ? [t.x, t.y, 40, 26] : null; },
     done: () => !!selected && panelEl.style.display === "block" },
   { id: "upgrade", freeze: true,
-    html: () => "<b>Upgrade</b> makes a tower hit harder and reach further. Tap or click Upgrade.",
+    html: () => "<b>Upgrade</b> makes a tower hit harder and reach further. " + tutTap() + " Upgrade.",
     // the bubble stands clear of the whole panel; the Upgrade button glows
     el: () => (panelEl.style.display === "block" ? panelEl : null), halo: () => [document.querySelector("#pActions .up")],
     enter: () => {
@@ -76287,33 +76574,34 @@ const TUT_STEPS = [
   { id: "kinds", freeze: true, next: "Next",
     enter: () => hidePanel(),
     html: () => {
-      const n = k => "<b>" + escapeHtml(towerName(k)) + "</b>";
-      return "Five towers, five jobs: " + n("archer") + " shoot fast · " + n("ballista") + " bolts pierce armor · " +
+      // (polish 358: on a phone each tower goes by its tile's word, set off by a colon: "Javelins bolts pierce armor" read as a slip)
+      const ph = isPhone(), n = k => "<b>" + escapeHtml(tutTowerName(k)) + "</b>" + (ph ? ":" : "");
+      return "Five towers, five jobs" + (ph ? ". " : ": ") + n("archer") + " shoot fast · " + n("ballista") + " bolts pierce armor · " +
         n("catapult") + " stones splash and slow a crowd · " + n("fire") + " slows and burns · " + n("drums") + " make nearby towers faster and stronger.";
     },
     el: () => document.querySelector("#shop .trayPanel") },
   { id: "spells", freeze: false, dodge: true,
-    html: () => "<b>Spells</b>: tap or click one (or press Q, W, E), then tap or click the field where it should strike. Try one now.",
+    html: () => "<b>Spells</b>: " + tutTapL() + " one" + (tutTouch() ? "" : " (or press Q, W, E)") + ", then " + tutTapL() + " the field where it should strike. Try one now.",
     el: () => $("spellbar"), halo: () => [...document.querySelectorAll("#spellbar .spell[data-spell]")],
     done: () => tut.ev.spell },
   { id: "hero", freeze: false,
-    html: () => "Your hero, <b>" + escapeHtml(tutHeroName()) + "</b>, fights on the road. Tap or click his medallion (or press R), " +
-      "then tap or click the field to march him there.",
+    html: () => "Your hero, <b>" + escapeHtml(tutHeroName()) + "</b>, fights on the road. " + tutTap() + " his medallion" + (tutTouch() ? "" : " (or press R)") + ", " +
+      "then " + tutTapL() + " the field to march him there.",
     el: () => $("heroBtn"),
     next: () => (hero && hero.alive ? null : "Next"),
     done: () => tut.ev.hero },
   { id: "speed", freeze: false, next: "Next",
-    html: () => "The <b>speed</b> button runs the battle at 2×; tap or click it again for 1×.",
+    html: () => "The <b>speed</b> button runs the battle at 2×; " + tutTapL() + " it again for 1×.",
     el: () => speedBtn,
     done: () => tut.ev.speed },
   { id: "auto", freeze: false, next: "Next",
     html: () => "<b>Auto</b> sends each new wave by itself a few seconds after the last one is cleared, so the battle " +
-      "flows on without you pressing Send Wave. Tap or click it to turn it on; tap again to take back control. " +
+      "flows on without you pressing Send Wave. " + tutTap() + " it to turn it on; " + tutTapL() + " again to take back control. " +
       "Leave it off while you are still building.",
     el: () => autoBtn,
     done: () => tut.ev.auto },
   { id: "plots", freeze: true, next: "Next",
-    html: () => "Signposts mark <b>land you can claim</b>. When you have the gold, tap or click one to add a new build pad.",
+    html: () => "Signposts mark <b>land you can claim</b>. When you have the gold, " + tutTapL() + " one to add a new build pad.",
     world: () => { const p = tutPlot(); return p ? [p[0], p[1], 38, 14] : null; } },
   { id: "mastery", freeze: true, next: "Next",
     html: () => "At its third level a tower can take one of two <b>Masteries</b> " + icon("star") +
@@ -76377,7 +76665,7 @@ function buildCoach() {
 }
 function startTutorial() {
   buildCoach();
-  tut = { i: -1, ev: {}, pad: -1, shown: "" };
+  tut = { i: -1, ev: {}, pad: -1, shown: "", auto0: auto };   // (auto0: how Auto stood when the coach came, endTutorial)
   tutGentle = true;
   syncTray();   // the coached stand fights with the classic five
   // the coached stand is the same battle for everyone: no Council tier, today's hero (gameplay 4.3). Begun on a
@@ -76416,18 +76704,19 @@ function tutNagLevel() {
 // (and Auto is off), a reminder says how to go on: at 15 s, then every 25 s, three times in all.
 let tutIdle = { t: 0, n: 0 };
 function tutIdleNudge() {
-  if (!tutGentle || curLevel !== 0 || tut || gameOver || auto || phase !== "idle" || waveIdx < 1 || waveIdx >= totalWaves() ||
+  if (!tutLight() || curLevel !== 0 || tut || gameOver || auto || phase !== "idle" || waveIdx < 1 || waveIdx >= totalWaves() ||
       !overlayEl.classList.contains("hidden") || paused) { tutIdle.t = performance.now(); return; }
   if (tutIdle.n >= 3) return;
   if (performance.now() - tutIdle.t > (tutIdle.n ? 25000 : 15000)) {
     tutIdle.t = performance.now(); tutIdle.n++;
-    toast("The field is clear: tap or click Send Wave for wave " + (waveIdx + 1) + ", or switch on Auto to keep them coming.");
+    toast("The field is clear: " + tutTapL() + " Send Wave for wave " + (waveIdx + 1) + ", or switch on Auto to keep them coming.");
     waveBtn.classList.add("nudge"); setTimeout(() => waveBtn.classList.remove("nudge"), 2400);
   }
 }
 function endTutorial(skipped) {
   if (!tut) return;
   track("tutorial_done", { skipped: !!skipped, i: tut.i });
+  const autoOff = auto && !tut.auto0;
   tut = null;
   coachSkipReset();
   setTutorialState("1");
@@ -76435,7 +76724,20 @@ function endTutorial(skipped) {
   if (coachRing) coachRing.classList.remove("on");
   for (const h of coachHalos) h.remove();
   coachHalos = [];
-  if (skipped) toast("Tutorial skipped: Settings can replay it");
+  // (polish 358) Auto turned on for the lesson goes off again when the lesson ends, and the player is told once. The
+  // Auto step asks for the press and says in the same bubble to leave it off while building; the lesson then ended
+  // with Auto on over one tower, every wave coming by itself and the idle reminders (tutIdleNudge) silent. Auto that
+  // was on before the coach came is the player's own and stays
+  if (autoOff) {
+    auto = false; autoT = 0;
+    autoBtn.innerHTML = autoLabel();
+    autoBtn.classList.remove("on");
+    autoBtn.setAttribute("aria-pressed", "false");
+    syncHud();
+  }
+  const autoSays = "Auto is off again. Turn it on when your towers are built.";
+  if (skipped) toast("Tutorial skipped: Settings can replay it" + (autoOff ? ". " + autoSays : ""), autoOff ? 3600 : 0);
+  else if (autoOff) toast(autoSays, 3200);
 }
 // leaving the battle puts the coach away without marking it finished
 function stopTutorial() {
@@ -76448,10 +76750,35 @@ function stopTutorial() {
 }
 function coachEvent(name) { if (tut) tut.ev[name] = true; }
 function coachFreeze() { return !!(tut && TUT_STEPS[tut.i] && TUT_STEPS[tut.i].freeze); }
+// (polish 358) The lighter first stand lasts until Erebuni is first WON, with the coach or without. It lasted only
+// while the lesson was pending, so "Try again" after a lost first battle, or a battle begun after "Skip tutorial",
+// came at full strength (wave 1's foes at 3.3 times the hit points, five for three) and ranked: a harder battle than
+// the one just lost, for the player least able to take it. The record is the map's own (levelConquered). Such a
+// stand is kept off the boards as the coached one is, by the mark the coached run already carries in its numbers
+// (battle.tutorial: battleRanked, battleSave), so it keeps its own tray and kit (tutLight). Test mode is no first
+// stand (every road is open there). Only the Begin button comes here, never a daily; an endless stand is never
+// lighter (tutorialWave, tutorialHp), and no other battlefield is
+function firstStandLight() { return curLevel === 0 && !testUnlockAll && !standardBattle && !levelConquered(0); }
 function maybeStartTutorial() {
   stopTutorial();
   tutGentle = false;
+  if (firstStandLight()) battle.tutorial = true;
   if (curLevel === 0 && tutorialPending()) startTutorial();
+}
+// (polish 358) A first stand resumed while its lesson was still pending (the page was reloaded, or a phone dropped the
+// tab, in the middle of it): the coach comes back at the step the field fits. No tower yet: the tray's step. A tower
+// and no wave cleared: Send Wave. Later the lesson cannot be picked up where it stood, so it counts as seen and does
+// not begin again from its first step on the next battle (Settings can replay it); the stand is still lighter and
+// its reminders still come (tutIdleNudge). It came back with no coach at all, the lesson still marked as waiting
+function tutResume() {
+  if (!battle.tutorial || curLevel !== 0 || endless || tut || !tutorialPending()) return;
+  if (waveIdx > 0) { setTutorialState("1"); return; }
+  buildCoach();
+  // (auto0: Auto found on in a run saved in its lesson was pressed in that lesson, so it goes off at the lesson's end
+  // with its word, as it would have without the reload: endTutorial)
+  tut = { i: -1, ev: {}, pad: -1, shown: "", auto0: false };
+  autoT = 0;   // the first wave waits for the player, as when the lesson begins (the Begin button)
+  tutGo(TUT_STEPS.findIndex(S => S.id === (towers.length ? "wave" : "shop")));
 }
 
 // a world point on the screen, in client pixels
@@ -91332,7 +91659,7 @@ function townSelftest(check, res) {
       if (BRITISH.test(t)) bad.push(k + ": a British spelling: " + t);
       if (/\bAD \d/.test(t)) bad.push(k + ": the era goes after the number: " + t);
       if (/[Ա-֏]/.test(t)) bad.push(k + ": Armenian letters outside the forms of 12.3: " + t);
-      for (const s of t.split(/(?<=[.!?])\s+/)) if (s.split(/\s+/).filter(w => /[A-Za-z0-9]/.test(w)).length > 22) bad.push(k + ": a sentence over 22 words: " + s);
+      for (const s of t.replace(/([.!?])\s+/g, "$1\u0000").split("\u0000")) if (s.split(/\s+/).filter(w => /[A-Za-z0-9]/.test(w)).length > 22) bad.push(k + ": a sentence over 22 words: " + s);
     }
     // the Armenian forms: exactly the terms of 12.3, agreeing with HY_NAMES (Erebuni, Dvin) and the age cards
     const HYL = TWT.HY || [], forms = new Set();
@@ -96452,10 +96779,29 @@ window.addEventListener("error", (ev) => {
   if (String(ev.filename || "").split("#")[0] !== location.href.split("#")[0]) return;
   if (gameOver || photo || !overlayEl.classList.contains("hidden")) return;
   crashed = ev.error || new Error(ev.message || "error");
-  showCrashCard(crashed);
+  showCrashCard(crashed, ev);
 });
-function showCrashCard(err) {
-  track("error", { msg: String(err && err.message || err).slice(0, 120) });
+// (polish 358) where an error was thrown, as [line, column] of the page: the error event's own numbers, or else the
+// first place the error's stack names (Chrome ends a frame "...:line:col)", Safari and Firefox "...:line:col"), read
+// past the message, which may hold numbers of its own. The page is one file, so with the build they name the code.
+// An error made in the listener for an event that brought none would name the listener: it says nothing instead
+function errSpot(err, ev) {
+  try {
+    if (ev && ev.lineno > 0) return [ev.lineno | 0, ev.colno | 0];
+    if (ev && !ev.error) return [0, 0];
+    const msg = String((err && err.message) || ""), st = String((err && err.stack) || ""), i = msg ? st.indexOf(msg) : -1;
+    const m = /:(\d+):(\d+)\)?[ \t]*$/m.exec(i >= 0 ? st.slice(i + msg.length) : st);
+    if (m) return [+m[1] | 0, +m[2] | 0];
+    if (err && err.line > 0) return [err.line | 0, err.column | 0];   // (Safari's own fields, should its stack be empty)
+  } catch (e) {}
+  return [0, 0];
+}
+function showCrashCard(err, ev) {
+  // (polish 358) the report said only the message's first 120 characters; it now says where: the line and column, the
+  // battlefield and the wave, as numbers and an id beside msg (7.2 allows more props; the server keeps 4,096 bytes)
+  let spot = [0, 0], lv = "", wave = 0;
+  try { spot = errSpot(err, ev); lv = levelId(curLevel); wave = waveIdx | 0; } catch (e) {}
+  track("error", { msg: String(err && err.message || err).slice(0, 120), line: spot[0], col: spot[1], lv, wave });
   crashShown = err;
   try { console.error(err); } catch (e) {}
   if (HARNESS_ON) setTimeout(() => { throw err; });   // the harness's tools count it as the page error it is
@@ -96468,13 +96814,15 @@ function showCrashCard(err) {
     el.setAttribute("aria-labelledby", "crashTitle");
     el.innerHTML = '<div class="kit"><h2 id="crashTitle">Something went wrong</h2>' +
       "<p>The game met an error and has stopped. Your progress is saved after every wave.</p>" +
-      '<p class="err" id="crashErr"></p><div class="btns"><button type="button" class="btn" id="crashReload">Reload</button>' +
+      '<p class="err" id="crashErr"></p><p class="err" id="crashBuild"></p><div class="btns"><button type="button" class="btn" id="crashReload">Reload</button>' +
       '<button type="button" class="btn" id="crashMap">Return to map</button></div></div>';
     document.body.appendChild(el);
     $("crashReload").addEventListener("click", () => location.reload());
     $("crashMap").addEventListener("click", recoverToMap);
   }
   $("crashErr").textContent = String((err && err.message) || err).slice(0, 160);
+  // (polish 358) the build in the card's small type, so a player's screenshot of it names the release
+  $("crashBuild").textContent = "Build " + BUILD_ID;
   el.classList.add("on");
   try { $("crashReload").focus({ preventScroll: true }); } catch (e) {}
 }
@@ -96641,7 +96989,18 @@ requestAnimationFrame(frame);
 // The platform starts last, in this same turn of the script (so no tap reaches the map before its gate is up),
 // and hands the page back here. With the platform off it calls back at once: the behavior of before.
 // a chapter opened for the first time tells its story first
-Platform.boot(() => { if (!HARNESS_ON && !chaptersSeen().includes(mapChapter())) showChapterIntro(mapChapter()); });
+// (polish 358) boot's last act: the veil of the first paint goes, the class on <html> that shows it and the veil itself.
+// Whatever Platform.boot put up (the gate, the privacy or the stats page, the map with a run to resume, a chapter's
+// story) it put up in this same turn, so the next paint is the game's own first screen with nothing between, and from
+// here the page is the page of before the veil. Were a line of boot above to throw, the class stays on, and the small
+// script after this one says in plain words that the game could not start. A throw inside this last call is another
+// matter: the game under it runs (the page of before the veil could be played then), so the veil goes either way and
+// the error still reaches the window and its crash card
+try {
+  Platform.boot(() => { if (!HARNESS_ON && !chaptersSeen().includes(mapChapter())) showChapterIntro(mapChapter()); });
+} finally {
+  try { document.documentElement.classList.remove("booting"); const veil = document.getElementById("bootVeil"); if (veil) veil.remove(); } catch (err) {}
+}
 
 // ---------- harness scenes (only reachable through ?shot= / ?selftest=) ----------
 const PHOTO_TIME = 98765;
@@ -98956,7 +99315,7 @@ function runSelftest() {
       // the chronicle's card for Erebuni gives the HP of the run its button begins, coached or not
       curLevel = 0; curEra = LEVELS[0].era; curDiff = 1; resetGame();
       const sp = foeUnit("spearman"), card = foeCardHtml("spearman", 0, "brief");
-      tutGentle = tutorialPending(); waveIdx = 1;
+      tutGentle = tutorialPending() || firstStandLight(); waveIdx = 1;
       spawnEnemy("spearman");
       const e1 = enemies.pop();
       if (!card.includes(">" + e1.maxHp.toLocaleString("en-US") + " →")) throw new Error("brief card HP is not the run's wave-1 HP " + e1.maxHp);
@@ -99688,6 +100047,31 @@ function runSelftestPlay() {
     if (size >= 3000) fail(name + " is " + size + " bytes");
     return size;
   };
+
+  // (polish 358) boot's end and the window's size, pinned. Once the script has run, the first paint's veil and its class
+  // on <html> are gone. And ONE resize across the full-window size (1500 x 820) sets the men's size with the HUD's:
+  // it was taken before the class it reads was set, so it stayed one resize behind (1.42 in a small window, 1 in a
+  // full one). The window's two numbers are stood in for here, read as resize() reads them, and put back
+  check("boot: the loading veil is gone; one resize sets the men's size", () => {
+    if (document.documentElement.classList.contains("booting") || $("bootVeil")) fail("the loading veil is still up after boot");
+    if (isPhone() || !matchMedia("(pointer: fine)").matches) return;   // (no full-window step on a phone or a tablet)
+    const dw = Object.getOwnPropertyDescriptor(window, "innerWidth"), dh = Object.getOwnPropertyDescriptor(window, "innerHeight");
+    const size = (w, h) => {
+      Object.defineProperty(window, "innerWidth", { configurable: true, get: () => w });
+      Object.defineProperty(window, "innerHeight", { configurable: true, get: () => h });
+      resize();
+      return document.body.classList.contains("hudBig") + " " + PHONE_UNIT_K;
+    };
+    try {
+      size(1920, 1080);
+      const down = size(1280, 720), up = size(1920, 1080);
+      if (down !== "false 1" || up !== "true 1.42") fail("after one resize down, then one up (hudBig, the men's size): " + down + ", " + up);
+    } finally {
+      if (dw) Object.defineProperty(window, "innerWidth", dw); else delete window.innerWidth;
+      if (dh) Object.defineProperty(window, "innerHeight", dh); else delete window.innerHeight;
+      resize();
+    }
+  });
 
   check("ruleset: 17 battlefields, pars, pins", () => {
     if (rulesHash("abc") !== "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad" ||
@@ -102758,6 +103142,11 @@ function runSuite(suite) {
 if (HARNESS.has("shot")) runPhoto();
 else if (HARNESS.get("selftest") === "2") runSuite(runSelftestPlay);
 else if (HARNESS.has("selftest")) runSuite(runSelftest);
+</script>
+<!-- (polish 358) the game's script has had its turn. Had its boot finished, the class "booting" would be gone and this
+     does nothing; if it is still there the script was refused or stopped, and the Loading line says so -->
+<script>
+if (window.hsBootFail) window.hsBootFail();
 </script>
 </body>
 </html>

@@ -24,7 +24,7 @@ To take it again from the game itself:
 the tray and the spell bar; `title` sets the game's name over the field; a `.jpg` file is written at quality 88).
 
 Before it publishes, `update.sh` runs `node deploy/check-page.js index.html`, which makes sure every inline
-script parses as the browser will parse it (you can run the same line locally before pushing). A page that fails
+script parses as the browser will parse it, and refuses a page whose script holds a regex lookbehind, which Safari before 16.4 cannot read at all (you can run the same line locally before pushing). A page that fails
 is not published: the page already live stays live, the log names the commit, the Node.js version and the line
 that broke, and the next push is tried as usual. A commit that fails is logged once, not every two minutes, and
 the clone on the server goes back to the commit that is live, so running `setup-server.sh` again publishes that

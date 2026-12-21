@@ -170,6 +170,18 @@ const LONG_TOAST = "The field is clear: tap or click Send Wave for wave 7, or sw
       if (!want(key)) return;
       try { await fn(); } catch (e) { fail(label, "the walk stopped: " + e.message.split("\n")[0]); await g.shot(o.shots, shotName(label + " stopped")); }
     };
+    // Settings' "How to play" card: its button in reach of a finger, the card and its Close inside the safe area with
+    // every line above the fold, and Close putting the card away with Settings still open under it
+    const howCard = async (label) => {
+      await tap(label, "#howBtn", "cannot tap How to play", true);
+      if (!await shown("#howCard .kit")) { fail(label, "How to play brought up no card"); return; }
+      await check(label, { root: "#howCard .kit", primary: ["#howX"], scroll: "inside", primaryRequired: true });
+      const cut = await g.ev(() => { const t = document.querySelector("#howCard .hcText"); return t.scrollHeight - t.clientHeight; });
+      if (cut > 1) fail(label, "its lines run " + cut + " px under the fold of the card");
+      await tap(label, "#howX", "cannot tap the card's Close");
+      if (await shown("#howCard .kit")) fail(label, "Close did not put the card away");
+      if (!await shown("#settings")) fail(label, "closing the card put Settings away too");
+    };
     const pageSpec = (parts, primary) => ({ root: "#overlay", parts, primary, scroll: C.upright ? "page" : "inside", primaryRequired: true });
     // the boxes that must lie in the safe area (a bar's background may run under the insets; its controls and text
     // are held to the bar one by one)
@@ -297,6 +309,7 @@ const LONG_TOAST = "The field is clear: tap or click Send Wave for wave 7, or sw
       await step("settings", "Settings (map)", async () => {
         await tap("Settings (map)", "#ovGear");
         await check("Settings (map)", { root: "#settings", scroll: "inside" });
+        await howCard("How to play (map)");
         await tap("Settings (map)", "#ovGear", "cannot close Settings");
         if (await shown("#settings")) fail("Settings (map)", "the gear did not put Settings away");
       });
@@ -516,6 +529,7 @@ const LONG_TOAST = "The field is clear: tap or click Send Wave for wave 7, or sw
         // Settings in battle
         await tap("Settings (battle)", "#gearBtn");
         await check("Settings (battle)", { root: "#settings", scroll: "inside" });
+        await howCard("How to play (battle)");
         await tap("Settings (battle)", "#gearBtn", "cannot close Settings");
         if (await shown("#settings")) fail("Settings (battle)", "the gear did not put Settings away");
         // Settings over the field: its Resume (or Pause) puts it away, and so does its own close button

@@ -731,7 +731,8 @@ function refuseWrites() {
       // the crash card queues an error event (its console line is expected)
       await g.ev(() => { window.__hsEv = []; showCrashCard(new Error("p0 test crash")); });
       const cev = await g.ev(() => JSON.stringify(window.__hsEv.map(e => [e[0], e[1]])));
-      if (cev !== '[["error",{"msg":"p0 test crash"}]]') fail(tag, "the crash card queued " + cev);
+      // (polish 358) the event says where as well: the line and column, the battlefield and the wave
+      if (!/^\[\["error",\{"msg":"p0 test crash","line":\d+,"col":\d+,"lv":"erebuni","wave":\d+\}\]\]$/.test(cev)) fail(tag, "the crash card queued " + cev);
       await g.ev(() => $("crashCard").classList.remove("on"));
       await g.ev(() => { lives = 17; waveIdx = totalWaves(); phase = "wave"; spawnQueue = []; enemies = []; syncHud(); });
       await g.page.waitForFunction(() => gameOver && (celebration || parley), null, { timeout: 15000 });

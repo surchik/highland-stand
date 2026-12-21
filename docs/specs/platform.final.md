@@ -1446,7 +1446,7 @@ sends with `track()`; the others the platform sends itself.
 | `share_tapped`, `share_done` | section 6 | `from`, `method` |
 | `privacy_open` | the privacy page | `from` |
 | `signed_out`, `account_deleted` | 1.5 | |
-| `error` | the crash card shows | `msg` (120 characters at most), `where` |
+| `error` | the crash card shows | `msg` (120 characters at most), `where`; from a battle's crash card since 19 December 2026 also `line`, `col` (where the script threw), `lv` and `wave` |
 
 Gameplay sends more props on its events than this table lists, and more events (its section 7). The server
 takes any name and any props inside the limits of 7.4, so neither spec needs the other's leave for a new one.

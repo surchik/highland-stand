@@ -5223,3 +5223,36 @@ exit at 56037 when the hero is in reach; buildings-3 changes the two call sites,
 symbol and leaves i-trophy alone; phone-1 is unproven on a device (bake time and memory grow 2.25x) and needs the
 governor's step-down; phone-3 reopens a knob closed after three tunings and stands only if a judge defaulting to
 "no better" passes it.
+
+## Polish 358: the audit's small fixes, merged (21 December, 01:10 UTC)
+
+small-fixes-195 (run wf_d7b46c7f-8f2): three areas, each on its own working copy, fixed, judged old against new by
+a skeptic, revised, judged again. All three final judges: "better" (boot high confidence, pages high, coach
+moderate). Merged with `git merge-file` on r324, no conflicts. Page md5 2b885e6c, 103,153 lines, 3 inline scripts.
+- boot: both regex lookbehinds gone (Safari before 16.4 refused the whole script) and `deploy/check-page.js` now
+  fails a page that holds one; one resize is enough across the 1500x820 line; the first paint is an honest
+  "Loading" veil, not a menu that answers nothing; a script the browser cannot read ends in plain words; BUILD_ID
+  2026-12-19, shown in Settings and on the crash card; the crash event says line, column, battlefield and wave.
+- pages: "Tap the field to continue" under the victory dance from 10 s; the defeat tip names the kind that did the
+  damage; a "How to play" card in Settings; the interest note, once, on the first clear that pays interest.
+- coach: Erebuni's first stand stays lighter and unranked until Erebuni is first won (Try again, Skip, a reload
+  and Resume all keep it); the coach comes back after a reload in the lesson; Auto turned on in the lesson is off
+  again at its end; "Tap" to a finger and "Click" to a mouse, the tray's own words on a phone.
+Coordinator's edits at the merge, each from a judge's fault: the next-wave row and the chronicle's foe card speak
+of the lighter stand (the coach reviser's three lines outside its territory); the card says "First stand" where no
+coach is pending; a Standard battle is never the lighter stand (it reached no board: a regression the last judge
+found; pinned in nag.js and proven by real presses: 5 foes of 106, ranked); the "Build a tower first" toast speaks
+by device; the hotkey line keeps each key with its words; the veil goes even if boot's last call throws (probe: map
+up, error at the window) and is placed without the `inset` shorthand; the two documents that lagged
+(platform.final.md 7.2, deploy/README.md). Comments tagged 358 (357 is the night frames of the review packs).
+Tests on the merged page: check-page 3 scripts; selftest 1 PASS 151 checks 109.4 s, suite 2 PASS 58 checks
+103.7 s; fixtures 8 of 8; run-all --quick 16 of 16 in 1,930 s (platform 32 states); iPhone at six sizes PASS 516
+states; nag full PASS 36 steps 90.7 s; dance10 full PASS 15 jobs; p0 --only=plain PASS. The two boot edits came
+after the long suites and were re-tested with both selftest suites, p0 plain and the throw probe only.
+Not run: `tools/platform/test-update.sh` (this shallow clone lacks commit f905f4a it needs).
+Left open, all low: the interest note waits while 2x and Auto are both on, and a flank warning can replace it
+after 2.6 s; a tray tile's hover card can cover the dance line; an old "Continue" plate shows on the Victory card
+from the dance's first frame; "Replay tutorial" asked for while a first-stand run past wave 1 is saved is dropped
+on Resume (needs a ruling); the events' field `tutorial` now means "lighter first stand"; the shell under the veil
+stays in the Tab order; `tools/playtest-resume.js` (not in run-all, 2 fails on the base from a stale wave count)
+now fails 5: its device has never won Erebuni, so its battle is the lighter, unranked one.

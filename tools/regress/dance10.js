@@ -8,6 +8,9 @@
 // (settleOverlay), so a slow tap (the finger down 600 ms, tried here once by touch) or a click delayed by a slow frame
 // must not press the button under the finger (Next battle) either. Up to 9bd4d17 the page settled for only 450 ms
 // from the touch's start, and this script printed that as a KNOWN fault; it now fails.
+// The dance's one line, "Click the field to continue" ("Tap ..." by touch), is drawn only once a press can end the
+// dance: never before 10 s (so not at the 9.4 s tap), on the screen after it, not on the victory page that follows and
+// never on Sis's horn call (every drawing of it is noted with the dance's own clock).
 // Usage:  NODE_PATH=$(npm root -g) node tools/regress/dance10.js [index.html] [--quick] [--strict] [--levels=0,ani] [--shots=dir]
 "use strict";
 const R = require("./lib");
@@ -52,6 +55,21 @@ const strict = o.rest.includes("--strict");
       }, lv);
       // the real victory
       await g.enterBattle(lv);
+      // every drawing of the continue line from here on: when on the dance's clock, how strongly, and where on the page
+      await g.ev(() => {
+        window.__hint = [];
+        const ft = CanvasRenderingContext2D.prototype.fillText;
+        CanvasRenderingContext2D.prototype.fillText = function (s, x, y) {
+          if (/ the field to continue$/.test(String(s))) {
+            const c = celebration || parley, m = this.getTransform(), r = this.canvas.getBoundingClientRect(), k = r.width / this.canvas.width;
+            window.__hint.push({ s: String(s), at: c ? performance.now() - c.start : -1, sis: !!parley, a: this.globalAlpha, up: !overlayEl.classList.contains("hidden"),
+              x: r.left + (m.a * x + m.e) * k, y: r.top + (m.d * y + m.f) * k });
+          }
+          return ft.apply(this, arguments);
+        };
+      });
+      const hints = () => g.ev(() => window.__hint.slice());
+      const hintWord = (C.touch ? "Tap" : "Click") + " the field to continue";
       await g.ev(() => { lives = 17; waveIdx = totalWaves(); phase = "wave"; spawnQueue = []; enemies = []; syncHud(); });
       await g.page.waitForFunction(() => gameOver && (celebration || parley), null, { timeout: 10000 });
       const kind = await g.ev(() => (celebration ? "dance" : "terms"));
@@ -64,6 +82,8 @@ const strict = o.rest.includes("--strict");
           if (!await g.ev(() => !!parley)) { await fail("a tap at " + Math.round(await since()) + " ms ended the horn call"); break; }
         }
         await g.page.waitForFunction(() => !parley && menuMode === "victory", null, { timeout: 15000 });
+        await g.frames(2);
+        if ((await hints()).length) await fail("the continue line was drawn on the horn call, which no press ends");
       } else if (mode === "slow") {
         await g.ev(() => { celebration.start = performance.now() - DANCE_MIN_MS - 100; });
         await g.touchAt(spot.x, spot.y, 600);
@@ -80,9 +100,23 @@ const strict = o.rest.includes("--strict");
           await g.frames(2);
           const s = await g.ev(() => ({ on: !!celebration, start: celebration && celebration.start, mode: menuMode, hidden: overlayEl.classList.contains("hidden") }));
           if (!s.on || s.start !== start || !s.hidden) { await fail("a tap at " + Math.round(t) + " ms ended the dance " + JSON.stringify(s)); break; }
+          // (no press can end the dance yet: its line must not say one can)
+          const h = (await hints())[0];
+          if (h && h.at < 10000) { await fail("the continue line was drawn at " + Math.round(h.at) + " ms, before a press can end the dance"); break; }
         }
         if (await g.ev(() => !!celebration)) {
           await waitUntil(10150);
+          await g.frames(1);
+          // from 10 s the line is there, in this pointer's word, on the screen
+          {
+            const hs = await hints(), h = hs[hs.length - 1], vw = await g.ev(() => [innerWidth, innerHeight]);
+            // (what lies at its middle on the page: the field's own canvas, nothing of the page over it)
+            const over = h ? await g.ev(([x, y]) => { const e = document.elementFromPoint(x, y); return e ? e.tagName : ""; }, [h.x, h.y]) : "";
+            if (hs.some(x => x.at < 10000)) await fail("the continue line was drawn at " + Math.round(hs.find(x => x.at < 10000).at) + " ms, before a press can end the dance");
+            else if (!h) await fail("no continue line " + Math.round(await since()) + " ms into the dance");
+            else if (h.s !== hintWord) await fail("the continue line reads \"" + h.s + "\" (wanted \"" + hintWord + "\")");
+            else if (!(h.a > 0) || h.x < 60 || h.x > vw[0] - 60 || h.y < vw[1] / 2 || h.y > vw[1] - 8 || over !== "CANVAS") await fail("the continue line is not in sight at the foot of the field " + JSON.stringify(h) + " under " + over);
+          }
           const t = await since();
           // when the tap's own click comes, and whether the page was still settling (taking no press) then
           await g.ev(() => {
@@ -97,6 +131,8 @@ const strict = o.rest.includes("--strict");
           else if (t < 10000) await fail("the dance ended at " + Math.round(t) + " ms");
           // the tap that ended the dance pressed nothing on the page that came up under it
           await g.wait(700);
+          // (the victory page that follows has no such line: none drawn once the dance is over or the page is up)
+          { const late = (await hints()).find(x => x.at < 0 || x.up); if (late) await fail("the continue line was drawn on the victory page " + JSON.stringify(late)); }
           const p = await g.ev(() => ({ mode: menuMode, up: !overlayEl.classList.contains("hidden"), lv: curLevel, nardi: Nardi.isOpen(), tap: window.__tap }));
           if (p.mode !== "victory" || !p.up || p.lv !== lv || p.nardi) {
             const c = p.tap.click, late = c ? Math.round(c.at - p.tap.down) : -1;
@@ -108,6 +144,11 @@ const strict = o.rest.includes("--strict");
       } else {
         await waitUntil(10500);
         if (!await g.ev(() => !!celebration)) await fail("the dance was over before 10.5 s");
+        else {
+          const hs = await hints(), early = hs.find(x => x.at < 10000);
+          if (early) await fail("the continue line was drawn at " + Math.round(early.at) + " ms, before a press can end the dance");
+          else if (!hs.length) await fail("left alone, no continue line 10.5 s into the dance");
+        }
         const max = await g.ev(() => DANCE_MAX_MS);
         let endedAt = -1;
         const startWall = await g.ev(() => celebration && celebration.start);
