@@ -5256,3 +5256,25 @@ from the dance's first frame; "Replay tutorial" asked for while a first-stand ru
 on Resume (needs a ruling); the events' field `tutorial` now means "lighter first stand"; the shell under the veil
 stays in the Tab order; `tools/playtest-resume.js` (not in run-all, 2 fails on the base from a stale wave count)
 now fails 5: its device has never won Erebuni, so its battle is the lighter, unranked one.
+
+## gfx-small-197: the small graphics batch, launched (21 December, 01:25 UTC)
+
+The owner: "start the small graphics batch once the merge passes". Run wf_e9fcd0a5-9f3 on base ccd282e (page md5
+2b885e6c; a still of Sevan by day is byte-identical to r324's, so the review pack holds as "before" pictures).
+The 43 small items of `docs/specs/reviews/gfx-areas-2026-12-20.md` in seven areas, each in its own working copy
+(`/home/user/hs-wt/g-<area>`, detached at the base) with a stated territory:
+- sky (6): night-1, night-8, night-9, terrain-7 (the sun over the clouds only), field-own-1, phone-4
+- night (7): night-7, night-2, night-6 (not on the three Artsakh fields), night-4, night-5, terrain-4, phone-8
+- ground (7): terrain-2, terrain-3, terrain-10, buildings-1, buildings-2, buildings-3, buildings-7
+- figures (9): figures-1, figures-2, effects-3, figures-3, figures-4, figures-5, figures-6, figures-11, figures-13
+- effects (4): effects-1, effects-2, effects-9, effects-10
+- pages (5): pages-1, pages-5, pages-9, pages-10 (not on the two Artsakh end pages), skeptic-pages-1
+- phone (5): phone-1, phone-2, phone-3, phone-5, phone-6 (the collision only)
+Per area: an implementer; a judge who takes its own before-and-after pictures and whose default verdict per item
+is "no better"; a reviser who fixes or withdraws what did not pass; a second judge if the reviser did new work.
+Four agents at a time (four cores). Comments tagged 359. Briefs per area: `scratchpad/gfx-s/briefs/`; frozen base
+`scratchpad/gfx-s/index.base.html`.
+Resume after a stop: `Workflow({scriptPath: "/root/.claude/projects/-home-user/169f7cc7-9178-569c-b36f-88a849db13cf/workflows/scripts/gfx-small-197-wf_e9fcd0a5-9f3.js", resumeFromRunId: "wf_e9fcd0a5-9f3"})` with args `{"base":"ccd282e","md5":"2b885e6cfbda9d2b0c692448d37ab1ee"}`.
+When it ends: merge the seven areas on the head with `git merge-file` (base = the frozen page), withdraw any item a
+last judge did not pass, full regression, a fresh picture pack, `tools/review/gfx-review.sh` (baseline 8 and 8),
+log, commit, push. Then the medium batch.
