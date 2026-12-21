@@ -5326,3 +5326,5 @@ Plan for the large batch (five areas; briefs to be built from the review JSON at
 - frames: pages-11 (the narrow step only: the plate's band on the Council card and the end-page panel)
 Left out: effects-8 (the fall of the citadel) waits on the owner, including its "safe part" (banner lowered and
 smoke on walled citadels), because the defeat beat is the owner's.
+The owner's ruling, 21 December: "Leave the fall out". effects-8 stays out of the large batch entirely, its
+"safe part" included. The defeat beat is not to be touched by any batch.
