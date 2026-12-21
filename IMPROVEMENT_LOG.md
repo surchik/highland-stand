@@ -5279,7 +5279,7 @@ When it ends: merge the seven areas on the head with `git merge-file` (base = th
 last judge did not pass, full regression, a fresh picture pack, `tools/review/gfx-review.sh` (baseline 8 and 8),
 log, commit, push. Then the medium batch.
 
-## The medium graphics batch: standing order and plan (21 December, 02:30 UTC)
+## The medium graphics batch: standing order and plan (21 December, 02:15 UTC)
 
 The owner: "start the medium batch once the small one scores". So the order of work is fixed: the small batch
 ends, is merged, passes the full regression, is scored with `tools/review/gfx-review.sh`, is logged and pushed;
