@@ -5417,3 +5417,30 @@ faults: clouds over the moon, red smoke puffs, a clipped tank muzzle. No light h
 
 Merged page: md5 4589d866a7391c0373bef46683a02b80, backed up as docs/wip/gfx-small-197/merged-359.patch (against ccd282e's
 page). Running: full regression and blind round 12 (same brief, same old pictures, four new reviewers).
+
+### Polish 359: the small graphics batch (22 December, 08:35 UTC; page md5 a4bb2b743ef817b0faf0f0f61053ef78)
+
+43 items worked on: 38 in, 5 withdrawn or left out (figures-6, -11, -13, pages-10, skeptic-pages-1); then the earth banks
+drawn a third time and the five small faults above.
+
+Blind round 12 (four new reviewers, same brief and old pictures as round 11, labels swapped for two), overall old to
+new: 7.5 to 8, 7.5 to 7.5, 7 to 7.5, 7 to 7.5. All four prefer the new page (round 11: two of four). Terrain 6.5 to 7.5
+from three, to 7 from one. Readability fell for one (7.5 to 7: road and ground close in value at night, foes behind
+tall towers). My forecast before scoring was 8.25 to 8.5: wrong. The bar of 9 is not met.
+Scores: docs/specs/reviews/gfx-round-11-scores.json and -12-.
+
+Full regression on page 4589d866: check-page OK; selftests 151 checks in 147.3 s and 58 in 128.5 s of 150; fixtures 8 of 8;
+iPhone six sizes 516 states, 0 fails; platform page PASS; run-all --quick 16 of 16, `nag`, `dance10` and `platform` among
+them. The two earlier failures were the loaded machine.
+Suite 1's 147.3 s was partly mine: the search for the banks' places took 80 ms at every ground bake. It is kept per field
+now (terrScarpsHere). After that, on a quiet machine: suite 1 133.7 s (the old page 132.2 s), suite 2 117.8 s; all 17
+grounds pixel-identical with the kept plan and a fresh one; three stills byte-identical; `live` and `padplace` pass. The
+fixtures and the iPhone sizes were not run again for that edit: it changes no pixel and no rule.
+
+Known and left: density 3 on a phone is unproven on a real iPhone (retreat: PHONE_DPR 2.5 or 2); the gate mark stands
+still while a card holds the clock; Stepanakert 1992's night is held as it was (three old drawing faults, the owner is
+asked).
+
+Next: the medium batch, now 35 items in 12 areas (banks-1 is new: small slabs, the leaf-shaped bank of Avarayr, one
+wedge gesture on many fields, faint drifts). No item of any batch covers the fault all reviewers put first, the flat
+patchwork ground without large light and dark masses: to be proposed to the owner.
