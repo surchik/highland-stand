@@ -5444,3 +5444,13 @@ asked).
 Next: the medium batch, now 35 items in 12 areas (banks-1 is new: small slabs, the leaf-shaped bank of Avarayr, one
 wedge gesture on many fields, faint drifts). No item of any batch covers the fault all reviewers put first, the flat
 patchwork ground without large light and dark masses: to be proposed to the owner.
+
+### gfx-medium-198: started (22 December, 08:45 UTC)
+
+Base 69fd8a9 (page md5 a4bb2b74). Twelve areas in three groups of four, one workflow each: (1) dusk, foes, towers, map;
+(2) far, armour, citadel, hits; (3) smoke, book, kit, banks. Per area: implementer, judge from its own pictures, reviser,
+second judge; every judge now also looks ACROSS the fields for a repeated stamp (the lesson of the banks).
+Worktrees /home/user/hs-wt/m-<area>; script, common rules and the brief builder in docs/wip/gfx-medium-198 (delete when the
+batch is merged). Group 1 is run wf_0938599b-78a; resume with the same scriptPath, args and resumeFromRunId.
+After the three groups: merge with git merge-file against the base, full regression, blind score, commit as polish 360,
+report; then the large batch (the citadel's fall stays out by the owner's ruling).
