@@ -5328,3 +5328,23 @@ Left out: effects-8 (the fall of the citadel) waits on the owner, including its 
 smoke on walled citadels), because the defeat beat is the owner's.
 The owner's ruling, 21 December: "Leave the fall out". effects-8 stays out of the large batch entirely, its
 "safe part" included. The defeat beat is not to be touched by any batch.
+
+## gfx-small-197: stopped by a usage limit, continued (22 December, 01:05 UTC)
+
+Run wf_e9fcd0a5-9f3 stopped on 21 December with 15 of its stages finished: all seven implementers, six first judges
+(all but phone) and the revisers of sky and ground. Seven stages failed on the limit. NOTHING is merged or scored.
+First judges' verdicts, 38 items of six areas: 30 better, 7 no better, 1 worse.
+- no better: figures-6, skeptic-pages-1, pages-10 (withdrawn by their implementers), figures-11 (left out),
+  figures-13 (the shield does not tell the twins apart at player size), night-4 (the road took the ground's
+  blue-grey), effects-9 (the serif gold is thinner and smaller)
+- worse: terrain-2 (short cliff steps read as dark blades); reworked by the reviser, not judged again yet
+- found by a judge: the night area's citadel blaze also lit Stepanakert 1992 and Shushi 2020, which are the owner's;
+  its reviser must take it off them
+A resume of the first run did NOT keep the finished stages: the script's own four-at-a-time limiter changes the order
+of calls on replay. It was stopped within 90 seconds; the seven working copies were checked unchanged. Lesson: no
+limiter of our own in a workflow script; fixed groups with `parallel` instead.
+Continuation: run wf_b11eac79-39c, 13 agents at most in three fixed groups (phone's first judge, five revisers, seven
+second judges). Resume: `Workflow({scriptPath: "/tmp/claude-0/s/522468275694/scratchpad/gfx-s/gfx-small-197-rest.js",
+resumeFromRunId: "wf_b11eac79-39c", args: {"base":"ccd282e","md5":"2b885e6cfbda9d2b0c692448d37ab1ee"}})`.
+Backup in case the container is lost: `docs/wip/gfx-small-197/` holds the seven unmerged diffs against ccd282e, all
+finished results and the script. Delete the folder when the batch is merged.

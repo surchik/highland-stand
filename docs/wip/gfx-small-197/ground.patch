@@ -1,0 +1,637 @@
+diff --git a/index.html b/index.html
+index f0074f8..beb73fb 100644
+--- a/index.html
++++ b/index.html
+@@ -8186,7 +8186,10 @@ const LEVELS = [
+     vishaps: [[340, 400], [1100, 400]],
+     lake: null,
+     plots: [[1250, 330], [700, 300], [620, 520], [300, 110], [160, 690], [1080, 110]],
+-    theme: { top: "#a4ab76", mid: "#858f56", bot: "#5e6a42", patch: "80, 102, 56",
++    // (polish 359) the ground of late winter, as the date above and the biome's own note say (dead grass, mud on
++    // the road): straw and umber. It was the green of a June meadow (top #a4ab76, mid #858f56, bot #5e6a42, patch
++    // 80, 102, 56) under groves that stand four fifths bare, two seasons in one picture.
++    theme: { top: "#bdb187", mid: "#a39565", bot: "#7a6d48", patch: "118, 100, 60",
+              sky: ["#8fb3cf", "#c9d8d8", "#efe9d6"], backdrop: "halidzor" },
+     seed: 151,
+   },
+@@ -22290,11 +22293,66 @@ const TERR_BUILT_K = { hut: 0.98, stall: 1.0, arch: 0.85, shepherd: 0.95, tonir:
+ // the parapet, a plank door under its lintel, a shuttered window, and a ladder, jars or an awning.
+ // o.w / o.wall are its width and wall height (world units), o.layout 1 adds a lower annex on the west.
+ // Where the biome is snowbound it is a stone hut under a snowed gable instead.
++// (polish 359) the age a field's houses were built in: from 1915 on (5 and 6) they carry a pitched roof and a chimney
++function terrHutBuilt() { return LEVELS[curLevel] ? LEVELS[curLevel].era : 0; }
+ // where the yerdik (the smoke hole) of a snowbound glkhatun lies on screen, for a hut drawn at (x, y) and scale s
+ function terrYerdik(x, y, s, o) {
++  // (polish 359) on a snow field of 1915 or after the house is the one with the pitched roof (terrHut), and its
++  // smoke rises from the chimney on that roof, not from a smoke hole the house no longer has
++  if (terrHutBuilt() >= 5) {
++    const x1 = x + o.w * s / 2, x0 = o.layout === 1 ? x1 - o.w * s * 0.62 : x - o.w * s / 2, top0 = y - o.wall * s - 2.6 * s;
++    const rise = Math.min((x1 - x0) * 0.2, 9 * s) + 3 * s, rx = o.w * 0.5 * s * 0.33, ry = top0 - o.w * 0.5 * s * 0.19 - rise;
++    return { x: x0 + (x1 - x0) * 0.7 + rx * 0.6 + 2 * s, y: top0 + (ry - top0) * 0.6 - 8.4 * s };
++  }
+   const w = o.w * s, d = o.w * 0.5 * s, ox = d * 0.66, oy = -d * 0.38, top = y - o.wall * s * 0.9 - 3.6 * s;
+   return { x: x + w * 0.08 + ox * 0.5, y: top + oy * 0.5 - 3.6 * s };
+ }
++// (polish 359) where the door of that later house stands on a snow field: the middle of its sill on screen, for a
++// hut drawn at (x, y) and scale s (terrHut keeps the door there)
++function terrHutDoor(x, y, s, o) {
++  const w = o.w * s, x0 = o.layout === 1 ? x - w / 2 + w * 0.38 : x - w / 2;
++  return { x: x0 + (x + w / 2 - x0) * 0.2 + 4.5 * s, y };
++}
++// (polish 359) Winter on a pitched roof: the snow lies on the slope that faces us from the ridge down, in one
++// inked sheet, and has slid off the lower part in two or three places so the grey sheet shows in bare strips.
++// (xa..xb, ey) is the eave and (ra..rb, ry) the ridge.
++function terrHutRoofSnow(c, xa, xb, ey, ra, rb, ry, s, B, rand) {
++  // u along the roof, v from the ridge (0) down to the eave (1)
++  const at = (u, v) => [(ra + (rb - ra) * u) * (1 - v) + (xa + (xb - xa) * u) * v, ry + (ey - ry) * v];
++  const edge = [];
++  for (let i = 0; i <= 8; i++) {
++    const slid = i === 2 || i === 6 || (i === 4 && rand() < 0.5);
++    edge.push(at(i / 8, i === 0 || i === 8 ? 0.84 : slid ? 0.4 + rand() * 0.14 : 0.86 + rand() * 0.1));
++  }
++  const sheet = () => {
++    const a = at(0, 0), b = at(1, 0);
++    c.moveTo(a[0] - 0.8 * s, a[1] - 1.5 * s);
++    c.lineTo(b[0] + 0.8 * s, b[1] - 1.5 * s);
++    for (let i = 8; i >= 0; i--) c.lineTo(edge[i][0] + (i === 8 ? 1 : i === 0 ? -1 : 0) * s, edge[i][1]);
++    c.closePath();
++  };
++  terrInked(c, sheet, terrCss(B.snow), 26 * s, 0.6);
++  // the sheet's own thickness, in the blue of snow in shade, along the edge it broke off at
++  c.fillStyle = "rgba(150, 174, 210, .85)";
++  c.beginPath();
++  c.moveTo(edge[0][0] - 1 * s, edge[0][1]);
++  for (let i = 1; i <= 8; i++) c.lineTo(edge[i][0] + (i === 8 ? 1 : 0) * s, edge[i][1]);
++  for (let i = 8; i >= 0; i--) c.lineTo(edge[i][0] + (i === 8 ? 1 : i === 0 ? -1 : 0) * s, edge[i][1] - 1.5 * s);
++  c.closePath();
++  c.fill();
++}
++// (polish 359) snow drifted against the foot of a house's walls, deepest at the two front corners
++function terrHutDrift(c, x0, x1, y, ox, oy, s, B) {
++  c.fillStyle = terrCss(B.snow);
++  c.beginPath();
++  c.moveTo(x0 - 4 * s, y + 0.8 * s); c.quadraticCurveTo(x0 - 1 * s, y - 5 * s, x0 + 2.6 * s, y - 1.6 * s); c.lineTo(x0 + 5 * s, y + 0.8 * s); c.closePath();
++  c.moveTo(x1 - 7 * s, y + 0.8 * s); c.quadraticCurveTo(x1 - 3 * s, y - 2.4 * s, x1 + 1 * s, y - 4.6 * s);
++  c.quadraticCurveTo(x1 + ox * 0.5, y + oy * 0.5 - 4 * s, x1 + ox + 2 * s, y + oy + 0.8 * s); c.lineTo(x1, y + 1.4 * s); c.closePath();
++  c.fill();
++  c.strokeStyle = terrInkCss(0.35);
++  c.lineWidth = Math.max(0.8, 0.9 * s);
++  c.stroke();
++}
+ function terrHut(c, x, y, s, o, B, rand) {
+   const w = o.w * s, h = o.wall * s, d = o.w * 0.5 * s;
+   const ox = d * 0.66, oy = -d * 0.38, ph = 2.6 * s;
+@@ -22349,7 +22407,9 @@ function terrHut(c, x, y, s, o, B, rand) {
+     terrInkedRect(c, wx - 1.2 * s, wy + wh, ww + 2.4 * s, 1.7 * s, coping, 22 * s);
+   };
+ 
+-  if (B.snow) {
++  // (polish 359) the glkhatun belongs to the old snow field. In the winter of 1992 the houses under the panel blocks
++  // are the ones every later village has (pitched sheet roof, chimney), with the snow lying on them: see below.
++  if (B.snow && terrHutBuilt() < 5) {
+     // A glkhatun, the Shirak farmhouse of the period: low walls of field stone half sunk in the ground, a flat
+     // roof of timber and beaten earth (inside, a corbelled log vault rose to the yerdik, the smoke and light
+     // hole at its crown). Outside one sees a long low block under a cushion of snow, the yerdik collar on top.
+@@ -22485,7 +22545,9 @@ function terrHut(c, x, y, s, o, B, rand) {
+       shuttered(x0 + fw * 0.3, y - hh * 0.74);
+       return;
+     }
+-    const dh = Math.min(hh * 0.62, 21 * s), dx = x0 + fw * (0.14 + rand() * 0.12);
++    // (polish 359: on a snow field the door keeps the middle of its range, where terrHutDoor says it is, so that
++    // the candle the winter of 1992 sets at each door stands at the door; the draw is still taken)
++    const dh = Math.min(hh * 0.62, 21 * s), dxr = rand(), dx = x0 + fw * (0.14 + (B.snow ? 0.5 : dxr) * 0.12);
+     const extra = o.porch ? (rand(), 1) : Math.floor(rand() * 3);
+     if (extra === 1 && terrScene && (terrScene.name === "lori" || terrScene.name === "sevan")) {
+       // in the wooded north a timber porch: two posts and a lean-to of boards over the doorway
+@@ -22599,12 +22661,15 @@ function terrHut(c, x, y, s, o, B, rand) {
+       for (let xx = x0 + 4 * s; xx < x1; xx += (age === 5 ? 4.2 : 7) * s) { c.moveTo(xx, top + 1 * s); c.lineTo(xx + rx, ry + 0.6 * s); }
+       c.stroke();
+       line([x0 + rx - ov * 0.4, ry, x1 + rx + ov * 0.4, ry], terrCss(terrLit(tile, 0.34)), Math.max(1, 1.3 * s));
++      if (B.snow) terrHutRoofSnow(c, x0 - ov, x1 + ov, top + 1.2 * s, x0 + rx - ov * 0.4, x1 + rx + ov * 0.4, ry, s, B, rand);
+       if (bi === blocks.length - 1) {
+         const cx = x0 + (x1 - x0) * 0.7 + rx * 0.6, cy = top + (ry - top) * 0.6;
+         terrInkedRect(c, cx, cy - 7 * s, 4 * s, 8 * s, front, 26 * s);
+         terrInkedRect(c, cx - 0.8 * s, cy - 8.4 * s, 5.6 * s, 1.8 * s, coping, 22 * s);
++        if (B.snow) terrInked(c, () => c.ellipse(cx + 2 * s, cy - 8.6 * s, 3.1 * s, 1.3 * s, 0, 0, Math.PI * 2), terrCss(B.snow), 22 * s, 0.5);
+       }
+     });
++    if (B.snow) terrHutDrift(c, x - w / 2, x + w / 2, y, ox, oy, s, B);
+   }
+   c.fillStyle = terrInkCss(0.45);
+   c.fillRect(x - w / 2, y - 0.7, w, 1.4);
+@@ -28487,10 +28552,36 @@ function bgRoad(c, rand) {
+     }
+     return true;
+   };
++  // (polish 359) A goat track is trodden, not built, and it was painted as a ruled strip: one width, clean edges,
++  // corners like folded paper. Its route and its sharp turns stay; the paint now says who made it. The edges swell
++  // and shrink in small bulges of bare earth, the inside of each turn is worn where the feet cut the corner, a
++  // darker line runs down the middle where they keep to, stones lie on the outside of the switchbacks and grass
++  // has grown in over the edges. All of it from its own seed, so the cart road's marks stay where they were.
++  const tr = mulberry32(LVLSEED * 67 + 359), trackTurns = [];
++  plan.samples.forEach((route, k) => {
++    for (let i = 1; i < route.length; i++) {
++      const a = route[i - 1], q = route[i];
++      if (!q.track || q.shared || q.seg === a.seg) continue;
++      const ix = q.ux - a.ux, iy = q.uy - a.uy, il = Math.hypot(ix, iy), C = plan.routes[k].pts[q.seg];
++      if (il < 0.6 || !C) continue;
++      // the inner edges of the two legs meet this far from the corner, along the line that halves the turn
++      const w = (q.wl + q.wr) / 2, reach = w / Math.max(0.4, Math.sqrt(Math.max(0, 1 - il * il / 4)));
++      const turn = { x: C[0], y: C[1], ix: ix / il, iy: iy / il, w };
++      trackTurns.push(turn);
++      bulges.push(dab(turn.x + turn.ix * (reach + 1.2), turn.y + turn.iy * (reach + 1.2), -turn.iy, turn.ix, 5.5 + tr() * 2.5, 2.8 + tr() * 1.2));
++      bulges.push(dab(turn.x + turn.ix * (reach + 4.4), turn.y + turn.iy * (reach + 4.4), -turn.iy, turn.ix, 3 + tr() * 1.5, 1.6 + tr() * 0.8));
++    }
++  });
+   for (const route of plan.samples) {
+     for (const sgn of [-1, 1]) {
+       let nextBite = 16 + r() * 60, nextNibble = 6 + r() * 14;
++      let nextSwell = 3 + tr() * 9;
+       for (const q of route) {
++        if (q.track && !q.shared && q.d > nextSwell) {
++          nextSwell = q.d + 9 + tr() * tr() * 44;
++          const lat = (sgn < 0 ? q.wl : q.wr) - 1.2 + tr() * 2.4;
++          bulges.push(dab(q.cx - q.uy * sgn * lat, q.cy + q.ux * sgn * lat, q.ux, q.uy, 3 + tr() * 8, 1.2 + tr() * 2.2));
++        }
+         if (q.shared || q.inner === sgn || q.track) continue;
+         const w = sgn < 0 ? q.wl : q.wr, nx = -q.uy * sgn, ny = q.ux * sgn;
+         if (q.d > nextBite) {
+@@ -28542,10 +28633,13 @@ function bgRoad(c, rand) {
+   // The bed keeps the ground's own fall of light with distance and stands a clear step from it everywhere:
+   // at least a fifth lighter where the road is pale earth, well darker where it is forest soil or slush.
+   const lumMid = terrLum(tones.set.base[1]);
+-  const step = tones.lightBed ? Math.max(1.34, terrLum(B.bed) / lumMid) : Math.min(B.snow ? 0.6 : 0.68, terrLum(B.bed) / lumMid);
++  // (polish 359) A biome may name the road's own earth (roadBed: Halidzor's late-winter mud), apart from the bed
++  // tone that its paths, its paving and its pads also take.
++  const bedHue = B.roadBed || B.bed;
++  const step = tones.lightBed ? Math.max(1.34, terrLum(bedHue) / lumMid) : Math.min(B.snow ? 0.6 : 0.68, terrLum(bedHue) / lumMid);
+   const bedStops = tones.set.base.map(g => {
+-    const k = terrLum(g) * step / terrLum(B.bed);
+-    return B.bed.map(v => Math.min(255, v * k));
++    const k = terrLum(g) * step / terrLum(bedHue);
++    return bedHue.map(v => Math.min(255, v * k));
+   });
+   const bedFill = (lift, alpha) => {
+     const gr = L.createLinearGradient(0, HORIZON, 0, VH);
+@@ -28644,6 +28738,24 @@ function bgRoad(c, rand) {
+       L.ellipse(q.sx, q.sy, q.r * q.s, q.r * q.vs, 0, 0, Math.PI * 2);
+     }
+     L.fill();
++    // (polish 359) the line the feet keep to: a shade darker down the middle of the pale dust, wavering from side
++    // to side and broken where the ground is hard
++    L.lineCap = "round";
++    L.globalAlpha = 0.6;
++    for (const route of plan.samples) {
++      let last = null;
++      for (const q of route) {
++        const broken = !q.track || q.shared || jitterN(q.d / 9 + 41) > 0.5;
++        const p = broken ? null : side(q, 0.34 * q.r * jitterN(q.d / 15 + 3.7));
++        if (last && p) {
++          L.strokeStyle = bedCss(-0.06, p.y);
++          L.lineWidth = Math.max(1.2, (0.3 + 0.1 * jitterN(q.d / 5 + 17)) * q.r * p.s);
++          L.beginPath(); L.moveTo(last.x, last.y); L.lineTo(p.x, p.y); L.stroke();
++        }
++        last = p;
++      }
++    }
++    L.globalAlpha = 1;
+   }
+   const DARK = -0.24, PALE = 0.3, RUT = B.slush || !tones.lightBed ? -0.42 : -0.3;
+   // brushed along the way it is walked: short strokes and broader dabs of darker and paler earth
+@@ -28885,6 +28997,29 @@ function bgRoad(c, rand) {
+       }
+     }
+   }
++  // (polish 359) the goat track's own verge: grass grown in over both edges, and the stones that feet and hooves
++  // have kicked to the outside of each switchback
++  for (const route of plan.samples) {
++    for (const sgn of [-1, 1]) {
++      let nextTuft = 4 + tr() * 10;
++      for (const q of route) {
++        if (!q.track || q.shared || q.d < nextTuft || q.sx < -20 || q.sx > VW + 20) continue;
++        nextTuft = q.d + 9 + tr() * 16;
++        const lat = sgn * ((sgn < 0 ? q.wl : q.wr) - 0.6 + tr() * 1.8), g = proj(q.cx - q.uy * lat, q.cy + q.ux * lat), v = Math.floor(tr() * 2);
++        if (g.y > HORIZON + 8) terrTuft(c, g.x, g.y, (3.4 + tr() * 2.6) * g.s, darks[v], tips[v], [0, 1, 3, 0][Math.floor(tr() * 4)]);
++      }
++    }
++  }
++  for (const t of trackTurns) {
++    for (let k = 0, count = 3 + Math.floor(tr() * 3); k < count; k++) {
++      const a = (k / (count - 1) - 0.5) * 2 + (tr() - 0.5) * 0.3, lat = t.w + 1.6 + tr() * 3.4;
++      const p = proj(t.x - (t.ix * Math.cos(a) - t.iy * Math.sin(a)) * lat, t.y - (t.ix * Math.sin(a) + t.iy * Math.cos(a)) * lat), rr = (1.8 + tr() * 1.9) * p.s;
++      if (p.y < HORIZON + 5 || p.x < -10 || p.x > VW + 10) continue;
++      terrInkStone(c, p.x, p.y, rr, rr * 0.62, terrLit(kerbRgb, (tr() - 0.5) * 0.2), tr, tr() * 0.6);
++      c.fillStyle = B.slush ? "#ffffff" : terrCss(terrMix(terrGroundAt(p.y), B.earth, 0.5), 0.95);
++      c.beginPath(); c.ellipse(p.x + rr * 0.1, p.y + rr * 0.62, rr * 1.25, rr * 0.36, 0, 0, Math.PI * 2); c.fill();
++    }
++  }
+ }
+ 
+ // irregular flagstones where the road arrives at the gate court
+@@ -29639,52 +29774,111 @@ function bgScarps(c) {
+   // the step is lit well back from the lip and the ground below lies in a broad shade, so the two sides are two
+   // heights of land and the step is not a slab laid on a lawn)
+   const lit = terrMix(B.wall[0], B.earth, 0.5), mid = terrMix(B.wall[1], B.earth, 0.5), dark = terrMix(B.wall[2], terrLit(B.earth, -0.45), 0.5);
+-  const runs = [];
+-  for (let tries = 0; tries < 90 && runs.length < 5; tries++) {
++  // (polish 359) A step also keeps off what the scene has planned to stand or lie on this ground: houses, walls,
++  // stone banks, jars, stones, trees, worked plots and ditches are all painted after the steps and never asked
++  // where they were, so a wall ran straight across a cliff face and the step turned back into a decal. `feet` holds
++  // each planned foot on the screen; a step may not come within reach of one that would stand on its lip or its
++  // face. A thing whose foot is lower than that is painted over the step and reads as standing in front of it.
++  // The low embankments of the ground (terrPaintBanks) are steps of their own with a face and a shade below
++  // them: a cliff step keeps further below one of those, and the two never cross.
++  const S = terrScene || {}, feet = [], tallKind = { broadleaf: 1, apricot: 1, fir: 1, poplar: 1, bare: 1 };
++  const footAt = (x, y, hw, up) => { const q = proj(x, y); feet.push([q.x, q.y, hw * q.s, (up || 9) * q.s]); };
++  const footLine = (pts, hw, up) => {
++    for (let i = 0; i < pts.length - 1; i++) {
++      const steps = Math.max(1, Math.ceil(Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]) / 8));
++      for (let k = 0; k <= steps; k++) footAt(pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k / steps, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * k / steps, hw, up);
++    }
++  };
++  for (const p of S.props || []) {
++    if (p.pts) footLine(p.pts, 5);
++    else if (p.len) footAt(p.x, p.y, p.len / 2 + 4);
++    else footAt(p.x, p.y, tallKind[p.kind] ? 5 : (p.hw || 8));
++  }
++  for (const q of ROCKS) footAt(q[0], q[1], q[2] * 1.4);
++  for (const q of VISHAPS) footAt(q[0], q[1], 10);
++  for (const d of (S.ditches || []).concat(S.course ? [S.course.pts] : [], S.dryBed ? [S.dryBed] : [])) footLine(d, 6, 14);
++  if (terrBankPlan && terrBankPlan.scene === terrScene) for (const run of terrBankPlan.runs) footLine(run, 4, 34);
++  const offScene = (x, y) => {
++    const q = proj(x, y);
++    for (const f of feet) if (Math.abs(q.x - f[0]) < f[2] + 14 * q.s && f[1] - q.y > -f[3] && f[1] - q.y < 32 * q.s) return false;
++    for (const b of S.blocks || []) if (x > b.x - 14 && x < b.x + b.w + 14 && y > b.y - 30 && y < b.y + b.h + 10) return false;
++    return true;
++  };
++  // (polish 359) Keeping off the scenery cuts many runs short, and a short step that still closes to a point at
++  // both ends is a shard lying on the ground, not a terrace. So every seed that finds room is grown and kept as
++  // a candidate, and the field takes the longest five that keep apart: nothing under ten points (about a
++  // hundred units on the far ground), and nothing that slants across the field or sags in its middle, because
++  // the face is drawn as seen from the front and a slanted or bowed one reads as a blade. A crowded field has
++  // fewer steps, not shorter ones.
++  const cands = [], SLANT = 0.14, BOW = 0.06;
++  for (let tries = 0; tries < 260; tries++) {
+     let x = 70 + r() * (VW - 140), y = 250 + r() * (VH - 300);
+     if (!terrClear(x, y, 20, true)) continue;
+-    if (runs.some(R => R.some(q => Math.hypot(q[0] - x, (q[1] - y) * 2.2) < 150))) continue;
++    if (!offScene(x, y)) continue;
+     // grow both ways from the seed, bending a little, until the ground is taken
+     const grow = (dir) => {
+-      const out = []; let px = x, py = y, ang = (r() - 0.5) * 0.5;
++      const out = []; let px = x, py = y, ang = (r() - 0.5) * 0.3;
+       for (let i = 0; i < 12; i++) {
+-        ang = Math.max(-0.45, Math.min(0.45, ang + (r() - 0.5) * 0.5));
++        ang = Math.max(-0.2, Math.min(0.2, ang + (r() - 0.5) * 0.4));
+         px += dir * Math.cos(ang) * 13; py += Math.sin(ang) * 13;
+-        if (px < 20 || px > VW - 20 || py < 236 || py > VH - 30 || !terrClear(px, py, 16, true)) break;
++        if (px < 20 || px > VW - 20 || py < 236 || py > VH - 30 || !terrClear(px, py, 16, true) || !offScene(px, py)) break;
+         out.push([px, py]);
+       }
+       return out;
+     };
+-    const left = grow(-1).reverse(), right = grow(1), run = left.concat([[x, y]], right);
+-    if (run.length < 6) continue;
++    const left = grow(-1).reverse(), right = grow(1), run = left.concat([[x, y]], right), m = run.length;
++    if (m < 10) continue;
++    // (judged on the screen, where the bent ground plane has tilted it too)
++    const a = proj(run[0][0], run[0][1]), b = proj(run[m - 1][0], run[m - 1][1]), span = Math.hypot(b.x - a.x, b.y - a.y);
++    if (Math.abs(b.y - a.y) > Math.abs(b.x - a.x) * SLANT) continue;
++    if (run.some(q => { const p = proj(q[0], q[1]); return Math.abs((p.x - a.x) * (b.y - a.y) - (p.y - a.y) * (b.x - a.x)) > span * span * BOW; })) continue;
++    run.seed = [x, y]; run.order = cands.length;
++    cands.push(run);
++  }
++  cands.sort((a, b) => b.length - a.length || a.order - b.order);
++  const runs = [], near = (R, p, d) => R.some(q => Math.hypot(q[0] - p[0], (q[1] - p[1]) * 2.2) < d);
++  for (const run of cands) {
++    if (runs.length >= 5) break;
++    if (runs.some(R => near(R, run.seed, 150) || near(run, R.seed, 150) || run.some(p => near(R, p, 90)))) continue;
+     runs.push(run);
+   }
+   runs.sort((a, b) => a[0][1] - b[0][1]);
+   for (const run of runs) {
+     const P = run.map(q => proj(q[0], q[1])), n = P.length;
+     // the step is tallest in its middle and dies into the ground at both ends
+-    const h = P.map((q, i) => (9 + 15 * Math.sin(Math.PI * (i + 0.5) / n)) * q.s * (0.85 + r() * 0.3));
++    // (polish 359: to nothing. It used to end 9 units tall, a slab of rock cut off square in flat ground, which
++    // is what both art directors called floating; now the face closes to a point at each end.)
++    // A step is no taller than a sixth of its length, and only a long one keeps its full height most of the way
++    // along: a short one swells and dies as a plain arc, or it would be a wedge.
++    const tall = Math.min(24, (n - 1) * 13 / 6), full = Math.max(0.7, Math.min(1, 1 - (n - 11) * 0.05));
++    const arc = P.map((q, i) => Math.max(0, Math.sin(Math.PI * i / (n - 1))));
++    const rise = P.map((q, i) => tall * Math.pow(arc[i], full) * q.s);
++    // how far the lit and the shaded ground reach from the step: a lens that closes with the face, thin at its
++    // tips, so that neither ends in a steep straight edge beside the step
++    const reach = P.map((q, i) => tall * Math.pow(arc[i], 1.5) * q.s);
++    const h = rise.map(v => v * (0.85 + r() * 0.3));
+     const top = P.map(q => [q.x, q.y]), foot = P.map((q, i) => [q.x + (r() - 0.5) * 2.4 * q.s, q.y + h[i]]);
+     const path = (a, b) => { c.beginPath(); c.moveTo(a[0][0], a[0][1]); for (const q of a) c.lineTo(q[0], q[1]); for (let i = b.length - 1; i >= 0; i--) c.lineTo(b[i][0], b[i][1]); c.closePath(); };
+     // the terrace above catches the light: a pale band behind the lip, fading up the slope
+     // (graphics 5: both are laid as soft bands along the step's own line, fading away from it and dying at its
+     // ends. The filled quadrilaterals of graphics 4 showed their straight edges as pale boxes on the ground.)
++    // (polish 359: half as strong again, so the ground above the step is plainly lighter than the ground below
++    // it, and laid as seven thin leaves that all start on the step's own line and reach a little further each,
++    // every one closing to the same two points as the face. The seven round-ended strokes before left gaps
++    // between them near the lip and fanned out past the ends, which a stronger band would have shown as stripes.)
+     const band = (line, dy, css, alpha) => {
+-      c.lineCap = "round"; c.lineJoin = "round";
++      c.fillStyle = "rgba(" + css + ", " + (alpha / 7).toFixed(4) + ")";
+       for (let k = 0; k < 7; k++) {
+-        c.strokeStyle = "rgba(" + css + ", " + (alpha * (1 - k / 7)).toFixed(3) + ")";
+         c.beginPath();
+-        for (let i = 1; i < n - 1; i++) {
+-          const w = Math.sin(Math.PI * (i + 0.5) / n), y = line[i][1] + dy * h[i] * (0.35 + k * 0.42) * w;
+-          if (i === 1) c.moveTo(line[i][0], y); else c.lineTo(line[i][0], y);
+-        }
+-        c.lineWidth = Math.max(2, (P[Math.floor(n / 2)].s || 1) * (7 + k * 2.2));
+-        c.stroke();
++        c.moveTo(line[0][0], line[0][1]);
++        for (let i = 1; i < n; i++) c.lineTo(line[i][0], line[i][1]);
++        for (let i = n - 2; i > 0; i--) c.lineTo(line[i][0], line[i][1] + dy * reach[i] * (0.45 + k * 0.42));
++        c.closePath();
++        c.fill();
+       }
+-      c.lineCap = "butt";
+     };
+-    band(top, -1, B.snow ? "255, 255, 255" : "255, 244, 196", 0.075);
+-    band(foot, 1, B.snow ? "70, 100, 160" : "30, 22, 8", 0.06);
++    band(top, -1, B.snow ? "255, 255, 255" : "255, 244, 196", 0.125);
++    band(foot, 1, B.snow ? "70, 100, 160" : "30, 22, 8", 0.125);
+     // the shadow thrown down and to the right
+     path(foot.map(q => [q[0] + 2, q[1]]), foot.map((q, i) => [q[0] + h[i] * 0.7 + 2, q[1] + h[i] * 0.55]));
+     c.fillStyle = B.snow ? "rgba(70, 100, 160, .2)" : "rgba(26, 18, 8, .2)";
+@@ -30701,7 +30895,9 @@ BACKDROP_SCENE.stepanakert92 = {
+       p.liveSmoke = true;
+       const q = proj(p.x, p.y), hs = q.s * TERR_BUILT_K.hut, yk = terrYerdik(q.x, q.y, hs, p);
+       k.smokeOver(p, yk.x, yk.y - 0.6 * q.s, q.s, 1.1, true);
+-      k.S.live.push({ kind: "lamp", sx: q.x - p.w * hs * 0.5 + p.w * hs * 0.23 + 4 * hs, sy: q.y - 6 * hs, s: q.s, wy: p.y + 0.3, seed: k.cr() });
++      // (polish 359: the candle stands in the door of the house that is drawn now; the door of the old stone hut
++      // was in the west third of the front, where this house may have its annex and a shuttered window)
++      k.S.live.push({ kind: "lamp", sx: terrHutDoor(q.x, q.y, hs, p).x, sy: q.y - 6 * hs, s: q.s, wy: p.y + 0.3, seed: k.cr() });
+     }
+     k.place("sledge", 14, 20, { margin: 10, load: "hay" });
+   },
+@@ -53131,12 +53327,15 @@ function hfStep92() {
+   if (structSnow) snowCap(-8, -15.4, 16, 1);
+   c.restore();
+   // sandbag walls and concrete blocks across the front, a gap at the door
++  // (polish 359) The two sentries are drawn to the building, not to the tower crews: at the crews' scale (A6_Z)
++  // each stood two storeys tall and twice the height of the door he guards, and the five-storey block read as a
++  // table model. Now a man is the height of that door, and he stands close behind the bags, which hide his legs.
++  a6Man(-30, 10.5, A6_Z * 0.55, a6Dress(0), "rifle", 1);
++  a6Man(34, 10.5, A6_Z * 0.55, a6Dress(1), "rifle", -1);
+   a6BagWall(-58, -10, 14, 3, 1121);
+   a6BagWall(14, 62, 14, 3, 1131);
+   a6Block(-70, 16, 10, 6, 6);
+   a6Block(72, 16, 10, 6, 6);
+-  a6Man(-30, 7, A6_Z, a6Dress(0), "rifle", 1);
+-  a6Man(34, 7, A6_Z, a6Dress(1), "rifle", -1);
+   a6BagWall(-58, -10, 17, 1, 1141);
+   a6BagWall(14, 62, 17, 1, 1151);
+   a6Crate(-70, 6, 7, 3.6, 4);
+@@ -53603,13 +53802,17 @@ function hfStep23() {
+   hfAsmPortico(32, 44, 10);
+   c.restore();
+   // the square: lamp standards, concrete blocks and a sandbagged post, a civil defence volunteer
+-  hfAsmLamp(-30, 12, 22);
+-  hfAsmLamp(24, 12, 22);
++  // (polish 359) The volunteer and the soldier are drawn to the building, not to the tower crews: at the crews'
++  // scale (A6_Z) each stood taller than two of the storeys behind him and as tall as the lamp standards. Half
++  // that, a man comes to the sill of the first floor and the lamps stand well over his head; the soldier keeps
++  // close behind his bags.
++  hfAsmLamp(-30, 12, 19);
++  hfAsmLamp(24, 12, 19);
+   a6Block(-17, 19, 8, 5, 5);
+   a6Block(12, 19, 8, 5, 5);
+-  a6Man(-44, 9, A6_Z, a6Dress(0, true), "wait", 1);
++  a6Man(-44, 10, A6_Z * 0.5, a6Dress(0, true), "wait", 1);
++  a6Man(58, 12, A6_Z * 0.5, a6Dress(2), "rifle", -1);
+   a6BagWall(46, 70, 14, 2, 1331);
+-  a6Man(58, 9, A6_Z, a6Dress(2), "rifle", -1);
+   a6BagWall(46, 70, 17, 1, 1341);
+   c.restore();
+ }
+@@ -54976,11 +55179,16 @@ function stoneGrad(x, w, light, dark) {
+ 
+ // How much of a foe (or the hero) already painted this frame, and so standing behind this tower,
+ // the tower's body hides: 0 when everyone behind is clear of it, 1 when someone is wholly covered.
++// (polish 359) towerVeilFoot is the screen row of the lowest pair of feet among those it hides: the tower's
++// body below that row hides nobody and stays solid (blitStructVeiled).
++let towerVeilFoot = 0;
+ function towerVeil(t, x, y, rise, half) {
+   let veil = 0;
++  towerVeilFoot = -1e9;
+   const test = (ex, ey, eh, ew) => {
+     const under = (ey - (y - rise)) / eh, across = (half + ew - Math.abs(ex - x)) / (ew * 1.5);
+     if (under > 0 && across > 0) veil = Math.max(veil, Math.min(1, under) * Math.min(1, across));
++    if (under > 0 && across > 0) towerVeilFoot = Math.max(towerVeilFoot, ey);
+   };
+   for (const e of enemies) {
+     if (e.seenAt === drawStamp && e.seenY < y) test(e.markX, e.seenY, e.seenH, e.seenHalf);
+@@ -54992,6 +55200,28 @@ function towerVeil(t, x, y, rise, half) {
+   return veil;
+ }
+ 
++// (polish 359) The blit of a tower that veils someone: blitStructSprite in two pieces, cut along a screen row.
++// Above the row the sprite is drawn at `fade`, below it solid. The whole tower used to turn to glass from roof
++// to door while its pad, ring and studs stayed solid, so the heaviest thing on the field floated off its base;
++// whoever stands behind a tower has his feet above its pad, so its foot never hides him. `cv` is the sprite's
++// own canvas or one of the same size laid over it (the damage cracks). A thin strip half way between the two
++// joins them, so the cut is not a ruled line across the masonry. Three drawImage calls, no bake.
++function blitStructVeiled(c, cv, sp, x, y, unitScale, m, fade, cutY) {
++  let dx = x + sp.x * unitScale, dy = y + sp.y * unitScale, dw = sp.w * unitScale, dh = sp.h * unitScale;
++  if (m.b === 0 && m.c === 0 && Math.abs(m.a * unitScale - sp.pxu) < 0.02) {
++    dx = (Math.round(m.a * x + m.e + sp.x * sp.pxu) - m.e) / m.a; dy = (Math.round(m.d * y + m.f + sp.y * sp.pxu) - m.f) / m.d;
++    dw = cv.width / m.a; dh = cv.height / m.d;
++  }
++  const per = dh / cv.height, row = Math.max(0, Math.min(cv.height, Math.round((cutY - dy) / per)));
++  const top = Math.max(0, row - Math.max(2, Math.round(5 * unitScale / per)));
++  c.globalAlpha = 1;
++  if (row < cv.height) c.drawImage(cv, 0, row, cv.width, cv.height - row, dx, dy + row * per, dw, (cv.height - row) * per);
++  c.globalAlpha = (1 + fade) / 2;
++  if (row > top) c.drawImage(cv, 0, top, cv.width, row - top, dx, dy + top * per, dw, (row - top) * per);
++  c.globalAlpha = fade;
++  if (top > 0) c.drawImage(cv, 0, 0, cv.width, top, dx, dy, dw, top * per);
++}
++
+ function drawTower(t, time) {
+   const pp = proj(t.x, t.y);
+   const s = pp.s;
+@@ -55064,11 +55294,15 @@ function drawTower(t, time) {
+   ctx.globalAlpha = fade;
+   const drop = skin === "catapult" ? 1.2 : (art && art.kickDrop) || 0;
+   const sy = y - kick * drop * k;
+-  blitStructSprite(ctx, sp, x, sy, k, m);
+-  noteNightLit(sp, x, sy, k, glow * fade);
+   // a tower hunters have damaged shows its cracks
++  // (polish 359: they are part of its sprite now, a copy kept per sprite and stage, not strokes laid over it each frame)
+   const hurt = t.hp != null ? towerState(t) : "sound";
+-  if (hurt !== "sound") drawTowerCracks(t, x, sy, k, fit, hurt === "failing");
++  const body = hurt === "sound" ? sp : towerHurtSprite(sp, hurt === "failing", skin, lvl, spec);
++  // (polish 359) only the part of a veiling tower that stands above the hidden one's feet turns translucent
++  const veilY = fade < 1 ? Math.min(y, towerVeilFoot + 3 * s) : null;
++  if (veilY !== null) blitStructVeiled(ctx, body.cv, sp, x, sy, k, m, fade, veilY);
++  else blitStructSprite(ctx, body, x, sy, k, m);
++  noteNightLit(sp, x, sy, k, glow * fade);
+   if (kick > 0 && drop > 0) {
+     // the frame slams down on its platform: dust jumps from both ends
+     const puff = 1 - kick;
+@@ -55466,25 +55700,120 @@ function drawRuinRubble(t, x, y, k, time) {
+     ctx.fill();
+   }
+ }
+-// cracks over a damaged tower (more when failing), placed by its pad so they stay put
+-function drawTowerCracks(t, x, y, k, fit, failing) {
+-  const crown = fit.crown || 40, half = (fit.half || 18);
+-  ctx.strokeStyle = "rgba(30, 18, 10, .78)";
+-  ctx.lineWidth = Math.max(0.8, 1.15 * k);
+-  ctx.lineCap = "round";
+-  const n = failing ? 4 : 2;
+-  for (let i = 0; i < n; i++) {
+-    const u = (((t.pad + 1) * 37 + i * 53) % 100) / 100 - 0.5;
+-    let cx = x + u * half * 1.1 * k, cy = y - crown * (0.35 + ((i * 29) % 40) / 100) * k;
+-    ctx.beginPath();
+-    ctx.moveTo(cx, cy);
+-    for (let j = 0; j < 4; j++) {
+-      cx += ((j % 2 ? 1 : -1) * (2 + ((i + j) % 3))) * k;
+-      cy += (4 + j) * k;
+-      ctx.lineTo(cx, cy);
++// A tower the hunters have damaged: a copy of its sprite with the marks on it, made once per sprite and stage and kept
++// on the sprite as its ruin is (ruinSprite), so a damaged tower costs one blit like a sound one.
++// (polish 359) Before, two or four identical black zigzags were stroked over the tower in screen space each frame,
++// started from the top of its poles and men: they hung in the air beside a low work and ran across fire, wire,
++// mines and cloth. Now every mark is painted "source-atop", so it can only land on the tower's own pixels:
++//  - soot licking up from the foot, on any tower: a low work of bags, guns and men cannot crack, but it chars,
++//    and the ruin it turns into is the same char over all of it; a work that takes no cracks also shows the
++//    black star of a shell burst on its platform, or its damage could not be told from a shadow;
++//  - on a bare shaft of stone or mudbrick only (TOWER_HURT_CRACKS), cracks that climb from the footing to no more
++//    than half its height, clear of the door in the middle, of the windows and of the roofs, flags and crews
++//    above; a failing tower's third and fourth run down from under a window. Each has its own course and a branch.
++// A failing tower has four cracks for two and twice the soot. The courses follow the skin, rank and mastery, not
++// the pad, so one copy serves every tower of a kind and the marks stay put when the crew turns the other way.
++// The skins whose body is a bare wall from the footing up, each looked at with its cracks on (the towers sheet,
++// &dmg=1). A skin is added here only after such a look: a wall with men, a canopy or stores baked in front of it
++// (the command post of 1992) took the cracks across their faces, so the others char and do not crack.
++const TOWER_HURT_CRACKS = { archer: 1, ballista: 1, javelin: 1 };
++function towerHurtSprite(sp, failing, skin, lvl, spec) {
++  const slot = failing ? 1 : 0;
++  if (!sp.hurt) sp.hurt = [null, null];
++  if (sp.hurt[slot]) return sp.hurt[slot];
++  const W = sp.cv.width, H = sp.cv.height, c = document.createElement("canvas"), q = sp.pxu, fit = sp.fit || {};
++  c.width = W; c.height = H;
++  const g = c.getContext("2d");
++  g.drawImage(sp.cv, 0, 0);
++  // from here on in the sprite's own units, the foot of the tower at (0, 0), and only on what is painted
++  g.setTransform(q, 0, 0, q, -sp.x * q, -sp.y * q);
++  g.globalCompositeOperation = "source-atop";
++  let seed = lvl * 131 + (spec ? spec.charCodeAt(0) : 7);
++  for (let i = 0; i < skin.length; i++) seed = (seed * 31 + skin.charCodeAt(i)) >>> 0;
++  const rnd = i => (((seed + i * 7919) * 2654435761 >>> 0) % 1000) / 1000;
++  const half = fit.half || 18, rise = Math.max(12, Math.min(fit.crown || 1e9, -sp.y));
++  // (polish 359) A work that takes no cracks had nothing but a faint darkening to say it was damaged, and only its
++  // strength bar told. Its scorch is a shade darker and its near end rises as a flame does (it began with a
++  // straight upright edge, a box of tone); and a shell has burst on the platform before it: a flat black star on
++  // the stone or the planks at its foot, a shape and not a line, so it darkens what it falls on and crosses
++  // nothing. A failing work has one on each side.
++  const cracks = !!TOWER_HURT_CRACKS[skin] && rise >= 40;
++  // soot: a flat dark shape with a licked upper edge, from x0 to x1 along the foot and up to `top`
++  const soot = (x0, x1, top, n, at) => {
++    g.beginPath();
++    g.moveTo(x0, 8);
++    if (cracks) g.lineTo(x0, -top * 0.2);
++    for (let i = 0; i < n; i++) {
++      const xa = x0 + (x1 - x0) * i / n, xb = x0 + (x1 - x0) * (i + 1) / n, peak = -top * (0.55 + 0.45 * rnd(at + i * 2));
++      if (!cracks && !i) g.quadraticCurveTo(xa + (xb - xa) * 0.5, peak * 0.1, xa + (xb - xa) * 0.62, peak);
++      else g.quadraticCurveTo(xa + (xb - xa) * 0.1, peak * 0.9, xa + (xb - xa) * 0.62, peak);
++      g.quadraticCurveTo(xa + (xb - xa) * 0.7, peak * 0.5, xb, -top * (0.18 + 0.2 * rnd(at + i * 2 + 1)));
+     }
+-    ctx.stroke();
++    g.lineTo(x1, 8);
++    g.closePath();
++    g.fill();
++  };
++  // the burst: a star of eleven points lying on the ground, seen as the ground is (flattened)
++  const burst = (cx, cy, rx, at) => {
++    g.beginPath();
++    for (let i = 0; i < 22; i++) {
++      const a = i / 22 * Math.PI * 2 + rnd(at) * 0.5, rr = rx * (i % 2 ? 0.46 + 0.16 * rnd(at + i) : 0.82 + 0.3 * rnd(at + i));
++      g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * 0.44);
++    }
++    g.closePath();
++    g.fill();
++  };
++  // two flat tones, the darker one low at the heart of each scorch
++  g.fillStyle = cracks ? "rgba(30, 20, 12, .36)" : "rgba(30, 20, 12, .44)";
++  soot(half * 0.05, half * 1.5, rise * (failing ? 0.74 : 0.5), 3, 40);
++  if (failing) soot(-half * 1.5, -half * 0.3, rise * 0.46, 2, 60);
++  g.fillStyle = "rgba(24, 16, 10, .3)";
++  soot(half * 0.3, half * 1.3, rise * (failing ? 0.42 : 0.26), 2, 80);
++  if (failing) soot(-half * 1.3, -half * 0.5, rise * 0.24, 2, 90);
++  if (!cracks) {
++    g.fillStyle = "rgba(22, 14, 9, .62)";
++    burst(half * 0.46, 2.2, half * 0.34, 110);
++    if (failing) burst(-half * 0.52, 1.4, half * 0.28, 140);
++  }
++  if (cracks) {
++    // not across an opening: the windows are cut out of what the cracks may touch
++    const wins = fit.windows || [];
++    g.save();
++    g.beginPath();
++    g.rect(sp.x, sp.y, sp.w, sp.h);
++    for (const w of wins) g.rect(w[0] - 0.6, w[1] - 0.6, w[2] + 1.2, w[3] + 1.2);
++    g.clip("evenodd");
++    g.strokeStyle = "rgba(30, 18, 10, .82)";
++    g.lineCap = "round"; g.lineJoin = "round";
++    const n = failing ? 4 : 2;
++    for (let i = 0; i < n; i++) {
++      const side = i % 2 ? 1 : -1, reach = rise * ((failing ? 0.34 : 0.28) + 0.16 * rnd(i * 9 + 3));
++      let x = side * half * ((i < 2 ? 0.36 : 0.68) + 0.14 * rnd(i * 9 + 1)), y = -1 - 3 * rnd(i * 9 + 2), up = -1;
++      // the third and fourth start under a window and run down the wall, as cracks do from an opening
++      if (i > 1 && wins.length) { const w = wins[(i - 2) % wins.length]; x = w[0] + w[2] * (i - 2); y = w[1] + w[3] + 0.6; up = 1; }
++      const pts = [[x, y]];
++      for (let j = 0; j < 4; j++) {
++        x += (j % 2 ? 1 : -1) * side * (1.7 + 1.9 * rnd(i * 9 + j + 4));
++        y = Math.min(-1.5, y + up * reach / 4 * (0.75 + 0.5 * rnd(i * 9 + j + 20)));
++        pts.push([x, y]);
++      }
++      // wide at the foot, thin at the tip
++      for (let j = 0; j < 4; j++) {
++        g.lineWidth = 1.35 - j * 0.2;
++        g.beginPath(); g.moveTo(pts[j][0], pts[j][1]); g.lineTo(pts[j + 1][0], pts[j + 1][1]); g.stroke();
++      }
++      // a branch off the second joint, the other way
++      const b = pts[2], d = (pts[3][0] > b[0] ? -1 : 1) * (2 + 1.4 * rnd(i * 9 + 31));
++      g.lineWidth = 0.8;
++      g.beginPath(); g.moveTo(b[0], b[1]); g.lineTo(b[0] + d, Math.min(-1.5, b[1] + up * reach * 0.16)); g.lineTo(b[0] + d * 0.6, Math.min(-1.5, b[1] + up * reach * 0.3)); g.stroke();
++    }
++    g.restore();
+   }
++  sp.hurt[slot] = { cv: c, pxu: sp.pxu, x: sp.x, y: sp.y, w: sp.w, h: sp.h };
++  // the copy is held with the sprite and counted against the same budget (as the cast-shadow silhouette is)
++  sp.px += W * H;
++  structSpritePixels += W * H;
++  return sp.hurt[slot];
+ }
+ // a small strength bar under a tower that has lost some
+ // (polish 117) a tower's rank shows on the field: gold studs at its foot, one for each rank it holds (two at level
+@@ -72354,6 +72683,9 @@ Object.assign(TERR_BIOME, {
+     stones: 160, dry: [172, 170, 122], blade: [72, 88, 48], tip: [170, 164, 112], earth: [110, 88, 64],
+     pebble: [128, 128, 122], flowers: [[248, 248, 240]], drifts: 4, scrub: [104, 100, 72], scrubs: 14,
+     bed: [120, 96, 70], crown: [142, 118, 88], rut: [74, 56, 40], rockMoss: [96, 116, 64],
++    // (polish 359) the road itself is wet umber mud, darker and redder than the bed tone: on the straw ground
++    // of late winter the old brown stood off less than it had from the green
++    roadBed: [106, 78, 58],
+     rock: [[150, 148, 142], [108, 106, 104], [62, 62, 64]],
+     leaf: [[36, 66, 44], [58, 92, 58], [104, 138, 92]],
+     wall: [[176, 168, 152], [134, 128, 118], [82, 78, 74]], fringe: 1, farTrees: 1.1,
+@@ -73811,7 +74143,9 @@ const BRIEF_KIT = {
+   mari: { tall: [["fir", 3], ["broadleaf", 1]], low: [["outcrop", 2], ["bush", 1]] },
+   sis: { tall: [["poplar", 2], ["apricot", 1]], low: [["outcrop", 1], ["bush", 2]] },
+   gyumri: { tall: [["fir", 3], ["bare", 2]], low: [["stump", 2], ["outcrop", 1]] },   // (art 1 review: a snow-capped haystack read as an igloo)
+-  halidzor: { tall: [["fir", 2], ["broadleaf", 2]], low: [["outcrop", 2], ["stump", 1]] },
++  // (polish 359) late winter, as on the field itself, whose groves stand four fifths bare: leafy crowns on the
++  // plate's straw ground were the two seasons again
++  halidzor: { tall: [["bare", 4], ["fir", 1]], low: [["outcrop", 2], ["stump", 1]] },
+   van: { tall: [["poplar", 2], ["broadleaf", 1]], low: [["outcrop", 1], ["bush", 2]] },
+   musadagh: { tall: [["broadleaf", 2], ["fir", 1]], low: [["outcrop", 2], ["bush", 2]] },
+   sardarapat: { tall: [["poplar", 3], ["apricot", 1]], low: [["bush", 2], ["stack", 1]] },

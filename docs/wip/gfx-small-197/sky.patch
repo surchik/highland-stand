@@ -1,0 +1,692 @@
+diff --git a/index.html b/index.html
+index f0074f8..50c1302 100644
+--- a/index.html
++++ b/index.html
+@@ -21460,7 +21460,7 @@ function terrLakeShape() {
+   // the moon's path: a broken column on the water straight below the moon, 60 px wide where it starts
+   // and 90 where it ends, of slivers that lengthen toward the viewer. `glitter` is the set that
+   // drawLakeShimmer keeps alight in turn, `slivers` the set that lies still in the light sprite
+-  const moonX = 985;
++  const moonX = moonPlace().x;   // (polish 359: the moon has its own place over each battlefield; it stood at 985 on all)
+   let y0 = -1, y1 = -1;
+   for (let sy = HORIZON + 4; sy < VH - 4; sy += 3) {
+     if (S.insideScreen(moonX, sy, 0.9)) { if (y0 < 0) y0 = sy; y1 = sy; }
+@@ -32186,6 +32186,7 @@ function drawFieldBands(w, h) {
+     // (polish 216) a field made a step smaller to stand between the rails leaves a strip over its sky (7 px at
+     // 1600 x 900): the rails rise with it to the window's top, and draw() runs the sky's top row on into it
+     if (skyStrip) top = 0;
++    if (skyBand()) top = 0;   // (polish 359: and beside a band of sky over the field, drawSkyBand)
+     for (const [x0, x1, inward] of [[0, L, 1], [R, w, -1]]) {
+       const g = ctx.createLinearGradient(x0, 0, x1, 0), a = inward > 0 ? 0 : 1;
+       g.addColorStop(a, "#1c130b"); g.addColorStop(0.5, "#3a2a19"); g.addColorStop(1 - a, "#2a1d12");
+@@ -32298,6 +32299,8 @@ function draw(time) {
+   if (plainGround) { drawPhotoGround(); drawPlainTerrainLight(timeOfDay()); }
+   drawSkyLife(time);
+   drawDistanceHaze();
++  // (polish 359) the dusk's wash, on the sky and the far ground alone: whatever stands in the far row is drawn after it
++  if (timeOfDay().dusk > 0.02) { const wash = duskSkyWash(timeOfDay(), time); ctx.drawImage(wash, 0, 0, VW, wash.height * VH / LIGHT_H); }
+   drawCloudShadows(time);
+   drawWalkerFlameShadows();
+   if (LAKE) drawLakeShimmer(time);
+@@ -32389,6 +32392,8 @@ function draw(time) {
+     const x = Math.round(offX * DPR), t = Math.ceil(offY * DPR), fw = Math.round(VW * scale * DPR);
+     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(canvas, x, t + 1, fw, 1, x, 0, fw, t + 1); ctx.restore();
+   }
++  // (polish 359) and a taller room over the field (a small phone held sideways, an iPad) is painted as sky
++  if (!pzOn && skyBand()) drawSkyBand(time);
+   if (bandFresh) { bandFresh = false; ctx.save(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); if (pzOn) baseBands(); else drawFieldBands(w, h); ctx.restore(); }
+   // the battle camera closes in on the finished picture (the last blow, the fall, a heavy hit's shake)
+   if (!(photo && photo.zoom)) Cam.paint(ctx);
+@@ -33013,59 +33018,483 @@ function buildLightMap(time, tod) {
+ 
+ // dusk sky: violet-rose overhead burning down to orange on the horizon
+ const DUSK_SPILL = 36;
+-let duskWash = null, duskWashKey = null;
+-function duskSkyWash(tod) {
+-  if (duskWash && duskWashKey === tod.key) return duskWash;
+-  const reach = HORIZON + DUSK_SPILL;
+-  duskWashKey = tod.key;
+-  duskWash = ctx.createLinearGradient(0, 0, 0, reach);
+-  duskWash.addColorStop(0, rgbaOf("100, 52, 152", 0.58 * tod.dusk));
+-  duskWash.addColorStop(0.42, rgbaOf("204, 82, 120", 0.46 * tod.dusk));
+-  duskWash.addColorStop((HORIZON - 8) / reach, rgbaOf("255, 130, 38", 0.6 * tod.dusk));
+-  duskWash.addColorStop(HORIZON / reach, rgbaOf("255, 130, 38", 0.42 * tod.dusk));
+-  duskWash.addColorStop(1, "rgba(255, 130, 38, 0)");
++// (polish 359) The wash goes down UNDER whatever stands on the field now (draw() lays it straight after the sky and
++// the haze): laid over the finished frame, as it was, it veiled the towers, the foes and the hero of the far row in
++// orange and halved their dark against the ground. The night pass's multiply therefore falls on the wash too, so it
++// is kept here divided by that pass's own tone, cell for cell on the light map's grid (the hour's sky tones, the veil
++// that keeps torchlight out of the sky, the vignette): the sky comes out the colour it had. Baked once an hour.
++// A colour can only be divided up to full: where the pass is darker than the orange is bright (under the vignette at
++// the field's two ends, everywhere as night comes on) the red of the horizon fell short by up to 25 of 255. That
++// remainder is kept in duskWashRest and added back after the pass (drawDayNight), so the glow is what it was: only
++// in the boxes that hold 2 parts and more of it (duskWashRestAt, in the map's cells: at mid-dusk the field's two ends
++// and a fifth of the far quarter between them; the whole breadth of the horizon as night comes on)
++// DUSK_WASH: the wash's stops down the sky, [field y, red, green, blue, strength at full dusk]; drawSkyBand runs the
++// first of them on upward
++const DUSK_WASH = [[0, 100, 52, 152, 0.58], [0.42 * (HORIZON + DUSK_SPILL), 204, 82, 120, 0.46], [HORIZON - 8, 255, 130, 38, 0.6], [HORIZON, 255, 130, 38, 0.42], [HORIZON + DUSK_SPILL, 255, 130, 38, 0]];
++let duskWash = null, duskWashP = -1, duskWashRead = null, duskWashRest = null, duskWashShort = 0, duskWashRestAt = [];
++function duskSkyWash(tod, time) {
++  if (duskWash && duskWashP === tod.p) return duskWash;
++  const reach = HORIZON + DUSK_SPILL, rows = Math.ceil(reach * LIGHT_H / VH) + 1, cell = VH / LIGHT_H;
++  if (!duskWash) {
++    duskWash = document.createElement("canvas");
++    duskWash.width = LIGHT_W; duskWash.height = rows;
++    duskWashRead = document.createElement("canvas");
++    duskWashRead.width = LIGHT_W; duskWashRead.height = rows;
++    duskWashRest = document.createElement("canvas");
++    duskWashRest.width = LIGHT_W; duskWashRest.height = rows;
++  }
++  duskWashP = tod.p;
++  // the tone the final pass will multiply into each cell: its still overlay, and the veil buildLightMap lays on its
++  // sky. The veil is that pass's own (lightSkyVeil), never a copy of its stops: the pass is run once here when this
++  // hour's is not made yet, which is the hour's first dusk frame
++  if (lightKey !== tod.key || !lightSkyVeil) buildLightMap(time || 0, tod);
++  const rd = duskWashRead.getContext("2d", { willReadFrequently: true });
++  rd.setTransform(1, 0, 0, 1, 0, 0);
++  rd.globalCompositeOperation = "copy";
++  rd.drawImage(staticOverlay(tod), 0, 0);
++  rd.globalCompositeOperation = "source-over";
++  rd.setTransform(LIGHT_W / VW, 0, 0, LIGHT_H / VH, 0, 0);
++  rd.fillStyle = lightSkyVeil;
++  rd.fillRect(0, 0, VW, VH);
++  const img = rd.getImageData(0, 0, LIGHT_W, rows), px = img.data;
++  const rest = rd.createImageData(LIGHT_W, rows), left = rest.data;
++  duskWashShort = 0;
++  // the wash itself: violet overhead, rose, then orange burning down on the horizon and spilling a little below it
++  const stops = DUSK_WASH, cols = new Uint8Array(LIGHT_W);
++  let r0 = rows, r1 = -1;
++  for (let r = 0; r < rows; r++) {
++    const y = Math.min(reach, (r + 0.5) * cell);
++    let k = 0;
++    while (k < stops.length - 2 && y > stops[k + 1][0]) k++;
++    const a = stops[k], b = stops[k + 1], t = unit01((y - a[0]) / (b[0] - a[0]));
++    const alpha = Math.round(255 * unit01((a[4] + (b[4] - a[4]) * t) * tod.dusk));
++    for (let x = 0; x < LIGHT_W; x++) {
++      const i = (r * LIGHT_W + x) * 4;
++      for (let c = 0; c < 3; c++) {
++        const want = a[1 + c] + (b[1 + c] - a[1 + c]) * t, tone = Math.max(1, px[i + c]), held = Math.min(255, Math.round(want * 255 / tone));
++        const short = Math.max(0, Math.round((want - held * tone / 255) * alpha / 255));
++        px[i + c] = held;
++        left[i + c] = short;
++        if (short > duskWashShort) duskWashShort = short;
++        if (short > 1) { cols[x] = 1; if (r < r0) r0 = r; if (r > r1) r1 = r; }
++      }
++      px[i + 3] = alpha;
++      left[i + 3] = 255;
++    }
++  }
++  duskWash.getContext("2d").putImageData(img, 0, 0);
++  duskWashRest.getContext("2d").putImageData(rest, 0, 0);
++  // the boxes of the remainder, [cell x, cell y, cells wide, cells high], a cell wider all round: one, or two where
++  // the middle of the sky needs none (an eighth of its breadth and more lying clear between them)
++  let first = -1, last = -1, gap0 = 0, gapN = 0;
++  for (let x = 0; x < LIGHT_W; x++) {
++    if (!cols[x]) continue;
++    if (first < 0) first = x;
++    if (last >= 0 && x - last - 1 > gapN) { gapN = x - last - 1; gap0 = last + 1; }
++    last = x;
++  }
++  const box = (a, b) => { const x0 = Math.max(0, a - 1), y0 = Math.max(0, r0 - 1); return [x0, y0, Math.min(LIGHT_W, b + 2) - x0, Math.min(rows, r1 + 2) - y0]; };
++  duskWashRestAt = first < 0 ? [] : gapN >= LIGHT_W / 8 ? [box(first, gap0 - 1), box(gap0 + gapN, last)] : [box(first, last)];
+   return duskWash;
+ }
+ 
++// (polish 359) The skyline of this battlefield as a mask, for whatever in the sky has to pass BEHIND it (the moon, its
++// glow and the stars now; the setting sun can use it next): solid where the backdrop stands (far ranges, the town, its
++// smoke, and the haze at the skyline's foot, which thickens from nothing at HORIZON - 36 to solid near HORIZON - 20),
++// clear where the sky is open. It is one more pass of the backdrop's own painters (they seed themselves, as the pass of
++// skyBuildCloudOccluder relies on), made once for a battlefield: nothing per frame. open(x, y) answers for one point
++// in field units, 1 in open sky and 0 behind rock, from a small read that is kept for the battle. canvas() is the mask
++// itself, the field's width and the rows 0..h at q pixels a unit (cut a sprite with it by destination-out; all below h
++// is land): it is three quarters of a megabyte, so whoever has cut its sprite calls release(), and canvas() paints it
++// again (one more pass of the backdrop) for the next that asks
++const SKY_MASK = { q: 1, h: HORIZON - BACKDROP_LIFT };
++let skyMask = null, skyMaskCv = null;
++function skySkylineMask() {
++  if (skyMask && skyMask.lv === curLevel && skyMask.seed === LVLSEED && skyMask.backdrop === THEME.backdrop) return skyMask;
++  const q = SKY_MASK.q, h = SKY_MASK.h;
++  if (!skyMaskCv) skyMaskCv = document.createElement("canvas");
++  const release = () => { skyMaskCv.width = skyMaskCv.height = 1; };
++  const canvas = () => {
++    const cv = skyMaskCv;
++    if (cv.width > 1) return cv;
++    cv.width = Math.ceil(VW * q); cv.height = Math.ceil(h * q);
++    const m = cv.getContext("2d");
++    m.setTransform(q, 0, 0, q, 0, 0);
++    bgBackdrop(m);
++    // a far range is laid thin, for the air before it: three passes of the mask over itself make all that is painted solid
++    m.setTransform(1, 0, 0, 1, 0, 0);
++    for (let i = 0; i < 3; i++) m.drawImage(cv, 0, 0);
++    return cv;
++  };
++  release();   // (whatever was left of the battlefield before)
++  const cv = canvas();
++  // read once, at half a pixel a unit, for the questions asked point by point (where a star may stand, where the moon)
++  const gw = VW >> 1, gh = Math.ceil(h / 2), rd = document.createElement("canvas");
++  rd.width = gw; rd.height = gh;
++  const r = rd.getContext("2d", { willReadFrequently: true });
++  r.drawImage(cv, 0, 0, gw, gh);
++  const px = r.getImageData(0, 0, gw, gh).data, cover = new Uint8Array(gw * gh);
++  for (let i = 0; i < cover.length; i++) cover[i] = px[i * 4 + 3];
++  const open = (x, y) => (y >= h ? 0 : y < 0 ? 1 : 1 - cover[Math.max(0, Math.min(gw - 1, x >> 1)) + (y >> 1) * gw] / 255);
++  skyMask = { lv: curLevel, seed: LVLSEED, backdrop: THEME.backdrop, q, h, open, canvas, release };
++  return skyMask;
++}
++
++// (polish 359) The moon has its own place, phase and lean over each battlefield, and each field its own stars, all
++// from a hash of the battlefield's id (the sun got its place in stage 13; until now one crescent hung at x 985 over
++// 782 BC and 2023 alike, with the same 64 stars). It stands in the sky's LEFT half, where the sun went down and where
++// a young moon stands after sunset: every tower and man is lit and rimmed from the upper left, so that is the side
++// the night's light has to come from. Two things move it from the hash's first choice. The skyline: it is slid along
++// to the nearest stretch of open sky, so no summit swallows the disc (its glow is cut by the ridges it stands behind).
++// And water: it stands over the field's lake where one lies under that half of the sky, and its path of light lies on
++// that water (terrLakeShape asks here for the path's x); a great lake under the other half, Sevan's, keeps the moon
++// over it, for the path down the lake is that night's best light. MOON keeps the disc's size and the sprite's half
+ const MOON = { x: 985, y: 60, r: 15, half: 64 };
+-let moonCanvas = null;
++let moonAt = null, moonBusy = false;
++function moonPlace() {
++  if (moonAt && moonAt.lv === curLevel && moonAt.seed === LVLSEED && moonAt.backdrop === THEME.backdrop) return moonAt;
++  if (moonBusy) return moonAt || MOON;   // (asked again from inside its own search: never, but never a loop)
++  moonBusy = true;
++  try {
++    const id = levelId(curLevel) || String(curLevel), R = MOON.r;
++    let hash = 2166136261;
++    for (let i = 0; i < id.length; i++) hash = Math.imul(hash ^ id.charCodeAt(i), 16777619) >>> 0;
++    // (it keeps between the header's plaques above it and the top of a victory or defeat card below)
++    const rnd = mulberry32(hash), x0 = 250 + rnd() * 330, y0 = 58 + rnd() * 8;
++    // from a young crescent to the half moon (past the half the shape reads as an egg at this size); the lit limb
++    // leans down toward where the sun went
++    const phase = [0.16, 0.22, 0.3, 0.38, 0.5][Math.floor(rnd() * 5)], lean = 0.3 + rnd() * 0.5;
++    const mask = skySkylineMask();
++    // the share of the disc, and of a margin of sky round it, that the skyline would hide at a place
++    const hidden = (x, y) => {
++      let n = 0, c = 0;
++      for (let dy = -R - 6; dy <= R + 6; dy += 3) for (let dx = -R - 6; dx <= R + 6; dx += 3) if (dx * dx + dy * dy <= (R + 6) * (R + 6)) { n++; c += 1 - mask.open(x + dx, y + dy); }
++      return c / n;
++    };
++    // how long a column of the field's water lies straight under a moon at x (the lake's plain ellipse, drawn in a little)
++    const water = x => {
++      if (!LAKE) return 0;
++      const co = Math.cos(-LAKE.rot), si = Math.sin(-LAKE.rot);
++      let run = 0, best = 0;
++      for (let sy = HORIZON + 6; sy < VH - 4; sy += 6) {
++        const w = unprojGround(x, sy), dx = w.x - LAKE.x, dy = w.y - LAKE.y;
++        const u = (dx * co - dy * si) / (LAKE.rx * 0.8), v = (dx * si + dy * co) / (LAKE.ry * 0.8);
++        if (u * u + v * v < 1) { run += 6; if (run > best) best = run; } else run = 0;
++      }
++      return best;
++    };
++    let xs = [];
++    for (let x = 110; x <= 600; x += 10) xs.push(x);
++    if (LAKE) {
++      let near = 0, far = 0;
++      const over = [];
++      for (const x of xs) near = Math.max(near, water(x));
++      for (let x = 680; x <= 1170; x += 10) { over.push(x); far = Math.max(far, water(x)); }
++      if (near >= 60) xs = xs.filter(x => water(x) >= near * 0.7);
++      else if (far >= 220) xs = over.filter(x => water(x) >= far * 0.8);
++    }
++    // the nearest of those places to the hash's choice that the skyline leaves clear (else the clearest of them)
++    xs.sort((a, b) => Math.abs(a - x0) - Math.abs(b - x0));
++    let at = null, least = 2;
++    for (let i = 0; i < xs.length && least > 0.01; i++) {
++      for (let y = y0; y >= 54 && least > 0.01; y -= 4) {
++        const hd = hidden(xs[i], y);
++        if (hd < least - 0.001) { least = hd; at = { x: xs[i], y: Math.round(y) }; }
++      }
++    }
++    moonAt = { lv: curLevel, seed: LVLSEED, backdrop: THEME.backdrop, x: at.x, y: at.y, phase, lean, hash };
++  } finally { moonBusy = false; }
++  return moonAt;
++}
++let moonCanvas = null, moonCanvasOf = null, moonVeiled = null;
+ function moonSprite() {
+-  if (moonCanvas) return moonCanvas;
+-  moonCanvas = document.createElement("canvas");
+-  moonCanvas.width = moonCanvas.height = MOON.half * 4;
++  const at = moonPlace(), H = MOON.half, R = MOON.r;
++  if (moonCanvas && moonCanvasOf === at) return moonCanvas;
++  if (!moonCanvas) {
++    moonCanvas = document.createElement("canvas");
++    moonCanvas.width = moonCanvas.height = H * 4;
++  }
++  moonCanvasOf = at;
+   const m = moonCanvas.getContext("2d");
+-  m.setTransform(2, 0, 0, 2, MOON.half * 2, MOON.half * 2);
+-  const disc = m.createRadialGradient(-5, 4, 2, 0, 0, MOON.r);
++  m.setTransform(1, 0, 0, 1, 0, 0);
++  m.globalCompositeOperation = "source-over";
++  m.clearRect(0, 0, H * 4, H * 4);
++  m.setTransform(2, 0, 0, 2, H * 2, H * 2);
++  // the lit part of the disc, drawn with its limb to the left and then leaned: the limb's half circle, closed by the
++  // terminator, half an ellipse that bulges into the light for a crescent and away from it once past the half
++  m.save();
++  m.rotate(-at.lean);
++  const disc = m.createRadialGradient(-6.4, 0, 2, 0, 0, R);
+   disc.addColorStop(0, "#fffdf2");
+   disc.addColorStop(1, "#dfe4ee");
+   m.fillStyle = disc;
+-  m.beginPath(); m.arc(0, 0, MOON.r, 0, Math.PI * 2); m.fill();
+-  // bite the disc down to a crescent, then lay the halo behind what is left
+-  m.globalCompositeOperation = "destination-out";
+-  m.beginPath(); m.arc(6.5, -4.5, MOON.r * 0.9, 0, Math.PI * 2); m.fill();
++  m.beginPath();
++  m.arc(0, 0, R, Math.PI / 2, Math.PI * 1.5, false);
++  m.ellipse(0, 0, Math.max(0.01, R * Math.abs(1 - 2 * at.phase)), R, 0, Math.PI * 1.5, Math.PI / 2, at.phase < 0.5);
++  m.fill();
++  m.restore();
++  // the halo behind what is lit: a thin moon gives a thin glow
+   m.globalCompositeOperation = "destination-over";
+-  const halo = m.createRadialGradient(0, 0, MOON.r * 0.5, 0, 0, MOON.half);
+-  halo.addColorStop(0, "rgba(176, 204, 255, .42)");
+-  halo.addColorStop(0.35, "rgba(150, 184, 250, .17)");
++  const glow = Math.min(1, 0.62 + 0.76 * at.phase);
++  const halo = m.createRadialGradient(0, 0, R * 0.5, 0, 0, H);
++  halo.addColorStop(0, rgbaOf("176, 204, 255", 0.42 * glow));
++  halo.addColorStop(0.35, rgbaOf("150, 184, 250", 0.17 * glow));
+   halo.addColorStop(1, "rgba(140, 176, 250, 0)");
+   m.fillStyle = halo;
+-  m.fillRect(-MOON.half, -MOON.half, MOON.half * 2, MOON.half * 2);
++  m.fillRect(-H, -H, H * 2, H * 2);
++  // and the skyline cut out of disc and glow alike: the moon stands behind the mountains (it hung in front of Musa
++  // Dagh's slope and of Ararat, "a crescent sitting on a hillside")
++  const mask = skySkylineMask();
++  m.globalCompositeOperation = "destination-out";
++  m.setTransform(2, 0, 0, 2, (H - at.x) * 2, (H - at.y) * 2);
++  m.drawImage(mask.canvas(), 0, 0, VW, mask.h);
++  m.fillStyle = "#000";
++  m.fillRect(0, mask.h, VW, VH);
++  m.globalCompositeOperation = "source-over";
++  mask.release();   // (the mask's canvas has done its work for this battlefield: only its small read is kept)
+   return moonCanvas;
+ }
++// the moon as this frame shows it: whole in a clear sky; with the clouds that drift across its place cut out of it, so
++// they pass in front of it as they pass in front of the far ranges (a second small canvas, redrawn only while one
++// does). A cloud takes most of the moon's light, not all: some cloud is over the moon's place nearly half the night,
++// and the night would lose its moon that often; it shows through as a moon does through thin cloud.
++// It is cut again on a beat of 64 ms, not on every frame: the fastest cloud drifts half a unit in that time. The clouds
++// are cut where they stood at the beat's start, so the picture of a frame hangs on its time alone, not on the frames before
++const MOON_VEIL_MS = 64;
++let moonVeilOf = null, moonVeilBeat = -1;
++function moonBehindClouds(time) {
++  const sprite = moonSprite(), at = moonAt, H = MOON.half;
++  let hit = false;
++  for (let i = 0; i < skyClouds.length && !hit; i++) {
++    const c = skyClouds[i];
++    hit = c.cx < at.x + H && c.cx + c.w > at.x - H && c.y < at.y + H && c.y + c.h > at.y - H;
++  }
++  if (!hit) return sprite;
++  const beat = Math.floor((time || 0) / MOON_VEIL_MS);
++  if (moonVeiled && moonVeilOf === at && moonVeilBeat === beat) return moonVeiled;
++  moonVeilOf = at; moonVeilBeat = beat;
++  if (!moonVeiled) {
++    moonVeiled = document.createElement("canvas");
++    moonVeiled.width = moonVeiled.height = H * 4;
++  }
++  const k = moonVeiled.getContext("2d");
++  k.setTransform(1, 0, 0, 1, 0, 0);
++  k.globalAlpha = 1;
++  k.globalCompositeOperation = "copy";
++  k.drawImage(sprite, 0, 0);
++  k.globalCompositeOperation = "destination-out";
++  k.setTransform(2, 0, 0, 2, (H - at.x) * 2, (H - at.y) * 2);
++  for (let i = 0; i < skyClouds.length; i++) {
++    const c = skyClouds[i], cx = skyCloudX(c, beat * MOON_VEIL_MS);
++    if (!(cx < at.x + H && cx + c.w > at.x - H)) continue;
++    k.globalAlpha = c.alpha * 0.62;
++    k.drawImage(c.sprite, cx, c.y, c.w, c.h);
++  }
++  return moonVeiled;
++}
++// how much of a star's light the drifting clouds let through at a point (each cloud's own shape, read once from its
++// sprite): a star shone through every cloud that crossed it
++function starThroughClouds(x, y) {
++  let a = 1;
++  for (let i = 0; i < skyClouds.length; i++) {
++    const c = skyClouds[i];
++    if (!(x >= c.cx && y >= c.y && x < c.cx + c.w && y < c.y + c.h)) continue;
++    if (!c.cover) {
++      const sw = c.sprite.width, sh = c.sprite.height, rd = document.createElement("canvas");
++      rd.width = sw; rd.height = sh;
++      const r = rd.getContext("2d", { willReadFrequently: true });
++      r.drawImage(c.sprite, 0, 0);
++      const px = r.getImageData(0, 0, sw, sh).data;
++      c.cover = new Uint8Array(sw * sh);
++      for (let j = 0; j < c.cover.length; j++) c.cover[j] = px[j * 4 + 3];
++    }
++    const sx = Math.min(c.sprite.width - 1, (x - c.cx) | 0), sy = Math.min(c.sprite.height - 1, (y - c.y) | 0);
++    a *= 1 - c.alpha * c.cover[sy * c.sprite.width + sx] / 255;
++  }
++  return a;
++}
++
++// (polish 359) The band over the field, painted as sky. Where the window's width binds the field (a small phone held
++// sideways: 72 points; an iPad: 102) the field stands on the tray and room is left above it, more than the header
++// covers: it was the page's flat near-black, "a featureless band ... like a letterbox bar", the tallest empty shape on
++// an iPad's screen, with the wave plaque half on black and half on sky. skyBand() is that room's height in client
++// pixels, or 0 where there is none to paint: the field reaches the top or ends under the header (an iPhone 15), the
++// desktop's strip of polish 216 has it, a phone is held upright (that room is the spells' and the wave cap's) or
++// zoomed, the header is not on the page at all (a still taken without it keeps the flat band), or the room is taller than a sky
++// (the header's foot is read from the page once for a window's size and again every forty frames, not per frame).
++// And none through the defeat's beat: that beat is the owner's as it stands, so from the breach on the band is the
++// page's flat tone again, as it always was there
++const SKY_BAND_MAX = 210, skyBandSeen = { w: 0, h: 0, o: -1, at: -99, foot: 0 };
++function skyBand() {
++  if (skyStrip || offY <= 0.5 || PZ.z > 1 || (photo && photo.zoom) || (isPhone() && !phoneWide()) || fallen) return 0;
++  if (offY / scale > SKY_BAND_MAX) return 0;
++  const c = skyBandSeen;
++  if (c.w !== innerWidth || c.h !== innerHeight || c.o !== offY || drawStamp - c.at > 40) {
++    let foot = 0;
++    try { const bar = document.getElementById("topbar"); if (bar) foot = bar.getBoundingClientRect().bottom; } catch (err) {}
++    c.w = innerWidth; c.h = innerHeight; c.o = offY; c.at = drawStamp; c.foot = foot;
++  }
++  return c.foot > 0 && offY > c.foot + 1 ? offY : 0;
++}
++// The sky run on upward from the field's top row, in that row's own colour at the join and deepening toward the
++// zenith at half the pace the baked sky keeps (its top stop less its second); the hour's tone, the dusk's violet, the
++// day's vignette and the sun's glare are laid on it as they lie on that row, and at night the stars go on up (they
++// stand still up there: the twinkle is the field's). All of that changes with the hour and the window alone, so it is
++// baked into one canvas at the screen's own pixels (skyBandCv) and a frame lays it with one copy. Two things that
++// come and go are laid over it live, so neither stops at the join on a ruler's line: the red rim of the last stand,
++// and a bolt of the Storm with the light it throws on a dark sky
++let skyBandCv = null, skyBandGlow = null;
++const skyBandOf = { lv: -1, seed: 0, sky: null, backdrop: "", p: -1, x: 0, w: 0, h: 0, k: 0, ox: 0, oy: 0 };
++function drawSkyBand(time) {
++  const bh = offY / scale, tod = timeOfDay(), k = DPR * scale, lap = 1 / k, of = skyBandOf;
++  // (the band ends on a whole row of the screen's pixels: a field that starts between two of them shares its first
++  // row with the page, and the band takes that row whole, in the colour the field's top has. It goes no further into
++  // the field: what is laid over it live would lie twice on any row both had a part of)
++  const x0 = Math.floor(offX * DPR), bw = Math.ceil((offX + VW * scale) * DPR) - x0, ph = Math.ceil(offY * DPR);
++  if (!skyBandCv || of.lv !== curLevel || of.seed !== LVLSEED || of.sky !== THEME.sky || of.backdrop !== THEME.backdrop || of.p !== tod.p ||
++      of.x !== x0 || of.w !== bw || of.h !== ph || of.k !== k || of.ox !== offX || of.oy !== offY) {
++    of.lv = curLevel; of.seed = LVLSEED; of.sky = THEME.sky; of.backdrop = THEME.backdrop; of.p = tod.p;
++    of.x = x0; of.w = bw; of.h = ph; of.k = k; of.ox = offX; of.oy = offY;
++    if (!skyBandCv) skyBandCv = document.createElement("canvas");
++    skyBandCv.width = bw; skyBandCv.height = ph;
++    const b = skyBandCv.getContext("2d"), wash = tod.dusk > 0.02 ? unit01(DUSK_WASH[0][4] * tod.dusk) : 0;
++    b.setTransform(k, 0, 0, k, DPR * offX - x0, DPR * offY);
++    b.beginPath(); b.rect(0, -bh, VW, bh + lap); b.clip();
++    const s0 = skyRgb(THEME.sky[0]), s1 = skyRgb(THEME.sky[1]), top = tod.lit ? tod.skyTop.split(",").map(Number) : [255, 255, 255];
++    const zenith = [0, 1, 2].map(i => Math.max(0, Math.min(255, s0[i] + (s0[i] - s1[i]) * 0.9)));
++    const toned = rgb => skyCss([0, 1, 2].map(i => rgb[i] * top[i] / 255 * (1 - wash) + DUSK_WASH[0][1 + i] * wash));
++    const fill = b.createLinearGradient(0, -SKY_BAND_MAX, 0, 0);
++    fill.addColorStop(0, toned(zenith));
++    fill.addColorStop(1, toned(s0));
++    b.fillStyle = fill;
++    b.fillRect(0, -bh, VW, bh + lap);
++    const sun = skySunNow();
++    if (sun) {
++      b.globalAlpha = sun.alpha * (1 - wash);
++      b.fillStyle = sun.halo;
++      b.fillRect(sun.x - sun.reach, -bh, sun.reach * 2, bh + lap);
++      b.globalAlpha = 1;
++    }
++    if (!tod.lit && dayVignette) { b.fillStyle = dayVignette; b.fillRect(0, -bh, VW, bh + lap); }
++    if (tod.night > 0.15) {
++      nightStars();
++      b.fillStyle = "#f4f7ff";
++      for (let i = 0; i < NIGHT_STARS_UP.length; i++) {
++        const st = NIGHT_STARS_UP[i];
++        if (st.y < -bh - 2) continue;
++        b.globalAlpha = unit01(tod.night * 0.8 * st.fade);   // (0.8: a twinkling star's mean)
++        b.beginPath(); b.arc(st.x, st.y, st.size * 0.6, 0, Math.PI * 2); b.fill();
++      }
++    }
++  }
++  ctx.save();
++  ctx.setTransform(1, 0, 0, 1, 0, 0);
++  ctx.drawImage(skyBandCv, x0, 0);
++  const rim = lastStandRim && document.body.classList.contains("lastStand") && !(photo && photo.plain);
++  let bolt = false;
++  for (let i = 0; i < spellFx.length && !bolt; i++) bolt = spellFx[i].type === "bolt" && spellFx[i].t < 0.3;
++  if (rim || bolt) {
++    ctx.beginPath(); ctx.rect(x0, 0, bw, ph); ctx.clip();
++    ctx.setTransform(k, 0, 0, k, DPR * offX, DPR * offY);
++  }
++  if (bolt) {
++    // The bolt starts 8 units over the field's top (boltPath) and the field's edge cut it there, with the light its
++    // channel throws on a dark sky (buildLightMap): under the flat band that was the picture's edge, in open sky it
++    // is a ruler's line. Both go on up to the rail. First, what white comes to along the field's top row once the
++    // frame's later passes have been over it (the light map's own top row at dusk and at night, the vignette by day):
++    // the channel is laid on the field before those passes and on the band after them, so it is toned by this row
++    // and stopped at it, or its core would be brighter above the join than below
++    if (!skyBandGlow) { skyBandGlow = document.createElement("canvas"); skyBandGlow.width = LIGHT_W; skyBandGlow.height = 1; }
++    const g = skyBandGlow.getContext("2d", { willReadFrequently: true }), lit = tod.lit && lightCanvas;
++    g.setTransform(1, 0, 0, 1, 0, 0);
++    g.globalCompositeOperation = "copy";
++    if (lit) g.drawImage(lightCanvas, 0, 0, LIGHT_W, 1, 0, 0, LIGHT_W, 1);
++    else {
++      g.fillStyle = "#fff";
++      g.fillRect(0, 0, LIGHT_W, 1);
++      g.globalCompositeOperation = "source-over";
++      if (!tod.lit && dayVignette) { g.setTransform(LIGHT_W / VW, 0, 0, 1, 0, 0); g.fillStyle = dayVignette; g.fillRect(0, 0, VW, 1); g.setTransform(1, 0, 0, 1, 0, 0); }
++    }
++    const cap = g.getImageData(0, 0, LIGHT_W, 1).data;
++    // then the light on a dark sky: that row, less the hour's tone, on the sky's colour, run straight up
++    if (lit) {
++      g.globalCompositeOperation = "difference";
++      g.fillStyle = "rgb(" + tod.skyTop + ")";
++      g.fillRect(0, 0, LIGHT_W, 1);
++      g.globalCompositeOperation = "multiply";
++      g.fillStyle = THEME.sky[0];
++      g.fillRect(0, 0, LIGHT_W, 1);
++      ctx.globalCompositeOperation = "lighter";
++      ctx.drawImage(skyBandGlow, 0, 0, LIGHT_W, 1, 0, -bh, VW, bh + lap);
++    }
++    // then the channel: its own shape turned about its topmost point (the same joints, and straight through that
++    // point), in its own strokes (drawBoltAir), toned as the later passes tone it where it leaves the field
++    ctx.lineCap = "round"; ctx.lineJoin = "round";
++    for (let i = 0; i < spellFx.length; i++) {
++      const fx = spellFx[i];
++      if (fx.type !== "bolt" || fx.look === "shell" || !(fx.t < 0.3)) continue;
++      const strike = 1 - fx.t / 0.3, pp = proj(fx.x, fx.y), s = pp.s, pts = boltPath(fx, pp), top = pts[0], up = [];
++      for (let j = pts.length - 1; j >= 1; j--) up.push({ x: 2 * top.x - pts[j].x, y: 2 * top.y - pts[j].y, f: 0 });
++      // (a strike in the far rows is shorter than a tall band: the trunk's own line is run on to the band's top)
++      if (up[0].y > -bh - 12) up.unshift({ x: up[0].x + (top.x - pp.x) * (up[0].y + bh + 12) / (pp.y - top.y), y: -bh - 12, f: 0 });
++      up.push(top, pts[1]);
++      const at = 4 * Math.max(0, Math.min(LIGHT_W - 1, Math.floor((top.x + (pts[1].x - top.x) * -top.y / Math.max(1, pts[1].y - top.y)) / VW * LIGHT_W)));
++      const white = cap[at] + ", " + cap[at + 1] + ", " + cap[at + 2];
++      const bloom = BOLT_BLOOM.rgb.split(",").map((v, c) => Math.round(Number(v) * cap[at + c] / 255)).join(", ");
++      const trace = () => { ctx.beginPath(); for (let n = 0; n < up.length; n++) { if (n) ctx.lineTo(up[n].x, up[n].y); else ctx.moveTo(up[n].x, up[n].y); } ctx.stroke(); };
++      ctx.globalCompositeOperation = "lighter";
++      for (const layer of BOLT_BLOOM.layers) {
++        ctx.strokeStyle = rgbaOf(bloom, layer[1] * strike);
++        ctx.lineWidth = layer[0] * s;
++        trace();
++      }
++      ctx.fillStyle = rgbaOf(white, strike);
++      boltRibbon(up, 2.2 * s);
++      // (added light stops at white on the field before it is toned: here it is stopped at that white, toned)
++      ctx.globalCompositeOperation = "darken";
++      ctx.strokeStyle = "rgb(" + white + ")";
++      ctx.lineWidth = BOLT_BLOOM.layers[1][0] * s;
++      trace();
++    }
++    ctx.globalCompositeOperation = "source-over";
++  }
++  if (rim) {
++    // the last stand's red rim (drawLastStandRim: its gradient, and its beat) goes on up from the field's corners
++    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
++    ctx.globalAlpha = still ? 0.85 : 0.72 + 0.28 * (0.5 + 0.5 * Math.sin((time || 0) / 1000 * Math.PI * 2 / 2.6));
++    ctx.fillStyle = lastStandRim;
++    ctx.fillRect(0, -bh, VW, bh + lap);
++  }
++  ctx.restore();
++}
+ 
+-const NIGHT_STARS = [];
++// (polish 359) each battlefield's own stars, none of them on a mountain, a roof or the moon's dark side. They start 6
++// units down: the strip over a desktop's field copies the sky's top row upward (polish 216), and a star on that row
++// was drawn out into a bar ten pixels tall at the top edge of every night. NIGHT_STARS_UP are the stars of the sky
++// above the field's own top, for a screen that shows a band of sky there (drawSkyBand)
++const NIGHT_STARS = [], NIGHT_STARS_UP = [];
++let nightStarsOf = null;
+ function nightStars() {
+-  if (NIGHT_STARS.length) return NIGHT_STARS;
+-  const srand = mulberry32(9);
++  const at = moonPlace();
++  if (nightStarsOf === at) return NIGHT_STARS;
++  nightStarsOf = at;
++  NIGHT_STARS.length = 0; NIGHT_STARS_UP.length = 0;
++  const srand = mulberry32((at.hash ^ 0x9e3779b9) >>> 0), mask = skySkylineMask();
+   const band = HORIZON - 52;
+-  for (let i = 0; i < 64; i++) {
++  for (let i = 0, n = 64 + (at.hash % 4) * 7; i < n; i++) {
+     const depth = Math.pow(srand(), 1.5);
+-    NIGHT_STARS.push({
+-      x: srand() * VW, y: 3 + depth * band,
++    const st = {
++      x: srand() * VW, y: 6 + depth * (band - 3),
+       size: i % 9 === 0 ? 2.1 : 1 + srand() * 0.7,
+       phase: srand() * Math.PI * 2,
+       fade: Math.pow(1 - depth, 1.3),
+-    });
++    };
++    if (Math.min(mask.open(st.x, st.y), mask.open(st.x - 2, st.y + 2), mask.open(st.x + 2, st.y + 2)) < 0.9) continue;
++    if (Math.hypot(st.x - at.x, st.y - at.y) < MOON.r + 3) continue;
++    NIGHT_STARS.push(st);
++  }
++  for (let i = 0; i < 150; i++) {
++    NIGHT_STARS_UP.push({ x: srand() * VW, y: -srand() * SKY_BAND_MAX, size: i % 9 === 0 ? 2.1 : 1 + srand() * 0.7, phase: srand() * Math.PI * 2, fade: 0.55 + srand() * 0.45 });
+   }
+   return NIGHT_STARS;
+ }
+@@ -37213,50 +37642,63 @@ function drawDistanceHaze() {
+   ctx.fillRect(0, HORIZON - 44, VW, 130);
+ }
+ 
++// the sun of this hour (its place, glare and disc, kept until the hour changes), or null once it is gone
++function skySunNow() {
++  // the sun: pale by day, swelling and reddening toward dusk, gone before night
++  const p = dayFactor();
++  const sunAlpha = 1 - Math.max(0, Math.min(1, (p - 0.62) / 0.10));
++  if (!(sunAlpha > 0.01)) return null;
++  const key = THEME.backdrop + "|" + curLevel + "|" + p;
++  if (skySunKey !== key || !skySun) {
++    const set = Math.max(0, Math.min(1, (p - 0.45) / 0.17));
++    const cool = backdropSnowy();
++    // each battlefield has its own hour: the sun stands somewhere in the sky's left half (the light and every
++    // shadow come from the upper left), higher or lower (stage 13: it stood at one spot on all seventeen)
++    const sx = 150 + ((curLevel * 97 + 3) % 7) * 44, sy = 46 + ((curLevel * 53 + 1) % 4) * 7 + set * 7 + (1 - sunAlpha) * 12;
++    const reach = 62 + set * 48;
++    const glow = skyMix(cool ? [240, 246, 254] : [255, 244, 212], [255, 116, 62], set);
++    const halo = ctx.createRadialGradient(sx, sy, 3, sx, sy, reach);
++    halo.addColorStop(0, skyCss(glow, 0.9));
++    halo.addColorStop(0.13, skyCss(glow, 0.52));
++    halo.addColorStop(0.3, skyCss(glow, 0.24));
++    halo.addColorStop(0.62, skyCss(glow, 0.07));
++    halo.addColorStop(1, skyCss(glow, 0));
++    skySun = { x: sx, y: sy, reach, halo, radius: 8.5 + set * 2.5, alpha: sunAlpha,
++      disc: skyCss(skyMix(cool ? [252, 253, 255] : [255, 250, 232], [255, 178, 104], set)) };
++    skySunKey = key;
++  }
++  return skySun;
++}
++// (polish 359) where a cloud stands at a time: it drifts with the clock alone, so the moon's veil can ask for a beat's start
++function skyCloudX(cloud, time) { return ((time * cloud.speed + cloud.phase) % SKY_CLOUD_WRAP) - 240; }
+ function drawSkyLife(time) {
+-  // drifting clouds: every map carries its own sprites and layout. They go down before the sun,
+-  // whose glare then burns through any cloud that drifts across it
++  // (polish 359) the sun goes down first and the clouds drift across it: its disc was painted over whatever cloud
++  // stood at its spot (five day skies of six in the review of 20 December), which pressed the sky into one layer
++  const sun = skySunNow();
++  if (sun) {
++    ctx.globalAlpha = sun.alpha;
++    ctx.fillStyle = sun.halo;
++    ctx.fillRect(sun.x - sun.reach, sun.y - sun.reach, sun.reach * 2, sun.reach * 2);
++    ctx.fillStyle = sun.disc;
++    ctx.beginPath();
++    ctx.arc(sun.x, sun.y, sun.radius, 0, Math.PI * 2);
++    ctx.fill();
++    ctx.globalAlpha = 1;
++  }
++  // drifting clouds: every map carries its own sprites and layout
+   if (skyCloudSeed !== LVLSEED) skyBuildClouds();
+   for (const cloud of skyClouds) {
+-    const cx = ((time * cloud.speed + cloud.phase) % SKY_CLOUD_WRAP) - 240;
++    const cx = skyCloudX(cloud, time);
++    cloud.cx = cx;   // (where it stands this frame: the moon and the stars pass behind it, drawDayNight)
+     ctx.globalAlpha = cloud.alpha;
+     ctx.drawImage(cloud.sprite, cx, cloud.y, cloud.w, cloud.h);
+   }
+   ctx.globalAlpha = 1;
+   // the near skyline goes back over the clouds, so they drift behind keeps, spires and belfries
+   ctx.drawImage(skyOccluder, 0, SKY_CLOUD_TOP, VW, skyOccluder.height / bgBaked.q);
+-  // the sun: pale by day, swelling and reddening toward dusk, gone before night
+-  const p = dayFactor();
+-  const sunAlpha = 1 - Math.max(0, Math.min(1, (p - 0.62) / 0.10));
+-  if (sunAlpha > 0.01) {
+-    const key = THEME.backdrop + "|" + curLevel + "|" + p;
+-    if (skySunKey !== key || !skySun) {
+-      const set = Math.max(0, Math.min(1, (p - 0.45) / 0.17));
+-      const cool = backdropSnowy();
+-      // each battlefield has its own hour: the sun stands somewhere in the sky's left half (the light and every
+-      // shadow come from the upper left), higher or lower (stage 13: it stood at one spot on all seventeen)
+-      const sx = 150 + ((curLevel * 97 + 3) % 7) * 44, sy = 46 + ((curLevel * 53 + 1) % 4) * 7 + set * 7 + (1 - sunAlpha) * 12;
+-      const reach = 62 + set * 48;
+-      const glow = skyMix(cool ? [240, 246, 254] : [255, 244, 212], [255, 116, 62], set);
+-      const halo = ctx.createRadialGradient(sx, sy, 3, sx, sy, reach);
+-      halo.addColorStop(0, skyCss(glow, 0.9));
+-      halo.addColorStop(0.13, skyCss(glow, 0.52));
+-      halo.addColorStop(0.3, skyCss(glow, 0.24));
+-      halo.addColorStop(0.62, skyCss(glow, 0.07));
+-      halo.addColorStop(1, skyCss(glow, 0));
+-      skySun = { x: sx, y: sy, reach, halo, radius: 8.5 + set * 2.5,
+-        disc: skyCss(skyMix(cool ? [252, 253, 255] : [255, 250, 232], [255, 178, 104], set)) };
+-      skySunKey = key;
+-    }
+-    ctx.globalAlpha = sunAlpha;
+-    ctx.fillStyle = skySun.halo;
+-    ctx.fillRect(skySun.x - skySun.reach, skySun.y - skySun.reach, skySun.reach * 2, skySun.reach * 2);
+-    ctx.fillStyle = skySun.disc;
+-    ctx.beginPath();
+-    ctx.arc(skySun.x, skySun.y, skySun.radius, 0, Math.PI * 2);
+-    ctx.fill();
+-    ctx.globalAlpha = 1;
+-  }
++  // (the moon's place, the skyline's mask and the moon cut by it are made with the battle's first frame, not at
++  // nightfall; the mask's canvas is let go as soon as the moon is cut)
++  moonSprite();
+   // birds
+   ctx.strokeStyle = "rgba(70, 50, 45, .55)";
+   ctx.lineWidth = 1.4;
+@@ -64500,19 +64942,31 @@ function drawDayNight(time) {
+   ctx.globalCompositeOperation = "multiply";
+   ctx.drawImage(lightCanvas, 0, 0, VW, VH);
+   ctx.globalCompositeOperation = "source-over";
+-  if (tod.dusk > 0.02) {
+-    ctx.fillStyle = duskSkyWash(tod);
+-    ctx.fillRect(0, 0, VW, HORIZON + DUSK_SPILL);
++  // (polish 359: the dusk's wash is no longer laid here, over all that stands: draw() lays it under them, after the sky.
++  // Only the little this pass took from its horizon is given back, added: a few parts of red, duskSkyWash)
++  if (tod.dusk > 0.02 && duskSkyWash(tod, time) && duskWashRestAt.length) {
++    const kx = VW / LIGHT_W, ky = VH / LIGHT_H;
++    ctx.globalCompositeOperation = "lighter";
++    for (let i = 0; i < duskWashRestAt.length; i++) {
++      const b = duskWashRestAt[i];
++      ctx.drawImage(duskWashRest, b[0], b[1], b[2], b[3], b[0] * kx, b[1] * ky, b[2] * kx, b[3] * ky);
++    }
++    ctx.globalCompositeOperation = "source-over";
+   }
+   if (tod.night > 0.15) {
++    // (polish 359) this field's own stars and moon, behind its skyline (the lists and the sprite are cut to it when
++    // they are made) and behind the clouds that drift across them
+     ctx.fillStyle = "#f4f7ff";
+-    for (const st of nightStars()) {
++    const stars = nightStars();
++    for (let i = 0; i < stars.length; i++) {
++      const st = stars[i];
+       const twinkle = 0.45 + 0.55 * Math.abs(Math.sin(time * 0.0012 + st.phase));
+-      ctx.globalAlpha = unit01(tod.night * twinkle * st.fade);
++      ctx.globalAlpha = unit01(tod.night * twinkle * st.fade * starThroughClouds(st.x, st.y));
+       ctx.beginPath(); ctx.arc(st.x, st.y, st.size * 0.6, 0, Math.PI * 2); ctx.fill();
+     }
+     ctx.globalAlpha = unit01(tod.night * 1.4);
+-    ctx.drawImage(moonSprite(), MOON.x - MOON.half, MOON.y - MOON.half, MOON.half * 2, MOON.half * 2);
++    const moon = moonBehindClouds(time);
++    ctx.drawImage(moon, moonAt.x - MOON.half, moonAt.y - MOON.half, MOON.half * 2, MOON.half * 2);
+     ctx.globalAlpha = 1;
+   }
+ }

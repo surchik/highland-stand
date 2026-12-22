@@ -1,0 +1,302 @@
+diff --git a/index.html b/index.html
+index f0074f8..580ad7c 100644
+--- a/index.html
++++ b/index.html
+@@ -20394,6 +20394,7 @@ function leakFoe(e, quiet) {
+   bookTrickLeak(e, lost);
+   lives -= lost;
+   if (!quiet) { shakeFort = 1; Snd.play("leak", { x: FORT.x }); }
++  if (!quiet) gateStruck(lost);   // (polish 359: the blow shows at the gate itself: one text particle, see drawGateHit)
+   if (!quiet && lost > 0 && (e.type === "boss" || e.type === "ram")) Cam.shake(4, 280, "", 25);
+   livesHit(lost);
+   if (lives <= 0) { lives = 0; defeat(); }
+@@ -33101,14 +33102,21 @@ function drawParticles() {
+     const pp = proj(p.x, p.y);
+     if (p.text) {
+       ctx.globalAlpha = a;
+-      ctx.font = "bold " + Math.max(10 / (scale || 1), Math.round(14 * pp.s)).toFixed(1) + "px sans-serif";   // never under 10 px on screen
++      // (polish 359) in the page's own face, as every other label on the field is: "the only sans-serif lettering on the
++      // battlefield" (effects-9, graphics review). A kill's gold at 17 and never under 12 px on screen (it was 14 and 10
++      // in the bold sans-serif: the face's figures are slighter, and at 15 and 10 the gold "reads smaller and thinner at
++      // player size", judge), and a hairline of its own colour round each figure gives the strokes back their weight.
++      // A particle may name its own size (px) and how high it stands over its ground (lift): the gate's figure, drawGateHit
++      const px = p.px || 17, ty = pp.y - (p.lift || 0) * pp.s;
++      ctx.font = "700 " + Math.max(px * 12 / 17 / (scale || 1), Math.round(px * pp.s)).toFixed(1) + "px " + UI_FONT;
+       ctx.textAlign = "center";
+       ctx.lineJoin = "round";
+       ctx.lineWidth = 3;
+       ctx.strokeStyle = "rgba(30, 16, 4, .85)";
+-      ctx.strokeText(p.text, pp.x, pp.y);
++      ctx.strokeText(p.text, pp.x, ty);
+       ctx.fillStyle = p.color;
+-      ctx.fillText(p.text, pp.x, pp.y);
++      ctx.fillText(p.text, pp.x, ty);
++      ctx.strokeStyle = p.color; ctx.lineWidth = 0.2; ctx.strokeText(p.text, pp.x, ty);
+       continue;
+     }
+     const size = Math.max(0, p.size || 0) * pp.s;
+@@ -33723,7 +33731,11 @@ const frostSheets = new WeakMap();
+ function frostSheetSprite(fx, radius) {
+   const k = Math.max(1, Math.min(3, Math.ceil(ctx.getTransform().a * 4) / 4));
+   const warmth = Math.round(unit01(timeOfDay().dusk) * 4) / 4, glint = frostHighlight(warmth);
+-  const key = Math.round(radius * 8) + "|" + k + "|" + warmth;
++  // (polish 359) on snow the sheet was "pale blue on pale blue ... the shard ring and the cracks nearly vanish and the
++  // frozen area reads as a faint wash" (effects-10, graphics review): there it is baked a deeper blue, with a dark blue
++  // lip, darker shards and cracks cut dark into it (Gyumri, Stepanakert 1992). Every other ground keeps the sheet it had
++  const snow = backdropSnowy();
++  const key = Math.round(radius * 8) + "|" + k + "|" + warmth + (snow ? "|snow" : "");
+   const known = frostSheets.get(fx);
+   if (known && known.key === key) return known.sprite;
+   const halfW = radius * FROST_PAD, halfH = radius * FROST_PAD * ELLIPSE;
+@@ -33771,10 +33783,10 @@ function frostSheetSprite(fx, radius) {
+   c.save();
+   c.scale(1, ELLIPSE);
+   const body = c.createRadialGradient(0, 0, radius * 0.05, 0, 0, radius * 1.06);
+-  body.addColorStop(0, "rgba(230, 247, 255, .56)");
+-  body.addColorStop(0.42, "rgba(200, 235, 255, .46)");
+-  body.addColorStop(0.8, "rgba(160, 218, 253, .3)");
+-  body.addColorStop(1, "rgba(138, 206, 250, .2)");
++  body.addColorStop(0, snow ? "rgba(158, 204, 240, .6)" : "rgba(230, 247, 255, .56)");
++  body.addColorStop(0.42, snow ? "rgba(124, 182, 232, .54)" : "rgba(200, 235, 255, .46)");
++  body.addColorStop(0.8, snow ? "rgba(92, 158, 222, .46)" : "rgba(160, 218, 253, .3)");
++  body.addColorStop(1, snow ? "rgba(74, 140, 210, .4)" : "rgba(138, 206, 250, .2)");
+   c.fillStyle = body;
+   c.fillRect(-halfW, -halfW, halfW * 2, halfW * 2);
+   c.restore();
+@@ -33815,7 +33827,7 @@ function frostSheetSprite(fx, radius) {
+   // ring of small crisp shards pointing outward, each with a lit face toward the sun and a blue one away
+   c.globalCompositeOperation = "source-over";
+   c.lineJoin = "round";
+-  for (const line of [["rgba(96, 178, 236, .42)", 3.2], [rgbaOf(glint, 0.8), 1.2]]) {
++  for (const line of [[snow ? "rgba(40, 88, 138, .78)" : "rgba(96, 178, 236, .42)", 3.2], [rgbaOf(glint, 0.8), 1.2]]) {
+     c.strokeStyle = line[0];
+     c.lineWidth = line[1] * unit;
+     c.beginPath();
+@@ -33859,10 +33871,10 @@ function frostSheetSprite(fx, radius) {
+     }
+     c.fill();
+   };
+-  faces("dim", "rgba(104, 170, 236, .94)");
++  faces("dim", snow ? "rgba(62, 124, 198, .96)" : "rgba(104, 170, 236, .94)");
+   faces("lit", rgbaOf(glint, 0.97));
+-  c.strokeStyle = "rgba(44, 92, 148, .55)";
+-  c.lineWidth = Math.max(0.4, 0.55 * unit);
++  c.strokeStyle = snow ? "rgba(34, 76, 128, .92)" : "rgba(44, 92, 148, .55)";
++  c.lineWidth = snow ? Math.max(0.6, 0.85 * unit) : Math.max(0.4, 0.55 * unit);
+   c.beginPath();
+   for (const sh of shards) {
+     c.moveTo(sh.lit[0], sh.lit[1]); c.lineTo(sh.tip[0], sh.tip[1]); c.lineTo(sh.dim[0], sh.dim[1]);
+@@ -33872,9 +33884,9 @@ function frostSheetSprite(fx, radius) {
+   // 5. cracks run out from where the cold struck, thinning and fading as they branch
+   const cracks = 9;
+   const crack = (x0, y0, x1, y1, width, alpha) => {
+-    c.globalAlpha = alpha * 0.4;
+-    c.strokeStyle = "#4f86b4";
+-    c.lineWidth = width;
++    c.globalAlpha = snow ? Math.min(1, alpha * 1.1) : alpha * 0.4;
++    c.strokeStyle = snow ? "#2c5f8f" : "#4f86b4";
++    c.lineWidth = snow ? width * 1.5 : width;
+     c.beginPath(); c.moveTo(x0 + 0.7, y0 + 0.9); c.lineTo(x1 + 0.7, y1 + 0.9); c.stroke();
+     c.globalAlpha = alpha;
+     c.strokeStyle = "rgb(" + glint + ")";
+@@ -33928,9 +33940,11 @@ function drawFrostGround(fx, pp) {
+   if (a <= 0 || !(radius > 0)) return;
+   const sprite = frostSheetSprite(fx, radius);
+   ctx.save();
+-  ctx.globalCompositeOperation = "lighter";
++  // (polish 359: added light cannot show on snow, which is all but white already: there the cold spill is laid plainly)
++  const snow = backdropSnowy();
++  if (!snow) ctx.globalCompositeOperation = "lighter";
+   const spill = radius * 1.28;
+-  ctx.globalAlpha = 0.3 * a;
++  ctx.globalAlpha = (snow ? 0.36 : 0.3) * a;
+   ctx.drawImage(frostHaloSprite(), pp.x - spill, pp.y - spill * ELLIPSE, spill * 2, spill * 2 * ELLIPSE);
+   ctx.globalCompositeOperation = "source-over";
+   // the ice creeps outward over the first instants of the cast
+@@ -34730,7 +34744,7 @@ function drawCastPreview() {
+   const tint = CAST_TINTS[look] || CAST_TINTS.arrows;
+   drawRange(pp.x, pp.y, S.radius, tint[0], pp.s);
+   const labelY = pp.y - S.radius * pp.s * ELLIPSE - 8;
+-  ctx.font = "bold " + Math.max(10 / (scale || 1), Math.round(16 * pp.s)).toFixed(1) + "px Georgia, serif";   // never under 10 px on screen
++  ctx.font = "700 " + Math.max(10 / (scale || 1), Math.round(16 * pp.s)).toFixed(1) + "px " + UI_FONT;   // never under 10 px on screen   // (polish 359: the page's face, was Georgia: effects-9)
+   ctx.textAlign = "center";
+   ctx.lineJoin = "round";
+   ctx.lineWidth = 3.5;
+@@ -37606,6 +37620,142 @@ function structCastShadow(sp, x, y, unitScale, baseW) {
+   ctx.fill();
+ }
+ 
++// ---- a foe at the gate (polish 359) ----
++// "The foe fades out at the gate, lives go 20 to 19, and the only thing the field does is jitter the fort sprite
++// sideways (about 1 px measured) ... all of the feedback is in the HUD, far from where the player is looking"
++// (effects-2, graphics review). The gate now answers on the field. The defenders lost stand over the citadel as a
++// figure in the counter's own red: ONE text particle, pushed by leakFoe, which also times the rest on the game's clock
++// (update ages it as it does a kill's gold). For three frames a hard edge of that red snaps round the citadel (the
++// foes' own hit flash is such an edge in white: unitFlashSprite; nothing is laid over the walls themselves), dust
++// billows out at the gate's foot in the smoke's own inked hand, and a few inked chips of stone skip off on short arcs.
++// Its chance is fxRnd's, read as the blow lands (never Math.random: the saved battles); nothing of it under the photo
++// harness, whose fall and defeat scenes leak every foe at once, and nothing of it on the blow that ends the battle.
++// Leaks in quick succession add up on the one figure, as the counter's float does. With reduced motion the figure
++// stands where it appears and nothing else is drawn.
++const GATE_HIT_S = 0.95;
++// the live blow: its text particle, with n (defenders lost), seed, past (how old it was at the last blow added to it)
++// and dust (the age at which the dust now in the air was thrown)
++let gateHit = null;
++let gateEdge = null;   // { sp, at, top }: baked once for the citadel's sprite last struck: the red edge round it, and how high its masonry stands over the gate
++function gateStruck(lost) {
++  if (HARNESS_ON || !(lost > 0)) return;
++  const was = gateHit && gateHit.life > 0 && particles.indexOf(gateHit) >= 0 ? gateHit : null;
++  // the blow that takes the last defender is the defeat beat's alone, which is left exactly as it was: nothing of the
++  // gate's is begun for it, and a figure still in the air from the blow before is taken down
++  if (lives <= 0) { if (was) was.life = 0; gateHit = null; return; }
++  // a blow within 0.45 s of the last adds to the figure in the air, which stays its time again where it hangs. The
++  // edge is not struck again and the dust does not start over: "in a stream of leaks the contour fires again at each
++  // blow and the dust starts over" (judge). New dust is thrown only once the last of it has gone
++  if (was && was.life >= GATE_HIT_S - 0.45) {
++    was.n += lost; was.text = "\u2212" + was.n;
++    was.past += GATE_HIT_S - was.life; was.life = GATE_HIT_S;
++    if (was.past - was.dust >= 0.6) { was.dust = was.past; was.seed = fxRnd() * 997; }
++    return;
++  }
++  // a fresh blow: an older figure still fading is taken down as the new one begins ("two figures at once", judge)
++  if (was) was.life = 0;
++  // (the particle keeps the citadel's own ground, where drawFort anchors the sprite: `lift`, set by drawGateFlash on
++  // every frame, stands it over the masonry)
++  particles.push(gateHit = { x: FORT.x, y: FORT.y + 32, vx: 0, vy: 0, life: GATE_HIT_S, color: "#ff6a52", size: 0, text: "\u2212" + lost, px: 26,
++    lift: gateEdge ? gateEdge.top * FORT_K : 110, n: lost, seed: fxRnd() * 997, past: 0, dust: 0 });
++}
++// the citadel's sprite read once: its hard red edge, and how high the masonry over the gate stands. The sprite's own
++// soft ground at its foot is not outlined ("where the fort sprite has soft or part-clear ground at its foot the edge
++// comes out as a red haze, with small red rings round stray stones", judge): the edge is cut from the sprite's alpha
++// made hard, and only where a body of it lies behind (twice the edge's width deep: no ring round a stone, a spear or a tuft)
++function gateEdgeOf(sp) {
++  if (gateEdge && gateEdge.sp === sp) return gateEdge;
++  const t = Math.max(2, Math.min(6, Math.round(2.6 * sp.pxu))), cv = gateEdge ? gateEdge.at.cv : document.createElement("canvas");
++  const W = cv.width = sp.cv.width + t * 2, H = cv.height = sp.cv.height + t * 2;   // (also wipes what the last sprite left)
++  const g = cv.getContext("2d", { willReadFrequently: true });
++  g.drawImage(sp.cv, t, t);
++  const at = { cv, x: sp.x - t / sp.pxu, y: sp.y - t / sp.pxu, w: sp.w + t * 2 / sp.pxu, h: sp.h + t * 2 / sp.pxu, pxu: sp.pxu };
++  let img = null;
++  try { img = g.getImageData(0, 0, W, H); } catch (e) { /* unreadable (as fortHearths allows): no edge, the figure over the sprite's top */ }
++  if (!img) { g.clearRect(0, 0, W, H); return gateEdge = { sp, top: -sp.y, at }; }
++  const d = img.data, hard = new Uint8ClampedArray(W * H);
++  for (let i = 0, k = 3; i < hard.length; i++, k += 4) hard[i] = (d[k] - 96) * 4;   // (a narrow ramp about the half: the edge stays smooth)
++  // the topmost masonry within 26 units either side of the gate, in units over the sprite's anchor
++  const c0 = Math.max(0, Math.round((-26 - sp.x) * sp.pxu) + t), c1 = Math.min(W - 1, Math.round((26 - sp.x) * sp.pxu) + t);
++  let top = -1;
++  for (let r = 0; r < H && top < 0; r++) for (let c = c0; c <= c1; c++) if (hard[r * W + c] > 127) { top = r; break; }
++  if (top < 0) top = t;
++  const offs = [];
++  for (let i = 0; i < 8; i++) offs.push(Math.round(Math.cos(i * Math.PI / 4) * t), Math.round(Math.sin(i * Math.PI / 4) * t));
++  const foot = Math.round((-2 - sp.y) * sp.pxu) + t;   // (the row of the gate's foot: nothing of the edge under it, where the ramp and the ground lie)
++  for (let y = 0, i = 0, k = 0; y < H; y++) for (let x = 0; x < W; x++, i++, k += 4) {
++    let m = 0;
++    if (hard[i] < 255 && y < foot) for (let o = 0; o < 16; o += 2) {
++      const x1 = x + offs[o], y1 = y + offs[o + 1], x2 = x1 + offs[o], y2 = y1 + offs[o + 1];
++      if (x2 < 0 || x2 >= W || y2 < 0 || y2 >= H) continue;
++      const near = hard[y1 * W + x1], deep = hard[y2 * W + x2], v = near < deep ? near : deep;
++      if (v > m) m = v;
++    }
++    d[k] = 255; d[k + 1] = 106; d[k + 2] = 82; d[k + 3] = m * (255 - hard[i]) / 255;   // #ff6a52, the counter's red
++  }
++  g.putImageData(img, 0, 0);
++  return gateEdge = { sp, top: -(sp.y + (top - t) / sp.pxu), at };
++}
++// the hard red edge, drawn with the sprite on a fresh blow (three frames whole, then gone in two), and the figure stood
++// over the citadel's crown: "it stands on the citadel's lit gate, and the citadel's night-lit zone is laid again after
++// the particles"; "red of about the wall's own lightness ... it never leaves the walls" (judge). It rises a little way
++// clear of the masonry and hangs there
++function drawGateFlash(sp, x, y, fs, m) {
++  const hit = gateHit;
++  // (a field left or begun again empties the particles: a blow no longer among them is over)
++  if (hit.life <= 0 || particles.indexOf(hit) < 0) { gateHit = null; return; }
++  const edge = gateEdgeOf(sp), age = hit.past + GATE_HIT_S - hit.life, still = reducedMotion();
++  const up = unit01(age / 0.5);
++  hit.lift = (edge.top + 6 + (still ? 0 : 16 * (1 - (1 - up) * (1 - up)))) * FORT_K;
++  if (age >= 0.1 || still) return;
++  ctx.globalAlpha = unit01((0.1 - age) / 0.04);
++  blitStructSprite(ctx, edge.at, x, y, fs, m);
++  ctx.globalAlpha = 1;
++}
++// the dust and the chips at the gate's foot (x, y: the citadel's anchor, where every road ends), over the citadel
++function drawGateHit(x, y, fs) {
++  const hit = gateHit, age = hit.past + GATE_HIT_S - hit.life - hit.dust;   // (since this dust was thrown: gateStruck)
++  if (age > 0.6 || reducedMotion()) return;
++  const seed = hit.seed, out = unit01(age / 0.45), ease = 1 - (1 - out) * (1 - out);   // fast out of the gate, then slowing
++  // three billows: one to each side along the wall's foot and one rolling out onto the road. The dark shapes first
++  // and the clumps over them, so the heap wears one ink line (smokeBillow); whole until it goes, and it goes quickly
++  // (an inked heap left to thin "read as soap bubbles", polish 352)
++  const billow = smokeBillow("pitch"), thin = unit01((0.6 - age) / 0.14);
++  for (let pass = 0; pass < 2; pass++) {
++    ctx.globalAlpha = thin * (pass ? 0.96 : 0.9);
++    for (let i = 0; i < 3; i++) {
++      const side = i - 1, u = seededUnit(seed + i * 7.3);
++      const r = (6 + 3 * u + (side ? 7 : 9.5) * ease) * fs;
++      const bx = x + side * (7 + (13 + 4 * u) * ease) * fs, by = y - (side ? 3 + (3 + 3 * u) * ease : -1 - 3 * ease) * fs;
++      ctx.drawImage(pass ? billow.fill : billow.line, bx - r, by - r * 0.8, r * 2, r * 1.6);
++    }
++  }
++  ctx.globalAlpha = 1;
++  // five chips of stone, each an uneven inked shard turning on a short arc; landed, it is gone into the dust
++  const join = ctx.lineJoin;
++  ctx.lineJoin = "round";
++  ctx.strokeStyle = INK;
++  ctx.lineWidth = fs;
++  for (let i = 0; i < 5; i++) {
++    const u = seededUnit(seed + 31 + i * 3.7), v = seededUnit(seed + 47 + i * 5.1);
++    const t = age / (0.32 + 0.18 * v);
++    if (t >= 1) continue;
++    const dir = i % 2 ? 1 : -1;
++    const cx = x + dir * (4 + i * 1.5 + (16 + 22 * u) * t) * fs, cy = y - (5 + (20 + 16 * v) * 4 * t * (1 - t)) * fs;
++    const r = (2.1 + 1.5 * u) * fs, rot = u * 6 + dir * t * (4 + 5 * v);
++    ctx.fillStyle = i % 2 ? "#e2d4b2" : "#b3a083";
++    ctx.beginPath();
++    ctx.moveTo(cx + Math.cos(rot) * r * 1.3, cy + Math.sin(rot) * r * 1.3);
++    ctx.lineTo(cx + Math.cos(rot + 1.7) * r * 0.8, cy + Math.sin(rot + 1.7) * r * 0.8);
++    ctx.lineTo(cx + Math.cos(rot + 3.3) * r * 1.1, cy + Math.sin(rot + 3.3) * r * 1.1);
++    ctx.lineTo(cx + Math.cos(rot + 4.8) * r * 0.7, cy + Math.sin(rot + 4.8) * r * 0.7);
++    ctx.closePath();
++    ctx.fill();
++    ctx.stroke();
++  }
++  ctx.lineJoin = join;
++}
++
+ function drawFort(time) {
+   const fp = proj(FORT.x, FORT.y + 32);
+   const fs = fp.s * FORT_K;
+@@ -37619,6 +37769,7 @@ function drawFort(time) {
+   const sp = structSprite("fort" + style + THEME.backdrop + Math.round(glow * 4) + "|" + Math.round(pxu * 256), pxu, FORT_BOX, () => paintFort(style), glow);
+   structCastShadow(sp, fx, fp.y, fs, 80 * fs);
+   blitStructSprite(ctx, sp, fx, fp.y, fs, m);
++  if (gateHit) drawGateFlash(sp, fx, fp.y, fs, m);   // (polish 359: a foe at the gate)
+   noteNightLit(sp, fx, fp.y, fs, glow);
+ 
+   const join = ctx.lineJoin;
+@@ -37647,6 +37798,7 @@ function drawFort(time) {
+   hfFortFlags(ctx, sp, fx, fp.y, fs, time);
+   ctx.lineJoin = join;
+   drawFortDamage(sp, fx, fp.y, fs, time);
++  if (gateHit) drawGateHit(fp.x, fp.y, fs);   // (polish 359: a foe at the gate)
+ }
+ 
+ // ---- the citadel under attack: live smoke and fire over its baked sprite ----
+@@ -64586,9 +64738,15 @@ function drawWaveBanner() {
+   ctx.restore();
+   // on a phone the toast would lie over the ribbon (both hang at the top of a small field): a toast that shows
+   // while the ribbon does stands under it, and stays there until the next toast
+-  if (isPhone() && toastEl.classList.contains("show") && !toastEl.hsLow) {
+-    const below = offY + (hang + band + 6) * scale, top = toastEl.getBoundingClientRect().top;
+-    if (below > top) { toastEl.style.top = Math.round(below) + "px"; toastEl.hsLow = true; }
++  // (polish 359) ... and on a desktop too, where the wave's own toast lay on the ribbon's gold title for 1.65 s of its
++  // 2.6 s: "the ribbon, the best piece of UI art in a battle, is seen bare only while it fades out" (effects-1, graphics
++  // review). The phone's path is as it was; nothing is lost of what a toast says (an early call, a field's own line).
++  // A desktop's toast that already stands clear above the band (in the dark strip over a field narrower than its
++  // window) is left where it is: `over` is the band's upper edge as it comes down its 14 units
++  if (toastEl.classList.contains("show") && !toastEl.hsLow) {
++    const below = offY + (hang + band + 6) * scale, box = toastEl.getBoundingClientRect(), top = box.top;
++    const over = isPhone() || box.bottom > offY + (hang - band - 14) * scale;
++    if (below > top && over) { toastEl.style.top = Math.round(below) + "px"; toastEl.hsLow = true; }
+   }
+ }
+ 
