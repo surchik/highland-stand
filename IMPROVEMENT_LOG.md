@@ -5373,3 +5373,24 @@ Seen by the coordinator on the sheets, in the base too: the gunner of the 2023 c
 (and the mast behind him); for the medium batch's armour area unless it proves a one-line fix.
 A trial merge of the seven areas on ccd282e gives no conflicts. Next: third verdict on effects-2, merge, full
 regression, score.
+Third judge on effects-2: better, merged. Two low leftovers: the mark also stands still while a first-meeting card or
+the tutorial's "Click your tower" step holds the clock.
+
+### Graphics round 11: blind scoring of the trial merge (22 December, 05:55 UTC)
+
+Four reviewers, old page (ccd282e) and merged page side by side, not told which is which, labels swapped for two.
+Overall, old to new: 7 to 7.5, 7 to 7.5, 7.5 to 7.5, 7.5 to 7.5. Two prefer the new page, two the old one.
+These reviewers are not the ones of round 10 (8 and 8), so the two rounds do not compare; the gap inside one round does.
+All four, unprompted, name one NEW fault: the reworked cliff steps (terrain-2) are one lens shape stamped four to six
+times on every field, worst on snow. Three name the citadel guards of Stepanakert 2023 as specks or like the old ones
+better (buildings-3); two the weak lamp pools of Shushi at night (night-2); one Shushi's moon inside a cloud.
+The gate asks only that no reviewer scores the page lower, and it passes; the batch is held all the same, because a
+fault four of four see must not go in. Lesson: the area judges compared field by field and did not ask whether a shape
+repeats across the 17; the panel's brief now asks it.
+In hand: two independent redesigns of the banks, a fix of the small faults (and of the clipped gunner and a stray red
+blob by the armoured vehicle, both older), a blind panel of three over old, now and both designs, a reviser, two blind
+last judges and a code judge. Fallback: put the old banks back.
+Shared faults both pages keep, by weight (for the medium and large batches): flat patchwork ground without large light
+and dark masses (4 of 4, high); units, bars and towers piling up (4, high and medium); rank 3 and both masteries of the
+modern rows look alike (4); modern vehicles from front and rear are plain boxes (4); foot figures share one body (3);
+stone towers alike from 451 to 1579 (2); the map's bare middle (4, low).
