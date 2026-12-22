@@ -5394,3 +5394,26 @@ Shared faults both pages keep, by weight (for the medium and large batches): fla
 and dark masses (4 of 4, high); units, bars and towers piling up (4, high and medium); rank 3 and both masteries of the
 modern rows look alike (4); modern vehicles from front and rear are plain boxes (4); foot figures share one body (3);
 stone towers alike from 451 to 1579 (2); the map's bare middle (4, low).
+
+### The earth banks redrawn (22 December, 07:30 UTC)
+
+First regression of the trial merge (page 0e6a5613): selftests, 8 replays, iPhone six sizes (516 states), platform page
+and 13 of 16 suites pass. `nag` (no shake at 18 s) and `dance10` (a tap ended the horn call at Sis) failed once each on
+the loaded machine; on a rerun neither line came back, but that rerun ran beside the assets folder and logged missing
+files, so it does not count as a pass. `platform` stopped for want of the `pg` package in the worktree. All three must
+pass on the final page.
+
+Two designs, three blind judges over four versions (relief only, 1 to 10): old 3, 4, 4; first rework 3.5, 3, 3;
+"contour" 6.5, 6.5, 6.5; "variety" 5.5, 6, 6. Contour won and was revised; two fresh blind judges over three versions:
+final 7 and 7, old 3 and 4.5, first rework 4.5 and 3. No high fault left. Medium ones left: one gesture (a diagonal
+wedge, thin above and thick below, about 30 degrees) comes back on most fields; the snow drifts, most of all on
+Stepanakert 1992, are faint; Tashir stays nearly flat.
+Small faults, all five judged better: terrace men (small still, about 17 px), modern lamp pools, Shushi's moon in clear
+sky, the clipped gunner and other clipped machines, the red smoke puffs behind machines.
+A code judge found no bank on road bed, water or ditch, and all other scenery unmoved. I moved the one stone that
+stood against Gyumri's empty pad.
+For the owner: Stepanakert 1992 at night is held exactly as it was (`night92Held()`), so it keeps three old drawing
+faults: clouds over the moon, red smoke puffs, a clipped tank muzzle. No light hangs on the switch.
+
+Merged page: md5 4589d866a7391c0373bef46683a02b80, backed up as docs/wip/gfx-small-197/merged-359.patch (against ccd282e's
+page). Running: full regression and blind round 12 (same brief, same old pictures, four new reviewers).
