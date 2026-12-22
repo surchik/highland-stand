@@ -5469,3 +5469,9 @@ A trial merge of the four (order towers, foes, dusk, map) has no conflicts and p
 - Suite 1's time: none of the four second judges got a run inside 150 s on the loaded machine; the untouched base also went over
   there (152.7 to 161.4 s). No check failed. It needs a quiet run on the merged page.
 Group 2 (far, armour, citadel, hits) is run wf_a1b55f4e-229, same script, base and md5.
+Decision on the density 3 cost (15:50 UTC). Whole waves walked at 852x393x3, sprite bakes / evictions, Avarayr 13 and Sis 19:
+base 1245/775 and 747/155; as judged (scaled blit) 1177/620 and 751/155; all drawn 1:1 1988/1395 and 1023/465; only the second
+costume scaled 1688/1085 and 911/310; no second costume on such a phone, 1:1 1274/775 and 759/155. Drawing 1:1 with both costumes
+bakes 37 to 60 percent more, and a bake costs a real phone time; a scaled blit costs a processor that draws in software but should
+cost a graphics chip next to nothing (from how such chips work, not measured here). So the merge keeps the judged version. Way back,
+if a real iPhone stutters in late waves: in drawEnemy give `man` the condition `DPR <= 2` and set `sparse` to false.
