@@ -1,0 +1,309 @@
+diff --git a/index.html b/index.html
+index 900ac20..9362d06 100644
+--- a/index.html
++++ b/index.html
+@@ -69182,10 +69182,12 @@ const MAP_ROAD_FEET = { 3: [-1, 2], 4: [1, -1], 14: [1, 1] };
+ // shore and Sardarapat's on the plain, with no water lapping at their feet)
+ const MAP_FORTS = ["citadel", "crag", "ford", "dome", "gorge", "shore",
+   "citadel", "gorge", "crag", "tuff",
+-  "gorge", "crag", "crag", "watch", "citadel", "crag", "dome"];
++  "gorge", "crag", "camp", "belfry", "town", "crag", "heads"];
+ let mapHover = -1;
+ // the nameplates as last drawn, [{ i, x, y, w, h }] in chart units, for the self-test's check that none overlaps
+ let mapPlatesDrawn = [];
++// and the names of the earlier chapters' won fields (drawMapPast), as boxes, for the same check
++let mapPastDrawn = [];
+ 
+ function levelBestAnyEra(i) {
+   let best = 0;
+@@ -70390,18 +70392,163 @@ function mapFortGate(m, pal, x, bottom, w, h) {
+   m.fill();
+ }
+ 
++// (polish 360) the fields after 1914 that were never castles: a keep with battlements stood for a refugees' camp, a
++// railway plain and a Soviet-built town. Each marker is what its own battlefield shows: Musa Dagh's camp on the
++// mountain with the banner sewn from bedsheets, a belfry and poplars on the plain of Sardarapat, Stepanakert's
++// flat-roofed blocks under snow in 1992, and in 2023 its blocks at the foot of We Are Our Mountains
++// a shape in flat colour, its shaded side laid inside it, under the forts' ink line
++function mapFortShape(m, pal, path, fill, shade, inside) {
++  m.fillStyle = fill;
++  m.fill(path);
++  if (inside) {
++    m.save();
++    m.clip(path);
++    m.fillStyle = shade;
++    inside(m);
++    m.restore();
++  }
++  m.strokeStyle = pal.ink;
++  m.lineWidth = 0.95;
++  m.lineJoin = "round";
++  m.stroke(path);
++}
++function mapFortPoly(pts) {
++  const p = new Path2D();
++  pts.forEach((q, i) => (i ? p.lineTo(q[0], q[1]) : p.moveTo(q[0], q[1])));
++  p.closePath();
++  return p;
++}
++// a flat-roofed block of the last century: cols by rows of unlit windows, its east side shaded, snow on the roof if given
++function mapFortFlats(m, pal, x, top, w, bottom, cols, rows, snow) {
++  mapFortShape(m, pal, mapFortPoly([[x, bottom], [x, top], [x + w, top], [x + w, bottom]]), pal.pale, pal.paleSh, () => m.fillRect(x + w * 0.7, top, w, bottom - top));
++  m.fillStyle = pal.pane;
++  const sx = w / cols, sy = (bottom - top - 1.2) / rows;
++  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) m.fillRect(x + sx * (c + 0.24), top + 1.2 + sy * (r + 0.18), sx * 0.52, sy * 0.56);
++  mapFortShape(m, pal, mapFortPoly([[x - 0.9, top + 0.5], [x - 0.9, top - 1.5], [x + w + 0.9, top - 1.5], [x + w + 0.9, top + 0.5]]), snow || pal.paleSh);
++}
++function mapFortTent(m, pal, x, foot, w, h) {
++  mapFortShape(m, pal, mapFortPoly([[x - w / 2, foot], [x, foot - h], [x + w / 2, foot]]), pal.cloth, pal.clothSh, () => { m.beginPath(); m.moveTo(x, foot - h); m.lineTo(x + w / 2, foot); m.lineTo(x + w * 0.16, foot); m.closePath(); m.fill(); });
++  m.fillStyle = pal.dark;
++  m.beginPath(); m.moveTo(x - w * 0.04, foot - h * 0.6); m.lineTo(x + w * 0.13, foot); m.lineTo(x - w * 0.2, foot); m.closePath(); m.fill();
++}
++// Musa Dagh: a wooded shoulder over a seaward cliff, the refugees' tents behind their breastwork, the rescue banner
++function mapFortCamp(m, pal) {
++  const hill = [[-23, 17], [-20, 9], [-17, 6], [-15, 1], [-5, -1], [4, -5], [9, -10], [13, -12], [17, -7], [19, 1], [22, 8], [24, 17]];
++  mapFortShape(m, pal, mapFortPoly(hill), pal.mound, pal.moundSh, () => {
++    m.beginPath(); m.moveTo(13, -13); m.lineTo(11, -5); m.lineTo(15, 2); m.lineTo(12, 9); m.lineTo(16, 18); m.lineTo(26, 18); m.lineTo(26, -13); m.closePath(); m.fill();
++    // the bare rock of its foot, over the sea
++    m.fillStyle = pal.rock;
++    m.beginPath(); m.moveTo(-26, 18); m.lineTo(-22, 3); m.lineTo(-14, 6); m.lineTo(-10, 10); m.lineTo(-3, 9.5); m.lineTo(2, 13); m.lineTo(9, 12); m.lineTo(13, 18); m.closePath(); m.fill();
++    m.fillStyle = pal.rockSh;
++    m.beginPath(); m.moveTo(2, 13); m.lineTo(9, 12); m.lineTo(13, 18); m.lineTo(0, 18); m.closePath(); m.fill();
++    m.lineWidth = 0.6;
++    m.beginPath(); m.moveTo(-15, 7); m.lineTo(-13, 11); m.lineTo(-16, 16); m.moveTo(-6, 11); m.lineTo(-4, 16); m.stroke();
++  });
++  // the firs of the heights
++  for (const f of [[14.5, -2, 0.9], [19, 7, 1], [15, 9, 1.1]]) mapFortShape(m, pal, mapFortPoly([[f[0] - 3 * f[2], f[1]], [f[0], f[1] - 8 * f[2]], [f[0] + 3 * f[2], f[1]]]), pal.leaf, pal.leafSh, () => m.fillRect(f[0], f[1] - 9, 5, 10));
++  // the banner sewn from bedsheets, a red cross on it, raised for a ship to see (west of a won field's own pennon)
++  m.lineWidth = 1.2;
++  m.beginPath(); m.moveTo(-16.5, 4.5); m.lineTo(-16.5, -18.8); m.stroke();
++  mapFortShape(m, pal, mapFortPoly([[-16.5, -18.5], [-11.5, -19.3], [-5, -18.2], [-5.4, -9.4], [-11.5, -10.4], [-16.5, -9.7]]), pal.sheet);
++  m.fillStyle = pal.cross;
++  m.fillRect(-11.9, -17.8, 2.1, 6.4); m.fillRect(-14, -15.7, 6.3, 2.1);
++  mapFortTent(m, pal, 8, 1.5, 11, 8);
++  mapFortTent(m, pal, -1.5, 4.5, 14, 10.5);
++  // the breastwork of field stones before them, one low wall with its joints
++  mapFortShape(m, pal, mapFortPoly([[-15.5, 8], [-15, 4.8], [-9, 5.4], [-3, 6.6], [4, 6.2], [11, 4.4], [11.8, 7.6], [4.5, 9.8], [-3, 10.2], [-9.5, 9]]), pal.rock, pal.rockSh, () => m.fillRect(3, 3, 12, 9));
++  m.lineWidth = 0.6;
++  m.beginPath();
++  for (const j of [[-11, 5.6, 9], [-6.5, 6.4, 9.6], [-1.6, 7, 10], [3, 6.6, 9.8], [7.6, 5.8, 8.8]]) { m.moveTo(j[0], j[1]); m.lineTo(j[0] + 0.4, j[2]); }
++  m.stroke();
++  return -9;
++}
++// Sardarapat: a belfry of red tuff over the plain, its bell in the open arcade, a low house and poplars by it
++function mapFortBelfry(m, pal) {
++  for (const q of [[-17.5, 9.5, 15], [-12.5, 11, 19]]) {
++    const t = new Path2D(); t.ellipse(q[0], q[1] - q[2] * 0.54, 2.5, q[2] * 0.46, 0, 0, Math.PI * 2);
++    m.strokeStyle = pal.ink; m.lineWidth = 1.2;
++    m.beginPath(); m.moveTo(q[0], q[1] - 2); m.lineTo(q[0], q[1] + 0.8); m.stroke();
++    mapFortShape(m, pal, t, pal.leaf, pal.leafSh, () => m.fillRect(q[0] + 0.6, q[1] - q[2], 4, q[2]));
++  }
++  // the house, its gable to the road
++  mapFortShape(m, pal, mapFortPoly([[7, 12], [7, 4.5], [20, 4.5], [20, 12]]), pal.wall, pal.shade, () => m.fillRect(15.5, 4, 6, 9));
++  mapFortShape(m, pal, mapFortPoly([[5.8, 4.8], [9, -0.4], [18, -0.4], [21.2, 4.8]]), pal.roof, pal.roofSh, () => m.fillRect(15.5, -1, 8, 7));
++  m.fillStyle = pal.dark;
++  m.fillRect(9.4, 7, 2, 2.6); m.fillRect(13, 7, 2, 2.6); m.fillRect(16.8, 7, 2, 2.6);
++  const T = Object.assign({}, pal, { wall: pal.tuff, shade: pal.tuffSh, lit: pal.tuffLit });
++  // the storey of the door, a cornice, the arcade with its bell, and the pointed roof
++  mapFortShape(m, pal, mapFortPoly([[-6.5, 12.5], [-6.5, 0], [6.5, 0], [6.5, 12.5]]), T.wall, T.shade, () => { m.fillRect(2, -1, 6, 14); m.fillStyle = T.lit; m.fillRect(-7, -1, 1.9, 14); });
++  mapFortGate(m, pal, 0, 12.5, 5, 8);
++  mapFortShape(m, pal, mapFortPoly([[-5, -1], [-5, -11], [5, -11], [5, -1]]), pal.dark);
++  m.fillStyle = pal.bell;
++  m.beginPath(); m.moveTo(-2.3, -2.8); m.quadraticCurveTo(-1.5, -4, -1.4, -6.2); m.quadraticCurveTo(0, -8.6, 1.4, -6.2); m.quadraticCurveTo(1.5, -4, 2.3, -2.8); m.closePath(); m.fill();
++  for (const x of [-5, 3]) mapFortShape(m, pal, mapFortPoly([[x, -1], [x, -11], [x + 2, -11], [x + 2, -1]]), x < 0 ? T.lit : T.shade);
++  mapFortShape(m, pal, mapFortPoly([[-7.4, 0.4], [-7.4, -1.6], [7.4, -1.6], [7.4, 0.4]]), T.lit);
++  mapFortCone(m, T, 0, -21, 13.5, -10.4, -11.4, true);
++  return -21;
++}
++// Stepanakert in the winter of 1992: the council's slab between lower blocks
++function mapFortTown(m, pal) {
++  mapFortFlats(m, pal, -20, -3.5, 13, 10.5, 3, 4, pal.roofSnow);
++  mapFortFlats(m, pal, 8, -7, 12, 10.5, 3, 5, pal.roofSnow);
++  mapFortFlats(m, pal, -9, -14.5, 18, 12.5, 5, 6, pal.roofSnow);
++  m.fillStyle = pal.dark;
++  m.fillRect(-1.8, 8.9, 3.6, 3.6);
++  return -16;
++}
++// Stepanakert in 2023: the two heads of We Are Our Mountains on their hill, the town's blocks at its foot
++function mapFortHeads(m, pal) {
++  // the grandfather with his long beard, the grandmother under her headdress (bdTatikPapik's outlines)
++  for (const h of [{ x: -5.4, w: 11, t: 25, veil: 0 }, { x: 5.4, w: 10.6, t: 23, veil: 1 }]) {
++    const X = u => h.x + u * h.w, Y = v => 7.5 - v * h.t, p = new Path2D();
++    p.moveTo(X(-0.5), Y(0));
++    p.lineTo(X(-0.5), Y(0.3));
++    if (h.veil) { p.bezierCurveTo(X(-0.5), Y(0.62), X(-0.42), Y(0.98), X(0), Y(1)); p.bezierCurveTo(X(0.42), Y(0.98), X(0.5), Y(0.62), X(0.5), Y(0.3)); }
++    else {
++      p.quadraticCurveTo(X(-0.48), Y(0.44), X(-0.36), Y(0.5)); p.bezierCurveTo(X(-0.42), Y(0.86), X(-0.32), Y(1), X(0), Y(1));
++      p.bezierCurveTo(X(0.32), Y(1), X(0.42), Y(0.86), X(0.36), Y(0.5)); p.quadraticCurveTo(X(0.48), Y(0.44), X(0.5), Y(0.3));
++    }
++    p.lineTo(X(0.5), Y(0));
++    p.closePath();
++    mapFortShape(m, pal, p, pal.tuff, pal.tuffSh, () => {
++      m.fillRect(X(0.17), Y(1.1), h.w, h.t * 1.2);
++      // brow, nose, and the cloth over her chin or the strands of his beard
++      m.fillRect(X(-0.36), Y(0.58), h.w * 0.72, h.veil ? 1.3 : 0);
++      if (!h.veil) for (const u of [-0.24, -0.04]) m.fillRect(X(u), Y(0.52), 1, h.t * 0.3);
++      m.fillRect(X(-0.28), Y(0.8), h.w * 0.56, 1.1);
++      m.fillRect(X(-0.07), Y(0.8), h.w * 0.14, h.t * 0.16);
++    });
++  }
++  // the crown of the hill they rise out of, its grass over their feet
++  const hill = new Path2D(), brow = p => { p.moveTo(-20, 11); p.quadraticCurveTo(-13, 5, 0, 4.4); p.quadraticCurveTo(13, 5, 20, 11); };
++  brow(hill); hill.quadraticCurveTo(0, 21, -20, 11);
++  m.fillStyle = pal.mound; m.fill(hill);
++  m.save(); m.clip(hill); m.fillStyle = pal.moundSh; m.beginPath(); m.ellipse(13, 16.5, 17, 8, 0, 0, Math.PI * 2); m.fill(); m.restore();
++  m.strokeStyle = pal.ink; m.lineWidth = 0.95;
++  m.beginPath(); brow(m); m.stroke();
++  mapFortFlats(m, pal, -21, 1, 11, 13.5, 3, 4);
++  mapFortFlats(m, pal, 10.5, 3.5, 10.5, 13.5, 3, 3);
++  return -17;
++}
++
+ // Draws one level's fortress around (0, 0) and returns the height of its highest
+ // point, where a victory banner is planted.
+ function drawMapFort(m, kind, locked) {
+   // (art 1) a locked fort is the same stone with the colour drained from it, still lit and shaded
+-  const pal = locked
++  const pal = locked === "past"   // (polish 360) a field won in an earlier chapter: its own stone, faded into the sheet
++    ? { wall: "#dfc99c", shade: "#b89d74", lit: "#e9d8b0", course: "rgba(112, 74, 36, .3)", roof: "#b9775f", roofSh: "#96604d", roofLit: "#c98f76",
++      dark: "#6a543c", mound: "#b9b57c", moundSh: "#a19d69", rock: "#cbb794", rockSh: "#a8926f", water: null, snow: null, ink: "rgba(74, 50, 28, .72)" }
++    : locked
+     ? { wall: "#cfc3a8", shade: "#a19479", lit: "#e0d6bd", course: "rgba(84, 68, 46, .34)", roof: "#a8907e", roofSh: "#84705f", roofLit: "#bda898",
+-      dark: "#62574a", mound: "#bdb590", moundSh: "#a09877", rock: "#b8ab91", rockSh: "#8e826c", water: null, snow: null, ink: "rgba(62, 48, 32, .82)" }
++      dark: "#62574a", mound: "#bdb590", moundSh: "#a09877", rock: "#b8ab91", rockSh: "#8e826c", water: null,
++      pale: "#d6ccb4", paleSh: "#aa9e85", pane: "#6f6557", tuff: "#b9a08b", tuffSh: "#8f7a68", tuffLit: "#cdb8a2", cloth: "#d9cfb6", clothSh: "#a99d83", sheet: "#e8dfc9", cross: "#97755f", leaf: "#a3a07c", leafSh: "#83805f", bell: "#b3a382", roofSnow: "#e6dfcd", snow: null, ink: "rgba(62, 48, 32, .82)" }
+     : kind === "tuff"
+       ? { wall: "#5d575b", shade: "#3d383d", lit: "#777078", course: "rgba(18, 14, 16, .5)", roof: "#8e3a28", roofSh: "#6d2a1c", roofLit: "#ad4c36",
+         dark: "#1c1819", mound: "#f4f1e8", moundSh: "#cfd4d6", rock: "#8f887f", rockSh: "#6a645d", water: null, snow: "#fbfaf4", ink: "rgba(28, 20, 16, .88)" }
+       : { wall: "#e6c88e", shade: "#b48c58", lit: "#f6e2b2", course: "rgba(112, 74, 36, .42)", roof: "#c05a3c", roofSh: "#8e3826", roofLit: "#dc7a56",
+-        dark: "#3a2616", mound: "#a9b062", moundSh: "#868e4a", rock: "#c8b088", rockSh: "#967c5c", water: "#7fb0bd", snow: null, ink: MAP_INK };
++        dark: "#3a2616", mound: "#a9b062", moundSh: "#868e4a", rock: "#c8b088", rockSh: "#967c5c", water: "#7fb0bd", snow: null, ink: MAP_INK,
++        pale: "#ece4d0", paleSh: "#b3a794", pane: "#4b4c56", tuff: "#cc7454", tuffSh: "#8d4636", tuffLit: "#e39a74", cloth: "#efe2c0", clothSh: "#b79c70", sheet: "#fbf7ea", cross: "#c02a22", leaf: "#6f8a3c", leafSh: "#4a6230", bell: "#e6b64a", roofSnow: "#fbfaf4" };
++  if (kind === "town" && !locked) { pal.mound = "#f4f1e8"; pal.moundSh = "#cfd4d6"; }   // (fought in the snow, as Gyumri was)
+   const crag = kind === "crag" || kind === "gorge", dry = kind === "shore" || kind === "watch";
+   if (dry) kind = kind === "shore" ? "isle" : "ford";
+   m.save();
+@@ -70440,7 +70587,7 @@ function drawMapFort(m, kind, locked) {
+     m.moveTo(-3, 2); m.lineTo(-1, 8); m.lineTo(-4, 15);
+     m.stroke();
+     m.lineWidth = 0.95;
+-  } else {
++  } else if (kind !== "camp") {   // (the camp's mountain is its own ground)
+     const mound = new Path2D();
+     mound.ellipse(0, 12, 23, 7, 0, 0, Math.PI * 2);
+     m.fillStyle = pal.mound;
+@@ -70492,7 +70639,11 @@ function drawMapFort(m, kind, locked) {
+     mapFortBlock(m, pal, -16, 4.5, 32, 11, 6);
+     mapFortGate(m, pal, 1, 11, 3.2, 4.4);
+     top = -19;
+-  } else {
++  } else if (kind === "camp") top = mapFortCamp(m, pal);
++  else if (kind === "belfry") top = mapFortBelfry(m, pal);
++  else if (kind === "town") top = mapFortTown(m, pal);
++  else if (kind === "heads") top = mapFortHeads(m, pal);
++  else {
+     if (kind === "dome") {
+       // the cathedral of St. Gregory rises behind the walls
+       mapFortCone(m, pal, 0, -22, 13, 2, -11, true);
+@@ -70743,6 +70894,63 @@ function mapRoad(i) {
+   return [ax + dx / 3 + dy * k, ay + dy / 3 - dx * k, ax + dx * 2 / 3 + dy * k, ay + dy * 2 / 3 - dx * k, ax, ay, bx, by];
+ }
+ 
++// (polish 360) the battlefields won in earlier chapters stay on a later chapter's sheet where the two share a chart
++// (chapter II over chapter I): small, faded forts under their pennons, a name in the towns' lettering, and the road
++// already marched, on to the first field of this chapter. The sheet showed the present errand alone, its western half
++// without a fort. They are marks, not places to press: no plate, and neither mapNodeAt nor MapLife knows them
++const MAP_PAST_K = 0.62;
++function mapPastFields(c) {
++  const out = [];
++  for (let k = 0; k < c; k++) if (CHAPTERS[k].chart === CHAPTERS[c].chart) out.push(...CHAPTERS[k].levels.filter(levelConquered));
++  return out;
++}
++function drawMapPast(m, c, phone) {
++  const past = mapPastFields(c), first = CHAPTERS[c].levels[0];
++  mapPastDrawn = [];
++  m.setLineDash([3.6, 3.8]);
++  m.lineCap = "round";
++  m.strokeStyle = "rgba(112, 60, 34, .6)";
++  m.lineWidth = 1.5;
++  for (const i of past) {
++    const on = past.includes(i + 1);
++    if (!on && (i + 1 !== first || !levelUnlocked(first) || MapLife.holds(first))) continue;
++    // (mapRoad's ends stand at a full fort's foot: a small one's is nearer)
++    const r = mapRoad(i), a = MAP_NODES[i], b = MAP_NODES[i + 1], near = (n, x) => n.x + (x - n.x) * 0.76;
++    m.beginPath();
++    if (on) {
++      m.moveTo(near(a, r[4]), r[5] - 2);
++      m.bezierCurveTo(r[0], r[1], r[2], r[3], near(b, r[6]), r[7] - 2);
++    } else {
++      // (the road on into this chapter runs low along the river's north bank to its fort's west foot: MAP_ROADS' bend,
++      // never drawn before, humped over the plain and crossed the road going north from there)
++      m.moveTo(a.x + 21, a.y - 1);
++      m.bezierCurveTo(a.x + 50, a.y - 7, b.x - 62, b.y + 14, b.x - 33, b.y + 15);
++    }
++    m.stroke();
++  }
++  m.setLineDash([]);
++  const fs = phone ? Math.max(15.5, mapNameMin()) : 10;
++  for (const i of past) {
++    const n = MAP_NODES[i];
++    m.save();
++    m.translate(n.x, n.y + 10 * (1 - MAP_PAST_K));
++    m.scale(MAP_PAST_K, MAP_PAST_K);
++    drawMapBanner(m, drawMapFort(m, MAP_FORTS[i] || "citadel", "past"));
++    m.restore();
++    m.font = "600 " + fs + "px " + UI_FONT;
++    m.textAlign = "center";
++    m.lineJoin = "round";
++    m.lineWidth = phone ? 4 : 3;
++    m.strokeStyle = "rgba(240, 226, 188, .94)";
++    const y = n.y + 18 + fs * 0.8, w = m.measureText(LEVELS[i].name).width;
++    m.strokeText(LEVELS[i].name, n.x, y);
++    m.fillStyle = phone ? "#8a5a40" : "#74432c";   // (a phone's names are larger than these small forts: a paler ink keeps them quiet)
++    m.fillText(LEVELS[i].name, n.x, y);
++    m.textAlign = "left";
++    mapPastDrawn.push({ i, x: n.x - w / 2, y: y - fs * 0.8, w, h: fs * 0.8 + 3 });
++  }
++}
++
+ function renderWorldMap() {
+   const cv = $("worldMap");
+   MapLife.before();
+@@ -70760,6 +70968,7 @@ function renderWorldMap() {
+   }
+   syncChapterBar();
+ 
++  drawMapPast(m, mapChapter(), phone);
+   // campaign road between nodes: dark ink where it has been marched, a faint dotted line where it is still closed
+   m.lineCap = "round";
+   for (let k = 0; k < lv.length - 1; k++) {
+@@ -71428,7 +71637,8 @@ const MapLife = (() => {
+   function birds(T) {
+     const period = 21, c = Math.floor(T / period), u = (T - c * period) / 12;
+     if (u >= 1) return;
+-    const ltr = hash(c, 5) > 0.4, y0 = 70 + hash(c, 1) * 230, dy = -50 + hash(c, 2) * 60;
++    const ltr = hash(c, 5) > 0.4, lane = mapPastDrawn.length > 0;   // (polish 360) over the earlier chapters' marks a flock keeps to the open lane between their pennons
++    const y0 = lane ? 212 + hash(c, 1) * 4 : 70 + hash(c, 1) * 230, dy = lane ? 0 : -50 + hash(c, 2) * 60;
+     const x = ltr ? -30 + u * (MAP_W + 60) : MAP_W + 30 - u * (MAP_W + 60), y = y0 + dy * u + Math.sin(u * 9) * 5;
+     g.strokeStyle = "rgba(38, 24, 12, .72)"; g.lineWidth = 0.95; g.lineCap = "round"; g.lineJoin = "round";
+     const n = 3 + Math.floor(hash(c, 3) * 3);
+@@ -99898,6 +100108,19 @@ function runSelftest() {
+           const px = Math.max(a.x, Math.min(n.x, a.x + a.w)), py = Math.max(a.y, Math.min(n.y + MAP_RING_Y, a.y + a.h));
+           if (a.i !== s && Math.hypot(px - n.x, py - (n.y + MAP_RING_Y)) < MAP_RING_R + 3) throw new Error("map: " + LEVELS[a.i].name + "'s plate covers the ring of " + LEVELS[s].name + when);
+         }
++        // (polish 360) the earlier chapters' won fields on this sheet: their names clear of every plate, of the chosen
++        // ring, of the chart's own names and of each other, and a press on one chooses nothing
++        const sheet = CHAPTERS[chapterOf(s)].chart, hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
++        const names = (terrainCanvases[sheet + (isPhone() ? "|p" + mapNameMin() : "")].hsNames || []).map(b => ({ x: b[0], y: b[1], w: b[2] - b[0], h: b[3] - b[1] }));
++        const want = LEVELS.map((L, i) => i).filter(i => chapterOf(i) < chapterOf(s) && CHAPTERS[chapterOf(i)].chart === sheet && levelConquered(i));
++        if (mapPastDrawn.map(a => a.i).join() !== want.join()) throw new Error("map: the sheet of " + LEVELS[s].name + " marks " + mapPastDrawn.map(a => a.i) + ", not " + want + when);
++        for (const a of mapPastDrawn) {
++          if (P.concat(names, mapPastDrawn.filter(b => b !== a)).some(b => hit(a, b))) throw new Error("map: the won " + LEVELS[a.i].name + "'s name is overlapped" + at);
++          const px = Math.max(a.x, Math.min(n.x, a.x + a.w)), py = Math.max(a.y, Math.min(n.y + MAP_RING_Y, a.y + a.h));
++          if (Math.hypot(px - n.x, py - (n.y + MAP_RING_Y)) < MAP_RING_R + 3) throw new Error("map: the won " + LEVELS[a.i].name + "'s name covers the ring of " + LEVELS[s].name + when);
++          const cv = $("worldMap"), r = cv.getBoundingClientRect(), bl = cv.clientLeft, q = MAP_NODES[a.i];
++          if (r.width && mapNodeAt({ clientX: r.left + bl + q.x * (r.width - 2 * bl) / MAP_W, clientY: r.top + cv.clientTop + q.y * (r.height - 2 * cv.clientTop) / MAP_H }) >= 0) throw new Error("map: a press on the won " + LEVELS[a.i].name + at + " chooses a battlefield");
++        }
+       }
+     };
+     testUnlockAll = true;
