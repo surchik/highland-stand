@@ -5475,3 +5475,18 @@ costume scaled 1688/1085 and 911/310; no second costume on such a phone, 1:1 127
 bakes 37 to 60 percent more, and a bake costs a real phone time; a scaled blit costs a processor that draws in software but should
 cost a graphics chip next to nothing (from how such chips work, not measured here). So the merge keeps the judged version. Way back,
 if a real iPhone stutters in late waves: in drawEnemy give `man` the condition `DPR <= 2` and set `sparse` to false.
+
+### gfx-medium-198: group 2 finished (22 December, 20:54 UTC)
+
+Group 2 (run wf_a1b55f4e-229), second judges: far, armour, citadel and hits all "better" than the base. Final page md5: far
+d991897f, armour 286cb4c4, citadel 5fb3a0a3, hits 40f4a262; patches in docs/wip/gfx-medium-198/patches, each one verified.
+- The first judges sent back four real faults, all fixed and seen again: one soot tuft stamped some 60 times over 17 fields; hit
+  sparks 30 to 50 px under every aircraft; arrow fletching like a mouse pointer; a stray stroke over the hero's helm in the dance.
+- Partial: effects-13. Birds, boats and reeds move; fields without a lake keep a still ground.
+- The owner's ruling and the citadel: the area left the walls broken through the fall. docs/wip/gfx-medium-198/merge.py sets the
+  fall back to whole walls and the old fires, so the beat is what it was. Price: the walls are whole again the moment the fall
+  begins. The owner is asked.
+- Open, low: end-on BMP-3 still boxes (large batch); a sliver of Van's first gull under the desktop's corner bar; soot over
+  Shushi's gate a little large; missile and rifle fights 2 to 5 percent slower at the median, not proven beyond noise.
+Merge of all eight finished areas: docs/wip/gfx-medium-198/merge.py (five conflicts settled by hand, all neighbours that added
+lines at one place; the lit windows on the horizon now follow the dusk's light passage). Page md5 8be759f7, parses.

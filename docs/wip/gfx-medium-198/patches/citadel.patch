@@ -1,0 +1,498 @@
+diff --git a/index.html b/index.html
+index 900ac20..ff8e5fb 100644
+--- a/index.html
++++ b/index.html
+@@ -38898,7 +38898,11 @@ function drawFort(time) {
+   const m = ctx.getTransform();
+   const pxu = structPxu(m, fs), style = fortStyle();
+   const glow = structClamp((dayFactor() - 0.5) / 0.2, 0, 1);
+-  const sp = structSprite("fort" + style + THEME.backdrop + Math.round(glow * 4) + "|" + Math.round(pxu * 256), pxu, FORT_BOX, () => paintFort(style), glow);
++  // (polish 360) the walls bear the siege as well: one more sprite below half its defenders, one below a third. The beat
++  // after the fall changes nothing: the citadel stands in it as it stood when the last defender fell
++  if (!fallen) fortHurt = fortHurtStage();
++  const hurt = fortHurt;
++  const sp = structSprite("fort" + style + THEME.backdrop + Math.round(glow * 4) + "|" + Math.round(pxu * 256) + (hurt ? "|hurt" + hurt : ""), pxu, FORT_BOX, () => { paintFort(style); if (hurt) fortScars(hurt); }, glow);
+   structCastShadow(sp, fx, fp.y, fs, 80 * fs);
+   blitStructSprite(ctx, sp, fx, fp.y, fs, m);
+   if (gateHit) drawGateFlash(sp, fx, fp.y, fs, m);   // (polish 359: a foe at the gate)
+@@ -38937,8 +38941,8 @@ function drawFort(time) {
+ // Below half its defenders the citadel smokes from two points along its roofline; below a quarter, and in the beat
+ // after it falls, it burns from three under heavy smoke. The National Assembly of 2023 never burns, out of respect:
+ // it smokes, and no more. Through the victory dance no citadel burns, and the heavy smoke thins to the two grey
+-// columns of a battle survived. All of it is drawn live over the cached sprite (no damaged citadel is ever baked),
+-// so it follows the lives at once. At worst it comes with the busiest waves, so it is kept to some fifty soft blits
++// columns of a battle survived. All of it is drawn live over the cached sprite, so it follows the lives at once (the
++// broken parapets and the soot under it are baked: fortScars, below). At worst it comes with the busiest waves, so it is kept to some fifty soft blits
+ // a frame: twelve puffs to a column, the grey ash over them only on its upper half (where the soot has thinned
+ // enough for it to show), and none of the widest puffs at the top once they have all but faded. With reduced
+ // motion the smoke rises and the fire stirs at a third of the pace.
+@@ -38951,6 +38955,7 @@ function drawFort(time) {
+ const FORT_HEARTHS_AT = { hf_ani: [[-62, -78], [-21, -92], [54, -78]] };
+ function fortHearths(sp) {
+   if (sp.hearths) return sp.hearths;
++  if (sp.fit && sp.fit.hearths) return (sp.hearths = sp.fit.hearths);   // (polish 360: a hurt citadel names its own, beside its breaks)
+   const fixed = FORT_HEARTHS_AT[fortStyle()];
+   if (fixed) return (sp.hearths = fixed.map(p => p.slice()));
+   const cv = sp.cv, W = cv.width, H = cv.height, N = 30;
+@@ -38973,6 +38978,172 @@ function fortHearths(sp) {
+   });
+   return sp.hearths;
+ }
++// ---- the citadel's own wounds, baked into its sprite (polish 360) ----
++// "A citadel at a third of its lives burns without a stone out of place" (buildings lens, 20 December). One pass over
++// whatever the field's painter has drawn, before the night's light is baked: parapets broken through and soot on the
++// walls, a little below half the defenders, the whole of it below a third. It only takes away or lies on what is
++// painted, so the citadel keeps its size. By battlefield, in fort units, placed clear of men, poles, windows and lamps:
++//  hearths: where it smokes and burns, each beside a break
++//  breaks: [left, top of the wall, width, depth, way]: "l" and "r" a corner knocked off, "m" a bite with the sky behind
++//    it, "wall" a bite with a wall behind it
++//  soot: [shape, middle, y, width, height, lean], the first the greatest, three at most to a citadel and each tied to an
++//    opening, a break or a fire: "plume" goes up from y above a slit, a window or a fire; "gate" lies round an arch that
++//    springs at y (lean is then the opening's half width); "run" goes down from y under a break; "band" is a scorched
++//    wall head, y its top, deepest at the fire's end. A width below nothing turns the shape about
++//  early: how many of the breaks and of the soot marks stand from half on; core: the raw stone inside the wall; gap: that wall behind
++const FORT_SCARS = {
++  erebuni: { core: "#f6dcb4", early: [2, 1], hearths: [[-34, -78], [10, -110], [53, -64]],
++    breaks: [[-14, -122, 20, 19, "l"], [56, -74, 23, 20, "r"], [-63, -73, 13, 15, "l"], [41, -94, 19, 16, "r"]],
++    soot: [["run", 66, -58, 13, 36], ["run", -3, -101, 11, 18]] },
++  tushpa: { core: "#f6dcb4", early: [2, 1], hearths: [[-10, -84], [9, -112], [58, -64]],
++    breaks: [[-63, -74, 14, 20, "l"], [16, -122, 22, 19, "r"], [-32, -94, 18, 15, "l"]],
++    soot: [["gate", 0, -27, 29, 21, 7.6], ["run", 24, -104, 14, 20]] },
++  avarayr: { core: "#a8763e", early: [2, 1], hearths: [[-42, -36], [9, -60], [53, -42]],
++    breaks: [[-62, -45, 17, 20, "l"], [57, -57, 18, 22, "r"]],
++    soot: [["plume", 2, -52, 14, 24, 0.12], ["band", -36, -41, 30, 15]] },
++  dvin: { core: "#f8e4ba", gap: "#c4a478", early: [2, 1], hearths: [[-32, -64], [-10, -56], [54, -60]],
++    breaks: [[-64, -73, 21, 20, "l"], [2, -61, 18, 16, "wall"], [60, -76, 17, 18, "r"]],
++    soot: [["run", 12, -42, 14, 25], ["band", -43, -56, -27, 13]] },
++  tashir: { core: "#cfd1c8", early: [2, 1], hearths: [[-35, -74], [4, -72], [40, -82]],
++    breaks: [[-65, -84, 21, 22, "l"], [50, -91, 18, 20, "r"], [61, -67, 14, 17, "r"]],
++    soot: [["band", 47, -72, 30, 18], ["plume", -44, -34, 13, 24, -0.15]] },
++  sevan: { core: "#d9d9d0", early: [2, 1], hearths: [[-46, -30], [7, -56], [49, -64]],
++    breaks: [[51, -76, 17, 24, "r"], [-44, -58, 14, 17, "l"], [60, -41, 15, 14, "r"]],
++    soot: [["run", 56, -58, 10, 27], ["band", -40, -28, 34, 13]] },
++  ani: { core: "#f6c6a2", gap: "#8f5e44", early: [2, 1], hearths: [[-62, -78], [-21, -92], [54, -78]],
++    breaks: [[-82, -90, 20, 21, "l"], [23, -55, 22, 18, "wall"], [73, -91, 24, 21, "r"], [-73, -55, 19, 15, "wall"]],
++    soot: [["plume", -25, -70, 17, 20, 0.12], ["run", 34, -38, 15, 11], ["band", 60, -76, 32, 12]] },
++  mari: { core: "#fbf4e0", early: [2, 1], hearths: [[-38, -66], [-5, -50], [41, -50]],
++    breaks: [[3, -59, 20, 19, "m"], [-69, -80, 17, 23, "l"], [47, -62, 20, 19, "r"]],
++    soot: [["run", -57, -62, 17, 34], ["band", 35, -40, -26, 13]] },
++  sis: { core: "#fbf4e0", early: [2, 1], hearths: [[-72, -90], [9, -64], [74, -68]],
++    breaks: [[-17, -76, 18, 20, "l"], [55, -88, 16, 23, "r"], [82, -79, 16, 17, "m"]],
++    soot: [["run", -5, -54, 14, 30], ["band", -78, -91, -36, 14]] },
++  gyumri: { core: "#b8adac", early: [2, 1], hearths: [[-29, -74], [-9, -64], [38, -78]],
++    breaks: [[-65, -88, 22, 23, "l"], [52, -93, 18, 26, "r"], [62, -68, 15, 17, "r"]],
++    soot: [["plume", -40, -34, 15, 30, -0.06], ["run", 66, -54, 10, 27]] },
++  halidzor: { core: "#e4dfd2", gap: "#7f705c", early: [2, 1], hearths: [[-40, -54], [-9, -60], [60, -66]],
++    breaks: [[-71, -70, 14, 23, "l"], [34, -78, 20, 23, "l"], [2, -63, 16, 14, "wall"]],
++    soot: [["band", 54, -60, -32, 16], ["run", -61, -49, 12, 21]] },
++  van: { core: "#f0dcb4", early: [2, 1], hearths: [[-32, -33], [27, -54], [64, -54]],
++    breaks: [[-72, -38, 18, 19, "l"], [68, -62, 20, 20, "r"]],
++    soot: [["run", 71, -46, 12, 25], ["plume", -62, -13, 13, 11, 0.15]] },
++  musadagh: { core: "#e6e0ce", gap: "#7d745f", early: [2, 1], hearths: [[-13, -32], [14, -34], [50, -26]],
++    breaks: [[-75, -23, 15, 14, "wall"], [56, -24, 18, 14, "wall"]],
++    soot: [["plume", 52, -22, 20, 32, 0.12]] },
++  sardarapat: { core: "#ead2b0", early: [1, 1], hearths: [[-38, -40], [1, -62], [60, -42]],
++    breaks: [[60, -58, 24, 20, "r"], [-33, -61, 18, 13, "m"]],
++    soot: [["run", 70, -42, 13, 20], ["band", -32, -43, 28, 12]] },
++  stepanakert92: { core: "#c9c3b6", early: [1, 1], hearths: [[-46, -87], [11, -92], [55, -92]],
++    breaks: [[-6, -96, 20, 9, "m"], [60, -99, 23, 22, "r"]],
++    soot: [["run", 3, -87, 22, 27], ["run", 71, -83, 13, 18]] },
++  shushi: { core: "#f7f1e0", early: [2, 1], hearths: [[-39, -55], [11, -64], [42, -59]],
++    breaks: [[-72, -65, 18, 23, "l"], [-20, -71, 20, 19, "l"], [58, -67, 17, 21, "r"]],
++    soot: [["gate", 0, -27, -29, 24, 7.6], ["run", -61, -44, 14, 22]] },
++  stepanakert23: { core: "#f0e6d0", early: [1, 1], hearths: [[-27, -54], [-8, -94], [48, -67]],
++    breaks: [[-62, -58, 16, 12, "m"], [27, -105, 15, 15, "r"]],
++    soot: [["plume", -57, -34, 13, 12, -0.1], ["run", 34, -89, 8, 17]] },
++};
++// the outlines of the soot, across (-0.5 to 0.5) and away from y (0 to 1), every corner rounded when drawn: blunt and
++// uneven, so that no mark reads as a flame, and the inner tone never takes the outline of the outer
++const SOOT_PLUME = [
++  [-0.32, -0.06, -0.36, 0.3, -0.34, 0.72, -0.22, 0.98, 0.14, 1.04, 0.36, 0.84, 0.4, 0.5, 0.32, 0.2, 0.32, -0.06],
++  [-0.32, -0.06, -0.48, 0.3, -0.5, 0.56, -0.28, 0.64, -0.1, 0.62, -0.06, 0.94, 0.16, 1.06, 0.38, 0.92, 0.4, 0.5, 0.32, -0.06],
++  [-0.28, -0.06, -0.3, 0.3, -0.5, 0.64, -0.48, 0.92, -0.14, 0.94, 0.02, 1.04, 0.42, 1, 0.5, 0.68, 0.3, 0.34, 0.28, -0.06],
++];
++const SOOT_GATE = [
++  [-0.4, -0.2, -0.5, 0.1, -0.47, 0.44, -0.3, 0.72, 0, 0.8, 0.2, 1.05, 0.46, 0.94, 0.43, 0.5, 0.5, 0.18, 0.4, -0.2],
++  [-0.4, -0.2, -0.5, 0.24, -0.52, 0.64, -0.36, 1, -0.06, 1.02, 0.14, 0.78, 0.42, 0.66, 0.52, 0.22, 0.4, -0.2],
++];
++const SOOT_BAND = [-0.52, -0.12, 0.52, -0.12, 0.52, 0.3, 0.42, 0.34, 0.33, 0.22, 0.22, 0.36, 0.13, 0.56, 0.02, 0.5, -0.06, 0.62, -0.15, 0.92, -0.27, 0.8, -0.36, 1.02, -0.47, 0.9, -0.52, 0.6];
++// 0 whole, 1 below half its defenders (it smokes), 2 below a third (it burns): the marks of drawFortDamage
++let fortHurt = 0;
++function fortHurtStage() { const share = livesShare(); return share >= 0.5 ? 0 : share < 0.34 ? 2 : 1; }
++function fortScars(stage) {
++  const S = FORT_SCARS[LEVELS[curLevel].id];
++  if (!S) return;
++  const c = sctx, some = (list, n) => (stage > 1 ? list : list.slice(0, n));
++  structFit.hearths = S.hearths.map(p => p.slice());
++  c.save();
++  c.globalCompositeOperation = "source-atop";   // (only on what is painted)
++  // the soot, in two flat tones
++  some(S.soot, S.early[1]).forEach(([shape, x, y, w, h, lean]) => {
++    const rnd = mulberry32(Math.round(x * 31 + y * 17 + 4001)), pick = Math.floor(rnd() * 3), gate = shape === "gate";
++    const smooth = (P, W, H, L, up) => {   // a closed line through the middles of the outline's sides
++      const at = i => { const j = i * 2 % P.length; return [x + W * P[j] + L * P[j + 1] * H, y + up * P[j + 1] * H]; };
++      for (let i = 0; i <= P.length / 2; i++) {
++        const p = at(i), q = at(i + 1), mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
++        i ? c.quadraticCurveTo(p[0], p[1], mx, my) : c.moveTo(mx, my);
++      }
++      c.closePath();
++    };
++    if (gate) {   // (not over the opening itself)
++      c.save();
++      c.beginPath();
++      c.rect(x - 40, y - 60, 80, 90);
++      c.moveTo(x + lean, y + 30); c.lineTo(x + lean, y); c.arc(x, y, lean, 0, Math.PI, true); c.lineTo(x - lean, y + 30); c.closePath();
++      c.clip("evenodd");
++    }
++    for (let k = 0; k < 2; k++) {
++      c.beginPath();
++      if (shape === "run") {
++        // blunt runs side by side, no two of a length
++        const m = Math.max(2, Math.round(w / 4.4) - k), W = w * (k ? 0.72 : 1), one = W / m;
++        let X = x - w / 2 + (k ? w * (0.06 + rnd() * 0.16) : 0), last = 0;
++        c.moveTo(X, y - 2);
++        for (let i = 0; i < m; i++) {
++          let v = (k ? 0.24 : 0.4) + rnd() * (k ? 0.4 : 0.6);
++          if (Math.abs(v - last) < 0.18) v = v > 0.6 ? v - 0.26 : v + 0.26;
++          const a = X + one * 0.06, b = X + one * 0.94, low = y + h * v, r = one * 0.46, up = y + h * v * (0.3 + rnd() * 0.3);
++          c.lineTo(a, low - r); c.quadraticCurveTo(a, low, (a + b) / 2, low); c.quadraticCurveTo(b, low, b - one * 0.06, low - r * 1.6);
++          if (i < m - 1) c.lineTo(b, up);
++          X += one; last = v;
++        }
++        c.lineTo(X, y - 2);
++        c.closePath();
++      } else if (shape === "band") smooth(SOOT_BAND, w * (k ? 0.74 : 1), h * (k ? 0.56 : 1), 0, 1);
++      else if (gate) smooth(SOOT_GATE[+(w < 0 !== k > 0)], w * (k ? 0.8 : 1), h * (k ? 0.72 : 1), 0, -1);
++      else smooth(SOOT_PLUME[(pick + k) % 3], w * (k ? 0.7 : 1), h * (k ? 0.6 : 1), lean || 0, -1);
++      c.fillStyle = k ? "rgba(26, 18, 14, .42)" : "rgba(44, 32, 25, .4)";
++      c.fill();
++    }
++    if (gate) c.restore();
++  });
++  // the breaks: a stepped bite out of the top of the wall, down to a lip of raw stone
++  for (const [x, y, w, d, way] of some(S.breaks, S.early[0])) {
++    const rnd = mulberry32(Math.round(x * 13 + y * 29 + 7001)), lip = [];
++    const corner = way === "l" || way === "r", cuts = [0, 0.14 + rnd() * 0.1, 0.36, 0.6 + rnd() * 0.12, 0.86, 1];
++    const steps = corner ? [[1, 0.9, 0.84, 0.36, 0.16], [0.82, 1, 0.56, 0.5, 0.2], [1, 0.72, 0.66, 0.6, 0.22], [0.9, 1, 0.94, 0.42, 0.34]][Math.floor(rnd() * 4)].slice() : [0.3, 0.74, 1, 0.82, 0.46];
++    if (way === "r" || way !== "l" && rnd() < 0.5) steps.reverse();
++    for (let i = 0; i < 5; i++) {
++      const v = y + d * Math.min(1, steps[i] * (0.9 + rnd() * 0.2));
++      const l = i ? lip[lip.length - 2] + 0.5 : x, r = i < 4 ? x + w * (cuts[i + 1] + (rnd() - 0.5) * 0.08) : x + w;
++      lip.push(l, v + (rnd() - 0.5) * d * 0.08, r, v + (rnd() - 0.5) * d * 0.08);
++    }
++    const line = () => { c.beginPath(); for (let i = 0; i < lip.length; i += 2) i ? c.lineTo(lip[i], lip[i + 1]) : c.moveTo(lip[i], lip[i + 1]); };
++    // the raw stone: a band as deep as a course under the lip, inked at its foot
++    for (const [drop, hex] of [[4.6, INK], [3.6, S.core]]) {
++      c.beginPath();
++      for (let i = 0; i < lip.length; i += 2) i ? c.lineTo(lip[i], lip[i + 1]) : c.moveTo(lip[i], lip[i + 1]);
++      for (let i = lip.length - 2; i >= 0; i -= 2) c.lineTo(lip[i], lip[i + 1] + drop);
++      c.closePath();
++      c.fillStyle = hex;
++      c.fill();
++    }
++    const up = way === "wall" ? 0 : 7;
++    line();
++    c.lineTo(x + w, y - up);
++    c.lineTo(x, y - up);
++    c.closePath();
++    if (up) { c.globalCompositeOperation = "destination-out"; c.fillStyle = "#000"; c.fill(); c.globalCompositeOperation = "source-atop"; }
++    else { c.fillStyle = S.gap; c.fill(); }
++    line();
++    c.lineWidth = 2.6;
++    c.strokeStyle = INK;
++    c.stroke();
++  }
++  c.restore();
++}
+ // returns the columns of smoke and the fires it drew, for the self-test
+ const FORT_WHOLE = { smoke: 0, fires: 0 }, HEARTHS_ALL = [0, 1, 2], HEARTHS_TWO = [0, 2];
+ function drawFortDamage(sp, x, y, fs, time) {
+@@ -53969,8 +54140,12 @@ function hfPaintFort(site) {
+ }
+ 
+ // ---- shared ground and fittings ----
+-// a low, broad bank of the site's earth for the positions on level ground: lit top, shaded front
+-function hfYard(earth, seed) {
++// a low, broad bank of the site's earth for the positions on level ground: lit top, shaded front.
++// (polish 360) Each of its four sites has its own ground on the one footprint, and its own way down in the one throat
++// ("a station, a housing block and a parliament all stand on the same bank with the same wedge of flagstones"):
++// "lane" the garden quarter's rutted earth, "rail" a stone-edged platform and a crossing of sleepers, "asphalt" a
++// yard behind a kerb, "square" slabs and broad steps
++function hfYard(earth, seed, kind) {
+   const c = sctx, rnd = mulberry32(seed || 5);
+   const sh = c.createRadialGradient(0, 0, 20, 0, 0, 96);
+   sh.addColorStop(0, "rgba(24, 14, 4, .34)");
+@@ -53986,6 +54161,18 @@ function hfYard(earth, seed) {
+   polyPath(lip);
+   c.fillStyle = toneHex(earth, -40);
+   c.fill();
++  if (kind !== "lane") {
++    // a built edge: dressed stone or kerb, its joints upright
++    c.save();
++    c.clip();
++    c.strokeStyle = "rgba(30, 20, 12, .5)";
++    c.lineWidth = 0.7;
++    c.beginPath();
++    for (let x = -82, w = kind === "rail" ? 9 : 14; x < 94; x += w) { c.moveTo(x, 0); c.lineTo(x, 26); }
++    c.stroke();
++    c.restore();
++  }
++  polyPath(lip);
+   inkStroke(1.3);
+   polyPath(top);
+   const g = c.createLinearGradient(-80, -16, 90, 14);
+@@ -53996,7 +54183,31 @@ function hfYard(earth, seed) {
+   inkStroke(1.1);
+   // trodden ground, pebbles, tufts or snow
+   const pebbles = [];
+-  for (let i = 0; i < 26; i++) pebbles.push([-78 + rnd() * 166, -12 + rnd() * 24, 0.8 + rnd() * 1.4, 0.5 + rnd() * 0.6]);
++  if (kind !== "lane") {
++    // the edge's own pale stone along the front, and on the square its slabs
++    c.save();
++    polyPath(top);
++    c.clip();
++    if (kind === "square") {
++      c.strokeStyle = toneHex(earth, -34);
++      c.lineWidth = 0.7;
++      c.beginPath();
++      for (const y of [-13, -8, -2, 5]) { c.moveTo(-90, y); c.lineTo(98, y); }
++      for (let x = -150; x < 150; x += 15) { c.moveTo(x * 0.86, -22); c.lineTo(x * 1.1, 17); }
++      c.stroke();
++    }
++    polyPath(top);
++    c.lineWidth = kind === "rail" ? 7 : 5;
++    c.strokeStyle = INK;
++    c.stroke();
++    c.lineWidth -= 1.4;
++    c.strokeStyle = kind === "rail" ? "#d3bd98" : kind === "asphalt" ? "#b9b6b0" : "#e6dcc6";
++    c.stroke();
++    c.restore();
++    polyPath(top);
++    inkStroke(1.1);
++  }
++  if (kind !== "square") for (let i = 0; i < 26; i++) pebbles.push([-78 + rnd() * 166, -12 + rnd() * 24, 0.8 + rnd() * 1.4, 0.5 + rnd() * 0.6]);
+   fillBlobs(toneHex(earth, -24), pebbles);
+   fillBlobs("rgba(30, 18, 8, .12)", [[-10, 6, 26, 5], [30, -4, 30, 5]]);
+   // the paved way down to the road's forecourt, as the crag's ramp comes down on the old maps
+@@ -54004,12 +54215,45 @@ function hfYard(earth, seed) {
+   const FLAG = structSnow ? "#bdbfc4" : mixHex(toneHex(earth, 30), "#" + ((1 << 24) | (Math.round(B.bed[0]) << 16) | (Math.round(B.bed[1]) << 8) | Math.round(B.bed[2])).toString(16).slice(1), 0.45);
+   const ramp = [-11, 8, 11, 8, 22, 25, -20, 26];
+   polyPath(ramp);
+-  c.fillStyle = toneHex(FLAG, -40);
++  c.fillStyle = kind === "lane" ? toneHex(earth, 14) : kind === "rail" ? "#4a3524" : kind === "asphalt" ? toneHex(earth, -6) : toneHex(FLAG, -40);
+   c.fill();
+   c.save();
+   c.clip();
+-  const courses = [8, 11.4, 15.4, 20, 25.4];
+-  for (let i = 0; i < courses.length - 1; i++) {
++  const courses = [8, 11.4, 15.4, 20, 25.4], wayAt = (u, y) => (-11 - (y - 8) * 0.53) * (1 - u) + (11 + (y - 8) * 0.65) * u;
++  if (kind === "lane") {
++    // two ruts and the beaten crown between them
++    for (const [u0, u1] of [[0.14, 0.32], [0.66, 0.84]]) {
++      polyPath([wayAt(u0, 7), 7, wayAt(u1, 7), 7, wayAt(u1, 16) + 0.8, 16, wayAt(u1, 27), 27, wayAt(u0, 27), 27, wayAt(u0, 16) + 0.8, 16]);
++      c.fillStyle = toneHex(earth, -34);
++      c.fill();
++    }
++  } else if (kind === "rail") {
++    // sleepers laid side by side over the rails and down to the road
++    const y = [8, 10.6, 13.5, 16.8, 20.6, 25];
++    for (let i = 0; i < 5; i++) {
++      polyPath([wayAt(0.02, y[i]), y[i] + 0.5, wayAt(0.98, y[i]), y[i] + 0.3, wayAt(0.98, y[i + 1]), y[i + 1] - 0.4, wayAt(0.02, y[i + 1]), y[i + 1] - 0.2]);
++      c.fillStyle = ["#9a7850", "#876642", "#a07e56", "#8c6a46", "#96744c"][i];
++      c.fill();
++    }
++  } else if (kind === "asphalt") {
++    // the drive cleared through the snow, a bank of it shovelled to either side
++    c.fillStyle = "#e6ebf0";
++    polyPath([-14, 6, wayAt(0.13, 8), 8, wayAt(0.16, 17), 17, wayAt(0.13, 27), 27, -26, 28]);
++    c.fill();
++    polyPath([14, 6, wayAt(0.88, 8), 8, wayAt(0.85, 17), 17, wayAt(0.88, 27), 27, 26, 28]);
++    c.fill();
++  } else if (kind === "square") {
++    // four broad steps, each a lit tread over a shaded riser
++    const y = [7.6, 12, 16.4, 21, 26.4];
++    for (let i = 0; i < 4; i++) {
++      c.fillStyle = "#efe6d2";
++      c.fillRect(-24, y[i], 50, y[i + 1] - y[i]);
++      c.fillStyle = "#a3937a";
++      c.fillRect(-24, y[i + 1] - 1.9, 50, 1.9);
++      c.fillStyle = INK;
++      c.fillRect(-24, y[i + 1] - 0.5, 50, 0.7);
++    }
++  } else for (let i = 0; i < courses.length - 1; i++) {
+     const ya = courses[i], yb = courses[i + 1], n = 3 + (i > 1 ? 1 : 0);
+     const la = -11 - (ya - 8) * 0.53, ra = 11 + (ya - 8) * 0.65, lb = -11 - (yb - 8) * 0.53, rb = 11 + (yb - 8) * 0.65;
+     for (let k = 0; k < n; k++) {
+@@ -54027,6 +54271,7 @@ function hfYard(earth, seed) {
+   c.restore();
+   polyPath(ramp);
+   inkStroke(1);
++  if (kind === "square") return;   // (swept slabs: no tufts)
+   if (structSnow) {
+     fillBlobs("#eef2f6", [[-60, 2, 22, 5.5], [56, 4, 26, 6], [-34, 11, 12, 3.5], [74, -14, 12, 3], [-74, -6, 10, 3]]);
+     fillBlobs("rgba(120, 150, 196, .3)", [[-4, 12, 30, 2.4]]);
+@@ -54213,7 +54458,7 @@ function hfVanHouse(W, H1, H2, Dp, seed, men) {
+ }
+ function hfVan() {
+   const c = sctx, T = e5Stone();
+-  hfYard("#a08c68", 801);
++  hfYard("#a08c68", 801, "lane");
+   c.save();
+   c.translate(0, -8);
+   // the church of the quarter, behind the houses
+@@ -54311,58 +54556,86 @@ function hfMusa() {
+ // ---- Sardarapat 1918 ----
+ function hfSard() {
+   const c = sctx, ST = "#c8aa88", SIDE = "#94785e";
+-  hfYard("#b09a72", 1001);
++  hfYard("#a59478", 1001, "rail");
+   c.save();
+   c.translate(0, -10);
+-  // the track along the back of the platform
+-  c.save();
+-  c.translate(-6, -8);
+-  c.strokeStyle = "#5a4a3a";
+-  c.lineWidth = 1.2;
+-  for (let x = -76; x < 84; x += 5) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 6 * OBQ.dx, 6 * OBQ.dy); c.stroke(); }
+-  c.strokeStyle = "#4a4a4e";
+-  c.lineWidth = 1;
+-  for (const o of [1.4, 4.6]) { c.beginPath(); c.moveTo(-78 + o * OBQ.dx, o * OBQ.dy); c.lineTo(84 + o * OBQ.dx, o * OBQ.dy); c.stroke(); }
+-  c.restore();
+   // the railway water tower at the end of the platform: a round brick drum, an iron tank, a cone
+   c.save();
+-  c.translate(-62, -14);
+-  sykCyl(9, 34, { T: { mid: "#b06a4a", side: "#7a4430", trim: "#d8a080" }, seed: 1005 });
+-  c.translate(0, -34);
++  c.translate(-64, -12);
++  sykCyl(9, 36, { T: { mid: "#b06a4a", side: "#7a4430", trim: "#d8a080" }, seed: 1005 });
++  c.translate(0, -36);
+   sykCyl(10.6, 8, { T: { mid: "#6a6e70", side: "#45484a", trim: "#8a8e90" }, seed: 1007 });
+   coneCap(0, -8, 11.4, 7, "#5e6662");
+   c.restore();
+-  // the station house: dressed tuff, tall arched windows, an iron roof
+-  c.save();
+-  c.translate(4, -12);
+-  box3(84, 26, 22, ST, { masonry: true, side: SIDE, course: 4.4, block: 9, seed: 1011, band: 0 });
+-  for (let i = 0; i < 7; i++) {
+-    const x = -36 + i * 12;
+-    if (i === 3) {
+-      // the door, the telegraph office's
+-      archPath(x, 7, 15);
+-      c.fillStyle = "#2a1c12"; c.fill(); inkStroke(0.8);
+-      plankRect(x - 3.2, -12, 6.4, 12, "#5a4026", true, 1019);
+-      const a = structPoint(x - 3.5, -15), b = structPoint(x + 3.5, 0);
+-      structFit.windows.push([a[0], a[1], b[0] - a[0], b[1] - a[1]]);
+-      continue;
+-    }
+-    archPath(x, 5.4, 12);
++  // the station house, dressed tuff under iron roofs: (polish 360) two long wings and a middle house of two storeys
++  // that stands forward of them ("a low shed on a mostly empty slab, smaller than the mastery watch tower")
++  const win = (x, y, w, h) => {
++    archPath(x, w + 2, h + 3);
+     c.fillStyle = "#e8d8bc"; c.fill(); inkStroke(0.6);
+-    c.save();
+-    c.translate(0, -4);
+-    a6Window(x - 2.1, -6.6, 4.2, 8.6, "#e8d8bc");
+-    c.restore();
+-  }
+-  stringCourse(84, 22, -22);
++    a6Window(x - w / 2, y - h, w, h, "#e8d8bc");
++  };
++  c.save();
++  c.translate(9, -7);
++  box3(108, 25, 22, ST, { masonry: true, side: SIDE, course: 4.4, block: 9, seed: 1011, band: 0 });
++  for (const x of [-46, -35, -24, 27, 38, 49]) win(x, -1.6, 4.4, 9.4);
++  stringCourse(108, 22, -25);
++  c.save();
++  c.translate(0, -28);
++  hfRoof(108, 22, 11, "#6f7a72", 2.4);
++  // two chimneys on the ridge
++  for (const x of [-30, 40]) { c.save(); c.translate(x, -11); box3(4.6, 7, 4, "#b06a4a", { side: "#7a4430", top: "#5a3626" }); c.restore(); }
++  c.restore();
++  // the platform along the front, a kerb of pale stone
++  inkPoly([-54, 0, 55, 0, 49, 5.4, -61, 5.4], "#c9b48e", 0.9);
++  inkPoly([-61, 5.4, 49, 5.4, 49, 8, -61, 8], "#8f7a5c", 0.9);
++  // the middle house
++  c.save();
++  c.translate(1, 2.4);
++  box3(38, 43, 24, toneHex(ST, 6), { masonry: true, side: SIDE, course: 4.4, block: 9, seed: 1017, band: 0 });
++  c.save();
+   c.translate(0, -26);
+-  hfRoof(84, 22, 12, "#6f7a72", 2.4);
++  for (const x of [-11, 0, 11]) win(x, -1, 4.6, 10);
++  c.restore();
++  stringCourse(38, 24, -23);
++  // the door, the telegraph office's, between two windows
++  for (const x of [-12, 12]) win(x, -2.4, 4.6, 10);
++  archPath(0, 9, 18);
++  c.fillStyle = "#e8d8bc"; c.fill(); inkStroke(0.6);
++  archPath(0, 7, 16);
++  c.fillStyle = "#2a1c12"; c.fill(); inkStroke(0.8);
++  plankRect(-3.2, -12, 6.4, 12, "#5a4026", true, 1019);
++  const a = structPoint(-3.5, -16), b = structPoint(3.5, 0);
++  structFit.windows.push([a[0], a[1], b[0] - a[0], b[1] - a[1]]);
++  stringCourse(38, 24, -43);
++  c.translate(0, -46);
++  hfRoof(38, 24, 10, "#6f7a72", 2.6);
+   c.restore();
++  // iron canopies over the platform before each wing, on posts
++  for (const [x0, x1] of [[-55, -21], [23, 54]]) {
++    for (let i = 0; i < 3; i++) { const x = x0 - 3 + (x1 - x0) * i / 2; beam(x, 4.6, x, -13, 1.1, "#4e4a44"); }
++    inkPoly([x0, -18.4, x1, -18.4, x1 - 4, -14, x0 - 5, -14], "#7f8a82", 0.9);
++    inkPoly([x0 - 5, -14, x1 - 4, -14, x1 - 4, -12, x0 - 5, -12], "#4f5852", 0.8);
++  }
++  c.restore();
++  // the track before the platform, from one end of the yard to the other
++  c.strokeStyle = "#5a4430";
++  c.lineWidth = 1.7;
++  c.beginPath();
++  for (let x = -78; x < 88; x += 5.4) { c.moveTo(x + 2.6, 4.4); c.lineTo(x - 0.6, 9.6); }
++  c.stroke();
++  for (const y of [5.6, 8.6]) {
++    c.strokeStyle = INK; c.lineWidth = 1.9;
++    c.beginPath(); c.moveTo(-79, y); c.lineTo(88, y); c.stroke();
++    c.strokeStyle = "#a9adb0"; c.lineWidth = 0.7;
++    c.beginPath(); c.moveTo(-78, y - 0.3); c.lineTo(87, y - 0.3); c.stroke();
++  }
++  // sleepers laid over the rails where the way crosses them
++  for (let i = 0; i < 4; i++) inkRect(-10 + i * 5, 4, 5, 6.4, ["#9a7850", "#876642", "#a07e56", "#8c6a46"][i], 0.6);
+   // the telephone pole and its wire to the station
+-  beam(64, 14, 64, -26, 1.3, "#7a5a3a");
+-  beam(60, -22, 68, -22, 0.9, "#7a5a3a");
+-  c.strokeStyle = "#2a2622"; c.lineWidth = 0.4;
+-  c.beginPath(); c.moveTo(61, -22); c.quadraticCurveTo(48, -18, 36, -30); c.stroke();
++  beam(82, 12, 82, -30, 1.3, "#7a5a3a");
++  beam(78, -26, 86, -26, 0.9, "#7a5a3a");
++  c.strokeStyle = "#2a2622"; c.lineWidth = 0.6;
++  c.beginPath(); c.moveTo(79, -26); c.quadraticCurveTo(70, -21, 62, -26); c.stroke();
+   // sandbagged rifle pits on either side of the approach, log-revetted
+   e5Figure(-50, 2, 0.95, e5Dress(0), { face: 1, hands: [[4.4, -12], [1.6, -11]] });
+   e5Figure(-38, 2.6, 0.95, e5Dress(1), { face: 1, hands: [[4.4, -12], [1.6, -11]] });
+@@ -54411,7 +54684,7 @@ function hfPanelBlock(w, h, d, floors, cols, seed) {
+ }
+ function hfStep92() {
+   const c = sctx;
+-  hfYard("#7a6c5c", 1101);
++  hfYard("#706e70", 1101, "asphalt");
+   c.save();
+   c.translate(0, -12);
+   c.save();
+@@ -54874,7 +55147,7 @@ function hfAsmPortico(w, h, d) {
+ }
+ function hfStep23() {
+   const c = sctx, A = HF_ASM, D = OBQ;
+-  hfYard("#9c8761", 1301);
++  hfYard("#c2b498", 1301, "square");
+   c.save();
+   c.translate(0, -12);
+   // the tower block, set back, and its crown
+@@ -100530,6 +100803,9 @@ function runSelftest() {
+       if (d.smoke !== 2 || d.fires) throw new Error("below half: " + JSON.stringify(d));
+       lives = 4; syncHud(); draw(PHOTO_TIME); d = fort();
+       if (d.smoke !== 3 || d.fires !== 3) throw new Error("below a quarter: " + JSON.stringify(d));
++      // (polish 360) and its walls are broken: a sprite of its own, on the whole citadel's own extents
++      const hurtKey = [...structSprites.keys()].find(k => k.startsWith("fort" + fortStyle() + THEME.backdrop) && k.endsWith("|hurt2")), hurtSp = structSprites.get(hurtKey), wholeSp = structSprites.get((hurtKey || "").replace("|hurt2", ""));
++      if (!hurtSp || !wholeSp || hurtSp.w !== wholeSp.w || hurtSp.h !== wholeSp.h || LEVELS.slice(0, 17).some(L => !FORT_SCARS[L.id])) throw new Error("a burning citadel without a stone out of place: " + [hurtKey, !!wholeSp]);
+       if (!livesEl.parentElement.classList.contains("low")) throw new Error("the counter is not red below a quarter");
+       celebration = { start: performance.now() }; d = fort(); celebration = null;
+       if (d.smoke !== 2 || d.fires) throw new Error("the victory dance under heavy smoke: " + JSON.stringify(d));
