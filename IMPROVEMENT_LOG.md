@@ -5454,3 +5454,18 @@ Worktrees /home/user/hs-wt/m-<area>; script, common rules and the brief builder 
 batch is merged). Group 1 is run wf_0938599b-78a; resume with the same scriptPath, args and resumeFromRunId.
 After the three groups: merge with git merge-file against the base, full regression, blind score, commit as polish 360,
 report; then the large batch (the citadel's fall stays out by the owner's ruling).
+
+### gfx-medium-198: group 1 finished, group 2 started (22 December, 15:10 UTC)
+
+Group 1 (run wf_0938599b-78a), second judges, each on its own pictures: dusk, foes, towers and map all "better" than the base.
+Final page md5: dusk 00014ef5, foes 61da18d9, towers 01e7a658, map bf6d0f24; patches in docs/wip/gfx-medium-198/patches.
+A trial merge of the four (order towers, foes, dusk, map) has no conflicts and parses; it is not tested further.
+- Withdrawn or left out: night-12 (warm edge on foes at night, worse on vehicles), pages-13 (pictures on the fort plates, dates
+  harder to read), pages-3 for sheet IV. figures-10 is partial: men on foot fight, horsemen, crews and vehicles do not.
+- Open, medium: at density 3 every man on foot is drawn by a scaled blit, median frame +17 to 19 percent in software drawing
+  (Sis 19: 235.8 to 275.6 ms at 4x slowdown). Variants are being counted against the phone's sprite cap (622).
+- Open, low: the UAZ and the fire-pot basket cut on a straight line in wrecks; the map's birds brush "Vagharshapat"; the light's
+  2.5 s passage costs 16 to 57 percent more per frame while it runs.
+- Suite 1's time: none of the four second judges got a run inside 150 s on the loaded machine; the untouched base also went over
+  there (152.7 to 161.4 s). No check failed. It needs a quiet run on the merged page.
+Group 2 (far, armour, citadel, hits) is run wf_a1b55f4e-229, same script, base and md5.
