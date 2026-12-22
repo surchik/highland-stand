@@ -5353,3 +5353,23 @@ stages (phone's first judge, the revisers of night, effects and figures), so fix
 five stages that were cut off run again: revisers of phone and pages, second judges of night, effects and figures.
 Phone's first judge: phone-1, phone-2, phone-3 better; phone-5 and phone-6 no better. The first judges' total over all
 43 items: 33 better, 9 no better, 1 worse. The backup in `docs/wip/gfx-small-197/` was refreshed (results-2.json).
+
+### Final verdicts (22 December, 05:15 UTC)
+
+Run wf_b11eac79-39c finished, 13 agents, no errors. Second judges, all 43 items: 37 better, 5 no better (every one
+withdrawn or left out, no code in the page: figures-6, figures-11, figures-13, pages-10, skeptic-pages-1), 1 worse.
+- worse: effects-2 (the mark of a foe at the gate). Good in play, but a field won on its last leak kept the red
+  outline, the "-1" and the dust on the citadel through the whole victory scene, the parley of Sis and the endings of
+  2020 and 2023 included. No test covers a victory won on a leak. One line cures it (drawGateFlash: `gameOver`);
+  filmed clean on Erebuni, Sis, Shushi, Stepanakert 2023 and two phones; a third judge is checking it, because the
+  coordinator does not pass his own fix. The item is merged only if that judge passes it.
+- terrain-2, night-4, effects-9, phone-5, phone-6: failed the first judge, reworked, passed the second.
+- The besieged towns: checked by eye as well. Stepanakert 1992 burning at night is byte-identical to the base; Shushi
+  2020 and Stepanakert 2023 take no new firelight.
+Left open by the judges: density 3 on a real iPhone (170 MB of canvas against 137 after five fields; 1.5 to 1.7 times
+the frame time until the governor steps down; retreat is PHONE_DPR 2.5 or 2); bars overlap a little more round the
+commander; the night bake is slower on Tashir and Halidzor. All others low.
+Seen by the coordinator on the sheets, in the base too: the gunner of the 2023 car has his helmet cut flat at the top
+(and the mast behind him); for the medium batch's armour area unless it proves a one-line fix.
+A trial merge of the seven areas on ccd282e gives no conflicts. Next: third verdict on effects-2, merge, full
+regression, score.

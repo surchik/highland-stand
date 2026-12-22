@@ -1,5 +1,5 @@
 diff --git a/index.html b/index.html
-index f0074f8..b760125 100644
+index f0074f8..38e43bc 100644
 --- a/index.html
 +++ b/index.html
 @@ -18302,9 +18302,13 @@ function startWave() {
@@ -144,7 +144,7 @@ index f0074f8..b760125 100644
    ctx.textAlign = "center";
    ctx.lineJoin = "round";
    ctx.lineWidth = 3.5;
-@@ -37606,6 +37625,158 @@ function structCastShadow(sp, x, y, unitScale, baseW) {
+@@ -37606,6 +37625,159 @@ function structCastShadow(sp, x, y, unitScale, baseW) {
    ctx.fill();
  }
  
@@ -230,8 +230,9 @@ index f0074f8..b760125 100644
 +// clear of the masonry and hangs there
 +function drawGateFlash(sp, x, y, fs, m) {
 +  const hit = gateHit;
-+  // (a field left or begun again empties the particles: a blow no longer among them is over)
-+  if (hit.life <= 0 || particles.indexOf(hit) < 0) { gateHit = null; return; }
++  // (a field left or begun again empties the particles: a blow no longer among them is over. A field won on its last leak
++  // stops the clock in the same step: without this the outline and the figure stood on the citadel all through the victory)
++  if (gameOver || hit.life <= 0 || particles.indexOf(hit) < 0) { hit.life = 0; gateHit = null; return; }
 +  const edge = gateEdgeOf(sp), age = hit.past + GATE_HIT_S - hit.life, still = reducedMotion();
 +  const up = unit01(age / 0.5);
 +  hit.lift = (edge.top + 6 + (still ? 0 : 16 * (1 - (1 - up) * (1 - up)))) * FORT_K;
@@ -303,7 +304,7 @@ index f0074f8..b760125 100644
  function drawFort(time) {
    const fp = proj(FORT.x, FORT.y + 32);
    const fs = fp.s * FORT_K;
-@@ -37619,6 +37790,7 @@ function drawFort(time) {
+@@ -37619,6 +37791,7 @@ function drawFort(time) {
    const sp = structSprite("fort" + style + THEME.backdrop + Math.round(glow * 4) + "|" + Math.round(pxu * 256), pxu, FORT_BOX, () => paintFort(style), glow);
    structCastShadow(sp, fx, fp.y, fs, 80 * fs);
    blitStructSprite(ctx, sp, fx, fp.y, fs, m);
@@ -311,7 +312,7 @@ index f0074f8..b760125 100644
    noteNightLit(sp, fx, fp.y, fs, glow);
  
    const join = ctx.lineJoin;
-@@ -37647,6 +37819,7 @@ function drawFort(time) {
+@@ -37647,6 +37820,7 @@ function drawFort(time) {
    hfFortFlags(ctx, sp, fx, fp.y, fs, time);
    ctx.lineJoin = join;
    drawFortDamage(sp, fx, fp.y, fs, time);
@@ -319,7 +320,7 @@ index f0074f8..b760125 100644
  }
  
  // ---- the citadel under attack: live smoke and fire over its baked sprite ----
-@@ -64586,9 +64759,15 @@ function drawWaveBanner() {
+@@ -64586,9 +64760,15 @@ function drawWaveBanner() {
    ctx.restore();
    // on a phone the toast would lie over the ribbon (both hang at the top of a small field): a toast that shows
    // while the ribbon does stands under it, and stays there until the next toast

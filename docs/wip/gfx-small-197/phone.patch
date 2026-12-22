@@ -1,5 +1,5 @@
 diff --git a/index.html b/index.html
-index f0074f8..bf23b01 100644
+index f0074f8..e2d55b9 100644
 --- a/index.html
 +++ b/index.html
 @@ -756,7 +756,13 @@
@@ -71,7 +71,7 @@ index f0074f8..bf23b01 100644
    // a canvas past ~16.7 M pixels fails silently on iOS Safari: the backing store never grows beyond that
    if (w * h * DPR * DPR > 16e6) DPR = Math.max(1, Math.sqrt(16e6 / (w * h)));
    canvas.width = Math.round(w * DPR); canvas.height = Math.round(h * DPR);
-@@ -7238,13 +7272,14 @@ const Cam = (() => {
+@@ -7238,26 +7272,31 @@ const Cam = (() => {
  })();
  
  // Frame governor: in battle, if the median frame over ~1.5 s runs slower than ~45 fps, the canvas steps
@@ -88,7 +88,13 @@ index f0074f8..bf23b01 100644
    let last = 0, calmUntil = 0, before = 0, prevCap = 0, retired = false;
    const tick = t => {
      requestAnimationFrame(tick);
-@@ -7256,8 +7291,11 @@ const Cam = (() => {
+     const dt = t - last; last = t;
+     const live = !document.hidden && typeof paused !== "undefined" && !paused && overlayEl && overlayEl.classList.contains("hidden");
+     // (the battle camera's frames are not the field's own pace: they are never judged)
+-    if (retired || !live || dt > 250 || t < calmUntil || Cam.active()) { gaps.length = 0; return; }
++    // (polish 359: above density 2 a frame over 250 ms is a slow frame and counts, or the slowest phone would never be stepped down)
++    if (retired || !live || dt > (DPR > 2 ? 1000 : 250) || t < calmUntil || Cam.active()) { gaps.length = 0; return; }
+     gaps.push(dt);
      if (gaps.length < 90) return;
      const med = gaps.slice().sort((a, b) => a - b)[45];
      gaps.length = 0;
@@ -102,7 +108,7 @@ index f0074f8..bf23b01 100644
      before = 0;
      if (med > 22 && cur > 1) {
        before = med; prevCap = dprCap;
-@@ -37831,7 +37869,8 @@ function structSprite(key, pxu, box, paint, glow) {
+@@ -37831,7 +37870,8 @@ function structSprite(key, pxu, box, paint, glow) {
    sp.fit = fit;
    sp.px = sp.cv.width * sp.cv.height + (fit.lit ? fit.lit.cv.width * fit.lit.cv.height : 0);
    structSpritePixels += sp.px;
@@ -112,7 +118,7 @@ index f0074f8..bf23b01 100644
      const oldest = structSprites.keys().next().value, old = structSprites.get(oldest);
      structSpritePixels -= old.px;
      structSprites.delete(oldest);
-@@ -55292,6 +55331,31 @@ function drawSelectedGhosts() {
+@@ -55292,6 +55332,31 @@ function drawSelectedGhosts() {
    const pp = proj(selected.x, selected.y);
    drawRangeGhosts(selected, pp.x, pp.y);
  }
@@ -144,7 +150,7 @@ index f0074f8..bf23b01 100644
  function drawRangeGhosts(t, x, y) {
    const gs = rangeGhosts(t);
    // the names go on the side of the rings away from the panel (it stands beside the tower), above and below the
-@@ -55317,7 +55381,7 @@ function drawRangeGhosts(t, x, y) {
+@@ -55317,7 +55382,7 @@ function drawRangeGhosts(t, x, y) {
      ctx.font = "700 " + fs.toFixed(1) + "px " + UI_FONT;
      const w = ctx.measureText(g.tag).width + fs, h = fs * 1.42;
      const dirs = gs.length > 1 ? [j ? -up : up] : [up, -up], seen = q => q.x >= w / 2 + 4 && q.x <= VW - w / 2 - 4;
@@ -153,7 +159,7 @@ index f0074f8..bf23b01 100644
      for (let k = 0; k <= 12 && !seen(p); k++) {
        const q = dirs.map(d => pts[(start[j] + d * k + 48) % 48]).find(seen);
        if (q) p = q;
-@@ -55369,6 +55433,60 @@ function drawRangeGhosts(t, x, y) {
+@@ -55369,6 +55434,60 @@ function drawRangeGhosts(t, x, y) {
          if (bq) p = bq;
        }
      }
@@ -168,7 +174,7 @@ index f0074f8..bf23b01 100644
 +      const s = proj(t.x, t.y).s, Wt = w + fs * 1.5, foot = tagFoot() - 2;
 +      let pl = 1e9, pt = 0, pr = -1e9, pb = 0;
 +      try { const r = panelEl.getBoundingClientRect(); pl = (r.left - offX) / scale - 6; pt = (r.top - offY) / scale - 6; pr = (r.right - offX) / scale + 6; pb = (r.bottom - offY) / scale + 6; } catch (err) {}
-+      const key = [t.type, t.level, x, y, scale, offX, offY, pl, pt, pr, pb, towers.length, Wt, foot].join("|");
++      const key = [t.type, t.level, g.r, x, y, scale, offX, offY, pl, pt, pr, pb, towers.length, Wt, foot].join("|");
 +      if (!ghostTagHold || ghostTagHold.t !== t) ghostTagHold = { t, key: [], at: [] };
 +      if (ghostTagHold.key[j] !== key) {
 +        // (the tower's own box: its tap zone, a third larger, as a phone and a full desktop window draw it)
@@ -214,7 +220,7 @@ index f0074f8..bf23b01 100644
      // (polish 256) the name carries a dashed swatch like its ring's, and a leader to the ring where it stands off it:
      // "the 'After upgrade' label floats on its own ... with no leader line to the circle it describes ... nothing says
      // which ring is the current range and which is the upgraded one" (A and B, low, rounds 174 to 180)
-@@ -55377,7 +55495,10 @@ function drawRangeGhosts(t, x, y) {
+@@ -55377,7 +55496,10 @@ function drawRangeGhosts(t, x, y) {
      const lx = Math.max(4, Math.min(VW - W - 4, p.x - W / 2)), ly = Math.max(4, Math.min(p.y - h / 2, tagFoot() - h - 2)), cxl = lx + W / 2, cyl = ly + h / 2;
      let nr = pts[0], nd = 1e9;
      for (const q of pts) { const d = Math.hypot(q.x - cxl, q.y - cyl); if (d < nd) { nd = d; nr = q; } }
@@ -226,7 +232,7 @@ index f0074f8..bf23b01 100644
      if (Math.hypot(nr.x - ex, nr.y - ey) > 3) {
        ctx.lineCap = "round";
        ctx.strokeStyle = "rgba(30, 18, 6, .6)"; ctx.lineWidth = 3.4;
-@@ -56521,8 +56642,9 @@ function unitSprite(key, q, look, mirrored, paint) {
+@@ -56521,11 +56643,13 @@ function unitSprite(key, q, look, mirrored, paint) {
      UNIT_SPRITES.set(key, sprite);
      return sprite;
    }
@@ -237,8 +243,27 @@ index f0074f8..bf23b01 100644
 +    let drop = cap >> 2;
      for (const old of UNIT_SPRITES.keys()) { UNIT_SPRITES.delete(old); if (--drop <= 0) break; }
    }
-   const pad = unitRim ? 4 : 2;   // (polish 340: room for a foe's dark keyline)
-@@ -66647,7 +66769,11 @@ function renderShopPortraits() {
+-  const pad = unitRim ? 4 : 2;   // (polish 340: room for a foe's dark keyline)
++  const thick = DPR > 2 ? DPR / 2 : 1;   // (polish 359: a foe's rim is as thick to the eye on a phone at its own density as it was at 2)
++  const pad = unitRim ? Math.ceil(4 * thick) : 2;   // (polish 340: room for a foe's dark keyline)
+   const ox = Math.ceil((mirrored ? look.front : look.back) * q) + pad, oy = Math.ceil(look.up * q) + pad;
+   const c = document.createElement("canvas");
+   c.width = Math.max(1, Math.min(1536, ox + Math.ceil((mirrored ? look.back : look.front) * q) + pad));
+@@ -56543,11 +56667,11 @@ function unitSprite(key, q, look, mirrored, paint) {
+     // the silhouette, in the rim's colour, laid eight ways about the sprite and the sprite over it
+     const o = document.createElement("canvas");
+     o.width = c.width; o.height = c.height;
+-    const og = o.getContext("2d"), r = unitRimR;
++    const og = o.getContext("2d"), r = unitRimR * thick;
+     // (polish 340) and a soft dark keyline outside the rim, baked with it: "the small enemy figures sit on busy,
+     // low-contrast terrain (vineyards, rubble, snow)" (B, high, round 192). The crimson alone is a mid tone: on green
+     // vines and ochre roads it parted the hue and not the value
+-    const h = r + 1.25;
++    const h = r + 1.25 * thick;
+     for (let i = 0; i < 8; i++) og.drawImage(c, Math.cos((i + 0.5) * Math.PI / 4) * h, Math.sin((i + 0.5) * Math.PI / 4) * h);   // (polish 341: 12 -> 8 stamps, turned between the rim's: a pose's first bake was half again as dear)
+     og.globalCompositeOperation = "source-in";
+     og.fillStyle = "rgba(24, 12, 8, .62)";
+@@ -66647,7 +66771,11 @@ function renderShopPortraits() {
      // the picture is drawn to the tile's own shape: a phone's tile is far wider than tall, and a picture drawn for
      // the desktop's tile and cropped to it lost every tower's top (cycle 1)
      const cv = card.querySelector("canvas"), pic = cv.parentElement, pw = pic.clientWidth, ph = pic.clientHeight;
@@ -251,7 +276,7 @@ index f0074f8..bf23b01 100644
      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
      // centred between the key cap and the price pill, which keep to the tile's top corners
      // (a short tile lets the tower grow past the desktop's cap, so it fills the tile's height with its plinth sunk)
-@@ -66670,7 +66796,7 @@ function renderShopPortraits() {
+@@ -66670,7 +66798,7 @@ function renderShopPortraits() {
      // a sliver of art, and Stepanakert 2023's squad and post figures are tiny", review of 346)
      const ph0 = rail && card.classList.contains("nmW") ? (ph + card.clientHeight - 15) / 2
        : rail && towerName(card.dataset.type) === "ATGM Team" && !card.classList.contains("nm2") ? card.clientHeight - 2 : ph;
