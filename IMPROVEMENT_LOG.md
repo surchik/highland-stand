@@ -5490,3 +5490,12 @@ d991897f, armour 286cb4c4, citadel 5fb3a0a3, hits 40f4a262; patches in docs/wip/
   Shushi's gate a little large; missile and rifle fights 2 to 5 percent slower at the median, not proven beyond noise.
 Merge of all eight finished areas: docs/wip/gfx-medium-198/merge.py (five conflicts settled by hand, all neighbours that added
 lines at one place; the lit windows on the horizon now follow the dusk's light passage). Page md5 8be759f7, parses.
+Timed alone on this machine (21:16 UTC), merged page of eight areas against the old page: suite 1 150.7 and 162.9 s against 152.6
+and 163.8 s; suite 2 138.5 and 146.8 s against 136.8 and 151.7 s. Every check passes on both. The overrun is the machine, slower
+today than when the small batch was timed (133.7 s), not the change.
+The fall photographed on the merged page (Ani, Dvin, Shushi): with the old beat kept, the broken walls are plainly whole again
+0.1 s into the fall. Waiting for the owner's word; to keep them broken, drop the `citadel` lines at the end of merge.py.
+
+### gfx-medium-198: group 3 started (22 December, 21:16 UTC)
+
+smoke, book, kit, banks: run wf_dd11bfa6-2f6, same script, base and md5. Then the merge of all twelve.
