@@ -1,5 +1,5 @@
 diff --git a/index.html b/index.html
-index f0074f8..f11d046 100644
+index f0074f8..bf23b01 100644
 --- a/index.html
 +++ b/index.html
 @@ -756,7 +756,13 @@
@@ -17,19 +17,29 @@ index f0074f8..f11d046 100644
    .card.poor .nm { filter: none; background: linear-gradient(180deg, #ddd5c2, #aaa18b); color: #2a2016; }   /* (polish 162: dimmed by a filter the names went "dark-on-dark", A, round 140; a pale grey strip, its ink whole) */
    .card.poor .pr { color: #fff0ea; border-color: #d0604a; background: linear-gradient(180deg, #96281b, #5c150d); text-shadow: 0 1px 0 rgba(0,0,0,.6); }   /* (polish 229: pale numerals on a clear red plate: "dark red with red numerals ... contrast is poor, so you can't read the price at a glance", A, medium, round 175) */
    .card.poor .pr .ic { filter: saturate(.5) brightness(.85); }
-@@ -3090,6 +3096,11 @@
+@@ -3090,6 +3096,21 @@
    #town.twShort .twB { width: 56px; height: 56px; }
    #town.twShort .twB > .ic { width: 22px; height: 22px; }
    #town.twShort .twDock { bottom: auto; top: calc(var(--twTop) + 6px); }
 +  /* (polish 359) the Alarm and defenders chips hang beside the dock, not on it: hung from the top bar the dock's four
 +     steppers fill the map's whole height on a phone, and the chips, left standing on the bottom bar in the same column,
-+     lay on the stone and silver steppers, which could be neither seen nor pressed (852 x 393 and 667 x 375). Their
-+     left edge is the Garrison panel's own (.twGar): open, it stands over them whole, and its cross closes it */
++     lay on the stone and silver steppers, which could be neither seen nor pressed (852 x 393 and 667 x 375). They take
++     no more width than their words need, and what used to open over their new column opens one column further on: the
++     Garrison panel (over the chip that opens it, a second tap would train a soldier where it should close the panel) and
++     the pause banner, which stands in the middle where that is clear of them. Paused, the panel keeps under the banner,
++     its rows scrolling; on the narrowest phones it keeps under the top bar's buttons too,
++     and on a 568 x 320 screen, two chips high, the idle villagers' chip stands beside the other two */
 +  #town.twShort .twChips { bottom: auto; top: calc(var(--twTop) + 6px); left: calc(20px + var(--sal) + var(--twCol)); }
++  #town.twShort .twChip2 { width: 104px; padding: 0 8px; }
++  #town.twShort .twGar { left: calc(132px + var(--sal) + var(--twCol)); width: 292px; max-width: calc(100% - 194px - var(--sal) - var(--sar) - var(--twCol)); }
++  #town.twShort .twPlan { left: max(calc(132px + var(--sal) + var(--twCol)), calc(50% - 206px)); transform: none; width: max-content; text-wrap: balance; max-width: calc(100% - 194px - var(--sal) - var(--sar) - var(--twCol)); }
++  #town.twShort.twPlanning .twGar { max-height: max(120px, calc(100% - var(--twTop) - var(--twBar) - 82px)); }
++  @media (max-width: 700px) { #town.twShort:not(.twPlanning) .twGar { max-height: max(120px, calc(100% - var(--twTop) - var(--twBar) - 14px)); } }
++  @media (max-width: 600px) { #town.twShort .twChips { flex-wrap: wrap; max-height: 96px; } #town.twShort #twIdle { order: 1; } #town.twShort .twGar { max-width: calc(100% - 142px - var(--twCol)); } }
    #town.twShort .twDkR { height: 44px; }
    #town.twShort .twCard { padding: 14px 20px 12px; font-size: 15px; line-height: 1.4; }
    #town.twShort .twCard h2 { font-size: 21px; margin-bottom: 6px; }
-@@ -6775,7 +6786,15 @@ function setPhoneZoom(z, cx, cy) {
+@@ -6775,7 +6796,18 @@ function setPhoneZoom(z, cx, cy) {
  }
  // the backing store's density: the screen's own, at most 2, lowered by the frame governor below on a
  // device that cannot fill that many pixels every frame (it never acts on a machine that keeps up)
@@ -42,11 +52,14 @@ index f0074f8..f11d046 100644
 +// Every other screen is drawn at 2 at most, as before
 +let dprCap = 3;
 +const PHONE_DPR = 3, PHONE_DPR_PX = 3.7e6;
++// (what a phone above 2 may hold in baked towers and works, in pixels: three or four fields' worth, the oldest dropped
++// first. The common budget, 30 M, let every field played stay in memory, each half again as heavy as at 2)
++const PHONE_STRUCT_PX = 4e6;
 +function screenDPR() { return Math.min(window.devicePixelRatio || 1, dprCap, isPhone() ? PHONE_DPR : 2); }
  
  // the safe-area insets as pixels (iPad home indicator, status bar of a home-screen launch); 0 elsewhere
  const safeProbe = document.createElement("div");
-@@ -6840,8 +6859,10 @@ function rootPx(name) { return parseFloat(getComputedStyle(document.documentElem
+@@ -6840,8 +6872,10 @@ function rootPx(name) { return parseFloat(getComputedStyle(document.documentElem
  var hudBigOn = false;   // (polish 310: body.hudBig, kept for the painters: a full desktop window)
  var skyStrip = false;   // (polish 216: the strip over a field made a step smaller; var, as resize() runs before the lets below are made)
  function resize() {
@@ -58,7 +71,7 @@ index f0074f8..f11d046 100644
    // a canvas past ~16.7 M pixels fails silently on iOS Safari: the backing store never grows beyond that
    if (w * h * DPR * DPR > 16e6) DPR = Math.max(1, Math.sqrt(16e6 / (w * h)));
    canvas.width = Math.round(w * DPR); canvas.height = Math.round(h * DPR);
-@@ -7238,13 +7259,14 @@ const Cam = (() => {
+@@ -7238,13 +7272,14 @@ const Cam = (() => {
  })();
  
  // Frame governor: in battle, if the median frame over ~1.5 s runs slower than ~45 fps, the canvas steps
@@ -75,7 +88,7 @@ index f0074f8..f11d046 100644
    let last = 0, calmUntil = 0, before = 0, prevCap = 0, retired = false;
    const tick = t => {
      requestAnimationFrame(tick);
-@@ -7256,8 +7278,11 @@ const Cam = (() => {
+@@ -7256,8 +7291,11 @@ const Cam = (() => {
      if (gaps.length < 90) return;
      const med = gaps.slice().sort((a, b) => a - b)[45];
      gaps.length = 0;
@@ -89,15 +102,58 @@ index f0074f8..f11d046 100644
      before = 0;
      if (med > 22 && cur > 1) {
        before = med; prevCap = dprCap;
-@@ -55292,6 +55317,7 @@ function drawSelectedGhosts() {
+@@ -37831,7 +37869,8 @@ function structSprite(key, pxu, box, paint, glow) {
+   sp.fit = fit;
+   sp.px = sp.cv.width * sp.cv.height + (fit.lit ? fit.lit.cv.width * fit.lit.cv.height : 0);
+   structSpritePixels += sp.px;
+-  while (structSpritePixels > STRUCT_SPRITE_BUDGET && structSprites.size) {
++  const budget = DPR > 2 ? PHONE_STRUCT_PX : STRUCT_SPRITE_BUDGET;   // (polish 359: a phone at its own density keeps fewer)
++  while (structSpritePixels > budget && structSprites.size) {
+     const oldest = structSprites.keys().next().value, old = structSprites.get(oldest);
+     structSpritePixels -= old.px;
+     structSprites.delete(oldest);
+@@ -55292,6 +55331,31 @@ function drawSelectedGhosts() {
    const pp = proj(selected.x, selected.y);
    drawRangeGhosts(selected, pp.x, pp.y);
  }
 +let ghostTagHold = null;   // (polish 359) where the two mastery names stand (drawRangeGhosts), kept while nothing they keep off has moved
++// (polish 359) the leader of a name whose plate is centred on cx, cy: out of the plate's rounded edge to the nearest point
++// of its ring that a straight line reaches without crossing any of the boxes (the other name, the selected tower). A plate
++// lying on its ring needs none; null where no point can be reached, or only by a line longer than four names are high
++function ghostLead(pts, cx, cy, W, h, boxes) {
++  const cuts = (x0, y0, x1, y1, b) => {
++    let a = 0, z = 1;
++    for (const [p, d, lo, hi] of [[x0, x1 - x0, b[0] - 4, b[2] + 4], [y0, y1 - y0, b[1] - 2, b[3] + 2]]) {
++      if (Math.abs(d) < 1e-6) { if (p < lo || p > hi) return false; continue; }
++      const u = (lo - p) / d, v = (hi - p) / d;
++      a = Math.max(a, Math.min(u, v)); z = Math.min(z, Math.max(u, v));
++    }
++    return a <= z;
++  };
++  let best = null, bd = h * 4.5;
++  for (const q of pts) {
++    const mx = Math.max(cx - (W - h) / 2, Math.min(cx + (W - h) / 2, q.x)), d = Math.hypot(q.x - mx, q.y - cy);
++    if (d <= h / 2 + 3) return { ex: q.x, ey: q.y, nr: q, len: 0 };
++    if (d >= bd) continue;
++    const ex = mx + (q.x - mx) / d * h / 2, ey = cy + (q.y - cy) / d * h / 2;
++    if (boxes.some(b => cuts(ex, ey, q.x, q.y, b))) continue;
++    bd = d; best = { ex, ey, nr: q, len: d - h / 2 };
++  }
++  return best;
++}
  function drawRangeGhosts(t, x, y) {
    const gs = rangeGhosts(t);
    // the names go on the side of the rings away from the panel (it stands beside the tower), above and below the
-@@ -55369,6 +55395,51 @@ function drawRangeGhosts(t, x, y) {
+@@ -55317,7 +55381,7 @@ function drawRangeGhosts(t, x, y) {
+     ctx.font = "700 " + fs.toFixed(1) + "px " + UI_FONT;
+     const w = ctx.measureText(g.tag).width + fs, h = fs * 1.42;
+     const dirs = gs.length > 1 ? [j ? -up : up] : [up, -up], seen = q => q.x >= w / 2 + 4 && q.x <= VW - w / 2 - 4;
+-    let p = pts[start[j]];
++    let p = pts[start[j]], held = null;
+     for (let k = 0; k <= 12 && !seen(p); k++) {
+       const q = dirs.map(d => pts[(start[j] + d * k + 48) % 48]).find(seen);
+       if (q) p = q;
+@@ -55369,6 +55433,60 @@ function drawRangeGhosts(t, x, y) {
          if (bq) p = bq;
        }
      }
@@ -117,10 +173,10 @@ index f0074f8..f11d046 100644
 +      if (ghostTagHold.key[j] !== key) {
 +        // (the tower's own box: its tap zone, a third larger, as a phone and a full desktop window draw it)
 +        const tl = x - 36 * s - 2, tr = x + 36 * s + 2, tt = y - 116 * s - 2, tb = y + 14 * s + 2, o = j ? gs[0].box : null;
-+        const others = [];
-+        for (const ot of towers) if (ot !== t) { const q = proj(ot.x, ot.y); for (const d of [0, 44, 88]) others.push(q.x, q.y - d * q.s); }
++        const others = [], clearOf = o ? [o, [tl, tt, tr, tb]] : [[tl, tt, tr, tb]], l0 = o && ghostTagHold.at[0] && ghostTagHold.at[0].lead;
++        for (const ot of towers) if (ot !== t) { const q = proj(ot.x, ot.y); others.push([q.x - 26 * q.s, q.y - 88 * q.s, q.x + 26 * q.s, q.y + 10 * q.s]); }
 +        // (how near a road a name lies, in the world's own units: under its box, and a man's height below it, whose head it would hide)
-+        const road = (cx, cy) => { let m = 1e9; for (const fx of [-0.42, 0, 0.42]) for (const dy of [0, 28, 56]) { const q = unprojGround(cx + fx * Wt, cy + dy * s); m = Math.min(m, terrRoadDist(q.x, q.y)); } return m; };
++        const road = (cx, cy) => { let m = 1e9; for (const fx of [-0.45, -0.22, 0, 0.22, 0.45]) for (const dy of [0, 28, 56]) { const q = unprojGround(cx + fx * Wt, cy + dy * s); m = Math.min(m, terrRoadDist(q.x, q.y)); } return m; };
 +        let best = null, bs = -1e9;
 +        const tryAt = (cx, cy, cost) => {
 +          const l = cx - Wt / 2, r = cx + Wt / 2, tp = cy - h / 2, bt = cy + h / 2;
@@ -128,28 +184,61 @@ index f0074f8..f11d046 100644
 +          if (r > pl && l < pr && bt > pt && tp < pb) return;
 +          if (r > tl && l < tr && bt > tt && tp < tb) return;
 +          if (o && r > o[0] - 3 && l < o[2] + 3 && bt > o[1] - 3 && tp < o[3] + 3) return;
-+          let m = 24;
-+          for (let i = 0; i < others.length; i += 2) m = Math.min(m, Math.hypot(Math.max(0, Math.abs(others[i] - cx) - Wt / 2), Math.max(0, Math.abs(others[i + 1] - cy) - h / 2)));
-+          if (m - cost <= bs) return;   // (the road can only take from it: no place that cannot win is measured against the roads)
-+          const sc = m - cost - Math.max(0, 40 - road(cx, cy));
-+          if (sc > bs) { bs = sc; best = { x: cx, y: cy }; }
++          let m = 12;
++          for (const b of others) {
++            const dx = Math.max(0, b[0] - r, l - b[2]), dy = Math.max(0, b[1] - bt, tp - b[3]);
++            m = Math.min(m, dx || dy ? Math.hypot(dx, dy) : -110);   // (a place on a neighbour is a last resort)
++          }
++          // (nor on the first name's leader)
++          if (l0 && l0.len && Math.max(l0.ex, l0.nr.x) > l - 3 && Math.min(l0.ex, l0.nr.x) < r + 3 && Math.max(l0.ey, l0.nr.y) > tp - 3 && Math.min(l0.ey, l0.nr.y) < bt + 3) m -= 40;
++          if (m - cost <= bs) return;   // (the road and the leader can only take from it: no place that cannot win is measured for them)
++          const rd = road(cx, cy);
++          let sc = m - cost - Math.max(0, 40 - rd) * (rd < 28 ? 2.5 : 1);
++          if (sc <= bs) return;
++          const lead = ghostLead(pts, cx, cy, Wt, h, clearOf);
++          sc -= lead ? lead.len * 0.25 : 30;
++          if (sc > bs) { bs = sc; best = { x: cx, y: cy, lead }; }
 +        };
 +        // (on the ring first, nearest its own side, then a line or two out along its radius; by its middle, or by the end nearer the tower)
 +        for (let k = -24; k < 24; k++) for (const out of [0, 1.1, 2.2]) for (const end of [0, 1]) {
 +          const q0 = pts[(start[j] + k + 48) % 48], dx = q0.x - x, dy = q0.y - y, dl = Math.hypot(dx, dy) || 1;
 +          tryAt(q0.x + dx / dl * h * out + end * (dx < 0 ? -1 : 1) * (Wt - h) / 2, q0.y + dy / dl * h * out, Math.abs(k) * 0.8 + out * 14 + end);
 +        }
-+        // (or the second name over or under the first, their ends nearer the tower in line: a legend of two lines, each with its leader)
++        // (or the second name over or under the first, their ends nearer the tower in line: a legend of two lines)
 +        if (o) for (const up of [-1, 1]) tryAt((o[0] + o[2]) / 2 < x ? o[2] - Wt / 2 : o[0] + Wt / 2, (up < 0 ? o[1] : o[3]) + up * (4 + h / 2), 12);
 +        ghostTagHold.key[j] = key; ghostTagHold.at[j] = best;
 +      }
-+      if (ghostTagHold.at[j]) p = ghostTagHold.at[j];
++      if (ghostTagHold.at[j]) p = held = ghostTagHold.at[j];
 +      g.box = [p.x - Wt / 2, p.y - h / 2, p.x + Wt / 2, p.y + h / 2];
 +    }
      // (polish 256) the name carries a dashed swatch like its ring's, and a leader to the ring where it stands off it:
      // "the 'After upgrade' label floats on its own ... with no leader line to the circle it describes ... nothing says
      // which ring is the current range and which is the upgraded one" (A and B, low, rounds 174 to 180)
-@@ -66647,7 +66718,11 @@ function renderShopPortraits() {
+@@ -55377,7 +55495,10 @@ function drawRangeGhosts(t, x, y) {
+     const lx = Math.max(4, Math.min(VW - W - 4, p.x - W / 2)), ly = Math.max(4, Math.min(p.y - h / 2, tagFoot() - h - 2)), cxl = lx + W / 2, cyl = ly + h / 2;
+     let nr = pts[0], nd = 1e9;
+     for (const q of pts) { const d = Math.hypot(q.x - cxl, q.y - cyl); if (d < nd) { nd = d; nr = q; } }
+-    const ex = Math.max(lx, Math.min(lx + W, nr.x)), ey = Math.max(ly, Math.min(ly + h, nr.y));
++    let ex = Math.max(lx, Math.min(lx + W, nr.x)), ey = Math.max(ly, Math.min(ly + h, nr.y));
++    // (polish 359: one of two names takes the leader found with its place, which crosses neither the other name nor the
++    // tower; where there is none its dashed swatch and its place by the ring must say it)
++    if (held) { nr = held.lead ? held.lead.nr : p; ex = held.lead && held.lead.len ? held.lead.ex : nr.x; ey = held.lead && held.lead.len ? held.lead.ey : nr.y; }
+     if (Math.hypot(nr.x - ex, nr.y - ey) > 3) {
+       ctx.lineCap = "round";
+       ctx.strokeStyle = "rgba(30, 18, 6, .6)"; ctx.lineWidth = 3.4;
+@@ -56521,8 +56642,9 @@ function unitSprite(key, q, look, mirrored, paint) {
+     UNIT_SPRITES.set(key, sprite);
+     return sprite;
+   }
+-  if (UNIT_SPRITES.size >= UNIT_SPRITE_CAP) {
+-    let drop = UNIT_SPRITE_CAP >> 2;
++  const cap = DPR > 2 ? Math.round(UNIT_SPRITE_CAP * 4 / (DPR * DPR)) : UNIT_SPRITE_CAP;   // (polish 359: a phone at its own density holds fewer poses, so no more pixels than at 2)
++  if (UNIT_SPRITES.size >= cap) {
++    let drop = cap >> 2;
+     for (const old of UNIT_SPRITES.keys()) { UNIT_SPRITES.delete(old); if (--drop <= 0) break; }
+   }
+   const pad = unitRim ? 4 : 2;   // (polish 340: room for a foe's dark keyline)
+@@ -66647,7 +66769,11 @@ function renderShopPortraits() {
      // the picture is drawn to the tile's own shape: a phone's tile is far wider than tall, and a picture drawn for
      // the desktop's tile and cropped to it lost every tower's top (cycle 1)
      const cv = card.querySelector("canvas"), pic = cv.parentElement, pw = pic.clientWidth, ph = pic.clientHeight;
@@ -162,7 +251,7 @@ index f0074f8..f11d046 100644
      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
      // centred between the key cap and the price pill, which keep to the tile's top corners
      // (a short tile lets the tower grow past the desktop's cap, so it fills the tile's height with its plinth sunk)
-@@ -66670,7 +66745,7 @@ function renderShopPortraits() {
+@@ -66670,7 +66796,7 @@ function renderShopPortraits() {
      // a sliver of art, and Stepanakert 2023's squad and post figures are tiny", review of 346)
      const ph0 = rail && card.classList.contains("nmW") ? (ph + card.clientHeight - 15) / 2
        : rail && towerName(card.dataset.type) === "ATGM Team" && !card.classList.contains("nm2") ? card.clientHeight - 2 : ph;

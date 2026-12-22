@@ -1,7 +1,16 @@
 diff --git a/index.html b/index.html
-index f0074f8..2e658e8 100644
+index f0074f8..da5f7a9 100644
 --- a/index.html
 +++ b/index.html
+@@ -24818,7 +24818,7 @@ function drawCultureLive(objs, time) {
+     if (L.kind === "smoke") objs.push({ y: L.wy, fn: () => drawCultureSmoke(L, time) });
+     else if (L.kind === "stork") objs.push({ y: L.wy + 0.5, fn: () => drawStork(L, time) });
+     else if (L.kind === "dog") objs.push({ y: L.wy, fn: () => drawGampr(L, time) });
+-    else if (L.kind === "lamp") objs.push({ y: L.wy, fn: () => drawCultureLamp(L, time) });
++    else if (L.kind === "lamp" && timeOfDay().lit) objs.push({ y: L.wy, fn: () => drawCultureLamp(L, time) });
+   }
+ }
+ // firelight in a doorway, once the light goes
 @@ -25806,6 +25806,7 @@ function terrPlanScene() {
    } else if (BACKDROP_SCENE[name] && BACKDROP_SCENE[name].life) {
      BACKDROP_SCENE[name].life({ S, B, cr, place, nearHut, newHouse, farmstead, tonir, kal, cluster, fold, shepherd, stork, khachkars, smokeOver, mark, undo });
@@ -29,8 +38,15 @@ index f0074f8..2e658e8 100644
    // the terrain pass is multiplied again by the sprite tone, so it carries only the difference
    const under = tone => tone.map((v, i) => v / sprite[i] * 255);
    TOD.sprite = css(sprite);
-@@ -32508,6 +32517,16 @@ function timeOfDay() {
+@@ -32506,8 +32515,23 @@ function timeOfDay() {
+   TOD.near = css(lee);
+   TOD.terrSun = css(under(sun));
    TOD.terrLee = css(under(lee));
++  // (polish 359) the road's tone after dark: the one the whole field had before its ground was cooled. Under the cooler
++  // tone a road of pale stone went as blue as water ("could be taken for water at a glance": Dvin, Shushi, Stepanakert
++  // 2023), so the road keeps its colour and the ground beside it alone goes to the moon
++  const rSun = under(blend([255, 250, 238], [252, 226, 192], [122, 136, 192])), rLee = under(blend([226, 232, 240], [198, 182, 208], [112, 128, 188]));
++  TOD.terrRoad = [css(rSun), css(rSun.map((v, i) => mix(v, rLee[i], 0.62))), css(rLee)];
    TOD.flameShade = css(under(lee).map(v => v * 0.62));
    TOD.padShade = toneFill([20, 16, 30, 0], [64, 40, 110, 0.14], [14, 22, 58, 0.32], dusk, dark);
 +  // (polish 359) the mason's mark on a pad still to be built on, after dark. Its day gold has almost no blue in it, so
@@ -46,29 +62,24 @@ index f0074f8..2e658e8 100644
    return TOD;
  }
  
-@@ -32551,7 +32570,7 @@ function staticOverlay(tod) {
- // the sky is left to the final pass. It changes so seldom that it is not multiplied over the frame at
- // all: gradedGround() keeps a copy of the baked background with this map already in it.
- const TERRAIN_W = 960, TERRAIN_H = 540, TERRAIN_TOP = HORIZON - 10, TERRAIN_FEATHER = 30;
--const ROAD_GLEAM = { half: 15, gain: 0.11, dusk: 0.46 };
-+const ROAD_GLEAM = { half: 15, gain: 0.11, dusk: 0.46, darkBed: 0.3 };
- let terrainOverlayCanvas = null, terrainOverlayOf = null, terrainOverlayStamp = 0;
- let terrainPools = [];
- function fixedFireSignature() {
-@@ -32588,7 +32607,11 @@ function terrainOverlay(tod) {
+@@ -32587,6 +32611,16 @@ function terrainOverlay(tod) {
+   // by night the packed road keeps a faint gleam, enough to trace the route by and no more;
    // on snow the road is the dark element already and is left alone
    if (tod.dark > 0.02 && !tod.snow && !plain) {
++    // (polish 359) the road keeps the night tone it always had (terrRoad in timeOfDay), down the ground's own fall of light
++    const bed = oc.createLinearGradient(0, HORIZON, VW, VH);
++    [0, 0.46, 1].forEach((u, i) => bed.addColorStop(u, "rgb(" + tod.terrRoad[i] + ")"));
++    oc.fillStyle = bed;
++    oc.beginPath();
++    for (const q of terrRoadPlan().stamps) {
++      oc.moveTo(q.sx + q.r * q.s, q.sy);
++      oc.ellipse(q.sx, q.sy, q.r * q.s, q.r * q.vs, 0, 0, Math.PI * 2);
++    }
++    oc.fill();
      oc.globalCompositeOperation = "lighter";
--    oc.fillStyle = rgbaOf(LIGHT_COOL, Math.min(0.12, tod.dark * ROAD_GLEAM.gain));
-+    // (polish 359) a road of dark forest earth (Tashir, Halidzor) took the same gleam as a pale one and came out no
-+    // lighter than the grass beside it (road L* 25.7 against 29.0, and 27.9 against 28.3, night lens of 20 December):
-+    // a multiply gives little back to dark earth, so there the gleam is nearly three times as strong
-+    const darkBed = !terrGroundTones().lightBed;
-+    oc.fillStyle = rgbaOf(LIGHT_COOL, darkBed ? tod.dark * ROAD_GLEAM.darkBed : Math.min(0.12, tod.dark * ROAD_GLEAM.gain));
+     oc.fillStyle = rgbaOf(LIGHT_COOL, Math.min(0.12, tod.dark * ROAD_GLEAM.gain));
      oc.beginPath();
-     for (const q of terrRoadPlan().stamps) {
-       const half = Math.min(ROAD_GLEAM.half, q.r * 0.86);
-@@ -32614,7 +32637,7 @@ function terrainOverlay(tod) {
+@@ -32614,7 +32648,7 @@ function terrainOverlay(tod) {
    // short shadows of whatever stands there
    terrainPools = fires ? gatherLightPools(0, lit).filter(pool => pool.fixed) : [];
    const hearth = glowSprite(LIGHT_HEARTH);
@@ -77,7 +88,13 @@ index f0074f8..2e658e8 100644
    if (lit >= 0.3) {
      const wedges = [];
      for (const pool of terrainPools) {
-@@ -32672,15 +32695,63 @@ function gradedGround(tod) {
+@@ -32667,20 +32701,90 @@ function gradedGround(tod) {
+   g.setTransform(q, 0, 0, q, 0, 0);
+   g.globalCompositeOperation = "multiply";
+   g.drawImage(map, 0, TERRAIN_TOP * k, TERRAIN_W, TERRAIN_H - TERRAIN_TOP * k, 0, TERRAIN_TOP, VW, VH - TERRAIN_TOP);
++  if (tod.dark > 0.02) darkRoadGleam(g, tod);   // (polish 359)
+   // multiplied light can only give the ground its own colour back: at the heart of each pool a
+   // little amber is added, which is what makes grass under a torch read as firelit rather than olive
    g.globalCompositeOperation = "lighter";
    const ember = glowSprite(LIGHT_EMBER);
    for (const pool of terrainPools) {
@@ -139,10 +156,31 @@ index f0074f8..2e658e8 100644
 +    g.restore();
 +  }
 +}
++// (polish 359) a road of dark forest earth (Tashir, Halidzor) lost its lightness gap by night: road and grass came out
++// within 2 L* of each other over a third of the way (night lens and its skeptic, 20 December). The gleam in the
++// terrain map cannot give it back, for a multiply returns little to dark earth, and a stronger cool gleam only took
++// the road to the grass's own blue-grey. So the trodden bed gets one flat coat of pale, warm earth light laid over
++// the graded ground: lighter than the grass and of another colour, some 9 L* apart, a little over half the gap a pale road
++// keeps. Baked with the ground, once per hour step; pale roads and snow are left alone. (No tree's crown or
++// house on these two fields reaches over the trodden bed, so nothing that stands there takes the coat)
++const DARK_ROAD_GLEAM = { rgb: "255, 200, 132", alpha: 0.17, half: 0.86 };
++function darkRoadGleam(g, tod) {
++  if (tod.snow || !terrScene || (photo && photo.plain) || terrGroundTones().lightBed) return;
++  g.globalAlpha = 1;
++  g.globalCompositeOperation = "lighter";
++  g.fillStyle = rgbaOf(DARK_ROAD_GLEAM.rgb, DARK_ROAD_GLEAM.alpha * tod.dark);
++  g.beginPath();
++  for (const q of terrRoadPlan().stamps) {
++    const half = q.r * DARK_ROAD_GLEAM.half;
++    g.moveTo(q.sx + half * q.s, q.sy);
++    g.ellipse(q.sx, q.sy, half * q.s, half * q.vs, 0, 0, Math.PI * 2);
++  }
++  g.fill();
++}
  const DUSK_VEIL = { w: 160, h: 90, rgb: "104, 84, 164", alpha: 0.17 };
  let duskVeilCanvas = null;
  function duskVeil(tod) {
-@@ -32729,16 +32800,22 @@ function shadeOpenPads() {
+@@ -32729,16 +32833,22 @@ function shadeOpenPads() {
  function markOpenPads() {
    if ((photo && photo.plain) || placing) return;
    const r = 9.5, arm = 5.4;
@@ -167,7 +205,7 @@ index f0074f8..2e658e8 100644
      ctx.restore();
    }
  }
-@@ -32795,19 +32872,73 @@ function queueGradedOccluders(objs, wx, wy, half, rise, drop) {
+@@ -32795,19 +32905,74 @@ function queueGradedOccluders(objs, wx, wy, half, rise, drop) {
  // every fire that lights the field, in screen units: where its light is centred, the ground point it
  // burns over, its reach and its strength. `cast` marks the flames tall and bright enough to throw
  // shadows, `fixed` those that never move and so are baked into the terrain map as well
@@ -200,9 +238,10 @@ index f0074f8..2e658e8 100644
 +// owner's ruling. Which house is awake comes from a hash of where it stands, never from the scene's own dice, so not
 +// one prop moves
 +const HOUSE_LAMPS = 6;
++const BESIEGED = { stepanakert92: 1, shushi: 1, stepanakert23: 1 };   // (the three towns whose lights are the owner's to decide: no house lamp, and no firelight thrown by the citadel, see drawFortDamage)
 +function houseLamps(S) {
 +  const L = LEVELS[curLevel];
-+  if (!L || S.biome.snow || L.id === "stepanakert92" || L.id === "shushi" || L.id === "stepanakert23") return;
++  if (!L || S.biome.snow || BESIEGED[L.id]) return;
 +  let made = 0;
 +  for (const p of S.props) {
 +    if (p.kind !== "hut" || made >= HOUSE_LAMPS) continue;
@@ -245,7 +284,7 @@ index f0074f8..2e658e8 100644
        if (!L.glow) continue;
        pools.push({ x: L.sx, y: L.sy - 4 * L.s, gx: L.sx, gy: L.sy + 1 * L.s, rx: 56 * L.s, ry: 40 * L.s, a: lit * 0.8, seed: L.seed * 3, fixed: true });
      }
-@@ -32959,7 +33090,7 @@ function buildLightMap(time, tod) {
+@@ -32959,7 +33124,7 @@ function buildLightMap(time, tod) {
    lc.globalCompositeOperation = "source-over";
    const lit = unit01(tod.dark + tod.dusk * 0.22);
    const warm = glowSprite(LIGHT_WARM);
@@ -254,7 +293,7 @@ index f0074f8..2e658e8 100644
    // a small cool lift on every foe, so era colours and faces do not sink into slate after dark
    if (tod.dark > 0.02) {
      const lift = glowSprite("226, 232, 255");
-@@ -37692,6 +37823,7 @@ function fortHearths(sp) {
+@@ -37692,6 +37857,7 @@ function fortHearths(sp) {
  // returns the columns of smoke and the fires it drew, for the self-test
  const FORT_WHOLE = { smoke: 0, fires: 0 }, HEARTHS_ALL = [0, 1, 2], HEARTHS_TWO = [0, 2];
  function drawFortDamage(sp, x, y, fs, time) {
@@ -262,7 +301,7 @@ index f0074f8..2e658e8 100644
    const share = fallen ? 0 : livesShare();
    if (share >= 0.5) return FORT_WHOLE;
    const heavy = share < 0.34 && !celebration, hs = fortHearths(sp);   // (polish 121: a third, was a quarter: at 6 of 20 the citadel "looks exactly like a healthy one", B, high, round 112)
-@@ -37699,6 +37831,13 @@ function drawFortDamage(sp, x, y, fs, time) {
+@@ -37699,6 +37865,13 @@ function drawFortDamage(sp, x, y, fs, time) {
    const t = time * 0.001 * (reducedMotion() ? 0.35 : 1);
    const soot = glowSprite(heavy ? "34, 30, 27" : "60, 56, 52"), ash = glowSprite("124, 118, 112"), ember = glowSprite("255, 138, 48");
    const lit = heavy ? HEARTHS_ALL : HEARTHS_TWO;
@@ -270,13 +309,13 @@ index f0074f8..2e658e8 100644
 +  // added light on the wall or ground around it" (night lens and its skeptic, 20 December; the flames themselves
 +  // are already laid back over the dark by drawNightLights). The foot of each column of smoke takes the fire's
 +  // colour from below, and the middle fire gives gatherLightPools one pool. Not in the beat after the fall, which
-+  // keeps its own smoky dusk
-+  const glare = flames && !fallen ? timeOfDay().dark : 0, underlit = glare > 0.02 ? glowSprite("240, 128, 56") : null;
++  // keeps its own smoky dusk, and not over the three besieged towns, whose lights are the owner's ruling: they burn as before
++  const glare = flames && !fallen && !BESIEGED[LEVELS[curLevel].id] ? timeOfDay().dark : 0, underlit = glare > 0.02 ? glowSprite("240, 128, 56") : null;
 +  if (underlit) { FORT_BLAZE.on = true; FORT_BLAZE.x = x + hs[1][0] * fs; FORT_BLAZE.y = y + hs[1][1] * fs; FORT_BLAZE.s = fs; }
    // the fires first, each with the glow it throws on the wall around it
    if (flames) {
      for (const i of lit) {
-@@ -37724,6 +37863,7 @@ function drawFortDamage(sp, x, y, fs, time) {
+@@ -37724,6 +37897,7 @@ function drawFortDamage(sp, x, y, fs, time) {
        const a = (heavy ? 0.66 * Math.pow(1 - u, 1.15) : 0.8 * Math.pow(1 - u, 0.9)) * Math.min(1, u * 10);
        if (a < 0.045) continue;   // the widest puffs at the top, all but faded: the most pixels for the least smoke
        drawGlow(ctx, soot, x + px * fs, y + py * fs, r * fs, r * 0.86 * fs, a * (1 - u * 0.7));

@@ -1,5 +1,5 @@
 diff --git a/index.html b/index.html
-index f0074f8..074ade2 100644
+index f0074f8..c5774ff 100644
 --- a/index.html
 +++ b/index.html
 @@ -51300,7 +51300,12 @@ const HORSE_PAL = ["#8e2b22", "#e8c15a"];
@@ -153,16 +153,29 @@ index f0074f8..074ade2 100644
    const barred = (frac < 0.999 || e.type === "boss") && !foeUnseen(e);
    if (barred) {
      // a foe's bar sits on a crimson-rimmed plate, a defender's on a plain one (cycle 4: in the modern battles both
-@@ -56319,7 +56384,7 @@ function drawEnemyMarks(e) {
+@@ -56319,7 +56384,20 @@ function drawEnemyMarks(e) {
      if (e.markLift > 3) {
        // (a bar lifted off a crowd keeps a thin tie to its own man)
        ctx.fillStyle = "rgba(22, 13, 6, .6)";
 -      ctx.fillRect(e.markX - 0.8, ty + hb, 1.6, e.markLift + 3);
 +      ctx.fillRect(Math.max(bx + 1.5, Math.min(bx + bw - 1.5, e.markX)) - 0.8, ty + hb, 1.6, e.markLift + 3);   // (polish 359: under its own bar where the bar has slid)
++    }
++    // (polish 359, third pass) a bar slid so far off the commander's head that its own man no longer stands under it
++    // points back at him with a short tail at its near end, as a lifted bar has its tie: "the bar beside his head could be
++    // read as belonging to a neighbouring foe" (judge of 359). It grows with the slide, so it does not pop. Only for a
++    // man who stands before the commander: with one behind him the point came to the commander's own mouth, and the bar
++    // read as his speech balloon
++    const ms = e.markSlide || 0, tail = Math.min(8, Math.abs(ms) - bw / 2);
++    if (tail > 0 && !(e.markLift > 3) && hero && e.seenY > hero.seenY + 1) {
++      const d = ms > 0 ? 1 : -1, ix = e.markX + ms - d * bw / 2, iy = ty + hb;
++      ctx.beginPath();
++      ctx.moveTo(ix - d * 1.5, iy); ctx.lineTo(ix - d * tail * 0.6, iy + 3 + tail); ctx.lineTo(ix + d * 6.5, iy); ctx.closePath();
++      ctx.lineWidth = 2.8; ctx.strokeStyle = FOE_BAR_INK; ctx.stroke();
++      ctx.fillStyle = "rgba(196, 34, 24, 1)"; ctx.fill();
      }
      ctx.fillStyle = FOE_BAR_INK;
      unitBarPlate(bx - 2.7, ty - 2.7, bw + 5.4, hb + 5.4, 3);
-@@ -56355,7 +56420,7 @@ function drawEnemyMarks(e) {
+@@ -56355,7 +56433,7 @@ function drawEnemyMarks(e) {
      // (polish 340) a full window's glass 14.5 -> 16.5 and a phone's 15.5 -> 22 (8 to 11 points), on a pale-rimmed plate: "the status icons
      // beside them (hourglass, crown) are about 10 px" (B, high, round 192)
      const hb = foeBarH(), ps = foeMarkS();
@@ -171,7 +184,7 @@ index f0074f8..074ade2 100644
      markEnd = px + ps;
      ctx.fillStyle = "rgba(255, 226, 170, .85)";
      unitBarPlate(px - 0.9, py - 0.9, ps + 1.8, ps + 1.8, 3.2);
-@@ -61570,7 +61635,10 @@ const HF_HEROES = {
+@@ -61570,7 +61648,10 @@ const HF_HEROES = {
      head: { helm: "hfBeret", beard: "none", tache: true, beret: "#3d4230" }, arm: "ak", rig: "#5b6440", wood: "#7c4a26" },
    shushi: { id: "vol20", coat: "#666c44", coatShade: "#474c2e", hem: -7.4, belt: "#3a3a2a", trou: "#5f6540", boot: "#2a2420", camo: ["#4a5030", "#878a58", "#3a3a28"],
      head: { helm: "hfHelmet", beard: "none", shell: "#525b3a" }, arm: "ak", vest: "#4f5638", wood: "#3a2c26" },
@@ -183,7 +196,7 @@ index f0074f8..074ade2 100644
      head: { helm: "hfHelmet", beard: "none", tache: true, shell: "#59613f" }, arm: "ak", wood: "#3a2c26", zip: true },
  };
  // the look of the battlefield being fought, or null for Vardan's
-@@ -62730,7 +62798,7 @@ function e6ArmorCar(P, crewed) {
+@@ -62730,7 +62811,7 @@ function e6ArmorCar(P, crewed) {
    if (crewed) {
      // the patrol's gunner, helmeted, up to the chest in the ring; and a whip aerial
      uSeg(-17.6, -20.2, -19.6, -33.2, 0.35, E6.gun);
@@ -192,7 +205,7 @@ index f0074f8..074ade2 100644
      uPoly([-7.4, -23, -6.8, -27.4, -1.6, -27.6, -1.2, -23], pal.base);
      uFlatPoly([-7, -23.4, -6.6, -27, -5, -27.2, -5.2, -23.4], pal.lit);
      uc.save(); uc.translate(-4.2, -30.8); uc.scale(0.82, 0.82); unitPaintHead(kit, pal); e6Helmet(kit); uc.restore();
-@@ -62740,7 +62808,10 @@ function e6ArmorCar(P, crewed) {
+@@ -62740,7 +62821,10 @@ function e6ArmorCar(P, crewed) {
    uPoly([-1.6, -25.6, 0.4, -25.6, 0.4, -22.6, -1.6, -22.6], E6.gun);
    e6Barrel(0.2, -24.4, 11.4, 0.75, { base: E6.gun, lit: E6.gunLit, shade: E6.dark }, [], 0.8);
  }
@@ -204,7 +217,7 @@ index f0074f8..074ade2 100644
  function e6ArmorCarEnd(P, front, crewed) {
    e6TyreEnd(-10.6, 5.2, 3.6);
    e6TyreEnd(10.6, 5.2, 3.6);
-@@ -62760,7 +62831,7 @@ function e6ArmorCarEnd(P, front, crewed) {
+@@ -62760,7 +62844,7 @@ function e6ArmorCarEnd(P, front, crewed) {
    uPoly([-4.6, -20.6, -4, -23, 4, -23, 4.6, -20.6], P.shade);
    if (crewed) {
      uSeg(-9, -20.6, -10.6, -33, 0.35, E6.gun);
@@ -213,7 +226,7 @@ index f0074f8..074ade2 100644
      uPoly([-3.6, -23, -3.2, -27.4, 3.2, -27.4, 3.6, -23], pal.base);
      uc.save(); uc.translate(0, -30.6); uc.scale(0.82, 0.82); unitPaintHeadEnd(kit, pal, front); e6HelmetEnd(kit, front); uc.restore();
    }
-@@ -64281,15 +64352,17 @@ function drawHero(time) {
+@@ -64281,15 +64365,17 @@ function drawHero(time) {
    ctx.beginPath();
    ctx.ellipse(sp.x, sp.y + 2 * s, ringW, ringH, 0, 0, Math.PI * 2);
    ctx.fill();
@@ -238,7 +251,7 @@ index f0074f8..074ade2 100644
    // standing fast (the Call): a second ring of gold, beating, for as long as it holds
    if (callT > 0) {
      ctx.strokeStyle = "rgba(255, 214, 96, " + (0.55 + 0.35 * Math.sin(time / 110)).toFixed(3) + ")";
-@@ -64333,6 +64406,23 @@ function drawHero(time) {
+@@ -64333,6 +64419,23 @@ function drawHero(time) {
    unitBlit(sprite, m, sp.x, sp.y - bob);
  
    const swing = Math.max(0, Math.min(0.25, hero.swing));
@@ -262,7 +275,7 @@ index f0074f8..074ade2 100644
    ctx.save();
    ctx.setTransform(q * face, 0, 0, q,
      Math.round(m.a * sp.x + m.c * (sp.y - bob) + m.e), Math.round(m.b * sp.x + m.d * (sp.y - bob) + m.f));
-@@ -64343,27 +64433,80 @@ function drawHero(time) {
+@@ -64343,27 +64446,80 @@ function drawHero(time) {
    if (walking) { ctx.translate(0, -9); ctx.rotate(UNIT_HERO_LEAN); ctx.translate(0, 9); }   // the shoulder leans with the body
    ctx.translate(3.2, -14.6);
    if (look) {
@@ -283,7 +296,7 @@ index f0074f8..074ade2 100644
  
    // like a foe's, the hero's health bar is painted after the night light-map
    hero.markX = sp.x; hero.markY = sp.y - bob - 34 * k - 9; hero.markW = Math.max(16, 22 * s);
-+  hero.markK = k; hero.markF = face; hero.markAt = drawStamp;   // (polish 359: his size, facing and frame, for drawFoeMarks to keep the foes' bars off his head)
++  hero.markK = k; hero.markF = face; hero.seenY = sp.y; hero.markAt = drawStamp;   // (polish 359: his size, facing, foot line and frame, for drawFoeMarks to keep the foes' bars off his head)
 +}
 +
 +// (polish 359) the commander's weapon arm through a blow (effects-3). swing is what is left of the quarter second after
@@ -353,7 +366,7 @@ index f0074f8..074ade2 100644
    let by = hero.markY;
    if (plots.length && overlayEl.classList.contains("hidden")) {
      const m = ctx.getTransform();
-@@ -64373,6 +64516,17 @@ function drawHeroBar() {
+@@ -64373,6 +64529,17 @@ function drawHeroBar() {
        if (bx + bw + 3 > sx - 23 * ks && bx - 3 < sx + 24 * ks && by + 7 > sy - 36 * ks && by - 3 < sy + 2) by = sy - 36 * ks - 7;
      }
    }
@@ -371,7 +384,7 @@ index f0074f8..074ade2 100644
    ctx.fillStyle = "#f5c64e";
    unitBarPlate(bx - 2.6, by - 2.6, bw + 5.2, bh + 5.2, 3);
    ctx.fillStyle = "rgba(22, 13, 6, .96)";
-@@ -66402,7 +66556,7 @@ function panelHides(t, l, tp, w, h) {
+@@ -66402,7 +66569,7 @@ function panelHides(t, l, tp, w, h) {
      for (const e of enemies) if (!e.dead) {
        const p = enemyPos(e), q = proj(p.x, p.y), top = e.markW > 0 && e.markY < q.y ? e.markY - 12 - (e.markLift || 0) : q.y - 100 * q.s;   // (his bar's own place where the field has drawn him)
        const x = q.x * scale + offX, y0 = top * scale + offY;
@@ -380,7 +393,7 @@ index f0074f8..074ade2 100644
      }
      for (const o of towers) if (o !== t) {
        const q = proj(o.x, o.y), x = q.x * scale + offX, y1 = q.y * scale + offY, y0 = y1 - 60 * q.s * scale;
-@@ -75528,7 +75682,8 @@ function foeTipCheck() {
+@@ -75528,7 +75695,8 @@ function foeTipCheck() {
        // (polish 345) a slowed guard's shield stands after the glass, so the reach runs on to it: "the shield's centre is
        // now 42.1 units right of the man against a reach of 30.8 ... hovering it ... shows no explanation" (judge, round 193)
        const dx = sx - e.markX, rr = e.guard && paceOf(e) < 1 ? e.markW / 2 + foeMarkS() + 2 * Math.max(hudBigOn ? 7.8 : 5.2, 6.4 / trickPxPerUnit()) + 9 : 0;

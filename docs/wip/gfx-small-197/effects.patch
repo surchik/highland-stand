@@ -1,8 +1,24 @@
 diff --git a/index.html b/index.html
-index f0074f8..580ad7c 100644
+index f0074f8..b760125 100644
 --- a/index.html
 +++ b/index.html
-@@ -20394,6 +20394,7 @@ function leakFoe(e, quiet) {
+@@ -18302,9 +18302,13 @@ function startWave() {
+   let msg = early > 0
+     ? "Early call! +" + early + " gold. Wave " + waveIdx + " joins the field!"
+     : "Wave " + waveIdx + ": " + WAVE_CALLS[curEra] + "!";
+-  if (eraPower() === "smoke" && waveGroups(waveIdx).some(g => g.type === "ram")) msg += " Smoke parties carry ladders and fire pots!";
++  const smokeWave = eraPower() === "smoke" && waveGroups(waveIdx).some(g => g.type === "ram");
++  if (smokeWave) msg += " Smoke parties carry ladders and fire pots!";
+   if (said && said.toast) msg = (early > 0 ? "Early call! +" + early + " gold. " : "") + said.toast;
+-  toast(msg, said && said.toast ? 4200 : 0);
++  // (polish 359) on a desktop a wave with no news of its own raises no toast: the ribbon says it ("Wave 3", the host on the
++  // march), and the line lay on the ribbon's title or, lowered under it, on the field's far row (effects-1, graphics
++  // review). An early call, a field's own line and the smoke parties still speak. A phone is as it was
++  if (isPhone() || early > 0 || (said && said.toast) || smokeWave) toast(msg, said && said.toast ? 4200 : 0);
+   // a battlefield's own sounds on this wave, after the wave's own call (L.waveCues: { wave: [[sound, options]] }):
+   // the drums of Ani's assaults, the horn far beyond Mari's passes
+   const cues = scriptEntry(LEVELS[curLevel].waveCues, waveIdx);
+@@ -20394,6 +20398,7 @@ function leakFoe(e, quiet) {
    bookTrickLeak(e, lost);
    lives -= lost;
    if (!quiet) { shakeFort = 1; Snd.play("leak", { x: FORT.x }); }
@@ -10,7 +26,15 @@ index f0074f8..580ad7c 100644
    if (!quiet && lost > 0 && (e.type === "boss" || e.type === "ram")) Cam.shake(4, 280, "", 25);
    livesHit(lost);
    if (lives <= 0) { lives = 0; defeat(); }
-@@ -33101,14 +33102,21 @@ function drawParticles() {
+@@ -32361,6 +32366,7 @@ function draw(time) {
+   drawAtmosphere(time);
+   drawDayNight(time);
+   sampleBandTint();
++  if (gateHit) drawGateFigure();   // (polish 359: a foe at the gate)
+   drawFoeMarks();
+   drawHuntLines(time);
+   if (hero && hero.alive && !celebration) drawHeroBar();
+@@ -33101,7 +33107,13 @@ function drawParticles() {
      const pp = proj(p.x, p.y);
      if (p.text) {
        ctx.globalAlpha = a;
@@ -19,23 +43,21 @@ index f0074f8..580ad7c 100644
 +      // battlefield" (effects-9, graphics review). A kill's gold at 17 and never under 12 px on screen (it was 14 and 10
 +      // in the bold sans-serif: the face's figures are slighter, and at 15 and 10 the gold "reads smaller and thinner at
 +      // player size", judge), and a hairline of its own colour round each figure gives the strokes back their weight.
-+      // A particle may name its own size (px) and how high it stands over its ground (lift): the gate's figure, drawGateHit
-+      const px = p.px || 17, ty = pp.y - (p.lift || 0) * pp.s;
-+      ctx.font = "700 " + Math.max(px * 12 / 17 / (scale || 1), Math.round(px * pp.s)).toFixed(1) + "px " + UI_FONT;
++      // A foe at the gate has its own figure, larger and drawn later (drawGateFigure)
++      if (p === gateHit) continue;
++      ctx.font = "700 " + Math.max(12 / (scale || 1), Math.round(17 * pp.s)).toFixed(1) + "px " + UI_FONT;
        ctx.textAlign = "center";
        ctx.lineJoin = "round";
        ctx.lineWidth = 3;
-       ctx.strokeStyle = "rgba(30, 16, 4, .85)";
--      ctx.strokeText(p.text, pp.x, pp.y);
-+      ctx.strokeText(p.text, pp.x, ty);
+@@ -33109,6 +33121,7 @@ function drawParticles() {
+       ctx.strokeText(p.text, pp.x, pp.y);
        ctx.fillStyle = p.color;
--      ctx.fillText(p.text, pp.x, pp.y);
-+      ctx.fillText(p.text, pp.x, ty);
-+      ctx.strokeStyle = p.color; ctx.lineWidth = 0.2; ctx.strokeText(p.text, pp.x, ty);
+       ctx.fillText(p.text, pp.x, pp.y);
++      ctx.strokeStyle = p.color; ctx.lineWidth = 0.2; ctx.strokeText(p.text, pp.x, pp.y);
        continue;
      }
      const size = Math.max(0, p.size || 0) * pp.s;
-@@ -33723,7 +33731,11 @@ const frostSheets = new WeakMap();
+@@ -33723,7 +33736,11 @@ const frostSheets = new WeakMap();
  function frostSheetSprite(fx, radius) {
    const k = Math.max(1, Math.min(3, Math.ceil(ctx.getTransform().a * 4) / 4));
    const warmth = Math.round(unit01(timeOfDay().dusk) * 4) / 4, glint = frostHighlight(warmth);
@@ -48,7 +70,7 @@ index f0074f8..580ad7c 100644
    const known = frostSheets.get(fx);
    if (known && known.key === key) return known.sprite;
    const halfW = radius * FROST_PAD, halfH = radius * FROST_PAD * ELLIPSE;
-@@ -33771,10 +33783,10 @@ function frostSheetSprite(fx, radius) {
+@@ -33771,10 +33788,10 @@ function frostSheetSprite(fx, radius) {
    c.save();
    c.scale(1, ELLIPSE);
    const body = c.createRadialGradient(0, 0, radius * 0.05, 0, 0, radius * 1.06);
@@ -63,7 +85,7 @@ index f0074f8..580ad7c 100644
    c.fillStyle = body;
    c.fillRect(-halfW, -halfW, halfW * 2, halfW * 2);
    c.restore();
-@@ -33815,7 +33827,7 @@ function frostSheetSprite(fx, radius) {
+@@ -33815,7 +33832,7 @@ function frostSheetSprite(fx, radius) {
    // ring of small crisp shards pointing outward, each with a lit face toward the sun and a blue one away
    c.globalCompositeOperation = "source-over";
    c.lineJoin = "round";
@@ -72,7 +94,7 @@ index f0074f8..580ad7c 100644
      c.strokeStyle = line[0];
      c.lineWidth = line[1] * unit;
      c.beginPath();
-@@ -33859,10 +33871,10 @@ function frostSheetSprite(fx, radius) {
+@@ -33859,10 +33876,10 @@ function frostSheetSprite(fx, radius) {
      }
      c.fill();
    };
@@ -86,7 +108,7 @@ index f0074f8..580ad7c 100644
    c.beginPath();
    for (const sh of shards) {
      c.moveTo(sh.lit[0], sh.lit[1]); c.lineTo(sh.tip[0], sh.tip[1]); c.lineTo(sh.dim[0], sh.dim[1]);
-@@ -33872,9 +33884,9 @@ function frostSheetSprite(fx, radius) {
+@@ -33872,9 +33889,9 @@ function frostSheetSprite(fx, radius) {
    // 5. cracks run out from where the cold struck, thinning and fading as they branch
    const cracks = 9;
    const crack = (x0, y0, x1, y1, width, alpha) => {
@@ -99,7 +121,7 @@ index f0074f8..580ad7c 100644
      c.beginPath(); c.moveTo(x0 + 0.7, y0 + 0.9); c.lineTo(x1 + 0.7, y1 + 0.9); c.stroke();
      c.globalAlpha = alpha;
      c.strokeStyle = "rgb(" + glint + ")";
-@@ -33928,9 +33940,11 @@ function drawFrostGround(fx, pp) {
+@@ -33928,9 +33945,11 @@ function drawFrostGround(fx, pp) {
    if (a <= 0 || !(radius > 0)) return;
    const sprite = frostSheetSprite(fx, radius);
    ctx.save();
@@ -113,7 +135,7 @@ index f0074f8..580ad7c 100644
    ctx.drawImage(frostHaloSprite(), pp.x - spill, pp.y - spill * ELLIPSE, spill * 2, spill * 2 * ELLIPSE);
    ctx.globalCompositeOperation = "source-over";
    // the ice creeps outward over the first instants of the cast
-@@ -34730,7 +34744,7 @@ function drawCastPreview() {
+@@ -34730,7 +34749,7 @@ function drawCastPreview() {
    const tint = CAST_TINTS[look] || CAST_TINTS.arrows;
    drawRange(pp.x, pp.y, S.radius, tint[0], pp.s);
    const labelY = pp.y - S.radius * pp.s * ELLIPSE - 8;
@@ -122,7 +144,7 @@ index f0074f8..580ad7c 100644
    ctx.textAlign = "center";
    ctx.lineJoin = "round";
    ctx.lineWidth = 3.5;
-@@ -37606,6 +37620,142 @@ function structCastShadow(sp, x, y, unitScale, baseW) {
+@@ -37606,6 +37625,158 @@ function structCastShadow(sp, x, y, unitScale, baseW) {
    ctx.fill();
  }
  
@@ -162,7 +184,7 @@ index f0074f8..580ad7c 100644
 +  if (was) was.life = 0;
 +  // (the particle keeps the citadel's own ground, where drawFort anchors the sprite: `lift`, set by drawGateFlash on
 +  // every frame, stands it over the masonry)
-+  particles.push(gateHit = { x: FORT.x, y: FORT.y + 32, vx: 0, vy: 0, life: GATE_HIT_S, color: "#ff6a52", size: 0, text: "\u2212" + lost, px: 26,
++  particles.push(gateHit = { x: FORT.x, y: FORT.y + 32, vx: 0, vy: 0, life: GATE_HIT_S, color: "#ff6a52", size: 0, text: "\u2212" + lost,
 +    lift: gateEdge ? gateEdge.top * FORT_K : 110, n: lost, seed: fxRnd() * 997, past: 0, dust: 0 });
 +}
 +// the citadel's sprite read once: its hard red edge, and how high the masonry over the gate stands. The sprite's own
@@ -218,6 +240,22 @@ index f0074f8..580ad7c 100644
 +  blitStructSprite(ctx, edge.at, x, y, fs, m);
 +  ctx.globalAlpha = 1;
 +}
++// the figure itself, laid after the hour's grade as the foes' bars are: under it the red "is not seen on Ani from dusk
++// on" (judge), a dark brown on a dark blue sky
++function drawGateFigure() {
++  const hit = gateHit, pp = proj(hit.x, hit.y), y = pp.y - hit.lift * pp.s, join = ctx.lineJoin;
++  ctx.globalAlpha = unit01(hit.life * 2.2);
++  ctx.font = "700 " + Math.max(18 / (scale || 1), Math.round(26 * pp.s)).toFixed(1) + "px " + UI_FONT;   // (never under 18 px on screen)
++  ctx.textAlign = "center";
++  ctx.lineJoin = "round";
++  ctx.lineWidth = 4;
++  ctx.strokeStyle = "rgba(30, 16, 4, .9)";
++  ctx.strokeText(hit.text, pp.x, y);
++  ctx.fillStyle = hit.color;
++  ctx.fillText(hit.text, pp.x, y);
++  ctx.lineJoin = join;
++  ctx.globalAlpha = 1;
++}
 +// the dust and the chips at the gate's foot (x, y: the citadel's anchor, where every road ends), over the citadel
 +function drawGateHit(x, y, fs) {
 +  const hit = gateHit, age = hit.past + GATE_HIT_S - hit.life - hit.dust;   // (since this dust was thrown: gateStruck)
@@ -265,7 +303,7 @@ index f0074f8..580ad7c 100644
  function drawFort(time) {
    const fp = proj(FORT.x, FORT.y + 32);
    const fs = fp.s * FORT_K;
-@@ -37619,6 +37769,7 @@ function drawFort(time) {
+@@ -37619,6 +37790,7 @@ function drawFort(time) {
    const sp = structSprite("fort" + style + THEME.backdrop + Math.round(glow * 4) + "|" + Math.round(pxu * 256), pxu, FORT_BOX, () => paintFort(style), glow);
    structCastShadow(sp, fx, fp.y, fs, 80 * fs);
    blitStructSprite(ctx, sp, fx, fp.y, fs, m);
@@ -273,7 +311,7 @@ index f0074f8..580ad7c 100644
    noteNightLit(sp, fx, fp.y, fs, glow);
  
    const join = ctx.lineJoin;
-@@ -37647,6 +37798,7 @@ function drawFort(time) {
+@@ -37647,6 +37819,7 @@ function drawFort(time) {
    hfFortFlags(ctx, sp, fx, fp.y, fs, time);
    ctx.lineJoin = join;
    drawFortDamage(sp, fx, fp.y, fs, time);
@@ -281,7 +319,7 @@ index f0074f8..580ad7c 100644
  }
  
  // ---- the citadel under attack: live smoke and fire over its baked sprite ----
-@@ -64586,9 +64738,15 @@ function drawWaveBanner() {
+@@ -64586,9 +64759,15 @@ function drawWaveBanner() {
    ctx.restore();
    // on a phone the toast would lie over the ribbon (both hang at the top of a small field): a toast that shows
    // while the ribbon does stands under it, and stays there until the next toast

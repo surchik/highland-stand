@@ -5348,3 +5348,8 @@ second judges). Resume: `Workflow({scriptPath: "/tmp/claude-0/s/522468275694/scr
 resumeFromRunId: "wf_b11eac79-39c", args: {"base":"ccd282e","md5":"2b885e6cfbda9d2b0c692448d37ab1ee"}})`.
 Backup in case the container is lost: `docs/wip/gfx-small-197/` holds the seven unmerged diffs against ccd282e, all
 finished results and the script. Delete the folder when the batch is merged.
+22 December, 02:58 UTC: the container restarted; run wf_b11eac79-39c was resumed by itself and kept its four finished
+stages (phone's first judge, the revisers of night, effects and figures), so fixed groups do survive a restart. The
+five stages that were cut off run again: revisers of phone and pages, second judges of night, effects and figures.
+Phone's first judge: phone-1, phone-2, phone-3 better; phone-5 and phone-6 no better. The first judges' total over all
+43 items: 33 better, 9 no better, 1 worse. The backup in `docs/wip/gfx-small-197/` was refreshed (results-2.json).
