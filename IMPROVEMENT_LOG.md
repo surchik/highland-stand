@@ -5558,3 +5558,14 @@ modern towers' ranks alike, vehicles as boxes, early towers with western blue co
   end light; the Araxes goes round Avarayr, small bridges where the campaign road crosses a river; the Avarayr spearman's helmet is back.
 - Hills: two designs (patches/banks.patch: worked hills; patches/banks2.patch: broken banks) against the present domes and the old wedges, four
   blind judges with rotated letters (run wf_9ab3099c-07a).
+
+### gfx-medium-198: the hills, chosen blind twice (23 December, 12:00 UTC)
+
+- Round one, four judges, twelve pictures, four versions with rotated letters (overall / mean rank): present hills 6.25 / 1.5, broken banks 6.0 / 2.0,
+  worked hills 4.75 / 3.25, the old wedges 4.6 / 3.25. One judge of four put the old wedges first. Both redesigns lose.
+- Round two: a mix after the votes (banks at Ani, Sis, Shushi; edge hills turned to the sun; Dvin opened to rock) against the present hills: 6.4
+  against 6.75, three of four for the present hills. Van's and Stepanakert 2023's edge hills came out worse in all four eyes. The mix is dropped.
+- Kept, because the evidence is for them: Dvin's rock (4 of 4), Shushi's boulders toned toward the ground (blue by night before; asked for by two
+  blind rounds, 3 pictures of 19 change).
+- What all eight say: relief here stands as single pieces on flat ground; the best of the kind let height shape the road and the field. More work on
+  the hills will not close that. The flat ground is the next thing, if the owner agrees to the repaint trial.
