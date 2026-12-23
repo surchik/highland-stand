@@ -5668,3 +5668,7 @@ modern towers' ranks alike, vehicles as boxes, early towers with western blue co
   name the see-through frame at the change. Scores: docs/specs/reviews/gfx-round-15d-falls-scores.json.
 - So the blend is gone altogether: one frame, behind a burst of dust (none on the fields of 1915 to 2023, as decided before). The commander lies clear of his horse;
   gun crews lie in their own coats, clear of the wreck. Page md5 f1562341, the state numbers of three played battles unchanged. Regression and round 15e: running.
+- Round 15e result (falls only, the dust burst, page f1562341): overall 6.5→7.0, 7.0→6.5, 6.5→7.5, 6.5→7.5 (mean 6.63→7.13); three of four prefer it, one scores it lower.
+  A smaller gain than 15d's (+0.5 against +0.88): the opaque cloud hid the body, and the last frames were pressed flat. Scores: gfx-round-15e-falls-scores.json.
+- Tamed: no pressing flat, the dust low, thin and wide. Page md5 f23c2327. The regression was stopped again (nothing had failed) and waits for the decision.
+- Round 15f decides: the blend of 15d (page 3f5ba9cb) against the tamed dust, face to face. The winner goes in; no more tuning of the falls in this batch.

@@ -1,5 +1,5 @@
 diff --git a/index.html b/index.html
-index a9bcc22..a39e831 100644
+index a9bcc22..f02239f 100644
 --- a/index.html
 +++ b/index.html
 @@ -21668,11 +21668,12 @@ function update(dt) {
@@ -283,7 +283,7 @@ index a9bcc22..a39e831 100644
 +function drawToppling(c) {
 +  if (c.strip) { c.sprite = c.strip(); c.strip = null; }
 +  const p = proj(c.x, c.y), k = c.size * p.s, u = unit01((c.life - c.t) / c.fall), v = u * u * (1.6 - 0.6 * u), m = ctx.getTransform(), man = c.kind === "man";
-+  const a = c.side * v * (man ? 1.42 : c.kind === "horse" || c.kind === "boss" ? 0.66 : 0.3), low = 1 - v * (man ? 0.16 : 0.25) - (man ? 0 : 0.2 * unit01((u - 0.8) / 0.2));
++  const a = c.side * v * (man ? 1.42 : c.kind === "horse" || c.kind === "boss" ? 0.66 : 0.3), low = 1 - v * (man ? 0.16 : 0.25);
 +  const x = p.x - (man && !c.quiet ? c.side * 5 * v * k : 0);
 +  ctx.fillStyle = "rgba(22, 12, 4, .3)";
 +  ctx.beginPath(); ctx.ellipse(p.x + (man ? c.side * 9 * v * k : 0), p.y + 1.6 * k, (man ? 8 + 11 * v : 18) * k, (3.4 + 1.6 * v) * k, 0, 0, Math.PI * 2); ctx.fill();
@@ -302,13 +302,13 @@ index a9bcc22..a39e831 100644
 +// low puffs of the ground's own dust, thrown out from under him as he comes down, in place of eight pale beads.
 +// (Laid before the body: over it, and standing clear at its two ends, they read as a pair of boulders)
 +function drawFallDust(c, x, y, k, burst) {
-+  const v = (c.life - c.t - c.fall) / (burst ? 0.22 : 0.4);
++  const v = (c.life - c.t - c.fall) / (burst ? 0.2 : 0.4);
 +  if (c.quiet || v < 0 || v >= 1 || reducedMotion()) return;
 +  const wide = c.kind === "man" ? 13 : 19, big = c.kind === "man" ? 4.4 : 5.6, g = 1 - (1 - v) * (1 - v), size = (0.7 + 0.5 * g) * (v < 0.4 ? 1 : 1 - (v - 0.4) / 0.6);
 +  // (five small lobes along the edge he lies on, of no two sizes: a pair of large ones read as two loaves)
 +  if (burst) for (let i = 0; i < 9; i++) {
 +    const s = (i - 4) / 4;
-+    puffAt[i * 3] = s * (wide * 0.95 + 7 * g) * k; puffAt[i * 3 + 1] = (-5 + 6 * Math.abs(s) + (i % 2 ? 4 : -3) - 7 * g * (1 - Math.abs(s))) * k; puffAt[i * 3 + 2] = (9.4 - 4 * Math.abs(s) + i * 5 % 3) * (c.kind === "horse" ? 0.72 : 0.92) * (1 - 0.35 * v) * k;
++    puffAt[i * 3] = s * (wide * 1.1 + 12 * g) * k; puffAt[i * 3 + 1] = (6 - 4 * Math.abs(s) + (i % 2 ? 3 : -3)) * k; puffAt[i * 3 + 2] = (6.2 - 2 * Math.abs(s) + i * 5 % 3 * 1.1) * (c.kind === "horse" ? 0.72 : 0.92) * (1 - 0.35 * v) * k;
 +    puffUp[i] = 0.35 + 0.5 * v;
 +  }
 +  else for (let i = 0; i < 5; i++) {
@@ -317,7 +317,7 @@ index a9bcc22..a39e831 100644
 +    puffUp[i] = 0.35 + 0.5 * v;
 +  }
 +  ctx.save(); ctx.translate(x, y); ctx.scale(1.25, 0.72);
-+  layPuffs(ctx, tintedPuffs("dust"), burst ? 9 : 5, 0.6 * k, burst ? Math.min(1, 1.5 * (1 - v)) : 0.9 * (1 - v), true);
++  layPuffs(ctx, tintedPuffs("dust"), burst ? 9 : 5, 0.6 * k, burst ? 0.8 * (1 - v) : 0.9 * (1 - v), true);
    ctx.restore();
  }
 +// what each rode: the horse, its cloth and the cloth's border, as the living are painted
