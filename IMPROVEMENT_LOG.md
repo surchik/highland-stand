@@ -5644,3 +5644,16 @@ modern towers' ranks alike, vehicles as boxes, early towers with western blue co
 - New and low: Shushi's armoured car from ahead still tall and narrow, like a van. Shared and high, as in every round: flat blotched ground (4 of 4),
   pile-ups on the road, the skyline as a separate card on the fields without their own middle distance.
 - Scores: docs/specs/reviews/gfx-round-15-scores.json. Round 15b and the regression still run.
+
+### Blind round 15b, the changed scenes, and what it found (23 December, 19:45 UTC)
+
+- 23 pictures chosen for the change (not comparable with other rounds): overall 7.0→7.5, 7.0→8.0, 7.5→8.0, 7.0→7.5 (mean 7.13→7.75), all four prefer the
+  new page, none scores any part lower. Figures 6.75→7.63, buildings 6.88→7.88, finish 6.88→7.5, page art 7.38→7.88.
+  Scores: docs/specs/reviews/gfx-round-15b-scores.json.
+- All four named the same new faults, all in the falls. Fixed at once: the red rim of a living foe goes the moment he is struck (the pose is baked again without
+  it, only when he falls); a quarter of the ground's tone over what lies there; off the road the body goes at once (it lay over a farmhouse and a plot);
+  commanders' and horses' bodies smaller, the rider across the horse; three frames of cross-fade from the leaning figure to the lying one.
+  Left: gun crews and elephant riders vanish at that change.
+- Merged again, page md5 39c440ba. The usual 21 pictures are the same as in round 15 but for the drifting field behind the victory page and the pulsing ring
+  at a commander's crown, so round 15 holds for this page. The regression was stopped twice (nothing had failed) and now runs on this page from the start.
+- Round 15c: the falls alone, before and after these fixes, blind, four judges. Running.
