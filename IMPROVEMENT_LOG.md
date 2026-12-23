@@ -5657,3 +5657,10 @@ modern towers' ranks alike, vehicles as boxes, early towers with western blue co
 - Merged again, page md5 39c440ba. The usual 21 pictures are the same as in round 15 but for the drifting field behind the victory page and the pulsing ring
   at a commander's crown, so round 15 holds for this page. The regression was stopped twice (nothing had failed) and now runs on this page from the start.
 - Round 15c: the falls alone, before and after these fixes, blind, four judges. Running.
+- Round 15c result (falls only): overall 6.5→7.5, 7.0→6.5, 6.5→7.5, 6.5→7.5 (mean 6.63→7.25); three of four prefer the fixed falls, one the earlier ones.
+  Clarity 6.63→8.13. All four name a fault the fix itself brought in: the three-frame cross-fade shows two see-through drawings at once.
+  Scores: docs/specs/reviews/gfx-round-15c-falls-scores.json.
+- Fixed after it: the body lies there whole at once and the old figure sinks into it; less of the ground's tone and a firmer shadow, so bodies stay solid;
+  a shadow parts rider from horse; five small lobes of dust for two large ones; one of the crew lies by a gun and by an elephant. Page md5 3f5ba9cb; the state
+  numbers of three played battles are unchanged. Left: the draught oxen still vanish, and large foes still tip as one piece (that needs drawn in-between poses).
+- Round 15d (the same check on this page) and the full regression, from the start: running.

@@ -1,5 +1,5 @@
 diff --git a/index.html b/index.html
-index a9bcc22..c503106 100644
+index a9bcc22..2cff77f 100644
 --- a/index.html
 +++ b/index.html
 @@ -21668,11 +21668,12 @@ function update(dt) {
@@ -207,7 +207,7 @@ index a9bcc22..c503106 100644
      inked(C.steel);
      flat(C.steelLit, [-12.2, -4, -15.4, -3.8, -16.6, -2, -14.6, -2.6, -12.2, -2.6]);
      limb(C.gold, 1, [[-11.8, -4.4], [-11.8, 3]]);
-@@ -36857,19 +36860,365 @@ function drawFallen(c, x, y, k, a) {
+@@ -36857,19 +36860,371 @@ function drawFallen(c, x, y, k, a) {
    } else if (era === 2) {
      blob(C.linen, -14, -0.7, 3.5, 4.6, 0);
      flat(C.linenShade, [-14.6, 1.6, -11.4, 1.4, -11.2, 3.2, -14.2, 3.8]);
@@ -234,7 +234,7 @@ index a9bcc22..c503106 100644
 +// pose and the light it was last drawn in; then its own kind of body lies there, baked once per age, kind and facing, so
 +// a body is one blit; it stays whole for DEATH.hold and goes as it always did. All of it runs on the battle's clock (c.t).
 +// The machines of 1992 to 2023 keep the wreck of their own (e6Fallen), and a man in the lake goes under as before
-+const DEATH = { hold: 1.6, fade: 0.8, swap: 0.05, earth: 0.24, max: 10, near: 40, crowd: 2,
++const DEATH = { hold: 1.6, fade: 0.8, swap: 0.05, earth: 0.15, max: 10, near: 40, crowd: 2,
 +  fall: { man: 0.24, horse: 0.3, boss: 0.38, engine: 0.32, gun: 0.32, ladder: 0.3, sappers: 0.3, elephant: 0.46 } };
 +// what lies there, by what fell: "" for what falls as it did before
 +function fallenKind(e, d, look) {
@@ -280,12 +280,12 @@ index a9bcc22..c503106 100644
 +}
 +// the figure going over about its feet: slowly at first, then all at once. A horse, a gun or a beast sinks on to its side
 +// (by leaning more than by losing height: pressed much below three quarters it read as a shrinking cut-out)
-+function drawToppling(c) {
++function drawToppling(c, sink) {
 +  if (c.strip) { c.sprite = c.strip(); c.strip = null; }
 +  const p = proj(c.x, c.y), k = c.size * p.s, u = unit01((c.life - c.t) / c.fall), v = u * u * (1.6 - 0.6 * u), m = ctx.getTransform(), man = c.kind === "man";
-+  const a = c.side * v * (man ? 1.42 : c.kind === "horse" || c.kind === "boss" ? 0.66 : 0.3), low = 1 - v * (man ? 0.16 : 0.25);
++  const a = c.side * v * (man ? 1.42 : c.kind === "horse" || c.kind === "boss" ? 0.66 : 0.3), low = (1 - v * (man ? 0.16 : 0.25)) * (1 - 0.6 * (sink || 0));
 +  const x = p.x - (man && !c.quiet ? c.side * 5 * v * k : 0);
-+  ctx.fillStyle = "rgba(22, 12, 4, .3)";
++  ctx.fillStyle = sink == null ? "rgba(22, 12, 4, .3)" : "rgba(0, 0, 0, 0)";
 +  ctx.beginPath(); ctx.ellipse(p.x + (man ? c.side * 9 * v * k : 0), p.y + 1.6 * k, (man ? 8 + 11 * v : 18) * k, (3.4 + 1.6 * v) * k, 0, 0, Math.PI * 2); ctx.fill();
 +  ctx.save();
 +  ctx.setTransform(1, 0, 0, 1, Math.round(m.a * x + m.c * p.y + m.e), Math.round(m.b * x + m.d * p.y + m.f));
@@ -299,19 +299,20 @@ index a9bcc22..c503106 100644
 +function queueToppling(objs) {
 +  for (const c of corpses) if (corpseToppling(c)) objs.push({ y: c.y - 0.5, fn: () => drawToppling(c) });
 +}
-+// two low puffs of the ground's own dust, thrown out from under him as he comes down, in place of eight pale beads.
++// low puffs of the ground's own dust, thrown out from under him as he comes down, in place of eight pale beads.
 +// (Laid before the body: over it, and standing clear at its two ends, they read as a pair of boulders)
 +function drawFallDust(c, x, y, k) {
 +  const v = (c.life - c.t - c.fall) / 0.4;
 +  if (c.quiet || v < 0 || v >= 1 || reducedMotion()) return;
 +  const wide = c.kind === "man" ? 13 : 19, big = c.kind === "man" ? 4.4 : 5.6, g = 1 - (1 - v) * (1 - v), size = (0.7 + 0.5 * g) * (v < 0.4 ? 1 : 1 - (v - 0.4) / 0.6);
-+  for (let i = 0; i < 2; i++) {
-+    const s = (i ? -1 : 1) * c.side;
-+    puffAt[i * 3] = s * (wide + (i ? 5 : 8) * g) * k; puffAt[i * 3 + 1] = (1.5 - (i ? 2 : 4) * g) * k; puffAt[i * 3 + 2] = big * (i ? 0.78 : 1) * size * k;
++  // (five small lobes along the edge he lies on, of no two sizes: a pair of large ones read as two loaves)
++  for (let i = 0; i < 5; i++) {
++    const s = (i - 2) / 2 * c.side, far = Math.abs(s);
++    puffAt[i * 3] = s * (wide + 7 * g) * k; puffAt[i * 3 + 1] = (3.4 - 3.4 * far - (1 + i % 2 * 2) * g) * k; puffAt[i * 3 + 2] = big * (0.52 + (i * 2 % 5) * 0.09) * size * k;
 +    puffUp[i] = 0.35 + 0.5 * v;
 +  }
 +  ctx.save(); ctx.translate(x, y); ctx.scale(1.25, 0.72);
-+  layPuffs(ctx, tintedPuffs("dust"), 2, 0.8 * k, 1, true);
++  layPuffs(ctx, tintedPuffs("dust"), 5, 0.6 * k, 0.9 * (1 - v), true);
    ctx.restore();
  }
 +// what each rode: the horse, its cloth and the cloth's border, as the living are painted
@@ -456,7 +457,7 @@ index a9bcc22..c503106 100644
 +const FALLEN_BOX = {
 +  man: { back: 24, front: 24, up: 15, down: 13, top: 9, shadow: 18 }, horse: { back: 30, front: 30, up: 18, down: 19, top: 12, shadow: 24 },
 +  boss: { back: 34, front: 34, up: 20, down: 24, top: 13, shadow: 26 }, engine: { back: 28, front: 29, up: 23, down: 10, top: 16, shadow: 24 },
-+  gun: { back: 24, front: 25, up: 19, down: 11, top: 12, shadow: 21 }, elephant: { back: 25, front: 34, up: 26, down: 9, top: 15, shadow: 24 },
++  gun: { back: 26, front: 26, up: 19, down: 19, top: 12, shadow: 21 }, elephant: { back: 27, front: 34, up: 26, down: 17, top: 15, shadow: 24 },
 +  ladder: { back: 36, front: 34, up: 19, down: 17, top: 12, shadow: 30 }, sappers: { back: 28, front: 28, up: 20, down: 17, top: 14, shadow: 25 },
 +};
 +// what he wore on his head, off the kit he was painted in: drawFallen knew one helmet an age, so a sipahi, an azap and
@@ -464,7 +465,7 @@ index a9bcc22..c503106 100644
 +function fallenKit(c) {
 +  const e = c.era, t = c.type;
 +  if (c.kind === "boss") return [{ helm: "tall", cap: "#f3ead2", capShade: "#e8b93e" }, { helm: "crown" }, { helm: "turban" }, { helm: "turban" }, { helm: "turban" }, { helm: "kalpak" }, null, { helm: "gilt" }, { helm: "gilt" }][e];
-+  if (c.kind === "ladder" || c.kind === "sappers") return { helm: "turban" };
++  if (c.kind === "ladder" || c.kind === "sappers" || c.kind === "elephant") return { helm: "turban" };
 +  if (c.fly) return c.kind === "horse" ? (e === 5 ? E45_RIDERS.trooper : { helm: e === 7 ? "turban" : "headcloth", cap: "#e4dcc4", capShade: "#b0a488" }) : e === 5 && /Skirmish/.test(c.name) ? E45_SKIRMISHER : OUTFLANK_KITS[e];
 +  if (c.kind === "horse") return e === 1 ? UNIT_RIDERS.cataphract : e === 3 ? { helm: "steel" } : e === 4 || e === 5 ? E45_RIDERS[e45RiderStyle(e, c.name)] : e > 5 ? null : UNIT_RIDERS.archer;
 +  const kit = UNIT_KITS[e] && UNIT_KITS[e][t];
@@ -519,6 +520,7 @@ index a9bcc22..c503106 100644
 +  else if (c.kind === "elephant") paintFallenElephant(c, pal);
 +  else if (c.kind === "ladder") paintFallenLadder();
 +  else paintFallenRoof();
++  if (M) uFlatOval(c.kind === "boss" ? -4 : near * -7, c.kind === "boss" ? 6.4 : 6, 15, 4.6, c.kind === "boss" ? 0.26 : near * 0.24, "rgba(18, 10, 6, .42)");   // (his shadow parts him from the horse)
 +  if (c.kind === "horse") paintFallenMan(c, c.color, near, near * -7, 7.4, 0.86, near * 0.24);
 +  else if (c.kind === "boss") {
 +    // the commander on his own cloak, its border in his colour
@@ -528,6 +530,9 @@ index a9bcc22..c503106 100644
 +    }
 +    paintFallenMan(c, c.color, 1, -4, 7.6, 0.9, 0.26);
 +  } else if (c.kind === "ladder" || c.kind === "sappers") paintFallenMan(c, c.color, near, near * -4, 7.4, 0.9, -0.05);
++  // one of those who served the gun or rode the elephant lies by it
++  else if (c.kind === "gun") paintFallenMan(c, c.color, near, near * -2, 9.4, 0.72, near * 0.12);
++  else if (c.kind === "elephant") paintFallenMan(c, c.color, near, -9, 9.2, 0.6, near * 0.1);
 +  uc.restore();
 +}
 +// the baked body for this size of screen, its shadow under it; on a phone at its own density one bake serves three sizes
@@ -536,7 +541,7 @@ index a9bcc22..c503106 100644
 +  unitPhase = 0;
 +  let sp = unitSprite(key, q, look, c.face < 0, () => {
 +    paintFallen(c);
-+    // (a quarter of the ground's own tone over him: in full colour and ink he was taken for one of the living)
++    // (a little of the ground's own tone over him: in full colour and ink he was taken for one of the living)
 +    uc.save(); uc.setTransform(1, 0, 0, 1, 0, 0); uc.globalCompositeOperation = "source-atop";
 +    uc.fillStyle = terrCss(terrRgb(THEME.top), DEATH.earth); uc.fillRect(0, 0, uc.canvas.width, uc.canvas.height); uc.restore();
 +  });
@@ -545,7 +550,7 @@ index a9bcc22..c503106 100644
 +    sp.laid = true;
 +    g.setTransform(q, 0, 0, q, sp.ox, sp.oy);
 +    g.globalCompositeOperation = "destination-over";
-+    g.fillStyle = "rgba(22, 12, 4, .32)";
++    g.fillStyle = "rgba(22, 12, 4, .42)";
 +    g.beginPath(); g.ellipse(0.5, 2.6, look.shadow + 1, look.shadow * 0.2 + 2.4, 0, 0, Math.PI * 2); g.fill();
 +  }
 +  return timeOfDay().snow ? unitSnowSprite(sp) : sp;
@@ -563,20 +568,21 @@ index a9bcc22..c503106 100644
 +  const q = Math.exp(step * UNIT_SCALE_STEP), z = n > 1 ? want * px / q : 1, light = unitLightBucket(timeOfDay());
 +  if (!c.body || c.bodyStep !== step || c.bodyLight !== light) { c.body = fallenSprite(c, step, q); c.bodyStep = step; c.bodyLight = light; }
 +  const x = p.x + (man ? c.side * 8 * want : 0), s = c.body, h = z * (0.6 + 0.4 * a);
-+  // a beast, a gun or a commander: the leaning figure gives way to the body over three frames, not in one
++  // a beast, a gun or a commander: the body lies there whole at once, and over three frames the leaning figure sinks into it
++  // (both half there, they read as a double exposure)
 +  const into = man || !c.sprite || reducedMotion() ? 1 : unit01((c.life - c.t - c.fall) / DEATH.swap);
 +  drawFallDust(c, x, p.y, want);
 +  ctx.setTransform(1, 0, 0, 1, 0, 0);
-+  ctx.globalAlpha = Math.pow(a, 0.7) * (into < 1 ? 0.35 + 0.65 * into : 1);
++  ctx.globalAlpha = Math.pow(a, 0.7);
 +  ctx.drawImage(s.c, Math.round(m.a * x + m.c * p.y + m.e) - s.ox * z, Math.round(m.b * x + m.d * p.y + m.f + (1 - a) * 3 * want * px) - s.oy * h, s.c.width * z, s.c.height * h);
 +  ctx.globalAlpha = 1;
 +  ctx.setTransform(m);
-+  if (into < 1) { ctx.globalAlpha = 1 - into; drawToppling(c); ctx.globalAlpha = 1; }
++  if (into < 1) { ctx.globalAlpha = 0.75 * (1 - into); drawToppling(c, into); ctx.globalAlpha = 1; }
 +}
  
  function drawSpellFx(time) {
    for (const fx of spellFx) {
-@@ -37467,7 +37816,9 @@ function drawAtmosphere(time) {
+@@ -37467,7 +37822,9 @@ function drawAtmosphere(time) {
  
  // fallen foes sink into the field instead of vanishing
  function drawCorpses() {
@@ -586,7 +592,7 @@ index a9bcc22..c503106 100644
      const pp = proj(c.x, c.y);
      const a = unit01(c.t / 0.8);
      // the same height rule as the standing foot soldier, so the dead are no smaller than the living
-@@ -59804,7 +60155,20 @@ function drawEnemy(e, p) {
+@@ -59804,7 +60161,20 @@ function drawEnemy(e, p) {
      else if (tod.snow && !look.air) sprite = unitSnowSprite(sprite);
      e.poseVis = pose;
      e.spriteVis = sprite;
@@ -607,7 +613,7 @@ index a9bcc22..c503106 100644
    // (polish 291) an aircraft casts its own silhouette on the ground, flattened and thrown down-right with the sun: a
    // round blot read as debris on the snow, and the jets as "on the snowfield with no shadow or altitude cue" (B, rounds
    // 182 to 185)
-@@ -64956,21 +65320,21 @@ UNIT_KITS[5] = {
+@@ -64956,21 +65326,21 @@ UNIT_KITS[5] = {
  
  // ---- the fallen of 1915: the kabalak on the head (drawFallen draws the rest; no shield)
  UNIT_FALLEN_CAP[5] = (inked, flat) => {
@@ -642,7 +648,7 @@ index a9bcc22..c503106 100644
  };
  
  // ---- horse and rider ---------------------------------------------------------------------------
-@@ -67332,48 +67696,47 @@ function e6PaintPose(e, p, d, dir) {
+@@ -67332,48 +67702,47 @@ function e6PaintPose(e, p, d, dir) {
  // smaller one. Nothing more: no wreckage of bodies, no blood.
  function e6Fallen(c, x, y, k, a) {
    const kind = e6KindOf(c.type, c.name, c.fly);
@@ -717,7 +723,7 @@ index a9bcc22..c503106 100644
    // the rifle dropped beyond the body
    limb(E6.stock, 2, [-12, -8.6, -5, -8.4]);
    limb(E6.gun, 1.4, [-5, -8.4, 12, -7.6]);
-@@ -67384,27 +67747,27 @@ function e6Fallen(c, x, y, k, a) {
+@@ -67384,27 +67753,27 @@ function e6Fallen(c, x, y, k, a) {
    limb(kit.leg, 3.2, [5.6, 1.4, 12, 2.8, 17.2, 1.6]);
    limb("#26201c", 3.4, [17.4, 1.6, 19.4, 0.6]);
    limb(dim, 2.6, [-5.6, -3, -10.4, -7, -15, -6]);
@@ -760,7 +766,7 @@ index a9bcc22..c503106 100644
  }
  
  UNIT_ERA_ART[6] = { look: e6Look, paint: e6PaintPose, fallen: e6Fallen };
-@@ -67616,21 +67979,21 @@ const E7_GUARD = { helm: "cone", metal: "steel", aventail: true, beard: "full",
+@@ -67616,21 +67985,21 @@ const E7_GUARD = { helm: "cone", metal: "steel", aventail: true, beard: "full",
  UNIT_FALLEN_SHIELD[7] = ["#e8d8b0", "#a8946c", UNIT_COLORS.steelLit];
  UNIT_FALLEN_CAP[7] = (inked, flat) => {
    const C = UNIT_COLORS;
@@ -792,7 +798,7 @@ index a9bcc22..c503106 100644
  };
  
  // ---- horse and rider ---------------------------------------------------------------------------
-@@ -68051,26 +68414,26 @@ UNIT_FALLEN_SHIELD[8] = [E8.shield, E8.shieldShade, UNIT_COLORS.steelLit];
+@@ -68051,26 +68420,26 @@ UNIT_FALLEN_SHIELD[8] = [E8.shield, E8.shieldShade, UNIT_COLORS.steelLit];
  UNIT_FALLEN_ARMS[8] = (inked, flat, limb, path) => {
    const C = UNIT_COLORS;
    path([-4.6, -8.8, 13.6, -7.2, 15.4, -6.4, 13.4, -5.8, -4.6, -7]);
@@ -828,7 +834,7 @@ index a9bcc22..c503106 100644
  };
  
  // ---- horse and rider: the horse archer, and Mari's guard ----------------------------------------
-@@ -102661,9 +103024,12 @@ function photoBlow(p) {
+@@ -102661,9 +103030,12 @@ function photoBlow(p) {
    if (p < 0) { foe.hp = foe.maxHp * 0.12; return; }
    const at = enemyPos(foe), boss = foe.type === "boss", age = Cam.gameS(p, boss);
    enemies = [];
