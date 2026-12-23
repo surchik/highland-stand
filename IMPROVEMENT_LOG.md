@@ -5575,3 +5575,15 @@ modern towers' ranks alike, vehicles as boxes, early towers with western blue co
 - Independent judge: arrows, smoke, map, helmet all better. Two low faults on the map: a siege tent in the moved Araxes at Avarayr (fixed: camps keep
   13 units clear of every river; six of sixteen camps moved, all looked at), water glints over the bridge decks (left, barely visible).
 - All twelve areas merged again into the final page; full regression and blind round 13, second take, to follow.
+
+### gfx-medium-198: blind round 14, the final page (23 December, 12:00 UTC)
+
+- Old (small batch) against new (303a965d), four judges, letters swapped, 42 pictures each: overall 7.5 / 7.5, 7.5 / 7.5, 7.5 / 7.5, 7.5 / 7.9, mean
+  7.5 -> 7.6. All four prefer the new page, none scores it lower overall. The gate holds on the score; it is NOT a step up of any size.
+- Parts: identity 8.0 -> 8.25, terrain 7.25 -> 7.25, figures 7.38 -> 7.63, buildings 7.75 -> 8.0, readability 7.38 -> 7.38, finish 7.25 -> 7.5,
+  page art 7.88 -> 8.38. The first take gave 7.38 -> 7.63: the same within the noise.
+- Terrain: two judges call the new hills clearly better than the old wedges (17 of 21 scenes), two call them worse (6 to 10 scenes for the old). The
+  hills are a wash and no more work goes into them. The fixed faults (arrows, mine smoke, map castle, spearman's hood) were not named again.
+- Named by all four as high or medium, shared by both pages, untouched so far: flat blotched ground, pile-ups of men, bars and towers on the road, foes
+  dark at night, modern towers' ranks alike, vehicles as boxes. New and low: some heroes' helmets lost the crest that made them easy to find.
+- 9 of 10 is not near: the shared faults hold every judge at 7.5.
