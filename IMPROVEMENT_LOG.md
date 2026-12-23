@@ -5625,3 +5625,13 @@ modern towers' ranks alike, vehicles as boxes, early towers with western blue co
   in motion). No sprite clipped (towers of three fields, all machines). The selftests have not been run on these last edits: the merge's regression does.
 - Left low: a flanker's body over a house wall (Avarayr), the one-frame change from leaning to lying, the BMP-2's gun paler from ahead than from the side.
 - To do at the merge: the comment at night92Held. Group 2 (plains, frames) runs: run wf_565b5ce0-866, same script.
+
+### gfx-large-199: five areas merged, regression and blind scoring running (23 December, 19:37 UTC)
+
+- Group 2 judged better twice: plains (Van's garden suburb, Musa Dagh's spurs in place of the level hedged band), frames (the plate's band on the
+  Council's card; the end pages' panel tried in two weights and withdrawn: a frame within the same frame).
+- By hand after the judges, looked at in pictures: Musa Dagh's pale wedge closed, its shore pines in two loose companies, Van's road fades into the grass.
+- Merge: docs/wip/gfx-large-199/merge.py, no conflicts, page md5 a04e6e5d; the comment at night92Held corrected, its switch untouched.
+- The usual 21 pictures hardly see this batch: 14 are unchanged, and Van, Sardarapat's towers, the fallen and the Council are not in them. So two
+  blind scorings: round 15 on the usual set (comparable with the earlier rounds) and 15b on 23 pictures of the changed scenes (chosen for the change: its
+  scores are NOT comparable with earlier rounds, only its old against its new). Gate as before: regression passes, no reviewer lower.
