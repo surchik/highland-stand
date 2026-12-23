@@ -5587,3 +5587,14 @@ modern towers' ranks alike, vehicles as boxes, early towers with western blue co
 - Named by all four as high or medium, shared by both pages, untouched so far: flat blotched ground, pile-ups of men, bars and towers on the road, foes
   dark at night, modern towers' ranks alike, vehicles as boxes. New and low: some heroes' helmets lost the crest that made them easy to find.
 - 9 of 10 is not near: the shared faults hold every judge at 7.5.
+
+### gfx-medium-198 DONE: committed as polish 360 (23 December, 12:55 UTC)
+
+- Full regression on the final page (303a965d), machine quiet: selftests 151 checks in 135.4 s and 58 in 114.3 s (budget 150), fixtures 8 of 8, iphone
+  516 states at six sizes, p0, and all 16 play suites PASS. The four suites that failed this morning (iphone at six sizes, nag, dance10, doors) pass, so
+  those failures came from the loaded machine.
+- The desktop panel's kept picture form: 1,400 cases at four sizes on five fields, 0 differ from a fresh answer.
+- Known and left: first opening of a rank-3 tower's panel on a wide desktop is slower (0.07 to 0.4 s against 0.02 to 0.07), once per tower, window size
+  and Target word; late waves 3 to 9% slower at the median on a loaded machine with software drawing, not measured on an iPhone.
+- Next by the owner's standing order: the large batch (vehicles, deaths, building places, Van and Musa Dagh's plains, the narrow frame step). The fall
+  (effects-8) stays out. The ground repaint waits for the owner's word.
