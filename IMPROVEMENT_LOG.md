@@ -5677,3 +5677,17 @@ modern towers' ranks alike, vehicles as boxes, early towers with western blue co
 - Left in the falls: large foes tip as one piece and need drawn in-between poses; the draught oxen vanish; a crew of three leaves one body; the dust is a row of like puffs;
   men of the foot lie as small dark bundles; the reward figure covers the first frames.
 - Full regression on f23c2327: started, alone.
+
+### gfx-large-199 DONE: committed as polish 361 (23 December, 21:00 UTC)
+
+- Five areas merged: vehicles, building places, enemy deaths, the plains of Van and Musa Dagh, page frames. The fall of the citadel is untouched, by the owner's word.
+- Full regression on the final page (f23c2327), alone on the machine: selftests 151 checks in 120.7 s and 58 in 108.0 s (budget 150), fixtures 8 of 8, iphone
+  516 states at six sizes, p0, and all 16 play suites PASS.
+- Blind, medium against large: the usual 21 pictures 7.5→7.5, 7.5→7.5, 7.5→7.5, 7.5→8.0 (mean 7.5→7.63); 23 pictures of the changed scenes 7.13→7.75. All eight prefer
+  the new page and none scores any part lower. Both sets were judged on page a04e6e5d; since then only the falls changed, and those were judged by themselves
+  (rounds 15c to 15f). The final page was not scored whole against the medium batch again.
+- Far from the 9 to 9.5 asked for. What holds the score, by all judges: the flat blotched ground, foes piled up on the road, the skyline as a separate card on
+  fields without a middle distance, foes dark at night, modern tower ranks alike.
+- Next, only on the owner's word: a trial repaint of the ground on three fields; drawn in-between poses for the falls of large foes. The patches of this batch are in
+  git history under docs/wip/gfx-large-199 (last at 30fdeb5).
+- Drawing speed, medium against large: being measured, see the next entry.

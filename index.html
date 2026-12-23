@@ -4989,6 +4989,8 @@
   @media (min-width: 1000px) { #hall .wc-wide .wcPips i { width: 12px; height: 12px; border: 1.5px solid rgba(240,207,133,.7); background: rgba(12,8,4,.75); } #hall .wc-wide .wcPips i.on { border-color: #fff0c0; background: radial-gradient(circle at 40% 35%, #fff6d8, #e8b84a 70%); box-shadow: 0 0 5px rgba(255,214,120,.55); } }
   #hall:focus, #hall .hlBody:focus { outline: none; }
   #hall .hlCard { position: relative; flex: none; width: min(720px, 100%); max-height: 100%; display: flex; flex-direction: column; padding: 18px 18px 20px; }
+  /* (polish 361) the card wears the plate's own band, over its border and the moulding, inside its 18 px of padding: no box moves */
+  @media (min-width: 500.02px) and (min-height: 500.02px) { #hall .hlCard { border-image: var(--plateBand, none) 21.43% / 14px round; } }
   #hall .hlTop { flex: none; display: flex; align-items: flex-start; gap: 10px; }
   #hall .hlTop .hlX { margin-top: 5px; }
   /* the row holds the five tabs the two specs name (War Council, Captains, Daily, Leaderboards, Account) in one
@@ -5155,6 +5157,12 @@
     }
     #hall .hlBody { margin-top: 6px; font-size: 15px; line-height: 1.4; }
   }
+  /* (polish 361) a phone held sideways: the Council's box is its card, and the band stands on its edge, 7 of its points
+     out in the Hall's 8 px margin and the rest in the box's own. Only the Council's: a tab that scrolls fades at the
+     fold, and its mask would cut the band. Not on a screen under 340 px, whose last discs stand on the box's foot */
+  @media (min-height: 340px) and (max-height: 500px) { #hall .hlBody:not(.more):has(.wc-side) { border-image: var(--plateBand, none) 21.43% / 11px / 7px round; }
+    /* the side panel's dark ground stops at the band's inner edge, or it dulls the inner gilt line from the divider on */
+    #hall .hlBody:not(.more):has(.wc-side) .wcStrip { clip-path: inset(3px 3px 3px 0); } }
   /* the trailer on a first visit (Trailer): the video as large as the screen allows at 16:9, the button under it */
   #trailer {
     position: fixed; inset: 0; z-index: 9000; background: radial-gradient(ellipse at center, #2a1c0e 0%, #0d0804 75%);
@@ -21668,11 +21676,12 @@ function update(dt) {
       coachEvent("kill");
       Snd.play("death", { x: p.x, kind: e.type, variant: e.def.variant, mounted: !!e.def.mounted, era: curEra });
       Snd.play("coin", { x: p.x });
-      corpses.push({ x: p.x, y: p.y, k: e.r / 11, color: e.def.color, t: 0.8, type: e.type, name: e.def.name, fly: !!e.fly });
+      const falls = layFallen(e, p);   // (polish 361)
       particles.push({ x: p.x, y: p.y - 22, vx: 0, vy: -26, life: 0.9, color: "#ffd27a", size: 0, text: "+" + bounty });
       for (let i = 0; i < 8; i++) {
         const a = Math.random() * Math.PI * 2, s = 20 + Math.random() * 55;
-        particles.push({ x: p.x, y: p.y - 6, vx: Math.cos(a) * s, vy: Math.sin(a) * s * 0.6 - 30, life: 0.55, color: "#e8c88a", size: 2.5 });
+        // (polish 361: the body raises its own dust, drawFallDust. The draws above are kept: the saved battles count them)
+        if (!falls) particles.push({ x: p.x, y: p.y - 6, vx: Math.cos(a) * s, vy: Math.sin(a) * s * 0.6 - 30, life: 0.55, color: "#e8c88a", size: 2.5 });
       }
       syncHud();
     }
@@ -29791,6 +29800,10 @@ function bgHorizonFringe(c, rand) {
     const w = unprojGround(x, edge + 2);
     return terrClear(w.x, w.y, 7, true) && !(T.gorge && T.gorge.near(w.x, w.y));
   };
+  // (polish 361) Van and Musa Dagh paint the whole middle distance themselves, from the foot of the skyline down over
+  // the edge of the field, in place of the fringe: a row of shrubs at one height was the second ruler line under the first
+  const near = TERR_SCENERY[T.name] && TERR_SCENERY[T.name].near;
+  if (near) { bgFarWater(c); near(c, { y0: HORIZON - BACKDROP_LIFT, y1: edge, sky, B, open, standing }); return; }
   // in winter the brush carries snow: a pale body with the dark twigs showing along its shaded underside
   const leaf = kind === "snow" ? [[62, 70, 78], [206, 218, 234], B.snow] : B.leaf.map(t => terrMix(t, sky, 0.1));
   for (let x = -14 + r() * 50; x < VW + 10;) {
@@ -33379,6 +33392,7 @@ function draw(time) {
   drawFlankLines(time);
   drawMineGround(time);
   queueBlasts(objs);   // (polish 360)
+  if (corpses.length) queueToppling(objs);   // (polish 361)
   objs.sort((a, b) => a.y - b.y);
   for (const o of objs) o.fn();
 
@@ -36726,42 +36740,42 @@ function drawLobbedShot(pr, gx, gy, y, s) {
 // An age with arms of its own registers what lies beside the body: UNIT_FALLEN_ARMS[era](inked, flat, limb, path)
 // paints the dropped weapon, UNIT_FALLEN_SHIELD[era] = [face, shade, boss] colours the round shield (null: none)
 const UNIT_FALLEN_ARMS = [], UNIT_FALLEN_SHIELD = [];
+// (polish 361: painted through uc, so that a body can be baked: fallenSprite. c.flip, c.cap, c.bare and c.baked come from there)
 function drawFallen(c, x, y, k, a) {
   const C = UNIT_COLORS;
-  const flip = Math.floor(c.x) % 2 ? 1 : -1;
+  const flip = c.flip || (Math.floor(c.x) % 2 ? 1 : -1);
   const era = artEra((LEVELS[curLevel] && LEVELS[curLevel].era) || 0);
   if (UNIT_ERA_ART[era] && UNIT_ERA_ART[era].fallen) { UNIT_ERA_ART[era].fallen(c, x, y, k, a); return; }
   const cloth = c.color, lit = shade(c.color, 34), dim = shade(c.color, -34), deep = shade(c.color, -62);
-  const m = ctx.getTransform();
+  const m = uc.getTransform();
   const ink = Math.max(1.5, Math.min(3.2, 2.5 / Math.max(0.05, k * Math.hypot(m.a, m.b))));
-  ctx.save();
-  ctx.translate(x, y + (1 - a) * 3 * k);
-  ctx.scale(k * flip, k * (0.6 + 0.4 * a));
-  ctx.globalAlpha = Math.pow(a, 0.7);
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
+  uc.save();
+  uc.translate(x, y + (1 - a) * 3 * k);
+  uc.scale(k * flip, k * (0.6 + 0.4 * a));
+  uc.globalAlpha = Math.pow(a, 0.7);
+  uc.lineCap = "round";
+  uc.lineJoin = "round";
   const inked = fill => {
-    ctx.lineWidth = ink; ctx.strokeStyle = UNIT_INK; ctx.stroke();
-    ctx.fillStyle = fill; ctx.fill();
+    uc.lineWidth = ink; uc.strokeStyle = UNIT_INK; uc.stroke();
+    uc.fillStyle = fill; uc.fill();
   };
   const path = pts => {
-    ctx.beginPath();
-    ctx.moveTo(pts[0], pts[1]);
-    for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]);
+    uc.beginPath();
+    uc.moveTo(pts[0], pts[1]);
+    for (let i = 2; i < pts.length; i += 2) uc.lineTo(pts[i], pts[i + 1]);
   };
-  const flat = (fill, pts) => { path(pts); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); };
+  const flat = (fill, pts) => { path(pts); uc.closePath(); uc.fillStyle = fill; uc.fill(); };
   const limb = (color, width, pairs) => {
-    ctx.beginPath();
-    pairs.forEach((pt, i) => (i ? ctx.lineTo(pt[0], pt[1]) : ctx.moveTo(pt[0], pt[1])));
-    ctx.strokeStyle = UNIT_INK; ctx.lineWidth = width + ink; ctx.stroke();
-    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke();
+    uc.beginPath();
+    pairs.forEach((pt, i) => (i ? uc.lineTo(pt[0], pt[1]) : uc.moveTo(pt[0], pt[1])));
+    uc.strokeStyle = UNIT_INK; uc.lineWidth = width + ink; uc.stroke();
+    uc.strokeStyle = color; uc.lineWidth = width; uc.stroke();
   };
   const blob = (fill, cx, cy, rx, ry, rot) => {
-    ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, rot || 0, 0, Math.PI * 2);
+    uc.beginPath(); uc.ellipse(cx, cy, rx, ry, rot || 0, 0, Math.PI * 2);
     inked(fill);
   };
-  ctx.fillStyle = "rgba(22, 12, 4, .3)";
-  ctx.beginPath(); ctx.ellipse(0.5, 3.4, 19, 5.4, 0, 0, Math.PI * 2); ctx.fill();
+  if (!c.baked) { uc.fillStyle = "rgba(22, 12, 4, .3)"; uc.beginPath(); uc.ellipse(0.5, 3.4, 19, 5.4, 0, 0, Math.PI * 2); uc.fill(); }
 
   // the weapon lies where it was dropped, beyond the body
   if (UNIT_FALLEN_ARMS[era]) {
@@ -36770,33 +36784,33 @@ function drawFallen(c, x, y, k, a) {
     limb(C.steel, 1, [[-3, -8.4], [15.6, -7]]);
     limb(C.woodLit, 2.2, [[-12.6, -8.4], [-2.6, -8.2]]);
   } else if (era === 2) {
-    ctx.beginPath();
-    ctx.moveTo(-7.4, -7.6);
-    ctx.quadraticCurveTo(3, -11.2, 12.6, -6);
-    ctx.quadraticCurveTo(3.6, -8.6, -7, -6.2);
-    ctx.closePath();
+    uc.beginPath();
+    uc.moveTo(-7.4, -7.6);
+    uc.quadraticCurveTo(3, -11.2, 12.6, -6);
+    uc.quadraticCurveTo(3.6, -8.6, -7, -6.2);
+    uc.closePath();
     inked(C.steelLit);
     limb(C.gold, 1.2, [[-10.6, -6.6], [-7.2, -6.9]]);
   } else {
     limb(C.wood, 1.3, [[-14.6, -8.6], [10.6, -6.8]]);
     path([10.2, -8.4, 17, -6.2, 10.6, -5.2]);
-    ctx.closePath();
+    uc.closePath();
     inked(C.steelLit);
   }
 
   // round shield fallen face-up by the knees (the musket and rifle armies of eras 4 and 5 carried none)
   const shieldOf = UNIT_FALLEN_SHIELD[era] !== undefined ? UNIT_FALLEN_SHIELD[era] : era < 4 ?
     [[C.bronze, C.wicker, C.leather, C.crimson][era], [C.bronzeShade, C.wickerShade, C.leatherShade, C.crimsonShade][era], era === 2 ? C.steelLit : C.gold] : null;
-  if (shieldOf) {
+  if (shieldOf && !c.bare) {   // (polish 361: a man who carried none drops none)
   const rimFill = shieldOf[0], rimDark = shieldOf[1];
   blob(rimFill, 10.4, 7.6, 6.6, 3.5, -0.06);
-  ctx.fillStyle = rimDark;
-  ctx.beginPath();
+  uc.fillStyle = rimDark;
+  uc.beginPath();
   // the shaded side is the screen-right one, whichever way the body lies
-  ctx.ellipse(10.4, 7.6, 6.6, 3.5, -0.06, flip > 0 ? -0.9 : Math.PI - 0.9, flip > 0 ? 0.9 : Math.PI + 0.9);
-  ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = rimDark; ctx.lineWidth = 0.7;
-  ctx.beginPath(); ctx.ellipse(10.4, 7.6, 4.5, 2.3, -0.06, 0, Math.PI * 2); ctx.stroke();
+  uc.ellipse(10.4, 7.6, 6.6, 3.5, -0.06, flip > 0 ? -0.9 : Math.PI - 0.9, flip > 0 ? 0.9 : Math.PI + 0.9);
+  uc.closePath(); uc.fill();
+  uc.strokeStyle = rimDark; uc.lineWidth = 0.7;
+  uc.beginPath(); uc.ellipse(10.4, 7.6, 4.5, 2.3, -0.06, 0, Math.PI * 2); uc.stroke();
   blob(shieldOf[2], 10.4, 7.3, 1.8, 1.1, 0);
   }
 
@@ -36811,19 +36825,19 @@ function drawFallen(c, x, y, k, a) {
   blob(C.skin, -16.2, -5.6, 1.4, 1.4);
 
   // the tunic: shoulders to hem, belted, lit along its upper edge
-  ctx.beginPath();
-  ctx.moveTo(-7.2, -4.2);
-  ctx.quadraticCurveTo(-1, -5.8, 6.4, -4.8);
-  ctx.lineTo(8, 3.8);
-  ctx.quadraticCurveTo(0.4, 5, -6.8, 3.6);
-  ctx.quadraticCurveTo(-8.8, 0, -7.2, -4.2);
-  ctx.closePath();
+  uc.beginPath();
+  uc.moveTo(-7.2, -4.2);
+  uc.quadraticCurveTo(-1, -5.8, 6.4, -4.8);
+  uc.lineTo(8, 3.8);
+  uc.quadraticCurveTo(0.4, 5, -6.8, 3.6);
+  uc.quadraticCurveTo(-8.8, 0, -7.2, -4.2);
+  uc.closePath();
   inked(cloth);
   flat(lit, [-6.6, -3.9, -1, -5.2, 6, -4.3, 6.2, -2.8, -1, -3.6, -6.9, -2.2]);
   flat(dim, [-6.6, 2.2, 0, 3.4, 7.6, 2.4, 7.8, 3.6, 0.4, 4.7, -6.4, 3.4]);
   flat(deep, [2.2, -5, 3.9, -4.9, 4.9, 4.1, 3.1, 4.3]);
-  ctx.strokeStyle = "rgba(30, 16, 22, .34)"; ctx.lineWidth = 0.55;
-  ctx.beginPath(); ctx.moveTo(5.2, -3.4); ctx.lineTo(7.2, 2.6); ctx.moveTo(-2.6, -3.6); ctx.lineTo(-1.2, 3.6); ctx.stroke();
+  uc.strokeStyle = "rgba(30, 16, 22, .34)"; uc.lineWidth = 0.55;
+  uc.beginPath(); uc.moveTo(5.2, -3.4); uc.lineTo(7.2, 2.6); uc.moveTo(-2.6, -3.6); uc.lineTo(-1.2, 3.6); uc.stroke();
 
   // near arm out across the ground
   limb(cloth, 2.6, [[-4.8, 3], [-1.8, 7], [3.2, 6.6]]);
@@ -36831,25 +36845,26 @@ function drawFallen(c, x, y, k, a) {
 
   // head on its side, bearded, eye shut, still in its helmet
   blob(C.skin, -11, -0.6, 3.6, 3.6);
-  ctx.fillStyle = C.hair;
-  ctx.beginPath(); ctx.arc(-11, -0.6, 3.6, -0.5, Math.PI * 0.62); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = C.eye; ctx.lineWidth = 0.7;
-  ctx.beginPath(); ctx.moveTo(-12.4, -1.6); ctx.lineTo(-11.2, -1.2); ctx.stroke();
-  if (era === 0) {
-    ctx.beginPath();
-    ctx.moveTo(-11.8, -4.6);
-    ctx.quadraticCurveTo(-17.2, -3.8, -20.4, -0.9);
-    ctx.quadraticCurveTo(-17.2, 2, -11.8, 3.2);
-    ctx.closePath();
+  uc.fillStyle = C.hair;
+  uc.beginPath(); uc.arc(-11, -0.6, 3.6, -0.5, Math.PI * 0.62); uc.closePath(); uc.fill();
+  uc.strokeStyle = C.eye; uc.lineWidth = 0.7;
+  uc.beginPath(); uc.moveTo(-12.4, -1.6); uc.lineTo(-11.2, -1.2); uc.stroke();
+  if (c.cap) c.cap(inked, flat);   // (polish 361: his own headgear, fallenCap)
+  else if (era === 0) {
+    uc.beginPath();
+    uc.moveTo(-11.8, -4.6);
+    uc.quadraticCurveTo(-17.2, -3.8, -20.4, -0.9);
+    uc.quadraticCurveTo(-17.2, 2, -11.8, 3.2);
+    uc.closePath();
     inked(C.bronze);
     flat(C.bronzeLit, [-12.2, -4, -16.6, -3.2, -19.2, -1.2, -15.6, -2, -12.2, -2.4]);
     limb(C.bronzeShade, 1, [[-11.8, -4.4], [-11.8, 3]]);
   } else if (era === 1) {
-    ctx.beginPath();
-    ctx.moveTo(-11.8, -4.6);
-    ctx.quadraticCurveTo(-17.6, -4.6, -17.6, -0.7);
-    ctx.quadraticCurveTo(-17.6, 3.2, -11.8, 3.2);
-    ctx.closePath();
+    uc.beginPath();
+    uc.moveTo(-11.8, -4.6);
+    uc.quadraticCurveTo(-17.6, -4.6, -17.6, -0.7);
+    uc.quadraticCurveTo(-17.6, 3.2, -11.8, 3.2);
+    uc.closePath();
     inked(C.steel);
     flat(C.steelLit, [-12.2, -4, -15.4, -3.8, -16.6, -2, -14.6, -2.6, -12.2, -2.6]);
     limb(C.gold, 1, [[-11.8, -4.4], [-11.8, 3]]);
@@ -36857,18 +36872,375 @@ function drawFallen(c, x, y, k, a) {
   } else if (era === 2) {
     blob(C.linen, -14, -0.7, 3.5, 4.6, 0);
     flat(C.linenShade, [-14.6, 1.6, -11.4, 1.4, -11.2, 3.2, -14.2, 3.8]);
-    ctx.strokeStyle = "rgba(112, 92, 60, .6)"; ctx.lineWidth = 0.5;
-    ctx.beginPath(); ctx.moveTo(-15.4, -4.4); ctx.quadraticCurveTo(-11.6, -0.8, -15.2, 3.2); ctx.moveTo(-13, -4.8); ctx.quadraticCurveTo(-16.2, -0.4, -12.6, 3.4); ctx.stroke();
+    uc.strokeStyle = "rgba(112, 92, 60, .6)"; uc.lineWidth = 0.5;
+    uc.beginPath(); uc.moveTo(-15.4, -4.4); uc.quadraticCurveTo(-11.6, -0.8, -15.2, 3.2); uc.moveTo(-13, -4.8); uc.quadraticCurveTo(-16.2, -0.4, -12.6, 3.4); uc.stroke();
   } else if (UNIT_FALLEN_CAP[era]) {
     UNIT_FALLEN_CAP[era](inked, flat);
   } else {
     path([-11.8, -4.2, -20, -3.4, -20.6, 1.4, -11.8, 2.8]);
-    ctx.closePath();
+    uc.closePath();
     inked(C.linen);
     flat(C.linenShade, [-12, 1, -20.2, 0, -20.4, 1.2, -12, 2.6]);
     limb(C.gold, 1.2, [[-12.2, -4], [-12.2, 2.6]]);
   }
+  uc.restore();
+}
+
+// ----- how a struck foe falls, and what then lies there (polish 361) -----
+// "Death is a one-frame swap to a body that is gone in 0.8 s", and a horseman, an elephant and a siege gun all left the
+// same foot soldier behind (effects-6, graphics review). Now the figure itself goes over, away from the blow, in the
+// pose and the light it was last drawn in; then its own kind of body lies there, baked once per age, kind and facing, so
+// a body is one blit; it stays whole for DEATH.hold and goes as it always did. All of it runs on the battle's clock (c.t).
+// The machines of 1992 to 2023 keep the wreck of their own (e6Fallen), and a man in the lake goes under as before
+const DEATH = { hold: 1.6, fade: 0.8, earth: 0.15, max: 10, near: 40, crowd: 2,
+  fall: { man: 0.24, horse: 0.3, boss: 0.38, engine: 0.32, gun: 0.32, ladder: 0.3, sappers: 0.3, elephant: 0.46 } };
+// what lies there, by what fell: "" for what falls as it did before
+function fallenKind(e, d, look) {
+  const v = d.variant;
+  if (unitEra(e, d) === 6 && !E6_FOOT[e6Kind(e, d)]) return "";
+  if (e.type === "boss") return "boss";
+  if (e.fly) return look.foot ? "man" : "horse";
+  if (v === "elephant" || v === "ladder" || v === "sappers") return v;
+  if (v === "cannon") return "gun";
+  return e.type === "ram" && v !== "guard" ? "engine" : e.type === "cavalry" || v === "guard" ? "horse" : "man";
+}
+// a foe is down (update's kill, photoBlow): true when he falls in this way
+function layFallen(e, p) {
+  const d = e.def || eraUnit(e.type), look = unitLook(e, d, p), kind = e.fly && outflankWater(e, p) ? "" : fallenKind(e, d, look);
+  const c = { x: p.x, y: p.y, k: e.r / 11, color: d.color, t: DEATH.fade, type: e.type, name: d.name, fly: !!e.fly };
+  corpses.push(c);
+  if (!kind) return false;
+  // away from the tower that struck him; from one straight above or below, and from anything else, over backwards
+  const face = look.end || Math.cos(p.ang) >= -0.01 ? 1 : -1, from = e.lastHit && e.lastHit.x != null ? p.x - e.lastHit.x : 0;
+  c.kind = kind; c.era = unitEra(e, d); c.trim = d.trim; c.guard = d.variant === "guard"; c.face = face;
+  c.side = Math.abs(from) > 18 ? (from < 0 ? -1 : 1) : -face;
+  c.size = unitDrawnSize(e, look) * look.f; c.sprite = e.spriteVis; c.strip = e.bareVis; c.bz = e.zoomVis || 1;
+  c.fall = DEATH.fall[kind]; c.life = c.t = c.fall + (c.fly ? 0.05 : DEATH.hold) + DEATH.fade;   // (off the road he would lie across houses and plots)
+  // on the fields of 1915 to 2023 he goes down and no more: no slide, no dust
+  c.quiet = eraAge(curEra) >= 5;
+  c.turn = Math.floor(seededUnit(p.x * 0.7 + p.y * 1.3) * 3) - 1;
+  // never a carpet: of more than two together, and of more than DEATH.max on the field, the first to fall go first. A horse,
+  // a commander or an elephant counts as two: beside another body their rims made a tangle behind whoever stood there at night
+  const near = DEATH.near * PHONE_UNIT_K;
+  let all = 0, close = 0;
+  for (let i = corpses.length - 1; i >= 0; i--) {
+    const o = corpses[i];
+    if (!o.kind || o.t <= DEATH.fade) continue;
+    all++;
+    if (Math.abs(o.x - c.x) < near && Math.abs(o.y - c.y) < near * 0.6) close += o.kind === "horse" || o.kind === "boss" || o.kind === "elephant" ? 2 : 1;
+    else if (all <= DEATH.max) continue;
+    if (all <= DEATH.max && close <= DEATH.crowd) continue;
+    // (one shot may fell two at once: he who must go still finishes his fall)
+    const t = DEATH.fade * 0.6 + Math.max(0, o.fall - (o.life - o.t));
+    o.fade = DEATH.fade * 0.6; o.life += t - o.t; o.t = t;
+  }
+  return true;
+}
+// the figure going over about its feet: slowly at first, then all at once. A horse, a gun or a beast sinks on to its side
+// (by leaning more than by losing height: pressed much below three quarters it read as a shrinking cut-out)
+function drawToppling(c) {
+  if (c.strip) { c.sprite = c.strip(); c.strip = null; }
+  const p = proj(c.x, c.y), k = c.size * p.s, u = unit01((c.life - c.t) / c.fall), v = u * u * (1.6 - 0.6 * u), m = ctx.getTransform(), man = c.kind === "man";
+  const a = c.side * v * (man ? 1.42 : c.kind === "horse" || c.kind === "boss" ? 0.66 : 0.3), low = 1 - v * (man ? 0.16 : 0.25);
+  const x = p.x - (man && !c.quiet ? c.side * 5 * v * k : 0);
+  ctx.fillStyle = "rgba(22, 12, 4, .3)";
+  ctx.beginPath(); ctx.ellipse(p.x + (man ? c.side * 9 * v * k : 0), p.y + 1.6 * k, (man ? 8 + 11 * v : 18) * k, (3.4 + 1.6 * v) * k, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, Math.round(m.a * x + m.c * p.y + m.e), Math.round(m.b * x + m.d * p.y + m.f));
+  if (man) { ctx.rotate(a); ctx.scale(1, low); } else { ctx.scale(1, low); ctx.rotate(a); }
+  ctx.scale(c.bz, c.bz);
+  ctx.drawImage(c.sprite.c, -c.sprite.ox, -c.sprite.oy);
   ctx.restore();
+}
+function corpseToppling(c) { return !!(c.kind && c.sprite) && c.life - c.t < c.fall && !reducedMotion(); }
+// who is still going over stands among the living, in his own row
+function queueToppling(objs) {
+  for (const c of corpses) if (corpseToppling(c)) objs.push({ y: c.y - 0.5, fn: () => drawToppling(c) });
+}
+// low puffs of the ground's own dust, thrown out from under him as he comes down, in place of eight pale beads.
+// (Laid before the body: over it, and standing clear at its two ends, they read as a pair of boulders)
+function drawFallDust(c, x, y, k, burst) {
+  const v = (c.life - c.t - c.fall) / (burst ? 0.2 : 0.4);
+  if (c.quiet || v < 0 || v >= 1 || reducedMotion()) return;
+  const wide = c.kind === "man" ? 13 : 19, big = c.kind === "man" ? 4.4 : 5.6, g = 1 - (1 - v) * (1 - v), size = (0.7 + 0.5 * g) * (v < 0.4 ? 1 : 1 - (v - 0.4) / 0.6);
+  // (five small lobes along the edge he lies on, of no two sizes: a pair of large ones read as two loaves)
+  if (burst) for (let i = 0; i < 9; i++) {
+    const s = (i - 4) / 4;
+    puffAt[i * 3] = s * (wide * 1.1 + 12 * g) * k; puffAt[i * 3 + 1] = (6 - 4 * Math.abs(s) + (i % 2 ? 3 : -3)) * k; puffAt[i * 3 + 2] = (6.2 - 2 * Math.abs(s) + i * 5 % 3 * 1.1) * (c.kind === "horse" ? 0.72 : 0.92) * (1 - 0.35 * v) * k;
+    puffUp[i] = 0.35 + 0.5 * v;
+  }
+  else for (let i = 0; i < 5; i++) {
+    const s = (i - 2) / 2 * c.side, far = Math.abs(s);
+    puffAt[i * 3] = s * (wide + 7 * g) * k; puffAt[i * 3 + 1] = (3.4 - 3.4 * far - (1 + i % 2 * 2) * g) * k; puffAt[i * 3 + 2] = big * (0.52 + (i * 2 % 5) * 0.09) * size * k;
+    puffUp[i] = 0.35 + 0.5 * v;
+  }
+  ctx.save(); ctx.translate(x, y); ctx.scale(1.25, 0.72);
+  layPuffs(ctx, tintedPuffs("dust"), burst ? 9 : 5, 0.6 * k, burst ? 0.8 * (1 - v) : 0.9 * (1 - v), true);
+  ctx.restore();
+}
+// what each rode: the horse, its cloth and the cloth's border, as the living are painted
+function fallenMount(c, pal) {
+  const H = UNIT_HORSES, C = UNIT_COLORS, e = c.era;
+  if (c.kind === "boss") return [[H.bay, pal.base, C.gold], [H.black, "#d0a548", pal.base, 1], [H.white, pal.base, C.gold], [H.grey, C.crimson, C.gold, 1],
+    [H.black, pal.base, C.gold], [H.grey, "#3e3a30", pal.trim], null, [H.grey, E7.redShade, C.gold], [H.white, pal.base, C.gold]][e];
+  if (c.fly) return e === 5 ? [H.bay, "#4e4a3a", pal.dark] : [OUTFLANK_HORSE, pal.base, pal.trim];
+  if (c.guard) return [H.dark, E8.quiltCover, pal.trim, 1];
+  if (e === 4 || e === 5) { const M = E45_MOUNTS[e45RiderStyle(e, c.name)], t = M.tack(pal); return [M.horse, t.cloth, t.clothTrim]; }
+  return e === 1 ? [H.dark, C.steel, C.gold, 1] : e === 3 ? [H.bay, C.crimson, C.gold] : [e === 8 ? E8_CHESTNUT : H.bay, pal.dark, pal.trim];
+}
+// a horse down on its side, its back up the field and its legs toward the eye, head at +x
+function paintFallenHorse(h, cloth, trim, full, crest) {
+  const C = UNIT_COLORS;
+  const leg = (pts, coat) => { const n = pts.length; uLine(pts, coat, 2.3); uSeg(pts[n - 2], pts[n - 1], pts[n - 2] + (pts[n - 2] - pts[n - 4]) * 0.22, pts[n - 1] + (pts[n - 1] - pts[n - 3]) * 0.22, 1.7, C.hoof); };
+  leg([6.4, -3, 12.4, 0.6, 17.4, 0.2], h.coatShade);
+  leg([-7.6, -3, -2.6, 2.2, 2.6, 3], h.coatShade);
+  uc.beginPath(); uc.moveTo(-11.2, -8); uc.quadraticCurveTo(-18.4, -8.6, -21.6, -2.6); uc.quadraticCurveTo(-16.6, -3.6, -11, -4.6); uc.closePath(); uInk(h.mane);
+  uc.beginPath();
+  uc.moveTo(-12, -4.6);
+  uc.quadraticCurveTo(-12, -9.8, -6, -9.8); uc.quadraticCurveTo(0, -8.8, 6, -10); uc.quadraticCurveTo(11.6, -9.8, 11.8, -5);
+  uc.quadraticCurveTo(11, -0.6, 5.6, 0); uc.quadraticCurveTo(0, 1.4, -6, 0.6); uc.quadraticCurveTo(-11.4, 0, -12, -4.6);
+  uInk(h.coat);
+  uFlatOval(0.4, -0.9, 9, 1.5, 0, h.coatShade);
+  if (full) {   // (armour or a housing from withers to tail)
+    uPoly([-12, -8.4, -6, -10.2, 6, -10.4, 11.6, -8.6, 11.8, -1.6, 5.6, 0.4, -6, 1, -12.2, -1], cloth);
+    uFlatPoly([-12, -2.6, 11.6, -3.2, 11.7, -1.8, 5.6, 0, -6, 0.6, -12.1, -1.2], trim);
+    for (const x of [-8.6, -4.4, 0, 4.4, 8.6]) uFlatLine([x, -9.6, x + 0.3, -2.8], "rgba(30, 20, 30, .34)", 0.5);
+    uFlatLine([-11.8, -5.8, 11.6, -6.2], "rgba(30, 20, 30, .34)", 0.5);
+  } else {
+    uPoly([-5.4, -9.9, 5, -10, 5.6, -1.4, -5.8, -1.2], cloth);
+    uFlatPoly([-5.8, -3.2, 5.5, -3.4, 5.6, -1.6, -5.8, -1.4], trim);
+  }
+  leg([8.6, -2.4, 13.6, 3.4, 18.8, 5.4], h.coat);
+  leg([-9, -2.2, -5.4, 4, -9.6, 7.4], h.coat);
+  // the mane spread up the field, the neck stretched along the ground
+  uPoly([6.6, -9.4, 11.4, -12.8, 18.6, -10.6, 19, -7.6, 10, -6], h.mane);
+  uc.beginPath();
+  uc.moveTo(7, -9); uc.quadraticCurveTo(13, -10.4, 18.4, -8.4); uc.lineTo(21.4, -7.6);
+  uc.quadraticCurveTo(26, -5, 27, -2.2); uc.quadraticCurveTo(26, -0.4, 23.6, -1); uc.quadraticCurveTo(20.6, -2.6, 18, -3.2);
+  uc.quadraticCurveTo(13, -2.6, 9, -1.4); uc.closePath();
+  uInk(h.coat);
+  uFlatPoly([10, -3, 17.8, -4.6, 18, -3.4, 10, -1.9], h.coatShade);
+  if (full) { uPoly([8, -9.2, 13.4, -9.8, 17.6, -8.2, 17.2, -3.2, 12.8, -2.4, 9, -1.4], cloth); uFlatLine([12.6, -9.2, 12.4, -3], "rgba(30, 20, 30, .34)", 0.5); }
+  uPoly([18, -8.2, 17.8, -11.4, 20.4, -8.2], h.coat);
+  if (crest) uPoly([16.6, -9.4, 13.6, -14, 18.8, -11.6], crest);
+  uFlatLine([20.4, -7.4, 19.6, -3], h.tack, 0.7); uFlatLine([24, -5.4, 22.6, -1.8], h.tack, 0.7);
+  uFlatLine([20.8, -5.4, 22.2, -5], C.eye, 0.8);
+}
+// a wheel lying flat, and one still leaning on its rim
+function paintFallenWheel(x, y, r, flat) {
+  uc.save(); uc.translate(x, y); if (flat) uc.scale(1, 0.46); else uc.rotate(0.3);
+  unitPaintWheel(0, 0, r, false); uc.restore();
+}
+function fallenBeam(x0, y0, x1, y1, w) { const C = UNIT_COLORS; uSeg(x0, y0, x1, y1, w, C.wood); uFlatSeg(x0, y0 - w * 0.22, x1, y1 - w * 0.22, w * 0.3, C.woodLit); }
+// the wheeled ram or the shed, broken down: its floor on the road, one side stove in, the hides slipped off it, a wheel away
+function paintFallenEngine(c) {
+  const C = UNIT_COLORS, shed = c.era >= 2;
+  fallenBeam(-19, -3, -12, -18, 1.8); fallenBeam(12, -4, 17, -14, 1.8);
+  uPoly([-19, 0, -17.6, -9.6, -12, -7.4, -9.4, -14, -5, -9, 3.6, -12.4, 9, -8.6, 14.4, -11.4, 16, 0], C.wood);
+  uFlatPoly([-18.6, -0.6, -18, -3.6, 15.4, -3.6, 15.7, -0.6], C.woodShade);
+  for (const [x, t] of [[-14, -8], [-9, -12.6], [-4, -10], [1, -10.6], [6, -9], [11, -7.8]]) uFlatSeg(x, t, x + 0.3, -1, 0.6, "rgba(58, 36, 16, .75)");
+  // the hides
+  const w = shed ? 1.25 : 1, X = x => (x + 2) * w - 2;
+  uPoly([X(-9), -10.6, X(-2), -13.8, X(8), -10.4, X(12), -4.6, X(10), 1.2, X(6.4), -1.4, X(3), 1.6, X(-1), -1.6, X(-4.6), 0.6, X(-7), -3.6], C.hide);
+  uFlatPoly([X(-8), -10.4, X(-2), -13, X(7.4), -10, X(8.6), -8, X(-2), -9.6], C.hideLit);
+  for (const x of [-4, 1.4, 6.4]) uFlatLine([X(x), -11.6 + Math.abs(x) * 0.16, X(x + 0.6), -7, X(x - 0.4), -2.4], C.hideShade, 0.9);
+  if (!shed) { uc.beginPath(); uc.moveTo(8, -11.6); uc.quadraticCurveTo(13.4, -20.4, 19.4, -12.6); uc.closePath(); uInk(C.bronze); uFlatPoly([9.6, -12.2, 12.4, -15.6, 14.8, -16, 13, -12.4], C.bronzeLit); }   // the turret's bronze cap
+  paintFallenWheel(-15.6, -4.4, 5, false);
+  // the ram run out over the road, its head in the dust; the wheel that came away
+  fallenBeam(1, 1, 21, 3.6, 2.7);
+  uPoly([20.4, 0.6, 26.4, 4.6, 20, 6.6], shed ? C.bronze : C.steel);
+  uFlatPoly([20.8, 1.4, 25, 4.3, 20.7, 3.8], shed ? C.bronzeLit : C.steelLit);
+  paintFallenWheel(-9, 5.4, 4.8, true);
+  fallenBeam(-24, 4.2, -15.4, 2.4, 1.6);
+}
+// a gun off its carriage: the barrel down across the broken trail, one wheel leaning, one flat
+function paintFallenGun(c) {
+  const C = UNIT_COLORS, late = c.era === 5, r = late ? 6 : 7;
+  const m = late ? [E45.field, E45.fieldLit, E45.fieldShade] : [C.bronze, C.bronzeLit, C.bronzeShade];
+  paintFallenWheel(-8.6, -r, r, false);
+  if (late) { uPoly([-3, -3, -1.4, -15.4, 7, -13.6, 5.4, -2.2], m[0]); uFlatPoly([3.6, -13.8, 6.6, -13.2, 5.2, -2.8, 2.6, -3], m[2]); }   // the shield, knocked back
+  uPoly([-19.6, 1.6, -18.4, -1.6, -3, -7.2, 2, -5, 1, -1.4], late ? m[0] : C.wood);
+  uFlatPoly([-18.6, 0.6, -2.4, -4.2, 0.6, -2.8, 0.4, -1.8], late ? m[2] : C.woodShade);
+  fallenBeam(2, 0.6, 14, -7.4, 1.8);
+  uc.save(); uc.translate(5, -2.4); uc.rotate(late ? 0.14 : 0.2);
+  const w = late ? 2 : 3.7, n = late ? 17 : 14;
+  uPoly([-11, -w * 1.06, n, -w * 0.9, n, w * 0.9, -11, w * 1.06], m[0]);
+  uFlatPoly([-10.6, -w * 0.9, n - 0.4, -w * 0.76, n - 0.4, -w * 0.3, -10.6, -w * 0.4], m[1]);
+  uFlatPoly([-10.6, w * 0.45, n - 0.4, w * 0.4, n - 0.4, w * 0.8, -10.6, w * 0.92], m[2]);
+  if (!late) for (const x of [-8, -2, 4, 9]) uPoly([x - 0.8, -4.4, x + 0.8, -4.4, x + 0.8, 4.4, x - 0.8, 4.4], m[2]);
+  uFlatOval(n + 0.1, 0, w * 0.26, w * 0.8, 0, "#1c120a");
+  uc.restore();
+  paintFallenWheel(-7, 5.6, r * 0.92, true);
+}
+// a war elephant down: the great flank, the head laid along the ground, the tower off its back
+function paintFallenElephant(c, pal) {
+  const C = UNIT_COLORS;
+  uPoly([-17.6, -12.6, -14, -23, -3, -20.4, -4.6, -9.6], C.wood);
+  uFlatPoly([-16.6, -13.4, -13.6, -21.8, -11.4, -21.2, -14.4, -12.8], C.woodShade);
+  uFlatLine([-14, -22.8, -3.2, -20.2], pal.trim, 1.5); uFlatLine([-17, -13, -5, -10.2], pal.trim, 1.3);
+  uLine([-15.4, -7, -20.6, -3.4, -21.6, 0.6], pal.base, 1.1);
+  uc.beginPath();
+  uc.moveTo(-16.4, -3); uc.quadraticCurveTo(-17, -13.6, -7, -15); uc.quadraticCurveTo(3, -16.4, 9.6, -12.6);
+  uc.quadraticCurveTo(13.6, -6, 10, 1); uc.quadraticCurveTo(-2, 3.4, -13, 2.2); uc.quadraticCurveTo(-16.2, 1, -16.4, -3);
+  uInk(pal.base);
+  uFlatOval(-3, 0.4, 11.4, 1.7, 0, pal.dark);
+  uFlatOval(-6, -13, 6.4, 1, -0.06, pal.lit);
+  uPoly([-9.4, -15, 4.2, -15.6, 6, -3.4, -10.4, -2.4], C.crimson);
+  uFlatPoly([-10.3, -4.6, 5.8, -5.6, 6, -3.6, -10.3, -2.6], pal.trim);
+  uFlatLine([-8.6, -11.4, -2, -8.2, 4.4, -11.8], pal.trim, 0.6);
+  for (const x of [-11, 5.6]) { uLine([x, -0.4, x + 4.4, 3.6, x + 9, 4.4], pal.base, 4.6); uFlatLine([x + 8.8, 2.9, x + 9.4, 5.7], C.ivory, 1); }
+  // trunk along the ground, head, ear folded back, tusk
+  uc.beginPath(); uc.moveTo(18.6, -3.6); uc.quadraticCurveTo(23.4, 1.6, 28, 1); uc.quadraticCurveTo(31.4, 0.2, 29.8, -2.4); uStroke(pal.base, 3);
+  uOval(14.6, -6.4, 6.6, 6.2, 0.2, pal.base);
+  uFlatOval(15, -2.4, 4.4, 1.7, 0.1, pal.dark);
+  uc.beginPath(); uc.moveTo(11.8, -12); uc.quadraticCurveTo(4, -13.4, 4.8, -5.4); uc.quadraticCurveTo(6.8, -0.4, 11.4, -2.8); uc.quadraticCurveTo(13.4, -7, 11.8, -12); uInk(pal.lit);
+  uFlatLine([10.4, -10, 7.8, -6.4, 10, -4], pal.deep, 0.55);
+  uc.beginPath(); uc.moveTo(17.4, -2.2); uc.quadraticCurveTo(20.4, 2.4, 24.6, 3.4); uStroke(C.ivory, 1.5);
+  uFlatLine([16.4, -7.6, 18.2, -7.2], C.eye, 0.9);
+}
+// the ladder in two, its pot broken; the sappers' roof down on its posts. A man lies by either
+function paintFallenLadder() {
+  const C = UNIT_COLORS;
+  const run = (x0, y0, x1, y1) => {
+    const n = 5;
+    for (let i = 0; i < n; i++) { const t = (i + 0.6) / n, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t; uSeg(x - 0.8, y - 5, x + 0.8, y, 1, C.woodShade); }
+    fallenBeam(x0 - 0.8, y0 - 5, x1 - 0.8, y1 - 5, 1.6); fallenBeam(x0 + 0.8, y0, x1 + 0.8, y1, 1.6);
+  };
+  run(-32, -7, -3.6, -11.6); run(1, -8.4, 29, -3.6);
+  uc.beginPath(); uc.arc(-22, 3.4, 3, 0.2, Math.PI + 0.5); uc.closePath(); uInk("#b2643a");
+  uPoly([-17.6, 4.8, -15, 3.4, -14.4, 5.8], "#7a3d1f");
+}
+function paintFallenRoof() {
+  const C = UNIT_COLORS;
+  fallenBeam(-24, 1, -19, -15, 2); fallenBeam(17, 0, 24, -11, 2);
+  uPoly([-23, -5, -17, -16.6, 19, -12.6, 24.6, -2.6, 14, -4, 4, -1.4, -6, -4.6, -14, -1.8], C.hide);
+  uFlatPoly([-16.4, -15.6, 18.4, -11.8, 20.4, -8.8, -18, -12.4], C.hideLit);
+  for (const x of [-11, -2, 7, 15]) uFlatLine([x, -15 + (x + 17) * 0.11, x - 1.4, -9, x - 1, -3.6], C.hideShade, 0.8);
+}
+const FALLEN_BOX = {
+  man: { back: 24, front: 24, up: 15, down: 13, top: 9, shadow: 18 }, horse: { back: 30, front: 30, up: 18, down: 19, top: 12, shadow: 24 },
+  boss: { back: 34, front: 34, up: 20, down: 27, top: 13, shadow: 26 }, engine: { back: 28, front: 29, up: 23, down: 10, top: 16, shadow: 24 },
+  gun: { back: 32, front: 26, up: 19, down: 23, top: 12, shadow: 21 }, elephant: { back: 32, front: 34, up: 26, down: 20, top: 15, shadow: 24 },
+  ladder: { back: 36, front: 34, up: 19, down: 17, top: 12, shadow: 30 }, sappers: { back: 28, front: 28, up: 20, down: 17, top: 14, shadow: 25 },
+};
+// what he wore on his head, off the kit he was painted in: drawFallen knew one helmet an age, so a sipahi, an azap and
+// a pasha all lay there in a janissary's cap. null: the age's own helmet (its spearman's), as before
+function fallenKit(c) {
+  const e = c.era, t = c.type;
+  if (c.kind === "boss") return [{ helm: "tall", cap: "#f3ead2", capShade: "#e8b93e" }, { helm: "crown" }, { helm: "turban" }, { helm: "turban" }, { helm: "turban" }, { helm: "kalpak" }, null, { helm: "gilt" }, { helm: "gilt" }][e];
+  if (c.kind === "ladder" || c.kind === "sappers" || c.kind === "elephant") return { helm: "turban" };
+  if (c.kind === "gun") return e === 5 ? { helm: "felt", cap: "#b8a468", capShade: "#8c7a48", band: "#6a5a34" } : { helm: "felt", cap: UNIT_COLORS.crimson, capShade: "#6e1a20", band: UNIT_COLORS.linen };
+  if (c.fly) return c.kind === "horse" ? (e === 5 ? E45_RIDERS.trooper : { helm: e === 7 ? "turban" : "headcloth", cap: "#e4dcc4", capShade: "#b0a488" }) : e === 5 && /Skirmish/.test(c.name) ? E45_SKIRMISHER : OUTFLANK_KITS[e];
+  if (c.kind === "horse") return e === 1 ? UNIT_RIDERS.cataphract : e === 3 ? { helm: "steel" } : e === 4 || e === 5 ? E45_RIDERS[e45RiderStyle(e, c.name)] : e > 5 ? null : UNIT_RIDERS.archer;
+  const kit = UNIT_KITS[e] && UNIT_KITS[e][t];
+  return kit && kit.byName ? kit.byName(c.name) : kit;
+}
+function fallenCap(kit) {
+  const C = UNIT_COLORS, h = kit && kit.helm, cap = kit && kit.cap, dim = kit && kit.capShade;
+  const bell = (len, inked, fill) => { uc.beginPath(); uc.moveTo(-11.8, -4.8); uc.quadraticCurveTo(-12 - len, -4.8, -12 - len, -0.7); uc.quadraticCurveTo(-12 - len, 3.5, -11.8, 3.4); uc.closePath(); inked(fill); };
+  if (h === "turban" || h === "fez") return (inked, flat) => {
+    if (cap && h === "turban") bell(6.6, inked, cap);
+    uc.beginPath(); uc.ellipse(-14, -0.7, 3.5, 4.8, 0, 0, Math.PI * 2); inked(C.linen);
+    flat(C.linenShade, [-14.6, 1.6, -11.4, 1.4, -11.2, 3.2, -14.2, 3.9]);
+    uc.strokeStyle = "rgba(112, 92, 60, .6)"; uc.lineWidth = 0.5;
+    uc.beginPath(); uc.moveTo(-15.4, -4.4); uc.quadraticCurveTo(-11.6, -0.8, -15.2, 3.2); uc.moveTo(-13, -4.8); uc.quadraticCurveTo(-16.2, -0.4, -12.6, 3.4); uc.stroke();
+  };
+  if (h === "felt" || h === "tiara" || h === "e7felt" || h === "headcloth") return (inked, flat) => {
+    bell(h === "headcloth" ? 5.6 : 7.4, inked, cap);
+    flat(dim, [-12, 1, -18, 0.6, -16.6, 2.6, -12, 3.2]);
+    uc.lineWidth = 1.2; uc.strokeStyle = kit.band || dim; uc.beginPath(); uc.moveTo(-12.6, -4.4); uc.lineTo(-12.6, 3.2); uc.stroke();
+  };
+  if (h === "kalpak" || h === "papakha") return (inked, flat) => {
+    uc.beginPath(); uc.moveTo(-11.8, -5); uc.lineTo(-18.4, -4.6); uc.quadraticCurveTo(-19.6, -0.6, -18.4, 3.4); uc.lineTo(-11.8, 3.6); uc.closePath(); inked("#3a322c");
+    flat("#5e5248", [-12.4, -4.2, -17.8, -3.9, -18.2, -2.2, -12.4, -2.4]);
+  };
+  if (h === "steel" || h === "gilt" || h === "tall" || h === "crown") return (inked, flat) => {
+    if (h === "crown") { bell(5, inked, "#5a3a8a"); uc.beginPath(); uc.moveTo(-11.6, -5.2); uc.lineTo(-17, -5.8); uc.lineTo(-15.2, -3); uc.lineTo(-17.6, -0.7); uc.lineTo(-15.2, 1.6); uc.lineTo(-17, 4.4); uc.lineTo(-11.6, 3.8); uc.closePath(); inked(C.gold); return; }
+    uc.beginPath(); uc.moveTo(-11.8, -4.6); uc.quadraticCurveTo(-17.2, -3.8, -20.4, -0.8); uc.quadraticCurveTo(-17.2, 2.2, -11.8, 3.2); uc.closePath();
+    inked(h === "gilt" ? C.gold : h === "tall" ? cap : C.steel);
+    if (h === "tall") { flat(dim, [-14.6, -4.2, -16, -3.7, -16, 2.2, -14.6, 2.7]); flat(dim, [-11.9, -4.4, -13, -4.4, -13, 3, -11.9, 3]); return; }
+    flat(h === "gilt" ? "#fbe39a" : C.steelLit, [-12.2, -4, -16.6, -3.2, -19.2, -1.2, -15.6, -2, -12.2, -2.4]);
+    uc.beginPath(); uc.ellipse(-12.8, -0.7, 1.3, 4.6, 0, 0, Math.PI * 2); inked(C.linen);
+  };
+  return null;
+}
+// the men are drawn by drawFallen, each kit as before; bare: he carried no shield
+function paintFallenMan(c, color, flip, x, y, z, turn) {
+  uc.save(); uc.translate(x, y); uc.rotate(turn);
+  const o = { x: 0, color, type: c.type === "shield" || c.type === "spearman" ? c.type : "raider", name: c.name, flip, baked: true, cap: fallenCap(fallenKit(c)), bare: c.type !== "shield" && c.type !== "spearman" };
+  drawFallen(o, 0, 0, z, 1);
+  uc.restore();
+}
+function paintFallen(c) {
+  const C = UNIT_COLORS, f = c.face, near = c.side === f ? 1 : -1, pal = unitPalette(c.color, c.trim || c.color);
+  if (c.kind === "man") { paintFallenMan(c, c.color, -c.side, 0, 0, 1, c.turn * 0.15); return; }
+  uc.save();
+  unitFace(c.kind === "gun" && c.era >= 4 ? -f : f);   // (a gun towed behind its team points back the way it came)
+  const M = c.kind === "horse" || c.kind === "boss" ? fallenMount(c, pal) : null;
+  if (M) { uc.translate(-3, -2); if (c.kind === "boss" && c.era === 0) paintFallenWheel(-19, -7.4, 6.6, false);   // (the king's chariot, or his general's)
+    paintFallenHorse(M[0], M[1], M[2], M[3], c.kind === "boss" && (c.era === 0 || c.era === 3 || c.era === 4) ? C.crimson : null); }
+  else if (c.kind === "engine") paintFallenEngine(c);
+  else if (c.kind === "gun") paintFallenGun(c);
+  else if (c.kind === "elephant") paintFallenElephant(c, pal);
+  else if (c.kind === "ladder") paintFallenLadder();
+  else paintFallenRoof();
+  if (M) uFlatOval(c.kind === "boss" ? -4 : near * -7, c.kind === "boss" ? 9 : 6, 15, 4.6, c.kind === "boss" ? 0.26 : near * 0.24, "rgba(18, 10, 6, .42)");   // (his shadow parts him from the horse)
+  if (c.kind === "horse") paintFallenMan(c, c.color, near, near * -7, 7.4, 0.86, near * 0.24);
+  else if (c.kind === "boss") {
+    // the commander on his own cloak, its border in his colour
+    if (c.era !== 5) {   // (an officer of 1915 or 1918 in his field coat: he had none)
+      uPoly([-23, 4, -14, 2, 3, 6, 11, 13, 4, 19.4, -12, 18, -22.4, 12], pal.dark);
+      uFlatLine([-21, 11.6, -11.8, 16.6, 3.6, 18, 9.4, 13.2], pal.trim, 1.1);
+    }
+    paintFallenMan(c, c.color, 1, -6, 10.6, 0.96, 0.2);
+  } else if (c.kind === "ladder" || c.kind === "sappers") paintFallenMan(c, c.color, near, near * -4, 7.4, 0.9, -0.05);
+  // one of those who served the gun or rode the elephant lies by it
+  else if (c.kind === "gun") paintFallenMan(c, c.era === 5 ? "#a08a58" : "#9a3038", near, -9, 12.4, 0.74, near * 0.12);
+  else if (c.kind === "elephant") paintFallenMan(c, c.color, near, -14, 11, 0.62, near * 0.1);
+  uc.restore();
+}
+// the baked body for this size of screen, its shadow under it; on a phone at its own density one bake serves three sizes
+function fallenSprite(c, step, q) {
+  const look = FALLEN_BOX[c.kind], key = "down|" + curLevel + "|" + c.era + "|" + c.kind + "|" + (c.fly ? "f" : c.guard ? "g" : c.type) + "|" + c.name + c.color + "|" + c.face + c.side + "|" + (c.kind === "man" ? c.turn : 0) + "|" + step;
+  unitPhase = 0;
+  let sp = unitSprite(key, q, look, c.face < 0, () => {
+    paintFallen(c);
+    // (a little of the ground's own tone over him: in full colour and ink he was taken for one of the living)
+    uc.save(); uc.setTransform(1, 0, 0, 1, 0, 0); uc.globalCompositeOperation = "source-atop";
+    uc.fillStyle = terrCss(terrRgb(THEME.top), DEATH.earth); uc.fillRect(0, 0, uc.canvas.width, uc.canvas.height); uc.restore();
+  });
+  if (!sp.laid) {
+    const g = sp.c.getContext("2d");
+    sp.laid = true;
+    g.setTransform(q, 0, 0, q, sp.ox, sp.oy);
+    g.globalCompositeOperation = "destination-over";
+    g.fillStyle = "rgba(22, 12, 4, .42)";
+    g.beginPath(); g.ellipse(0.5, 2.6, look.shadow + 1, look.shadow * 0.2 + 2.4, 0, 0, Math.PI * 2); g.fill();
+  }
+  return timeOfDay().snow ? unitSnowSprite(sp) : sp;
+}
+// (the battle's clock stands still through the victory dance: whoever still lies there goes with its first second)
+function bodyLeft(c) {
+  const S = celebration || parley, gone = !S ? 0 : HARNESS_ON ? 1 : unit01((performance.now() - (S.start || 0)) / 900);
+  return unit01(c.t / (c.fade || DEATH.fade)) * (1 - gone);
+}
+function drawBody(c, m, px) {
+  const p = proj(c.x, c.y), a = bodyLeft(c), man = c.kind === "man";
+  if (a <= 0) return;
+  // a man lies the length of the living, a little less than their height's worth: he is seen from above
+  const want = c.size * p.s * (man ? 0.82 : c.kind === "boss" ? 0.78 : c.kind === "horse" ? 0.88 : 0.94), n = DPR > 2 ? 3 : 1, step = Math.round(Math.log(Math.max(0.2, Math.min(16, want * px))) / UNIT_SCALE_STEP / n) * n;
+  const q = Math.exp(step * UNIT_SCALE_STEP), z = n > 1 ? want * px / q : 1, light = unitLightBucket(timeOfDay());
+  if (!c.body || c.bodyStep !== step || c.bodyLight !== light) { c.body = fallenSprite(c, step, q); c.bodyStep = step; c.bodyLight = light; }
+  const x = p.x + (man ? c.side * 8 * want : 0), s = c.body, h = z * (0.6 + 0.4 * a);
+  drawFallDust(c, x, p.y, want);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = Math.pow(a, 0.7);
+  ctx.drawImage(s.c, Math.round(m.a * x + m.c * p.y + m.e) - s.ox * z, Math.round(m.b * x + m.d * p.y + m.f + (1 - a) * 3 * want * px) - s.oy * h, s.c.width * z, s.c.height * h);
+  ctx.globalAlpha = 1;
+  ctx.setTransform(m);
+  // (a beast, a gun or a commander changes from the leaning figure to the body in one frame, behind a burst of dust: with both
+  // half there at once, they read as a double exposure)
+  if (!man) drawFallDust(c, x, p.y, want, true);
 }
 
 function drawSpellFx(time) {
@@ -37467,7 +37839,9 @@ function drawAtmosphere(time) {
 
 // fallen foes sink into the field instead of vanishing
 function drawCorpses() {
+  const m = ctx.getTransform(), px = Math.hypot(m.a, m.b) || 1;
   for (const c of corpses) {
+    if (c.kind) { if (!corpseToppling(c)) drawBody(c, m, px); continue; }   // (polish 361)
     const pp = proj(c.x, c.y);
     const a = unit01(c.t / 0.8);
     // the same height rule as the standing foot soldier, so the dead are no smaller than the living
@@ -39765,8 +40139,9 @@ function skyCloudX(cloud, time) { return ((time * cloud.speed + cloud.phase) % S
 // dark a cloud that nears the moon rides up over it, slowly, along its own drift, till its flat foot only veils the
 // disc's upper edge, and settles back behind it. By day, and far from the moon, it keeps its height to the pixel
 const MOON_CLEAR = { veil: 6, near: 14, far: 150, ease: 1600 };
-// (polish 359) Stepanakert 1992 by night is held as it was to the last pixel: its clouds and birds pass the moon as they
-// did, its machines keep the old smoke and the old box (e6Held). This is the one switch: return false here to give that
+// (polish 359) Stepanakert 1992 by night is held as it was: its clouds and birds pass the moon as they did, its machines
+// keep the old smoke and the old box (e6Held); not held since polish 361 is how a machine looks from ahead and from
+// behind, which is one drawing on every field. This is the one switch: return false here to give that
 // night the clear moon and the repaired machines of every other field
 function night92Held() { return levelId(curLevel) === "stepanakert92"; }
 // how much of the lift the hour asks for. The dark comes by steps, a wave at a time, and a cloud that stood at the moon
@@ -49265,6 +49640,121 @@ function e5Leaning(x, y, len, lean, g) {
   e5Gun(c, x, y, ca, sa, n - 4, 1, g || {});
 }
 
+// ---- (polish 361) the slot key of 1915-1918 ----
+// The three fields' posts were one tan house, one grey crag and one log box whatever stood in them, so a player could
+// not tell riflemen from marksmen. Each slot now has a shape of its own and its colour (TOWER_ACCENT: the green, blue,
+// ochre and red of the older ages' towers) on things people there had, a different thing on every field and never a flag:
+//   riflemen, green: painted shutters and balcony (Van), cut leafy boughs of oak and laurel (Musa Dagh), sods of turf (Sardarapat)
+//   marksmen and Maxim, blue: a shop's awning, blankets, a tent; the ordnance, ochre: wool bales, fresh-cut pine, a tarpaulin
+//   the workshop and the belfry, red: an awning, painted boards, roof tiles.
+// None of it stands in a wreck: cloth and boughs burn first (ruinBaking). The dyes are home dyes, a step duller than the
+// older ages' heraldry: these are besieged towns and a camp, and nothing here is festive.
+const E5_DYE = { green: "#557a45", blue: "#436a90", ochre: "#bf9145", red: "#9c392e", bare: "#cfc09c" };
+// a cloth stretched between two edges, back (bx0 to bx1 at by) and front (fx0 to fx1 at fy), its hem hanging in front;
+// `edge` is the colour of a woven border on its hem
+function e5Cloth(bx0, bx1, by, fx0, fx1, fy, hex, o) {
+  if (ruinBaking) return;
+  const c = sctx, n = o.n || 7, hem = o.hem == null ? 2.6 : o.hem, sag = 1.2, alt = toneHex(hex, -14);
+  const at = (u, v) => [bx0 + (bx1 - bx0) * u + (fx0 + (fx1 - fx0) * u - bx0 - (bx1 - bx0) * u) * v, by + (fy - by) * v + sag * 4 * u * (1 - u) * (0.3 + 0.7 * v)];
+  const quad = (u0, u1, v0, v1, dy) => [].concat(at(u0, v0), at((u0 + u1) / 2, v0), at(u1, v0), at(u1, v1).map((q, i) => q + (i ? dy : 0)), at((u0 + u1) / 2, v1).map((q, i) => q + (i ? dy : 0)), at(u0, v1).map((q, i) => q + (i ? dy : 0)));
+  for (let i = 0; i < n; i++) inkPoly(quad(i / n, (i + 1) / n, 0, 1, 0), i % 2 ? alt : hex, 0);
+  // the light on the upper left, the fold along the back edge
+  inkPoly(quad(0, 0.34, 0, 0.45, 0), "rgba(255, 246, 220, .2)", 0);
+  inkPoly(quad(0.72, 1, 0, 1, 0), "rgba(24, 14, 10, .16)", 0);
+  for (let i = 0; hem && i < n; i++) {
+    const a = at(i / n, 1), b = at((i + 1) / n, 1), m = (a[0] + b[0]) / 2;
+    c.beginPath();
+    c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.lineTo(b[0], b[1] + hem * 0.55);
+    c.quadraticCurveTo(m, b[1] + hem * 1.5, a[0], a[1] + hem * 0.55); c.closePath();
+    c.fillStyle = o.edge ? toneHex(o.edge, i % 2 ? -18 : 0) : toneHex(i % 2 ? alt : hex, -20); c.fill(); inkStroke(0.6);
+  }
+  polyPath([].concat(at(0, 0), at(0.25, 0), at(0.5, 0), at(0.75, 0), at(1, 0), at(1, 1), at(0.75, 1), at(0.5, 1), at(0.25, 1), at(0, 1)));
+  inkStroke(1.1);
+  structCrown(by - 1);
+}
+// a blanket hung by its upper edge: two woven bands across the foot, a fold or two
+function e5Blanket(x, y, w, h, hex, band) {
+  if (ruinBaking) return;
+  const c = sctx;
+  const path = () => {
+    c.beginPath();
+    c.moveTo(x, y); c.quadraticCurveTo(x + w / 2, y + 0.8, x + w, y); c.lineTo(x + w - 0.3, y + h - 0.6);
+    c.quadraticCurveTo(x + w * 0.75, y + h + 0.9, x + w / 2, y + h - 0.2); c.quadraticCurveTo(x + w * 0.25, y + h - 1, x + 0.3, y + h); c.closePath();
+  };
+  path(); c.fillStyle = hex; c.fill();
+  c.save(); path(); c.clip();
+  c.fillStyle = band;
+  c.fillRect(x, y + h - 4.4, w, 1.3); c.fillRect(x, y + h - 2.2, w, 0.7);
+  c.fillStyle = "rgba(255, 246, 224, .2)"; c.fillRect(x + w * 0.1, y, w * 0.16, h + 1);
+  c.fillStyle = "rgba(20, 14, 16, .22)"; c.fillRect(x + w * 0.44, y, w * 0.1, h + 1); c.fillRect(x + w * 0.82, y, w * 0.18, h + 1);
+  c.restore();
+  path(); inkStroke(1);
+}
+// cut leafy branches set close along a line from x0 to x1: standing before or behind a wall (up), or hanging off a roof
+function e5Boughs(x0, x1, y, len, up, seed) {
+  if (ruinBaking) return;
+  const c = sctx, rnd = mulberry32(seed), dir = up ? -1 : 1, G = E5_DYE.green, step = 5.2, list = [];
+  const n = Math.max(1, Math.round((x1 - x0) / step));
+  for (let i = 0; i <= n; i++) list.push([x0 + (x1 - x0) * i / n + rnd() * 1.6 - 0.8, len * (0.76 + rnd() * 0.44), Math.round(rnd() * 24 - 20)]);
+  if (up) for (const b of list) beam(b[0], y + 0.6, b[0] + 0.5, y - b[1] * 0.5, 0.7, "#5e4a2c");
+  for (let k = 0; k < 2; k++) list.forEach((b, i) => {
+    if (i % 2 !== k) return;
+    // one spray: a ragged clump of leaves, narrower at its tip
+    const pts = [], m = 15, ry = b[1] * (up ? 0.42 : 0.56), cy = y + dir * (b[1] - ry), rx = 4.3;
+    for (let j = 0; j < m; j++) {
+      const a = j / m * Math.PI * 2, r = j % 2 ? 0.76 : 1.02 + rnd() * 0.16;
+      pts.push(b[0] + Math.cos(a) * rx * r * (1 + 0.24 * Math.sin(a) * -dir), cy + Math.sin(a) * ry * r);
+    }
+    inkPoly(pts, toneHex(G, b[2] + k * 6), 0.9);
+    c.fillStyle = "rgba(190, 214, 140, .42)";
+    for (const q of [[-1.5, -0.46], [0.5, -0.12], [-1.9, 0.14], [1.3, -0.56]]) { c.beginPath(); c.ellipse(b[0] + q[0], cy + q[1] * ry, 1.1, 0.55, -0.5, 0, Math.PI * 2); c.fill(); }
+  });
+  if (up) structCrown(y - len);
+}
+// a wall revetted with cut sods laid like bricks, the grass still on them
+function e5Turf(W, H, D, seed) {
+  const c = sctx, G = "#4c7438", rnd = mulberry32(seed), sh = 3.4;
+  box3(W, H, D, G, { side: toneHex(G, -34), top: "#6f9a4c" });
+  const sods = (x0, w, tone) => {
+    for (let y = 0, r = 0; y < H - 0.4; y += sh, r++) for (let x = x0 - (r % 2) * 3.4; x < x0 + w; x += 6.8) {
+      const a = Math.max(x0, x + 0.25), b = Math.min(x0 + w, x + 6.55), h = Math.min(sh, H - y);
+      if (b - a < 0.8) continue;
+      c.fillStyle = toneHex(G, tone + Math.round(rnd() * 20 - 10)); c.fillRect(a, -y - h + 0.25, b - a, h - 0.5);
+      // each sod's grass edge hangs a little over the one below
+      c.fillStyle = toneHex("#74a848", tone + Math.round(rnd() * 14 - 7));
+      c.beginPath(); c.moveTo(a, -y - h + 0.1); c.lineTo(b, -y - h + 0.1);
+      for (let g = 4; g >= 0; g--) c.lineTo(a + (b - a) * (g / 4), -y - h + (g % 2 ? 0.8 : 1.5 + rnd() * 0.7));
+      c.closePath(); c.fill();
+    }
+  };
+  c.fillStyle = "#2f4322"; c.fillRect(-W / 2, -H, W, H);
+  sods(-W / 2, W, 4);
+  c.save(); c.transform(OBQ.dx, OBQ.dy, 0, 1, W / 2, 0); sods(0, D, -34); c.restore();
+  polyPath([-W / 2, 0, -W / 2, -H, -W / 2 + D * OBQ.dx, -H + D * OBQ.dy, W / 2 + D * OBQ.dx, -H + D * OBQ.dy, W / 2 + D * OBQ.dx, D * OBQ.dy, W / 2, 0]);
+  inkStroke(1.1);
+  c.beginPath(); c.moveTo(-W / 2, -H); c.lineTo(W / 2, -H); c.lineTo(W / 2, 0); c.moveTo(W / 2, -H); c.lineTo(W / 2 + D * OBQ.dx, -H + D * OBQ.dy);
+  inkStroke(0.8);
+  // the grass of the top course hangs over the edge
+  for (let x = -W / 2 + 0.6; x < W / 2 - 1; x += 2.5) inkPoly([x, -H - 0.3, x + 2.7, -H - 0.3, x + 1.2 + rnd(), -H + 1.8 + rnd() * 1.4], "#93a656", 0);
+}
+// a pair of painted leaves folded back from a window of width w whose sill is y
+function e5Shutters(x, y, w, h, lw) {
+  if (ruinBaking) return;
+  const G = E5_DYE.green;
+  for (const X of [x - w / 2 - lw - 0.5, x + w / 2 + 0.5]) {
+    plankRect(X, y - h - 0.4, lw, h + 0.8, G, true, 5);
+    sctx.fillStyle = toneHex(G, -40); sctx.fillRect(X, y - h * 0.78, lw, 0.7); sctx.fillRect(X, y - h * 0.24, lw, 0.7);
+    sctx.beginPath(); sctx.rect(X, y - h - 0.4, lw, h + 0.8); inkStroke(0.8);
+  }
+}
+// a painted plank door under a beam
+function e5Door(x, w, h, hex) {
+  inkRect(x - w / 2 - 0.8, -h - 1.2, w + 1.6, 1.4, TIMBER, 0.6);
+  plankRect(x - w / 2, -h, w, h, hex, true, 17);
+  sctx.fillStyle = toneHex(hex, -40); sctx.fillRect(x - w / 2, -h * 0.76, w, 0.7); sctx.fillRect(x - w / 2, -h * 0.3, w, 0.7);
+  sctx.beginPath(); sctx.rect(x - w / 2, -h, w, h); inkStroke(0.8);
+}
+
 // ---- live: the riflemen turn to the aim; a sharp flash and a thin wisp (smokeless powder;
 // the old hunting guns at Musa Dagh still throw out black-powder smoke) ----
 const e5Muzzles = [];
@@ -49350,149 +49840,106 @@ function paintRiflePost(lvl, spec) {
   else rifleSard(lvl, spec, D);
   c.restore();
 }
-// Van: Aygestan's garden walls and flat-roofed houses of mud brick on a stone footing
+// Van: Aygestan's flat-roofed houses of mud brick on a stone footing
+// (polish 361) a tall narrow house at every rank, its woodwork painted green: a gatehouse of one storey, a house of two,
+// one with a balcony over the lane, and the tallest for the marksmen; the marksmen's own post is broad and low (maximVan)
 function rifleVan(lvl, spec, D) {
-  const c = sctx, T = e5Stone();
-  if (!spec && lvl === 0) {
-    // a garden wall knocked through for a loophole, sandbags along its top, one man behind it
-    const W = 32, H = 17, Dp = 9;
-    box3(W + 1, 3, Dp + 1, T.mid, towerWall(T, 31, { course: 3, block: 6, rough: true, band: 0 }));
-    c.save();
-    c.translate(0.5 * OBQ.dx, -3 + 0.5 * OBQ.dy);
-    e5Adobe(W, H - 3, Dp, 33);
-    e5Loop(-8, -5.6, 0.9, true);
-    e5Post(3, -H + 3 - 2.6, Dp, D(0));
-    c.translate(0, -H + 3);
-    for (const bx of [-11, -5.6]) { c.save(); c.translate(bx, 0); e5Bags(5.4, 2.6, Dp - 1, null, bx * 3); c.restore(); }
-    c.save(); c.translate(10.4, 0); e5Bags(10, 2.6, Dp - 1, null, 41); c.restore();
-    c.restore();
-    e5Leaning(W / 2 - 1.6, 1.2, 14, 3.6, D(1));
-    return;
-  }
-  // a house: a stone ground storey, mud-brick above, a flat earth roof banked with sandbags
-  const W = spec === "a" ? 22 : spec === "b" ? 34 : lvl === 1 ? 27 : 30;
-  const Dp = spec === "a" ? 13 : 14;
-  const H1 = spec === "a" ? 22 : lvl === 1 ? 0 : 15, H2 = spec === "a" ? 22 : lvl === 1 ? 27 : spec === "b" ? 16 : 18;
-  const H = H1 + H2, rh = 2.4, bh = 4.4;
+  const c = sctx, T = e5Stone(), G = E5_DYE.green, A = spec === "a", B = spec === "b";
+  const W = A ? 20 : B ? 30 : [19, 20, 22][lvl], Dp = 13, rh = 2.4, bh = 4.4;
+  const H1 = spec || lvl === 2 ? 15 : 0, H2 = A ? 31 : B ? 25 : [19, 30, 25][lvl], bal = !A && H1 > 0;
+  c.save();
   if (H1) {
     box3(W, H1, Dp, T.mid, towerWall(T, 51 + lvl, { course: 4.4, block: 8, rough: true, band: 0 }));
-    // the lower storey's loopholes, guns run out of them
-    const n = spec === "b" ? 3 : 2;
-    for (let i = 0; i < n; i++) e5Loop(-W / 2 + W * (i + 0.5) / n + (i === 0 ? 2 : 0), -H1 * 0.55, 1, true);
-    // a low door blocked with a cart-load of beams and sacks
-    c.save();
-    c.translate(W / 2 - 6, 0);
-    c.restore();
-  }
-  c.save();
-  c.translate(0, -H1);
-  if (!H1) {
-    // a plain mud-brick house of one tall storey on a low stone footing
+    e5Loop(-W / 2 + 4, -H1 * 0.5, 1, true);
+    e5Door(W / 2 - 6, 5.6, 9.6, G);
+    c.translate(0, -H1);
+  } else {
     box3(W + 1, 2.4, Dp + 0.6, T.mid, towerWall(T, 57, { course: 2.4, block: 6, rough: true, band: 0 }));
     c.translate(0, -2.4);
   }
-  e5Adobe(W, H2 - (H1 ? 0 : 2.4), Dp, 61 + lvl * 3 + (spec ? 7 : 0));
   const h2 = H2 - (H1 ? 0 : 2.4);
-  // windows boarded up, loopholes left in the boards
-  if (spec === "b") { e5Boarded(-9, -3.6, 5, 6.4, true); e5Boarded(9, -3.6, 5, 6.4, false); e5Loop(0, -h2 * 0.5, 0.9, true); }
-  else if (spec === "a") { e5Boarded(-2, -4.4, 5, 6.6, true); e5Loop(5.6, -h2 * 0.55, 0.85, false); }
-  else if (lvl === 1) {
-    e5Boarded(-6, -9, 5.2, 7, true);
-    // the house door, its lintel a single beam
-    inkRect(5, -10.4, 6.4, 1.4, TIMBER, 0.6);
-    c.fillStyle = "#24170d"; c.fillRect(5.6, -9, 5.2, 9);
-    plankRect(5.9, -8.6, 4.6, 8.6, "#6b4526", true, 17);
-    c.beginPath(); c.rect(5.6, -9, 5.2, 9); inkStroke(0.7);
-  } else { e5Boarded(-7, -3.8, 5, 6.4, true); e5Boarded(7, -3.8, 5, 6.4, false); }
+  e5Adobe(W, h2, Dp, 61 + lvl * 3 + (spec ? 7 : 0));
+  if (!H1) {
+    c.save(); c.translate(0, 2.4); e5Door(W / 2 - 5.4, 5.8, 10, G); c.restore();
+    if (lvl) { e5Boarded(-1.4, -13.6, 4.8, 7, true); e5Shutters(-1.4, -13.6, 4.8, 7, 3); } else e5Loop(-4.6, -h2 * 0.5, 0.95, true);
+  } else if (A) {
+    for (const y of [-3.4, -17]) { e5Boarded(-0.6, y, 4.8, 7.4, true); e5Shutters(-0.6, y, 4.8, 7.4, 3.2); }
+  } else if (!ruinBaking) {
+    // the door out to the balcony, its leaves folded back
+    c.fillStyle = "#24170d"; c.fillRect(-W / 2 + 6.4, -15.6, W - 14, 15);
+    e5Shutters(-0.6, -5.6, W - 14, 10, 3.4);
+  }
+  c.save();
   c.translate(0, -h2);
   e5Roof(W, Dp, rh);
-  c.translate(0, -rh);
-  // the roof's breastwork of sandbags; the men stand behind it
-  const Wb = W - 3, Db = Dp - 2;
-  c.save();
-  c.translate(1 * OBQ.dx, 1 * OBQ.dy);
+  c.translate(1 * OBQ.dx, -rh + 1 * OBQ.dy);
+  const Wb = W - 2.4, Db = Dp - 2;
   e5BreastBack("bags", Wb, 0, Db, bh, 70);
-  if (spec === "a") {
-    e5Post(-1.5, -bh, Db, D(0), { rest: true });
+  if (A) {
+    e5Post(-2.5, -bh, Db, D(0), { rest: true });
     // a lookout behind him with his field glasses
-    e5Post(6.5, -bh - 1.4, Db * 0.6, D(1), { look: true, s: 0.92 });
-  } else if (spec === "b") {
-    e5Post(-10, -bh, Db, D(0));
-    e5Post(0, -bh, Db, D(1));
-    e5Post(10, -bh, Db, D(2));
-  } else if (lvl === 2) {
-    e5Post(-6.5, -bh, Db, D(0));
-    e5Post(6.5, -bh, Db, D(2));
-  } else {
-    e5Post(-2, -bh, Db, D(1));
-  }
+    e5Post(5.5, -bh - 1.4, Db * 0.6, D(1), { look: true, s: 0.92 });
+  } else if (B) {
+    e5Post(-8, -bh, Db, D(0));
+    e5Post(6.5, -bh, Db, D(1));
+  } else e5Post(-1, -bh, Db, D(lvl === 1 ? 1 : 0));
   e5BreastFront("bags", Wb, 0, Db, bh, 70);
   c.restore();
-  c.restore();
-  if (spec === "a") {
-    // a wooden balcony on beams: the old houses of Van had them
+  if (bal && !ruinBaking) {
+    // a wooden balcony carried out on beams over the lane, as the old houses had, a rifleman behind its boards
+    const d = 6.4, bw = W - 1.5;
     c.save();
-    c.translate(0, -H1 - 2);
-    for (const bx of [-W / 2 + 2, W / 2 - 2]) beam(bx, 3.6, bx, 0, 1.4, TIMBER_DARK);
+    c.translate(-d * OBQ.dx + 1, -0.6 - d * OBQ.dy);
+    for (const x of [-bw / 2 + 2, bw / 2 - 2]) beam(x, 0.6, x + d * OBQ.dx, 5 + d * OBQ.dy, 1.3, TIMBER_DARK);
+    box3(bw, 7, d, G, { side: toneHex(G, -40), top: "#4a3a26" });
+    plankRect(-bw / 2, -7, bw, 7, G, true, 37);
+    inkRect(-bw / 2 - 0.5, -7.8, bw + 1, 1.5, toneHex(G, 26), 0.8);
+    inkRect(-bw / 2 - 0.5, -1, bw + 1, 1.5, TIMBER, 0.8);
+    c.beginPath(); c.rect(-bw / 2, -7, bw, 7); inkStroke(1);
+    if (B) { e5Post(-7.5, -7.6, d, D(2)); e5Post(6.5, -7.6, d, D(3)); } else e5Post(0.6, -7.6, d, D(2));
     c.restore();
   }
-  if (lvl === 1 && !spec) {
-    // a ladder to the roof
-    beam(-W / 2 - 3.2, 1, -W / 2 + 0.2, -H - 4, 1.2, TIMBER);
-    beam(-W / 2 - 0.4, 1.6, -W / 2 + 3, -H - 3.6, 1.2, TIMBER);
-    c.strokeStyle = TIMBER_DARK; c.lineWidth = 0.9;
-    c.beginPath();
-    for (let i = 1; i < 6; i++) { const u = i / 6; c.moveTo(-W / 2 - 3.2 + 3.4 * u, 1 - (H + 5) * u); c.lineTo(-W / 2 - 0.4 + 3.4 * u, 1.6 - (H + 5.2) * u); }
-    c.stroke();
-  }
-  if (lvl === 2 || spec) wallTorch(W / 2 - 2.6, -H1 - (H1 ? 4 : 12));
-  // sacks and a crate of cartridges at the foot of the wall
-  if (spec === "b" || lvl === 2) {
-    e5Crate(-W / 2 - 1.5 + Dp * OBQ.dx * 0.2, 2.4, 6, 3.4, 3.6);
-  }
+  c.restore();
+  if (H1) wallTorch(W / 2 - 1.8, -H1 - (bal ? h2 - 6 : 14));
+  if (!spec && lvl === 0) e5Leaning(W / 2 + 1.4, 1.2, 14, 3, D(1));
+  // a crate of cartridges at the foot of the wall
+  if (B || lvl === 2) e5Crate(-W / 2 - 4, 2.4, 6, 3.4, 3.6);
 }
-// Musa Dagh: rocks of the mountain, a breastwork of loose stones, villagers with old guns
+// Musa Dagh: a breastwork of loose stones hidden under cut leafy boughs, villagers with old guns
+// (polish 361) no crag here: the rocks are the marksmen's (maximMusa) and the boulders' (fgunMusa). Rank by rank the wall
+// rises and the boughs with it: a few on the coping, a screen, a roofed hide; the hunters' hide is the tall narrow one
 function rifleMusa(lvl, spec, D) {
-  const c = sctx;
-  const W = spec === "a" ? 22 : spec === "b" ? 42 : [36, 34, 36][lvl];
-  const H = spec === "a" ? 44 : spec === "b" ? 22 : [10, 20, 28][lvl];
-  const Dp = spec === "a" ? 12 : 14, bh = spec === "a" ? 5 : 6;
-  const Wt = e5Rock(W, H, Dp, 81 + lvl * 7 + (spec === "a" ? 30 : spec === "b" ? 40 : 0));
+  const c = sctx, A = spec === "a", B = spec === "b";
+  const W = A ? 20 : B ? 42 : [32, 30, 30][lvl], H = A ? 36 : B ? 15 : [7, 16, 25][lvl], Dp = A ? 12 : 13, bh = 5;
+  const step = H > 14 ? Math.round(H * 0.42) : 0;
+  e5DryStone(W, H, Dp, 81 + lvl * 7 + (A ? 30 : B ? 40 : 0));
+  // a skirt of larger work along the foot, so the wall does not rise in one sheer face
+  if (step) { c.save(); c.translate(-0.6, 0.8); e5DryStone(W + 5, step, 2, 79 + lvl); c.restore(); }
   c.save();
-  c.translate(0, -H);
-  const Wb = Wt - 0.5, Db = Dp - 1.5;
-  c.save();
-  c.translate(0.6 * OBQ.dx, 0.6 * OBQ.dy);
-  if (lvl === 2 && !spec) {
-    // a lean-to of cut branches at the back of the post, the hunters' shelter
-    const bx = -Wb / 2 + Db * OBQ.dx + 2, by = Db * OBQ.dy;
-    for (let i = 0; i < 6; i++) beam(bx + i * 2.2, by + 0.4, bx + 3 + i * 2.2, by - 12, 1.1, i % 2 ? "#7a6a40" : "#6a5a38");
-    c.fillStyle = "#5c7a3a";
-    fillBlobs("#5c7a3a", [[bx + 6.5, by - 11.6, 8, 2.4], [bx + 4, by - 9, 4, 2]]);
-    fillBlobs("#76964a", [[bx + 5.5, by - 12.4, 5, 1.2]]);
-  }
+  c.translate(0.6 * OBQ.dx, -H + 0.6 * OBQ.dy);
+  const Wb = W - 1, Db = Dp - 1.5, dox = Db * OBQ.dx, doy = Db * OBQ.dy, roof = A || (lvl === 2 && !spec);
+  if (lvl >= 1 || spec) e5Boughs(-Wb / 2 + dox + 1, Wb / 2 + dox - 1, doy, roof ? 14 : 19, true, 87 + lvl);
   e5BreastBack("stone", Wb, 0, Db, bh, 90);
-  if (spec === "a") {
-    e5Post(-1, -bh, Db, D(0), { rest: true, s: 1.04, restHex: "#9a9488" });
-  } else if (spec === "b") {
-    e5Post(-10, -bh, Db, D(0));
-    e5Post(0, -bh, Db, D(1));
-    e5Post(10, -bh, Db, D(3));
-  } else if (lvl === 2) {
-    e5Post(-6, -bh, Db, D(0));
-    e5Post(6, -bh, Db, D(2));
-  } else if (lvl === 1) {
-    e5Post(-7, -bh, Db, D(1));
-    e5Post(7.5, -bh - 0.6, Db * 0.5, Object.assign({}, D(2), { face: -1 }), { load: true });
-  } else {
-    e5Post(-1, -bh, Db, D(0));
-  }
+  if (A) e5Post(-1, -bh, Db, D(0), { rest: true, s: 1.04, restHex: "#9a9488" });
+  else if (B) { e5Post(-12, -bh, Db, D(0)); e5Post(0, -bh, Db, D(1)); e5Post(12, -bh, Db, D(3)); }
+  else if (lvl === 2) { e5Post(-6, -bh, Db, D(0)); e5Post(6, -bh, Db, D(2)); }
+  else if (lvl === 1) { e5Post(-6, -bh, Db, D(1)); e5Post(6.5, -bh - 0.6, Db * 0.5, Object.assign({}, D(2), { face: -1 }), { load: true }); }
+  else e5Post(-1, -bh, Db, D(0));
   e5BreastFront("stone", Wb, 0, Db, bh, 90);
+  if (roof && !ruinBaking) {
+    // the hide's roof: poles, and boughs laid over them with their tips hanging
+    const ry = -bh - 19.5;
+    for (const x of [-Wb / 2 + 0.6, Wb / 2 - 0.6]) { beam(x + dox, doy - bh, x + dox, ry + doy, 1.3, "#5e4a2c"); beam(x, -bh, x, ry, 1.4, "#7a6038"); }
+    inkPoly([-Wb / 2 - 2, ry, -Wb / 2 + dox, ry + doy - 3, Wb / 2 + dox + 2, ry + doy - 3, Wb / 2 + 2, ry], E5_DYE.green, 1);
+    e5Boughs(-Wb / 2 + dox, Wb / 2 + dox, ry + doy + 3, 7, true, 93);
+    e5Boughs(-Wb / 2 - 1, Wb / 2 + 1.6, ry - 2.6, 6, false, 97);
+  }
+  // boughs laid along the coping on either side of the men's rifles
+  if (!roof) { e5Boughs(-Wb / 2 - 1, -Wb / 2 + (B ? 6 : 5), -bh * 0.3, 8, true, 101 + lvl); e5Boughs(Wb / 2 - (B ? 6 : 5), Wb / 2 + 1, -bh * 0.3, 8, true, 103 + lvl); }
   c.restore();
-  c.restore();
-  // the villagers' few stores: a water jar, a powder horn on a peg, a bundle of cut brush
+  // the villagers' few stores: a water jar
   if (spec || lvl > 0) {
-    const jx = W / 2 + 2.4, jy = 2;
+    const jx = W / 2 + 6, jy = 2.4;
     fillBlobs("rgba(24, 14, 4, .3)", [[jx + 1, jy + 0.4, 3.4, 1]]);
     c.beginPath();
     c.moveTo(jx - 1, jy - 6.4);
@@ -49503,17 +49950,17 @@ function rifleMusa(lvl, spec, D) {
     c.fillStyle = "#b8643a"; c.fill(); inkStroke(0.8);
     c.fillStyle = "rgba(255, 230, 190, .35)"; c.fillRect(jx - 2, jy - 5, 1, 4);
   }
-  if (spec === "a") e5Leaning(-W / 2 - 2, 1.4, 16, 2.6, D(2));
+  if (A) e5Leaning(-W / 2 - 5, 1.4, 16, 2.6, D(2));
 }
 // Sardarapat: sandbags, log revetments and earth: the field works of a regular army
 function rifleSard(lvl, spec, D) {
   const c = sctx;
   if (!spec && lvl === 0) {
     // a ring of sandbags on a scrape of earth, one soldier
-    const W = 30, Dp = 12, bh = 9;
-    // a bank of thrown-up earth under the bags
-    box3(W + 3, 3, Dp + 2, "#7a6446", { side: "#5a4632", top: "#94805e" });
-    sctx.translate(0, -3);
+    const W = 30, Dp = 12, bh = 6;
+    // a bank faced with sods under the bags (polish 361: turf is the riflemen's mark here; the gunners build in logs)
+    e5Turf(W + 4, 6, Dp + 2, 107);
+    sctx.translate(0, -6);
     e5BreastBack("bags", W, 0, Dp, bh, 110);
     e5Post(0, -bh, Dp, D(0));
     e5BreastFront("bags", W, 0, Dp, bh, 110);
@@ -49545,11 +49992,14 @@ function rifleSard(lvl, spec, D) {
     e5BreastBack("bags", W, 0, Dp, bh, 130);
     e5Post(-2, -bh, Dp, D(1), { rest: true });
     e5BreastFront("bags", W, 0, Dp, bh, 130);
+    // (polish 361) sods banked about its feet
+    c.translate(0, H + 1.6);
+    e5Turf(W + 7, 6, 5, 131);
     return;
   }
-  // a log-revetted earthwork; on the third rank a log blockhouse with loopholes under a roof of earth and bags
-  const W = spec === "b" ? 34 : lvl === 1 ? 26 : 28, Dp = 14;
-  const H = spec === "b" ? 16 : lvl === 1 ? 14 : 24, bh = 5;
+  // a log-revetted earthwork under a thick brim of sods and its bags; on the third rank a log blockhouse with loopholes
+  const W = spec === "b" ? 38 : lvl === 1 ? 26 : 27, Dp = 14;
+  const H = spec === "b" ? 13 : lvl === 1 ? 12 : 23, bh = 5;
   e5Logs(W, H, Dp, 140 + lvl);
   if (lvl === 2 && !spec) {
     e5Loop(-8, -H * 0.5, 1, true);
@@ -49560,13 +50010,16 @@ function rifleSard(lvl, spec, D) {
     c.beginPath(); c.rect(6.6, -9.6, 5.4, 9.6); inkStroke(0.7);
     wallTorch(W / 2 - 2.6, -12);
   } else if (spec === "b") {
-    e5Loop(-10, -H * 0.5, 1, false);
-    e5Loop(10, -H * 0.5, 1, false);
+    for (const x of [-12, 0, 12]) e5Loop(x, -H * 0.5, 1, false);
   }
   c.translate(0, -H);
-  // earth heaped on the logs, then the sandbag parapet
-  box3(W + 1, 1.8, Dp + 0.6, "#7a6446", { side: "#5a4632", top: "#94805e" });
-  c.translate(0, -1.8);
+  // (polish 361) sods laid thick over the logs and out past them, then the sandbag parapet: the turf is the riflemen's
+  // mark here, as the tent is the machine gunners'
+  c.save();
+  c.translate(-1.6 * OBQ.dx, -1.6 * OBQ.dy);
+  if (ruinBaking) box3(W + 5, 6.6, Dp + 3, "#7a6446", { side: "#5a4632", top: "#94805e" }); else e5Turf(W + 5, 6.6, Dp + 3, 149);
+  c.restore();
+  c.translate(0, -6.6);
   const Wb = W - 2, Db = Dp - 1.5;
   c.save();
   c.translate(0.6 * OBQ.dx, 0.6 * OBQ.dy);
@@ -49757,10 +50210,27 @@ function paintMaximPost(lvl, spec) {
 function maximMount(x, y, d) {
   (structFit.maxims || (structFit.maxims = [])).push(structPoint(x + d * OBQ.dx * 0.5, y + d * OBQ.dy * 0.5));
 }
+// (polish 361) a soldiers' ridge tent of blue-dyed canvas at the back of the work, its gable to the front
+function maximTent(x, y, w, h, d) {
+  if (ruinBaking) return;
+  const c = sctx, B = E5_DYE.blue, X = x + d * OBQ.dx, Y = y + d * OBQ.dy, L = 6, ox = L * OBQ.dx, oy = L * OBQ.dy;
+  inkPoly([X, Y - h, X + w / 2, Y, X + w / 2 + ox, Y + oy, X + ox, Y - h + oy], toneHex(B, 6), 1.1);
+  inkPoly([X - w / 2, Y, X, Y - h, X + w / 2, Y], toneHex(B, 34), 1.1);
+  inkPoly([X - w / 2 + 1, Y - 0.6, X, Y - h + 1, X - w * 0.1, Y - 0.6], "rgba(255, 246, 224, .2)", 0);
+  // its mouth laced shut with pale flaps, so that the dark gun and its men stand clear before it
+  inkPoly([X, Y - h * 0.9, X + w * 0.3, Y, X - w * 0.3, Y], E5_DYE.bare, 0.8);
+  c.strokeStyle = "rgba(60, 44, 24, .7)"; c.lineWidth = 0.7;
+  c.beginPath(); c.moveTo(X, Y - h * 0.86); c.lineTo(X, Y); c.stroke();
+  c.strokeStyle = toneHex(B, 44); c.lineWidth = 0.8;
+  c.beginPath(); c.moveTo(X + 0.6, Y - h + 0.7); c.lineTo(X + ox, Y - h + oy + 0.7); c.stroke();
+  beam(X, Y - h, X, Y - h - 2.4, 0.9, TIMBER);
+  structCrown(Y - h - 3);
+}
 function maximSard(lvl, spec, bw, bd, D) {
   const c = sctx;
-  const H = spec === "a" ? 28 : spec === "b" ? 16 : [5, 13, 20][lvl];
-  const W = spec === "b" ? bw + 4 : bw, Dp = bd + 1, bh = 4;
+  // (polish 361) lower and broader than the riflemen's work, with the section's blue tent pitched behind the gun
+  const H = spec === "a" ? 22 : spec === "b" ? 12 : [0, 7, 13][lvl];
+  const W = spec === "b" ? bw + 7 : bw + 3, Dp = bd + 1, bh = 4;
   if (H) {
     e5Logs(W, H, Dp, 160 + lvl);
     if (lvl === 2 || spec) wallTorch(W / 2 - 2.4, -H + 5);
@@ -49784,6 +50254,10 @@ function maximSard(lvl, spec, bw, bd, D) {
   c.save();
   c.translate(0.5 * OBQ.dx, 0.5 * OBQ.dy);
   const Wb = W - 1, Db = Dp - 1;
+  const tent = [[-15, 21, 17], [-14.6, 24, 21], [-13.6, 28, 25]][lvl], fly = spec === "a" && !ruinBaking, up = -25, dox = Db * OBQ.dx, doy = Db * OBQ.dy;
+  if (spec === "b") maximTent(-10, 0, 40, 27, Db); else if (!spec) maximTent(tent[0], 0, tent[1], tent[2], Db);
+  // the tall work has no room for a tent: a fly of the same canvas stretched over the crew
+  if (fly) for (const x of [-Wb / 2 + 1.4, Wb / 2 - 1.4]) beam(x + dox, doy, x + dox, up + doy - 2, 1.3, TIMBER_DARK);
   e5BreastBack("bags", Wb, 0, Db, bh * 0.8, 170);
   if (spec === "b") {
     maximMount(-7.5, 0, Db);
@@ -49807,80 +50281,77 @@ function maximSard(lvl, spec, bw, bd, D) {
     e5Post(10.5, -bh * 0.8 - 1, Db * 0.7, D(1), { look: true, s: 0.95 });
   }
   e5BreastFront("bags", Wb, 0, Db, bh, 170);
+  if (fly) {
+    for (const x of [-Wb / 2 + 1, Wb / 2 - 1]) beam(x, -1, x, up, 1.4, TIMBER);
+    e5Cloth(-Wb / 2 + dox - 1, Wb / 2 + dox + 1, up + doy - 2.4, -Wb / 2 - 2, Wb / 2 + 1.6, up, E5_DYE.blue, { n: 2, hem: 0 });
+  }
   c.restore();
   if (lvl === 2 || spec) {
     // spare ammunition boxes stacked at the foot of the work
     e5Crate(-W / 2 - 2.6, 3 + H * 0, 5, 3.2, 3.4, "#5e5a3a");
   }
 }
-// Van: the marksmen's roof gallery over the lanes, sandbagged between its posts
+// Van: the marksmen on the flat roof of a shop, under its blue awning
+// (polish 361) broad and low at every rank, where the riflemen's house is tall and narrow (rifleVan): a stall's wall, a
+// shop, a wide shop, its cloth bordered. The Best Shot has the room on the roof; the Paired Marksmen an awning each
 function maximVan(lvl, spec, bw, bd, D) {
-  const c = sctx, T = e5Stone();
-  const W = spec === "b" ? bw : bw - 4, Dp = bd;
-  // the old city's stone houses: one storey, two, three; the tall house of the Best Shot
-  const H1 = spec === "a" ? 20 : [14, 15, 16][lvl] || 15, H2 = spec === "a" ? 18 : lvl === 0 && !spec ? 0 : lvl === 1 ? 10 : 14;
+  const c = sctx, T = e5Stone(), A = spec === "a", B = spec === "b", blue = E5_DYE.blue, UN = E5_DYE.bare;
+  const W = B ? 39 : A ? 36 : [31, 34, 38][lvl], Dp = bd, H1 = spec ? 14 : [9, 11, 14][lvl];
   box3(W, H1, Dp, T.mid, towerWall(T, 181 + lvl, { course: 4.6, block: 8, rough: true, band: 0 }));
-  e5Loop(-W / 4, -H1 * 0.55, 1, false);
-  e5Loop(W / 4, -H1 * 0.55, 1, false);
   if (lvl > 0 || spec) {
-    c.fillStyle = "#24170d"; c.fillRect(-2.6, -9.4, 5.2, 9.4);
-    plankRect(-2.3, -9, 4.6, 9, "#6b4526", true, 29);
-    c.beginPath(); c.rect(-2.6, -9.4, 5.2, 9.4); inkStroke(0.7);
-    inkRect(-3.4, -10.6, 6.8, 1.3, TIMBER, 0.6);
-  }
+    e5Door(-1, 5.6, 8.6, toneHex(blue, -14));
+    for (const x of [-W * 0.33, W * 0.31]) e5Loop(x, -H1 * 0.55, 1, false);
+  } else for (const x of [-W / 4, W / 4]) e5Loop(x, -H1 * 0.55, 0.9, false);
   c.save();
   c.translate(0, -H1);
-  if (H2) {
-    box3(W, H2, Dp, toneHex(T.mid, 6), towerWall(T, 191 + lvl + (spec ? 5 : 0), { course: 4.6, block: 9, band: 0 }));
-    stringCourse(W, Dp, 0);
-    e5Boarded(-W / 4, -3, 4.6, Math.min(6.6, H2 - 4), true);
-    e5Boarded(W / 4, -3, 4.6, Math.min(6.6, H2 - 4), spec === "a");
-    c.translate(0, -H2);
-  }
-  e5Roof(W, Dp, 2.4);
+  if (!ruinBaking || H1 > 9) e5Roof(W, Dp, 2.4);   // (the low wall's wreck is rubble of its stone, not of its roof)
   c.translate(0, -2.4);
-  const Wb = W - 2, Db = Dp - 1.5, bh = 4.4;
-  const gallery = lvl >= 1 || spec === "b";
+  if (A) {
+    // the room on the roof, its window boarded round a loophole, and the shop's own awning over the street
+    c.save();
+    c.translate(3, 0);
+    e5Adobe(22, 14, Dp, 197);
+    e5Boarded(-4.6, -3.4, 5, 7, true);
+    e5Boarded(5, -3.4, 5, 7, false);
+    c.restore();
+    e5Cloth(-W / 2 + 1, W / 2 - 1, 0.6, -W / 2 - 4.4, W / 2 - 5, 7, blue, { n: 9, edge: UN });
+    c.translate(3, -14);
+    e5Roof(22, Dp, 2.2);
+    c.translate(0, -2.2);
+  }
+  const Wb = A ? 20 : W - 2, Db = Dp - 1.5, bh = 4.4, dox = Db * OBQ.dx, doy = Db * OBQ.dy;
   c.save();
   c.translate(0.6 * OBQ.dx, 0.6 * OBQ.dy);
   e5BreastBack("bags", Wb, 0, Db, bh, 200);
-  if (gallery) {
-    // posts carrying a light plank roof over the gallery
-    const dox = Db * OBQ.dx, doy = Db * OBQ.dy;
-    beam(-Wb / 2 + dox + 1.2, doy - bh * 0.6, -Wb / 2 + dox + 1.2, doy - 21, 1.4, TIMBER_DARK);
-    beam(Wb / 2 + dox - 1.2, doy - bh * 0.6, Wb / 2 + dox - 1.2, doy - 21, 1.4, TIMBER_DARK);
-  }
-  if (spec === "b") {
-    e5Post(-7, -bh, Db, D(0), { rest: true, len: 19 });
-    e5Post(7, -bh, Db, D(2), { rest: true, len: 19 });
-  } else if (spec === "a") {
+  // the awning: a cloth falling from two far poles to two near ones, over the men's heads
+  const aw = A ? 27 : B ? 21 : [25, 36, 44][lvl], up = -23.4, at = B ? [-11.4, 11.4] : [0];
+  for (const X of at) for (const x of [-aw / 2 + 2.4, aw / 2 - 2.4]) if (!ruinBaking && Math.abs(X + x) < Wb / 2 + 3) beam(structClamp(X + x, -Wb / 2, Wb / 2) + dox, doy - bh * 0.6, X + x + dox, up + doy - 3, 1.3, TIMBER_DARK);
+  if (B) {
+    e5Post(-10, -bh, Db, D(0), { rest: true, len: 19 });
+    e5Post(10, -bh, Db, D(2), { rest: true, len: 19 });
+  } else if (A) {
     e5Post(-3, -bh, Db, D(0), { rest: true, len: 19, s: 1.04 });
-    e5Post(7.5, -bh - 0.8, Db * 0.6, D(1), { look: true, s: 0.92 });
-  } else if (lvl >= 1) {
-    e5Post(-3.5, -bh, Db, D(2), { rest: true, len: 19 });
     e5Post(7, -bh - 0.8, Db * 0.6, D(1), { look: true, s: 0.92 });
+  } else if (lvl >= 1) {
+    e5Post(-4.5, -bh, Db, D(2), { rest: true, len: 19 });
+    e5Post(8, -bh - 0.8, Db * 0.6, D(1), { look: true, s: 0.92 });
   } else {
     e5Post(0, -bh, Db, D(0), { rest: true, len: 19 });
   }
   e5BreastFront("bags", Wb, 0, Db, bh, 200);
-  if (gallery) {
-    beam(-Wb / 2 - 0.2, -bh, -Wb / 2 - 0.2, -21, 1.5, TIMBER_DARK);
-    beam(Wb / 2 + 0.2, -bh, Wb / 2 + 0.2, -21, 1.5, TIMBER_DARK);
-    c.save();
-    c.translate(0, -21);
-    box3(Wb + 3, 1.6, Db + 1.4, "#7a5a36", { side: "#523a20", top: "#9a7a52" });
-    plankRect(-Wb / 2 - 1.3, -1.4, Wb + 2.6, 1.2, "#7a5a36", true, 31);
-    c.restore();
-    structCrown(-21 - 3);
+  for (const X of at) {
+    for (const x of [-aw / 2 + 2, aw / 2 - 2]) if (!ruinBaking) beam(structClamp(X + x, -Wb / 2, Wb / 2), -bh * 0.5, X + x - 1, up, 1.4, TIMBER);
+    e5Cloth(X - aw / 2 + dox, X + aw / 2 + dox, up + doy - 3.6, X - aw / 2 - 1.6, X + aw / 2 - 0.6, up, blue, { n: B ? 5 : [5, 7, 9][lvl], edge: lvl === 2 || spec ? UN : null });
   }
   c.restore();
   c.restore();
+  if (lvl === 2 || spec) wallTorch(W / 2 - 1.6, -H1 + 7);
 }
 // Musa Dagh: a wall of loose stones closing a pass between two rocks, the marksman on the higher one
 function maximMusa(lvl, spec, bw, bd, D) {
   const c = sctx;
   const Dp = bd, bh = 4.6;
-  const hi = spec === "a" ? 34 : [14, 22, 26][lvl] || 26, lo = spec === "b" ? hi : Math.round(hi * 0.55);
+  const hi = spec === "a" ? 38 : spec === "b" ? 26 : [14, 21, 30][lvl], lo = spec === "b" ? hi : Math.round(hi * 0.55);
   const wR = spec === "a" ? 19 : 17, wL = spec === "b" ? 17 : 13;
   // the low rock on the left, the high one on the right, the wall across the gap between
   c.save();
@@ -49903,6 +50374,20 @@ function maximMusa(lvl, spec, bw, bd, D) {
   e5BreastFront("stone", Wb, 0, Db, bh, 230);
   c.restore();
   c.restore();
+  // (polish 361) blue blankets, the marksmen's mark on the mountain: over the rests, and from the second rank one hung on
+  // a line across the gap so that nobody below sees who moves behind it
+  const blue = E5_DYE.blue, band = "#c2a468", A = spec === "a", B = spec === "b";
+  c.save();
+  c.translate(bw / 2 - wR / 2 + 1, -hi);
+  e5Blanket(-7, -bh + 0.4, A ? 12 : 11.4, A ? 25 : B ? 15 : [9, 12, 16][lvl], blue, band);
+  c.restore();
+  if (!ruinBaking && !B && (lvl >= 1 || A)) {
+    const x0 = -bw / 2 - 5, x1 = bw / 2 - wR + 3, y0 = -lo * (A ? 0.62 : 0.78);
+    beam(x0, 2, x0, y0 - 1.6, 1.5, TIMBER);
+    c.strokeStyle = "#3a2a18"; c.lineWidth = 0.9;
+    c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y0 - 2); c.stroke();
+    e5Blanket(x0 + 1.8, y0 + 0.2, x1 - x0 - 3, Math.min(-y0 - 0.6, 12), toneHex(blue, -8), band);
+  }
   // on the lower rock: the lookout (second rank up), or the second marksman (Paired Marksmen)
   if (lvl >= 1 || spec) {
     c.save();
@@ -49913,6 +50398,7 @@ function maximMusa(lvl, spec, bw, bd, D) {
     if (spec === "b") e5Post(0, -bh, Db, D(3), { rest: true, len: 19, restHex: "#9a9488" });
     else e5Post(0, -bh - 0.6, Db * 0.6, D(1), { look: true, s: 0.92 });
     e5BreastFront("stone", Wb, 0, Db, bh, 240);
+    if (B) e5Blanket(-7, -bh + 0.4, 11.4, 15, toneHex(blue, -8), band);
     c.restore();
   }
 }
@@ -50067,6 +50553,41 @@ function fgunShells(x, y, n, red) {
 }
 
 // ---- Sardarapat: the gun in its pit ----
+// (polish 361) an ochre tarpaulin roped over whatever is under it: its left foot at x, w wide, h high
+function fgunTarp(x, y, w, h) {
+  const c = sctx, O = E5_DYE.ochre, n = Math.max(2, Math.round(w / 7)), top = [], fold = [];
+  for (let i = 0; i <= n; i++) { const u = i / n, px = x + 2.4 + (w - 5) * u, py = y - h * (i % 2 ? 0.9 : 1) + (i === 0 || i === n ? 2.4 : 0); top.push(px, py); fold.push([px, py]); }
+  const body = [x - 1.4, y].concat(top, [x + w + 1.4, y]);
+  inkPoly(body, toneHex(O, -4), 1.2);
+  c.save(); polyPath(body); c.clip();
+  for (let i = 0; i < n; i++) {
+    const p = fold[i], q = fold[i + 1];
+    inkPoly([p[0], p[1], q[0], q[1], q[0] + (i % 2 ? 1.4 : -2), y, p[0] + (i % 2 ? 2 : 0), y], i % 2 ? "rgba(60, 32, 8, .2)" : "rgba(255, 244, 210, .26)", 0);
+  }
+  inkPoly([x + w - 6, y, x + w - 5, y - h - 2, x + w + 3, y - h - 2, x + w + 3, y], "rgba(50, 26, 8, .28)", 0);
+  c.strokeStyle = "#5e3c14"; c.lineWidth = 0.9;
+  c.beginPath(); c.moveTo(x - 1, y - h * 0.42); c.quadraticCurveTo(x + w / 2, y - h * 0.3, x + w + 1, y - h * 0.46); c.stroke();
+  c.restore();
+  polyPath(body); inkStroke(1.2);
+}
+// the heavy battery's shells in their crates, two courses, one crate open
+function fgunCrates(x, y) {
+  const O = E5_DYE.ochre;
+  for (const q of [[-4.9, 0, -10], [4.9, 0, 2], [-4.5, -7.2, 6], [4.5, -7.2, -8]]) e5Crate(x + q[0], y + q[1], 9, 7, 5, toneHex(O, q[2]));
+}
+// the limber drawn up beside the gun, a sheet lashed over its chest
+function fgunLimber(x, y) {
+  const c = sctx, w = [x, y - 6.6], r = 7;
+  beam(x + 6, y - 7, x + 11.6, y - 2.6, 1.6, TIMBER);
+  fgunTarp(x - 10.5, y - 6.4, 21, 19);
+  inkDisc(w[0], w[1], r, r, "#3a2616", 1.2);
+  c.strokeStyle = toneHex(FGUN_HEX.wheel, 24); c.lineWidth = 1.7;
+  c.beginPath(); c.arc(w[0], w[1], r - 1, 0, Math.PI * 2); c.stroke();
+  c.lineWidth = 0.9; c.beginPath();
+  for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5; c.moveTo(w[0], w[1]); c.lineTo(w[0] + Math.cos(a) * (r - 1.6), w[1] + Math.sin(a) * (r - 1.6)); }
+  c.stroke();
+  inkDisc(w[0], w[1], 1.5, 1.5, FGUN_HEX.dark, 0.6);
+}
 function fgunSard(lvl, spec, fired, D) {
   const c = sctx, big = spec === "a";
   const z = big ? 1.5 : 1.36;
@@ -50077,6 +50598,12 @@ function fgunSard(lvl, spec, fired, D) {
     c.translate((Dp - 1) * OBQ.dx - 2, (Dp - 1) * OBQ.dy);
     e5Logs(W - 4, big ? 11 : 9, 2.4, 300 + lvl);
     c.restore();
+  }
+  // (polish 361) the battery's stores stand clear of the shield, under the muzzle: a heap under an ochre tarpaulin that
+  // grows by rank, a stack of shell crates for the first mastery, the limber under its sheet for the second
+  if (!ruinBaking) {
+    if (spec === "a") fgunCrates(27, -4); else if (spec) fgunLimber(23, -3);
+    else fgunTarp([16, 14, 12][lvl], -3.4, [15, 19, 24][lvl], [9, 12, 15][lvl]);
   }
   if (spec) fgunShells(-W / 2 + 6 + Dp * 0.6 * OBQ.dx, Dp * 0.6 * OBQ.dy, 4, spec === "b");
   // the crew: the layer kneels at the sight, the loader stands ready with a round, the third brings up more
@@ -50099,8 +50626,8 @@ function fgunSard(lvl, spec, fired, D) {
   // the layer kneels by the near wheel, eye to the sight
   e5Figure(-6.5 * z, 3.6, 0.9, g0, { kneel: true, face: 1, hands: [[3.4, -11.6], [2.2, -12.2]] });
   if (spec === "a") {
-    // the battery officer watches the burst through his field glasses
-    e5Figure(15 * z, 3 + 2 * OBQ.dy, 0.9, Object.assign({}, D(3), { cap: "furazhka" }), { face: -1, hands: [[2.4, -18.4], [1, -18]],
+    // the battery officer watches the burst through his field glasses (polish 361: from the top of the crates)
+    e5Figure(ruinBaking ? 22.5 : 30, ruinBaking ? 2.2 : -18.8, 0.9, Object.assign({}, D(3), { cap: "furazhka" }), { face: 1, hands: [[2.4, -18.4], [1, -18]],
       held: (h) => { sctx.fillStyle = "#2a2622"; sctx.fillRect(h[0][0] - 1.4, h[0][1] - 1.4, 2.6, 1.8); } });
   }
   // a low wall of sandbags across the front of the pit
@@ -50131,13 +50658,24 @@ function fgunBomb(x, y, r, big) {
   c.strokeStyle = "#3a2a18"; c.lineWidth = 0.5; c.stroke();
   return [x + r * 0.6, y - r * 2.6];
 }
-function fgunBarricade(W, H, seed, tall) {
+// (polish 361) a bale of wool in ochre sacking, corded: the bombers' mark, and what stops a bullet
+function fgunBale(x, y, w, h) {
+  if (ruinBaking) return;
+  const c = sctx, O = E5_DYE.ochre, ox = 5 * OBQ.dx, oy = 5 * OBQ.dy;
+  inkPoly([x + w / 2 - 1, y, x + w / 2 + ox, y + oy, x + w / 2 + ox, y - h + oy + 1, x - w / 2 + ox + 1, y - h + oy, x - w / 2 + 1, y - h], toneHex(O, -54), 1);
+  inkPoly([x - w / 2 + 1, y - h + 0.6, x - w / 2 + ox + 1, y - h + oy + 0.4, x + w / 2 + ox, y - h + oy + 1, x + w / 2 - 1, y - h + 0.8], toneHex(O, 26), 0.7);
+  roundRectPath(x - w / 2, y - h, w, h, 2);
+  c.fillStyle = toneHex(O, -6); c.fill();
+  c.fillStyle = "rgba(255, 246, 214, .28)"; c.fillRect(x - w / 2 + 1, y - h + 1, w * 0.3, h - 2);
+  c.strokeStyle = "#6a4418"; c.lineWidth = 0.9;
+  c.beginPath(); for (const u of [-0.2, 0.2]) { c.moveTo(x + u * w, y - h); c.lineTo(x + u * w + 0.3, y); } c.stroke();
+  roundRectPath(x - w / 2, y - h, w, h, 2); inkStroke(1);
+}
+function fgunBarricade(W, H, seed, bales) {
   const c = sctx, rnd = mulberry32(seed);
-  // a mud-brick wall stub at the left, then doors, beams and a cart wheel heaped against sacks
-  c.save();
-  c.translate(-W / 2 + 5, 0);
-  e5Adobe(10, H + (tall ? 5 : 2), 6, seed + 1);
-  c.restore();
+  // bales of wool stacked at the left, then doors, beams and a cart wheel heaped against sacks
+  // (polish 361: an upright slab of mud brick stood there, the same as on the burning barricade)
+  for (const b of bales) fgunBale(-W / 2 + b[0], b[1], 13, 7.6);
   c.save();
   c.translate(3, 0);
   e5Bags(W - 12, H * 0.55, 5, null, seed + 2);
@@ -50184,7 +50722,10 @@ function fgunVan(lvl, spec, fired, D) {
     }
   }
   c.restore();
-  fgunBarricade(W, H, 330 + lvl * 3 + (A ? 11 : B ? 17 : 0), lvl === 2 || !!spec);
+  fgunBarricade(W, H, 330 + lvl * 3 + (A ? 11 : B ? 17 : 0),
+    lvl === 0 && !spec ? [[4, 0]] : lvl === 1 && !spec ? [[3, 0], [4, -7.6]] : [[7, 0], [5.8, -7.6], [7, -15.2]]);
+  // a quilt thrown over the sacks between door and wheel
+  if (lvl === 2 || spec) e5Blanket(-W / 2 + 18, -H * 0.86, 12, 9.6, E5_DYE.ochre, "#8a4a26");
   // the lantern on the coping, the store of bombs in a basket
   if (lvl >= 1 || spec) {
     const lx = 6, ly = -H * 0.55;
@@ -50196,7 +50737,7 @@ function fgunVan(lvl, spec, fired, D) {
   }
   if (B) {
     // tins of kerosene for the incendiary bombs
-    for (const p of [[W / 2 - 3, 6], [W / 2 + 1.4, 4.6]]) {
+    for (const p of [[W / 2 - 8, 5.6], [W / 2 - 3.6, 5.8], [W / 2 + 0.8, 5.6], [W / 2 - 5.8, 0.8], [W / 2 - 1.4, 1]]) {
       c.save(); c.translate(p[0], p[1]);
       box3(3.4, 4.6, 2.4, "#9a8a5a", { side: "#6a5e3a", top: "#b8a878" });
       inkRect(0.4, -5.6, 1, 1, "#5a5040", 0.4);
@@ -50205,7 +50746,7 @@ function fgunVan(lvl, spec, fired, D) {
   }
   if (A) {
     // the great charge's iron pipe lengths and a keg of powder by the wall
-    c.save(); c.translate(W / 2 - 1, 6.2); musketKeg(0, 0, 2.8, 4.8); c.restore();
+    c.save(); c.translate(W / 2 - 3, 6.4); musketKeg(0, 0, 4, 7.6); musketKeg(-9, 1, 3.4, 6.2); c.restore();
   }
   structCrown(-30);
 }
@@ -50215,6 +50756,23 @@ function fgunMusa(lvl, spec, fired, D) {
   const c = sctx, A = spec === "a", B = spec === "b", R = e5Stone(), stone = R.mid;
   const H = spec ? 20 : [12, 16, 20][lvl], W = spec ? 44 : [34, 40, 44][lvl], Dp = 14;
   const Wt = e5Rock(W, H, Dp, 350 + lvl * 5 + (A ? 13 : B ? 19 : 0));
+  // (polish 361) the chute the boulders go down, of fresh-cut pine: the ochre of this slot. Longer and wider by rank
+  const pine = "#c79a56";
+  if (!ruinBaking) {
+    const cw = A ? 17 : [11, 13, 15][lvl], x0 = Wt / 2 - cw + 1, x1 = W / 2 - cw + 5, y1 = 4;
+    // boards laid down the slope, worn dark along the middle, and a board on edge at either side
+    const n = 4;
+    for (let i = 0; i < n; i++) inkPoly([x0 + cw * i / n, -H - 1, x0 + cw * (i + 1) / n, -H - 1, x1 + cw * (i + 1) / n, y1, x1 + cw * i / n, y1], toneHex(pine, [-20, -34, -30, -14][i]), 0.5);
+    inkPoly([x0 - 1, -H - 4.4, x0 + 1, -H - 4.4, x1 + 1, y1 - 1, x1 + 1, y1 + 0.8, x1 - 1, y1 + 0.8, x0 - 1, -H - 0.6], toneHex(pine, 12), 1);
+    inkPoly([x0 + cw - 1, -H - 4.4, x0 + cw + 1.2, -H - 4.4, x1 + cw + 1.2, y1 - 1, x1 + cw + 1.2, y1 + 0.8, x1 + cw - 1, y1 + 0.8, x0 + cw - 1, -H - 0.6], toneHex(pine, 2), 1);
+    // a stone on its way: caught by a wedge until it is wanted
+    if (lvl >= 1 || spec) hurlBoulder((x0 + x1) / 2 + cw * 0.5, -H * 0.42, A ? 5.2 : 3.6 + lvl * 0.4, toneHex(stone, 2), 377 + lvl);
+    // the crib of logs that holds the heap back
+    if (lvl >= 1 || spec) for (let r = 0; r < (lvl === 1 && !spec ? 2 : 3); r++) {
+      beam(-Wt / 2 - 2, -H + 1.4 + r * 2.9, x0 - 2.4, -H + 1.4 + r * 2.9, 2.2, toneHex(pine, 10 - r * 10));
+      endGrain(-Wt / 2 - 2.6, -H + 1.4 + r * 2.9, 1.3, pine);
+    }
+  }
   c.save();
   c.translate(0, -H);
   // on the ledge: a heap of boulders held by a log on stakes, the men at work behind it
@@ -50252,9 +50810,9 @@ function fgunMusa(lvl, spec, fired, D) {
     }
     if (lvl === 2) {
       // a log on stakes holding back the heap until it is cut loose
-      beam(-Wt / 2 + 1, -3.4, -Wt / 2 + 13, -4.6, 2, TIMBER);
-      beam(-Wt / 2 + 3, 0.6, -Wt / 2 + 3.4, -6, 1.1, TIMBER_DARK);
-      beam(-Wt / 2 + 11, 0.4, -Wt / 2 + 11.4, -7, 1.1, TIMBER_DARK);
+      beam(-Wt / 2 + 1, -3.4, -Wt / 2 + 13, -4.6, 2, pine);
+      beam(-Wt / 2 + 3, 0.6, -Wt / 2 + 3.4, -6, 1.1, toneHex(pine, -30));
+      beam(-Wt / 2 + 11, 0.4, -Wt / 2 + 11.4, -7, 1.1, toneHex(pine, -30));
     }
   }
   c.restore();
@@ -51355,10 +51913,18 @@ function bellSard(lvl, spec, D) {
     beam(-7, 0, -5.6, -H * 0.6, 1, TIMBER_DARK);
     beam(-8.6, -H, 8.6, -H, 2, TIMBER);
     beam(-9.4, -H - 1.6, 9.4, -H - 1.6, 1.4, TIMBER_DARK);
+    // (polish 361) a little roof of red-painted boards over the bell: red is this slot's
+    if (!ruinBaking) {
+      const R = E5_DYE.red, ox = 5 * OBQ.dx, oy = 5 * OBQ.dy;
+      inkPoly([0, -H - 9, 11.6, -H - 1.4, 11.6 + ox, -H - 1.4 + oy, ox, -H - 9 + oy], toneHex(R, -30), 1);
+      inkPoly([-11.6, -H - 1.4, 0, -H - 9, 11.6, -H - 1.4], toneHex(R, 6), 1);
+      c.strokeStyle = "rgba(50, 10, 8, .5)"; c.lineWidth = 0.6;
+      c.beginPath(); for (let x = -8; x < 9; x += 3.2) { c.moveTo(x, -H - 1.6); c.lineTo(x, -H - 8.4 + Math.abs(x) * 0.64); } c.stroke();
+    }
     bellSpot(0, -H + 1, 4.2);
     (structFit.ropes || (structFit.ropes = [])).push({ top: structPoint(1.6, -H + 6), hand: structPoint(11, -12) });
     e5Figure(12.4, 0.4, 0.9, D(3), { face: -1, hands: [[1.4, -13.4], [0.6, -12]] });
-    structCrown(-H - 4);
+    structCrown(-H - 11);
     return;
   }
   if (!spec && lvl === 1) {
@@ -51377,6 +51943,15 @@ function bellSard(lvl, spec, D) {
     // a gabled top with a cross
     polyPath([-W / 2 - 1, -H, 0, -H - 6, W / 2 + 1, -H]);
     c.fillStyle = T.trim; c.fill(); inkStroke(0.9);
+    // (polish 361) roofed in red tile
+    if (!ruinBaking) {
+      const R = E5_DYE.red, ox = Dp * OBQ.dx, oy = Dp * OBQ.dy;
+      inkPoly([0, -H - 6.6, W / 2 + 1.8, -H + 0.4, W / 2 + 1.8 + ox, -H + 0.4 + oy, ox, -H - 6.6 + oy], toneHex(R, -22), 1);
+      c.strokeStyle = "rgba(50, 10, 8, .5)"; c.lineWidth = 0.6;
+      c.beginPath(); for (let u = 0.2; u < 1; u += 0.2) { c.moveTo(ox * u, -H - 6.6 + oy * u); c.lineTo(W / 2 + 1.8 + ox * u, -H + 0.4 + oy * u); } c.stroke();
+      beam(-W / 2 - 1.6, -H + 0.4, 0, -H - 6.8, 1.7, toneHex(R, 10));
+      beam(0, -H - 6.8, W / 2 + 1.6, -H + 0.4, 1.7, R);
+    }
     c.strokeStyle = INK; c.lineWidth = 1.3;
     c.beginPath(); c.moveTo(0, -H - 6); c.lineTo(0, -H - 11); c.moveTo(-1.7, -H - 9.2); c.lineTo(1.7, -H - 9.2); c.stroke();
     c.strokeStyle = "#e8c860"; c.lineWidth = 0.55; c.stroke();
@@ -51391,6 +51966,8 @@ function bellSard(lvl, spec, D) {
   c.translate(1.5 * OBQ.dx, -3 + 1.5 * OBQ.dy);
   box3(W, H, Dp, T.mid, towerWall(T, 523 + lvl, { course: 4.6, block: 8.5, band: 0 }));
   archDoor(0, 6, 10, T.trim);
+  // (polish 361) its leaves painted red
+  archPath(0, 6, 10); c.fillStyle = "rgba(168, 44, 34, .62)"; c.fill(); inkStroke(0.9);
   if (spec === "a") {
     // a second arcaded storey: three bays, a bell in the middle one
     for (const x of [-6, 0, 6]) {
@@ -51459,7 +52036,7 @@ function bellVan(lvl, spec, D) {
     beam(-14, 1, -14, -20, 1.4, TIMBER_DARK);
     beam(10, 1, 10, -20, 1.4, TIMBER_DARK);
     c.save(); c.translate(0, -20);
-    inkPoly([-16, 0, 12, 0, 12 + 8 * OBQ.dx, 8 * OBQ.dy - 2, -16 + 8 * OBQ.dx, 8 * OBQ.dy - 2], "#8a3a2a", 0.9);
+    inkPoly([-16, 0, 12, 0, 12 + 8 * OBQ.dx, 8 * OBQ.dy - 2, -16 + 8 * OBQ.dx, 8 * OBQ.dy - 2], E5_DYE.red, 0.9);
     c.fillStyle = "#c8a050";
     for (let x = -14; x < 11; x += 4) c.fillRect(x, -0.4 + 1 * OBQ.dy, 2, 0.8);
     c.restore();
@@ -51497,11 +52074,20 @@ function bellVan(lvl, spec, D) {
   c.restore();
   if (lvl >= 2 || spec) {
     // crates of cartridges on the roof, ready to go to the walls
+    // (polish 361: the presses' shop has a second forge, and so a second chimney)
+    if (A) { c.save(); c.translate(-W / 2 + 14 + Dp * OBQ.dx * 0.6, -2.2 + Dp * OBQ.dy * 0.6); box3(3.6, 9, 3, toneHex(E5_ADOBE.mid, -14), { side: toneHex(E5_ADOBE.mid, -50) }); c.restore(); }
     e5Crate(-W / 2 + 6 + Dp * OBQ.dx * 0.4, -2.2 + Dp * OBQ.dy * 0.4, 5, 2.8, 3.4);
   }
   structCrown(-H - (A ? 14 : 10) + Dp * OBQ.dy);
   c.restore();
-  // the awning out front over the bench, the smith at his anvil
+  // (polish 361) the workshop's red awning over its open front at every rank, broader as the shop grows: red is this slot's
+  const ax = -W / 2 + 3, aw = B ? W + 6 : W, ay = -H - 1.2, af = ay + (lvl === 1 && !spec ? 6 : 7.4);
+  if (!ruinBaking) {
+    beam(ax - 4.4, 5, ax - 4.4, af, 1.3, TIMBER);
+    beam(ax + aw - 4.6, 5, ax + aw - 4.6, af, 1.3, TIMBER);
+  }
+  e5Cloth(ax - 0.6, ax + aw, ay, ax - 6, ax + aw - 3.4, af, E5_DYE.red, { n: lvl === 1 && !spec ? 7 : 9, edge: lvl === 1 && !spec ? null : "#c9a25a" });
+  // the bench out front, the smith at his anvil
   c.save();
   c.translate(-W / 2 + 2, 0);
   bellBench(W * 0.18, 6, 12, 4);
@@ -59804,7 +60390,20 @@ function drawEnemy(e, p) {
     else if (tod.snow && !look.air) sprite = unitSnowSprite(sprite);
     e.poseVis = pose;
     e.spriteVis = sprite;
+    // (polish 361: the same pose without the red rim, baked only if he falls in it: struck down he is no foe any more)
+    const at = Object.assign({}, p);
+    e.bareVis = () => {
+      try {
+        const bare = unitSprite(d.name + d.color + "|" + view + "|" + frame + "|" + bakeStep + "|bare", bakeQ, look, dir < 0, () => {
+          unitPhase = frame / UNIT_FRAMES * turn; unitTilt = tilt * 0.08; unitBlow = blow; unitMan = man;
+          if (blow) unitPhase = blow & 1 ? -Math.PI / 2 : Math.PI / 2;
+          unitPaintPose(e, at, d, dir);
+        });
+        return tod.snow && !look.air ? unitSnowSprite(bare) : bare;
+      } finally { unitTilt = 0; unitBlow = 0; unitMan = 0; }
+    };
   }
+  e.zoomVis = bz;   // (polish 361: the size he is drawn at, should he fall in this pose)
   // (polish 291) an aircraft casts its own silhouette on the ground, flattened and thrown down-right with the sun: a
   // round blot read as debris on the snow, and the jets as "on the snowfield with no shadow or altitude cue" (B, rounds
   // 182 to 185)
@@ -64956,21 +65555,21 @@ UNIT_KITS[5] = {
 
 // ---- the fallen of 1915: the kabalak on the head (drawFallen draws the rest; no shield)
 UNIT_FALLEN_CAP[5] = (inked, flat) => {
-  ctx.beginPath();
-  ctx.moveTo(-11.8, -4.8);
-  ctx.quadraticCurveTo(-18.6, -5, -18.6, -0.7);
-  ctx.quadraticCurveTo(-18.6, 3.6, -11.8, 3.4);
-  ctx.closePath();
+  uc.beginPath();
+  uc.moveTo(-11.8, -4.8);
+  uc.quadraticCurveTo(-18.6, -5, -18.6, -0.7);
+  uc.quadraticCurveTo(-18.6, 3.6, -11.8, 3.4);
+  uc.closePath();
   inked(E45.khaki);
   flat(E45.khakiShade, [-12, 1.4, -18.2, 0.6, -17.8, 2.6, -12, 3.2]);
-  ctx.strokeStyle = "rgba(64, 52, 26, .55)"; ctx.lineWidth = 0.5;
-  ctx.beginPath();
-  ctx.moveTo(-13, -4.4); ctx.lineTo(-17.6, 1.6);
-  ctx.moveTo(-15.4, -4.2); ctx.lineTo(-18, -1.6);
-  ctx.moveTo(-13, 3); ctx.lineTo(-17.8, -2.6);
-  ctx.stroke();
-  ctx.lineWidth = 1.1; ctx.strokeStyle = E45.khakiShade;
-  ctx.beginPath(); ctx.moveTo(-12.4, -4.4); ctx.lineTo(-12.4, 3.2); ctx.stroke();
+  uc.strokeStyle = "rgba(64, 52, 26, .55)"; uc.lineWidth = 0.5;
+  uc.beginPath();
+  uc.moveTo(-13, -4.4); uc.lineTo(-17.6, 1.6);
+  uc.moveTo(-15.4, -4.2); uc.lineTo(-18, -1.6);
+  uc.moveTo(-13, 3); uc.lineTo(-17.8, -2.6);
+  uc.stroke();
+  uc.lineWidth = 1.1; uc.strokeStyle = E45.khakiShade;
+  uc.beginPath(); uc.moveTo(-12.4, -4.4); uc.lineTo(-12.4, 3.2); uc.stroke();
 };
 
 // ---- horse and rider ---------------------------------------------------------------------------
@@ -66356,10 +66955,10 @@ function e6Track(x0, x1, top, P) {
   for (let x = x1 - r * 1.4 - off; x > x0 + r * 1.4; x -= pitch) { uc.beginPath(); uc.moveTo(x, 0.2); uc.lineTo(x + 0.3, -0.9); uc.stroke(); }
 }
 // the end of a track seen from ahead or behind: a dark belt with its cleats
-function e6TrackEnd(x, w, top) {
+function e6TrackEnd(x, w, top, away) {
   uPoly([x - w / 2, top, x + w / 2, top, x + w / 2, 0.4, x - w / 2, 0.4], E6.track);
   uc.lineWidth = 0.5; uc.strokeStyle = E6.trackLit;
-  const off = (unitPhase / (Math.PI * 2)) * 2;
+  const run = (unitPhase / (Math.PI * 2)) * 2, off = away ? 2 - run : run;   // (polish 361: seen from behind the belt runs up)
   for (let y = top + 1 + off; y < 0; y += 2) { uc.beginPath(); uc.moveTo(x - w / 2 + 0.5, y); uc.lineTo(x + w / 2 - 0.5, y); uc.stroke(); }
 }
 // a tyre seen edge-on
@@ -66722,8 +67321,8 @@ function e6BarrelEnd(x0, y0, w0, x1, y1, w1, P, sleeve, near) {
 // turret standing on the deck with its roof lit, and the gun with its length. The sprite's box is the old one
 function e6T72End(P, front) {
   const far = -17.4;
-  e6TrackEnd(-13.4, 5.6, -8.6);
-  e6TrackEnd(13.4, 5.6, -8.6);
+  e6TrackEnd(-13.4, 5.6, -8.6, !front);
+  e6TrackEnd(13.4, 5.6, -8.6, !front);
   if (!front) e6Exhaust(-12, -14);
   // the fenders over the tracks, running back, a rubber flap at the near end of each
   for (const s of [-1, 1]) {
@@ -66777,6 +67376,36 @@ function e6T72End(P, front) {
   }
 }
 
+// (polish 361) the near end of a track, looked down on: the belt comes over its wheel and falls to the ground, so its crown
+// is round and its cleats crowd together toward the top. w its width, top the crown
+function e6TrackNear(x, w, top, away) {
+  const l = x - w / 2, r = x + w / 2;
+  uc.beginPath();
+  uc.moveTo(l, 0.4); uc.lineTo(l, top + 1.8); uc.quadraticCurveTo(l, top, l + 1.5, top);
+  uc.lineTo(r - 1.5, top); uc.quadraticCurveTo(r, top, r, top + 1.8); uc.lineTo(r, 0.4);
+  uc.closePath();
+  uInk(E6.track);
+  const off = away ? 1 - unitPhase / (Math.PI * 2) : unitPhase / (Math.PI * 2);   // (seen from behind the belt runs up)
+  for (let i = 0; i < 5; i++) {
+    const u = (i + off) / 5, y = top + 0.8 - (top + 0.6) * u * (0.55 + 0.45 * u);
+    uFlatSeg(l + 0.6, y, r - 0.6, y, 0.45 + 0.35 * u, E6.trackLit);
+  }
+}
+// (polish 361) a small turret on its deck, seen from above: the round foot, the wall leaning in, the roof in the light. (x, y)
+// is the middle of its foot, rx its half width there, tx at the roof, h its height; it throws its shade on the deck
+function e6ConeEnd(x, y, rx, h, tx, P) {
+  const ry = rx * 0.46, ty = tx * 0.42;
+  uFlatOval(x + 1.7, y + 0.7, rx + 0.9, ry + 0.5, 0, "rgba(16, 18, 24, .4)");
+  uc.beginPath();
+  uc.ellipse(x, y, rx, ry, 0, 0, Math.PI);
+  uc.lineTo(x - tx, y - h);
+  uc.ellipse(x, y - h, tx, ty, 0, Math.PI, Math.PI * 2);
+  uc.closePath();
+  uInk(P.base);
+  uFlatPoly([x + rx * 0.3, y + ry * 0.9, x + rx * 0.8, y + ry * 0.55, x + rx * 0.97, y, x + tx * 0.98, y - h, x + tx * 0.4, y - h + ty], P.shade);
+  uFlatOval(x, y - h, tx - 0.35, ty - 0.1, 0, shade(P.base, 62));
+}
+
 // 2S1: seven open road wheels, a boxy turret set back, the 122 mm howitzer with its double brake
 function e6Sph(P) {
   e6Exhaust(-24, -12);
@@ -66801,25 +67430,43 @@ function e6Sph(P) {
   uPoly([34.4, -20.4, 38.6, -20.4, 38.6, -17.2, 34.4, -17.2], E6.gun);
   uFlatSeg(36.5, -20.2, 36.5, -17.4, 0.6, P.deep);
 }
+// (polish 361) seen from above like the tank: from ahead the long low bow deck and, far back on it, the big turret with its
+// howitzer reaching out over the deck; from behind the turret stands close, over the door in the rear plate
 function e6SphEnd(P, front) {
-  e6TrackEnd(-12.8, 5.2, -9.2);
-  e6TrackEnd(12.8, 5.2, -9.2);
+  const far = -17.6, bow = shade(P.base, 40);
+  e6TrackNear(-12.8, 5.2, -9, !front);
+  e6TrackNear(12.8, 5.2, -9, !front);
   if (!front) e6Exhaust(-11, -14);
-  uPoly([-10.2, -1.2, 10.2, -1.2, 11.4, -11.4, -11.4, -11.4], P.base);
-  uFlatPoly([-10, -1.6, -3.2, -1.6, -3.6, -11, -11, -11], P.lit);
-  uPoly([-15.8, -10, 15.8, -10, 15.8, -12.6, -15.8, -12.6], P.shade);
-  uFlatSeg(-15.4, -12.2, 15.4, -12.2, 0.6, P.lit);
-  uPoly([-10.4, -12.6, -9.8, -21.6, 9.8, -21.6, 10.4, -12.6], P.base);
-  uFlatPoly([-10, -13, -9.4, -21, -4, -21, -4.4, -13], P.lit);
-  uFlatPoly([5, -13, 5.4, -21, 9.6, -21, 10, -13], P.shade);
-  uPoly([-6.6, -21.6, -6, -23.6, -2, -23.6, -1.4, -21.6], P.shade);
+  for (const s of [-1, 1]) uPoly([s * 9.8, -9, s * 15.6, -9, s * 14, far, s * 9, far], s < 0 ? P.base : P.shade);
   if (front) {
-    uFlatDisc(-12.4, -13.8, 0.9, E6.lamp); uFlatDisc(12.4, -13.8, 0.9, E6.lamp);
-    uPoly([-2.6, -19.6, 2.6, -19.6, 2.6, -15.4, -2.6, -15.4], E6.gun);       // the muzzle brake face
-    uFlatDisc(0, -17.5, 1.1, E6.dark);
+    uPoly([-9.4, -1.2, 9.4, -1.2, 10.4, -5, -10.4, -5], P.shade);                // the lower bow
+    uPoly([-10.4, -5, 10.4, -5, 9.8, -14, -9.8, -14], bow);                       // the long bow deck
+    uOval(-6.2, -10.4, 2.3, 1.3, 0, P.base);                                      // the driver's hatch
+    for (const y of [-8, -9.6, -11.2]) uFlatSeg(4.4, y, 8.6, y, 0.6, P.deep);     // the engine's louvres
+    uDisc(-8.6, -6.6, 0.8, E6.lamp); uDisc(8.6, -6.6, 0.8, E6.lamp);
   } else {
-    uPoly([-3, -11.6, 3, -11.6, 3, -2.4, -3, -2.4], P.shade);                  // the rear door
-    uFlatDisc(1.6, -7, 0.5, P.deep);
+    uPoly([-10, -1.2, 10, -1.2, 10.6, -9.6, -10.6, -9.6], P.shade);
+    uPoly([-10.6, -9.6, 10.6, -9.6, 10, far, -10, far], P.lit);
+    uPoly([-3.4, -8.8, 3.4, -8.8, 3.4, -2.2, -3.4, -2.2], P.base);                // the rear door
+    uFlatDisc(2, -5.4, 0.5, P.deep);
+    uFlatDisc(-8, -6.6, 0.8, "#a8452e"); uFlatDisc(8, -6.6, 0.8, "#a8452e");
+    e6BarrelEnd(-2, -21, 1.3, -8.4, -26.6, 1.1, P, null, false);
+  }
+  // the turret: broad, flat-roofed, its cheeks cut back
+  const y = front ? 0 : 2.4;
+  uFlatPoly([-9, -13 + y, 13, -12.4 + y, 12.6, -17 + y, -9, -17 + y], "rgba(16, 18, 24, .3)");
+  uPoly([-11, -16.4 + y, -7.4, -12.8 + y, 7.4, -12.8 + y, 11, -16.4 + y, 9.8, -23.4 + y, 7, -25.8 + y, -7, -25.8 + y, -9.8, -23.4 + y], P.base);
+  uFlatPoly([7, -13.2 + y, 10.6, -16.6 + y, 9.4, -22.4 + y, 6.4, -18.6 + y], P.shade);
+  uFlatPoly([-9.2, -23 + y, -6.7, -25.2 + y, 6.7, -25.2 + y, 9.2, -23 + y, 6.4, -18.8 + y, -6.4, -18.8 + y], P.lit);
+  uOval(front ? 4 : -4, -22.6 + y, 2.6, 1.4, 0, P.shade);
+  if (front) {
+    uDisc(-0.6, -16, 2.5, P.shade);
+    e6BarrelEnd(-0.6, -16.2, 1.2, 1.4, -4.6, 1.5, P, [0.4, 0.58], false);
+    uPoly([-0.8, -5.6, 3.6, -5.6, 3.8, -2.6, -0.8, -2.6], E6.gun);               // the muzzle brake
+    uFlatDisc(1.5, -4, 1, E6.dark);
+  } else {
+    uPoly([-4.4, -17 + y, 4.4, -17 + y, 4.4, -14 + y, -4.4, -14 + y], P.shade);
+    uFlatSeg(-4, -16.2 + y, 4, -16.2 + y, 0.6, P.lit);
   }
 }
 
@@ -66851,28 +67498,37 @@ function e6Bmp2(P) {
   uDisc(5.4, -17.6, 1.5, P.shade);
   e6Barrel(5.6, -17.8, 31, 0.95, { base: E6.gun, lit: E6.gunLit, shade: E6.dark }, [[17, 19.6]], 1.6);
 }
+// (polish 361) seen from above like the tank: a narrow hull between two bare tracks. From ahead the ribbed glacis runs out to
+// the knife nose; from behind the two bulged doors and the squad's roof hatches. The small pointed turret, one thin long gun
 function e6Bmp2End(P, front) {
-  e6TrackEnd(-12, 5, -8.6);
-  e6TrackEnd(12, 5, -8.6);
+  const far = -15.8, top = shade(P.base, 46), G = { base: E6.gun, lit: E6.gunLit, shade: E6.dark };
+  e6TrackNear(-12.2, 5, -9.4, !front);
+  e6TrackNear(12.2, 5, -9.4, !front);
   if (!front) e6Exhaust(-10, -13);
-  uPoly([-15.4, -8.6, 15.4, -8.6, 15.4, -11, -15.4, -11], P.shade);
+  for (const s of [-1, 1]) uPoly([s * 8.6, -9.8, s * 14.4, -9.8, s * 12, far + 0.8, s * 7.6, far + 0.8], s < 0 ? P.base : P.shade);
   if (front) {
-    // the knife nose comes at the eye: a wedge narrowing to the waterline
-    uPoly([-10.2, -12.6, 10.2, -12.6, 9.6, -6, 0, -2.4, -9.6, -6], P.base);
-    uFlatPoly([-9.8, -12.2, -1, -12.2, -0.8, -3, -9.2, -6.2], P.lit);
-    uFlatDisc(-9, -12.8, 0.8, E6.lamp); uFlatDisc(9, -12.8, 0.8, E6.lamp);
+    uPoly([-9.4, -7, 0, -4.8, 9.4, -7, 6.6, -1.6, -6.6, -1.6], P.shade);
+    uPoly([-9.6, -7.2, 0, -4.4, 9.6, -7.2, 8, far, -8, far], shade(P.base, 100));
+    uFlatPoly([0.4, -5, 9, -7.3, 7.5, far + 0.4, 0.4, far + 0.4], shade(P.base, 78));
+    uFlatLine([-8.6, -9.4, 0, -7, 8.6, -9.4], P.base, 0.8);
+    uDisc(-8.6, -9.6, 0.8, E6.lamp); uDisc(8.6, -9.6, 0.8, E6.lamp);
   } else {
-    uPoly([-10.4, -13, 10.4, -13, 10.4, -1.6, -10.4, -1.6], P.base);
-    for (const x of [-5.2, 5.2]) {                                          // the two rear doors
-      uPoly([x - 4, -12, x + 4, -12, x + 4, -2.6, x - 4, -2.6], x < 0 ? P.lit : P.shade);
-      uFlatDisc(x + (x < 0 ? 2.6 : -2.6), -7, 0.5, P.deep);
+    uPoly([-9.4, -1.4, 9.4, -1.4, 9.6, -9.6, -9.6, -9.6], P.shade);
+    uPoly([-9.6, -9.6, 9.6, -9.6, 8, far, -8, far], top);
+    for (const s of [-1, 1]) {
+      uPoly([s * 0.7, -8.8, s * 7.8, -8.8, s * 7.8, -2.6, s * 0.7, -2.6], s < 0 ? P.lit : P.base);
+      uFlatDisc(s * 2.2, -5.6, 0.6, P.deep);
+      uFlatPoly([s * 1.2, -12.2, s * 7.6, -12.2, s * 7.8, -10.6, s * 1.2, -10.6], P.base);
     }
+    e6BarrelEnd(2, -17.6, 0.75, 9.4, -23.8, 0.65, G, null, false);
   }
-  uFlatSeg(-15, -10.8, 15, -10.8, 0.6, P.lit);
-  uPoly([-6.6, -12.8, -5.6, -18.6, 5.6, -18.6, 6.6, -12.8], P.base);
-  uFlatPoly([-6.2, -13.2, -5.2, -18.2, -1.6, -18.2, -2, -13.2], P.lit);
-  uPoly([-5.4, -20, 5.4, -20, 5.4, -18.6, -5.4, -18.6], P.shade);            // launch tube across
-  if (front) { uFlatDisc(3.6, -19.3, 0.7, E6.dark); uDisc(1.4, -15.8, 1.1, E6.gun); uFlatDisc(1.4, -15.8, 0.5, E6.dark); }
+  const y = front ? -14 : -15;
+  e6ConeEnd(0, y, 6, 5, 3.6, P);
+  if (front) {
+    uSeg(2.2, y - 7.2, 2.6, y - 4, 1.8, P.lit); uFlatDisc(2.6, y - 3.8, 0.8, E6.dark);        // the launch tube on its roof
+    // pale steel all along: in the gun's own dark it was a short club on this small dark hull, on the snow most of all
+    e6BarrelEnd(-0.8, y - 1.2, 0.7, -4.6, -3, 0.75, { base: "#a3acac", lit: "#d3dada", shade: E6.gunLit }, null, true);
+  } else uSeg(-2.4, y - 4, -1.6, y - 7.4, 1.8, P.lit);
 }
 
 // BMP-3: a high engine deck at the back, the turret near the middle with the 100 mm gun and the
@@ -66900,27 +67556,42 @@ function e6Bmp3(P) {
   e6Barrel(11.6, -19, 27.2, 2.3, P, [[16, 17]], 0);
   uFlatDisc(27.2, -19, 0.8, E6.dark);
 }
+// (polish 361) seen from above like the tank, where both views were an elevation, a box with a dial on it ("a stove", blind
+// reviewers): a wide low skirted hull with the round turret in its middle and the two guns side by side. From ahead the
+// long bow with its folded vane; from behind the plate with its two small doors and the water jets, and the engine deck
 function e6Bmp3End(P, front) {
-  e6TrackEnd(-12.4, 5, -9);
-  e6TrackEnd(12.4, 5, -9);
+  const far = -16.8, top = shade(P.base, 46), G = { base: E6.gun, lit: E6.gunLit, shade: E6.dark };
+  e6TrackNear(-12.8, 5, -8.6, !front);
+  e6TrackNear(12.8, 5, -8.6, !front);
   if (!front) e6Exhaust(-10, -16);
-  uPoly([-15.8, -8.2, 15.8, -8.2, 15.8, -11, -15.8, -11], P.shade);
-  if (front) {
-    uPoly([-10.6, -12.6, 10.6, -12.6, 10.6, -3, -10.6, -3], P.base);
-    uFlatPoly([-10.2, -12.2, -3, -12.2, -3, -3.4, -10.2, -3.4], P.lit);
-    uPoly([-9.6, -9.6, 9.6, -9.6, 9.6, -7, -9.6, -7], P.shade);                 // the vane folded on the nose
-    uFlatDisc(-9, -11.4, 0.8, E6.lamp); uFlatDisc(9, -11.4, 0.8, E6.lamp);
-  } else {
-    uPoly([-10.6, -16.6, 10.6, -16.6, 10.6, -1.8, -10.6, -1.8], P.base);
-    uFlatPoly([-10.2, -16.2, -3, -16.2, -3, -2.2, -10.2, -2.2], P.lit);
-    for (const x of [-4.8, 4.8]) uPoly([x - 3.6, -10.6, x + 3.6, -10.6, x + 3.6, -2.6, x - 3.6, -2.6], P.shade);
+  for (const s of [-1, 1]) {
+    uPoly([s * 10.2, -9, s * 15.7, -9, s * 13.2, far + 0.8, s * 9, far + 0.8], s < 0 ? P.lit : P.base);
+    uPoly([s * 10.2, -9.4, s * 15.7, -9.4, s * 15.7, -6.8, s * 10.2, -6.8], P.deep);
   }
-  uFlatSeg(-15.4, -10.8, 15.4, -10.8, 0.6, P.lit);
-  uPoly([-7.6, front ? -12.6 : -16.6, -6.6, -21.2, 6.6, -21.2, 7.6, front ? -12.6 : -16.6], P.base);
-  uFlatPoly([-7.2, -13, -6.2, -20.8, -2.4, -20.8, -2.8, -13], P.lit);
   if (front) {
-    uDisc(0, -16.6, 2.5, P.shade); uFlatDisc(0, -16.6, 1.4, E6.dark);
-    uDisc(4.2, -19, 1, E6.gun); uFlatDisc(4.2, -19, 0.45, E6.dark);
+    uPoly([-9.6, -1.2, 9.6, -1.2, 10.6, -4.4, -10.6, -4.4], P.shade);
+    uPoly([-10.6, -4.4, 10.6, -4.4, 9.4, far, -9.4, far], top);
+    uFlatPoly([-10.1, -4.9, 10.1, -4.9, 9.7, -9.4, -9.7, -9.4], P.base);         // the vane folded on the bow
+    uFlatLine([-9.7, -9.4, 9.7, -9.4], P.line, 0.7);
+    uDisc(-8.6, -11, 0.8, E6.lamp); uDisc(8.6, -11, 0.8, E6.lamp);
+  } else {
+    uPoly([-10, -1.4, 10, -1.4, 10.6, -9, -10.6, -9], P.shade);
+    uPoly([-10.6, -9, 10.6, -9, 9.4, far, -9.4, far], top);
+    for (const s of [-1, 1]) {
+      uPoly([s * 0.5, -8.2, s * 4.4, -8.2, s * 4.4, -3.4, s * 0.5, -3.4], P.base);
+      uDisc(s * 7.4, -4.2, 1.3, E6.dark);                                          // a water jet
+      for (const v of [-10.6, -12]) uFlatSeg(s * 3.6, v, s * 9, v, 0.65, P.shade);
+    }
+    e6BarrelEnd(1.8, -19, 0.6, 7, -24.2, 0.55, G, null, false);
+    e6BarrelEnd(5, -16.6, 1.4, 12.4, -21.8, 1.2, P, null, false);
+  }
+  const y = front ? -14.6 : -16;
+  e6ConeEnd(0, y, 8, 4.4, 5.8, P);
+  uOval(2.6, y - 5, 2.1, 1.1, 0, P.base);                                         // the commander's cupola
+  if (front) {
+    e6BarrelEnd(3.2, y - 1, 0.6, 1.8, -6, 0.7, G, null, true);
+    uDisc(-1.4, y - 0.4, 2.2, P.base);
+    e6BarrelEnd(-1.4, y - 0.4, 1.4, -3.6, -3.6, 1.8, { base: P.lit, lit: shade(P.base, 70), shade: P.shade }, null, true);
   }
 }
 
@@ -66949,23 +67620,31 @@ function e6Brdm(P) {
   uFlatPoly([-6.2, -17.2, -5.2, -20.6, -2, -20.8, -3, -17.2], P.lit);
   e6Barrel(2.6, -19.4, 17.2, 0.9, { base: E6.gun, lit: E6.gunLit, shade: E6.dark }, [], 1);
 }
+// (polish 361) seen from above like the armoured car: a boat on four wheels. From ahead the bow narrows to the eye under the
+// two windscreens; from behind the engine deck slopes down to the narrow stern. A little cone turret stands on the roof
 function e6BrdmEnd(P, front) {
-  e6TyreEnd(-10.4, 4.6, 3.2);
-  e6TyreEnd(10.4, 4.6, 3.2);
+  const G = { base: E6.gun, lit: E6.gunLit, shade: E6.dark };
+  // the far pair of wheels, then the near one, both standing out from the hull
+  for (const s of [-1, 1]) { uOval(s * 9.6, -11.4, 1.6, 3.4, 0, E6.rubber); }
+  e6TyreEnd(-10.2, 5, 3.8);
+  e6TyreEnd(10.2, 5, 3.8);
   if (!front) e6Exhaust(-8, -12);
-  uPoly([-11.4, -4.4, 11.4, -4.4, 12, -12, 8.4, -16.4, -8.4, -16.4, -12, -12], P.base);
-  uFlatPoly([-11, -4.8, -3.4, -4.8, -3.6, -16, -8, -16, -11.6, -12], P.lit);
-  uFlatPoly([4.4, -16, 8, -16, 11.6, -12, 11, -4.8, 4.4, -4.8], P.shade);
   if (front) {
-    for (const x of [-4, 4]) e6Glass([x - 3.2, -15.4, x + 3.2, -15.4, x + 3.2, -12.4, x - 3.2, -12.4], x < 0);
-    uPoly([-7.6, -17.6, 7.6, -17.6, 7.2, -16, -7.2, -16], P.shade);
-    uFlatDisc(-9.4, -9, 0.9, E6.lamp); uFlatDisc(9.4, -9, 0.9, E6.lamp);
+    uPoly([-9.6, -12, 9.6, -12, 8, -19.4, -8, -19.4], shade(P.base, 44));                     // the roof
+    uPoly([-6, -2, 6, -2, 8.4, -7, -8.4, -7], P.shade);                           // the keel of the bow
+    uPoly([-8.4, -7, 0, -5.4, 8.4, -7, 9.8, -12.4, -9.8, -12.4], shade(P.base, 50));
+    for (const s of [-1, 1]) e6Glass([s * 4.6 - 3.4, -14.6, s * 4.6 + 3.4, -14.6, s * 4.6 + 3.6, -11.6, s * 4.6 - 3.6, -11.6], s < 0);
+    uDisc(-7.6, -7.8, 0.7, E6.lamp); uDisc(7.6, -7.8, 0.7, E6.lamp);
   } else {
-    uFlatLine([-8, -12, 8, -12], P.line, 0.6);
+    uPoly([-9.6, -13, 9.6, -13, 8, -19.4, -8, -19.4], shade(P.base, 44));
+    uPoly([-6.4, -2.4, 6.4, -2.4, 8, -7.4, -8, -7.4], P.shade);
+    uPoly([-8, -7.4, 8, -7.4, 9.8, -13.2, -9.8, -13.2], shade(P.base, 24));       // the engine deck
+    for (const v of [-9, -10.4, -11.8]) uFlatSeg(-5.4, v, 5.4, v, 0.65, P.deep);
+    e6BarrelEnd(1, -19, 0.7, 5, -23.2, 0.6, G, null, false);
   }
-  uPoly([-4.6, -16.4, -3.6, -21.2, 3.6, -21.2, 4.6, -16.4], P.base);
-  uFlatPoly([-4.2, -16.8, -3.2, -20.8, -0.6, -20.8, -1, -16.8], P.lit);
-  if (front) { uDisc(0.6, -19, 1, E6.gun); uFlatDisc(0.6, -19, 0.45, E6.dark); }
+  const y = front ? -17.4 : -16;
+  e6ConeEnd(0, y, 4.8, 4.2, 2.8, P);
+  if (front) e6BarrelEnd(0.6, y - 1.4, 0.65, 3.4, -9.4, 0.75, G, null, true);
 }
 
 // a light 4x4 armoured car: deep V hull, thick little windows, a gun ring on the roof. The
@@ -67026,13 +67705,18 @@ function e6ArmorCarEnd(P, front, crewed) {
     uDisc(-8.6, -7.8, 1.1, E6.lamp); uDisc(8.6, -7.8, 1.1, E6.lamp);
     uPoly([-12, -5.8, 12, -5.8, 12, -3.8, -12, -3.8], P.deep);                     // bumper
   } else {
-    uPoly([-11.6, -14.2, 11.6, -14.2, 10.2, -22, -10.2, -22], P.lit);             // the roof
-    uFlatLine([-10.6, -16.4, 10.6, -16.4], P.shade, 0.6);
-    uPoly([-11.8, -4.4, 11.8, -4.4, 11.6, -14.8, -11.6, -14.8], P.base);
-    uFlatPoly([5.6, -4.8, 11.4, -4.8, 11.2, -14.4, 5.6, -14.4], P.shade);
-    uPoly([-4.8, -13.8, 4.8, -13.8, 4.8, -5, -4.8, -5], P.shade);                  // the rear door
-    e6Glass([-2.6, -12.6, 2.6, -12.6, 2.6, -9.8, -2.6, -9.8], false);
-    uFlatDisc(-9, -8, 0.9, "#a8452e"); uFlatDisc(9, -8, 0.9, "#a8452e");
+    // (polish 361) its back was one tall plate with a window in a frame, an oven door ("a stove", blind reviewers, Shushi
+    // 2020): the plate is lower, the roof longer over sides that lean in, and two doors with a dark slit in each
+    for (const s of [-1, 1]) uPoly([s * 9, -13.4, s * 11.8, -10, s * 10.6, -17.6, s * 8.2, -22.6], s < 0 ? P.base : P.shade);
+    uPoly([-9.4, -13.6, 9.4, -13.6, 8.2, -23.2, -8.2, -23.2], P.lit);             // the roof
+    uPoly([-11.8, -4.4, 11.8, -4.4, 11.8, -10, 9.4, -13.8, -9.4, -13.8, -11.8, -10], P.shade);
+    for (const s of [-1, 1]) {
+      uPoly([s * 0.5, -12.6, s * 6.6, -12.6, s * 7.4, -9.8, s * 7.4, -5.8, s * 0.5, -5.8], P.base);
+      uFlatPoly([s * 1.6, -11.6, s * 5.8, -11.6, s * 6, -10.3, s * 1.6, -10.3], P.deep);   // dark slits: bright ones were a pair of eyes
+      uFlatDisc(s * 1.8, -8, 0.5, P.deep);
+      uFlatDisc(s * 9.7, -7.6, 0.9, "#a8452e");
+    }
+    uPoly([-12, -5.6, 12, -5.6, 12, -3.8, -12, -3.8], P.deep);                     // bumper
     if (crewed) e6BarrelEnd(-4, -22.6, 0.7, -6.6, -30.4, 0.6, G, null, false);
     else e6BarrelEnd(-1.6, -19.4, 0.85, -5.2, -25.4, 0.7, G, null, false);
   }
@@ -67272,6 +67956,7 @@ function e6HaropWave(n) {
 // ---- the painter and the look ------------------------------------------------------------------
 
 // (polish 359) the machines' half of the hold on Stepanakert 1992's night (night92Held)
+// (polish 361) the smoke and the tank's side box only: the machines seen from ahead and behind are not held there
 function e6Held() { return night92Held() && unitLightBucket(timeOfDay()) === "night"; }
 const E6_T72_HELD = Object.assign({}, E6_LOOKS.t72, { front: 42 });
 function e6Look(e, d, p) {
@@ -67332,48 +68017,47 @@ function e6PaintPose(e, p, d, dir) {
 // smaller one. Nothing more: no wreckage of bodies, no blood.
 function e6Fallen(c, x, y, k, a) {
   const kind = e6KindOf(c.type, c.name, c.fly);
-  ctx.save();
-  ctx.translate(x, y + (1 - a) * 3 * k);
+  uc.save();
+  uc.translate(x, y + (1 - a) * 3 * k);
   if (!E6_FOOT[kind]) {
     const big = E6_AIR[kind] ? 0.6 : c.type === "boss" ? 1.6 : c.type === "ram" ? 1.3 : 1;
     const rise = 1 - a;
-    ctx.scale(k * big, k * big);
-    ctx.globalAlpha = Math.pow(a, 0.7);
-    ctx.fillStyle = "rgba(30, 24, 18, .42)";
-    ctx.beginPath(); ctx.ellipse(0, 1, 15, 4.4, 0, 0, Math.PI * 2); ctx.fill();
+    uc.scale(k * big, k * big);
+    uc.globalAlpha = Math.pow(a, 0.7);
+    uc.fillStyle = "rgba(30, 24, 18, .42)";
+    uc.beginPath(); uc.ellipse(0, 1, 15, 4.4, 0, 0, Math.PI * 2); uc.fill();
     for (let i = 0; i < 4; i++) {
       const u = i / 4;
-      ctx.fillStyle = "rgba(" + (60 - i * 6) + ", " + (56 - i * 6) + ", " + (52 - i * 6) + ", " + (0.55 - u * 0.25).toFixed(3) + ")";
-      ctx.beginPath();
-      ctx.arc((i % 2 ? 3 : -2) + rise * 4 * u, -4 - i * 6 - rise * 8, 4 + i * 1.6 + rise * 3, 0, Math.PI * 2);
-      ctx.fill();
+      uc.fillStyle = "rgba(" + (60 - i * 6) + ", " + (56 - i * 6) + ", " + (52 - i * 6) + ", " + (0.55 - u * 0.25).toFixed(3) + ")";
+      uc.beginPath();
+      uc.arc((i % 2 ? 3 : -2) + rise * 4 * u, -4 - i * 6 - rise * 8, 4 + i * 1.6 + rise * 3, 0, Math.PI * 2);
+      uc.fill();
     }
-    ctx.restore();
+    uc.restore();
     return;
   }
   const kit = e6KitFor(kind, c.type);
-  const flip = Math.floor(c.x) % 2 ? 1 : -1;
+  const flip = c.flip || (Math.floor(c.x) % 2 ? 1 : -1);
   const cloth = kit.uniform || c.color, lit = shade(cloth, 30), dim = shade(cloth, -30);
-  const m = ctx.getTransform();
+  const m = uc.getTransform();
   const ink = Math.max(1.5, Math.min(3.2, 2.5 / Math.max(0.05, k * Math.hypot(m.a, m.b))));
-  ctx.scale(k * flip, k * (0.6 + 0.4 * a));
-  ctx.globalAlpha = Math.pow(a, 0.7);
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  const inked = fill => { ctx.lineWidth = ink; ctx.strokeStyle = UNIT_INK; ctx.stroke(); ctx.fillStyle = fill; ctx.fill(); };
+  uc.scale(k * flip, k * (0.6 + 0.4 * a));
+  uc.globalAlpha = Math.pow(a, 0.7);
+  uc.lineCap = "round";
+  uc.lineJoin = "round";
+  const inked = fill => { uc.lineWidth = ink; uc.strokeStyle = UNIT_INK; uc.stroke(); uc.fillStyle = fill; uc.fill(); };
   const poly = (fill, pts) => {
-    ctx.beginPath(); ctx.moveTo(pts[0], pts[1]);
-    for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]);
-    ctx.closePath(); inked(fill);
+    uc.beginPath(); uc.moveTo(pts[0], pts[1]);
+    for (let i = 2; i < pts.length; i += 2) uc.lineTo(pts[i], pts[i + 1]);
+    uc.closePath(); inked(fill);
   };
   const limb = (color, width, pts) => {
-    ctx.beginPath(); ctx.moveTo(pts[0], pts[1]);
-    for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]);
-    ctx.strokeStyle = UNIT_INK; ctx.lineWidth = width + ink; ctx.stroke();
-    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke();
+    uc.beginPath(); uc.moveTo(pts[0], pts[1]);
+    for (let i = 2; i < pts.length; i += 2) uc.lineTo(pts[i], pts[i + 1]);
+    uc.strokeStyle = UNIT_INK; uc.lineWidth = width + ink; uc.stroke();
+    uc.strokeStyle = color; uc.lineWidth = width; uc.stroke();
   };
-  ctx.fillStyle = "rgba(22, 12, 4, .3)";
-  ctx.beginPath(); ctx.ellipse(0.5, 3.4, 19, 5.4, 0, 0, Math.PI * 2); ctx.fill();
+  if (!c.baked) { uc.fillStyle = "rgba(22, 12, 4, .3)"; uc.beginPath(); uc.ellipse(0.5, 3.4, 19, 5.4, 0, 0, Math.PI * 2); uc.fill(); }
   // the rifle dropped beyond the body
   limb(E6.stock, 2, [-12, -8.6, -5, -8.4]);
   limb(E6.gun, 1.4, [-5, -8.4, 12, -7.6]);
@@ -67384,27 +68068,27 @@ function e6Fallen(c, x, y, k, a) {
   limb(kit.leg, 3.2, [5.6, 1.4, 12, 2.8, 17.2, 1.6]);
   limb("#26201c", 3.4, [17.4, 1.6, 19.4, 0.6]);
   limb(dim, 2.6, [-5.6, -3, -10.4, -7, -15, -6]);
-  ctx.beginPath(); ctx.arc(-15.6, -5.8, 1.4, 0, Math.PI * 2); inked(kit.skin);
+  uc.beginPath(); uc.arc(-15.6, -5.8, 1.4, 0, Math.PI * 2); inked(kit.skin);
   // jacket under the plate carrier
   poly(cloth, [-7.2, -4.2, 6.4, -4.8, 8, 3.8, -6.8, 3.6]);
   poly(kit.vest, [-6, -4, 4, -4.4, 4.6, 3.2, -5.6, 3.2]);
-  ctx.fillStyle = shade(kit.vest, 24);
-  ctx.fillRect(-5.6, -3.8, 9.6, 1.6);
+  uc.fillStyle = shade(kit.vest, 24);
+  uc.fillRect(-5.6, -3.8, 9.6, 1.6);
   limb(lit, 2.6, [-4.8, 3, -1.8, 7, 3.2, 6.6]);
-  ctx.beginPath(); ctx.arc(4, 6.6, 1.4, 0, Math.PI * 2); inked(kit.skin);
+  uc.beginPath(); uc.arc(4, 6.6, 1.4, 0, Math.PI * 2); inked(kit.skin);
   // head on its side, eyes shut, the helmet still on
-  ctx.beginPath(); ctx.arc(-11, -0.6, 3.6, 0, Math.PI * 2); inked(kit.skin);
-  ctx.strokeStyle = UNIT_COLORS.eye; ctx.lineWidth = 0.7;
-  ctx.beginPath(); ctx.moveTo(-12.4, -1.6); ctx.lineTo(-11.2, -1.2); ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(-11.6, -4.8);
-  ctx.quadraticCurveTo(-18.8, -4.6, -19, -0.6);
-  ctx.quadraticCurveTo(-18.8, 3.4, -11.6, 3.4);
-  ctx.closePath();
+  uc.beginPath(); uc.arc(-11, -0.6, 3.6, 0, Math.PI * 2); inked(kit.skin);
+  uc.strokeStyle = UNIT_COLORS.eye; uc.lineWidth = 0.7;
+  uc.beginPath(); uc.moveTo(-12.4, -1.6); uc.lineTo(-11.2, -1.2); uc.stroke();
+  uc.beginPath();
+  uc.moveTo(-11.6, -4.8);
+  uc.quadraticCurveTo(-18.8, -4.6, -19, -0.6);
+  uc.quadraticCurveTo(-18.8, 3.4, -11.6, 3.4);
+  uc.closePath();
   inked(kit.helmCol);
-  ctx.fillStyle = shade(kit.helmCol, 30);
-  ctx.beginPath(); ctx.ellipse(-16.2, -2, 2, 1.2, -0.4, 0, Math.PI * 2); ctx.fill();
-  ctx.restore();
+  uc.fillStyle = shade(kit.helmCol, 30);
+  uc.beginPath(); uc.ellipse(-16.2, -2, 2, 1.2, -0.4, 0, Math.PI * 2); uc.fill();
+  uc.restore();
 }
 
 UNIT_ERA_ART[6] = { look: e6Look, paint: e6PaintPose, fallen: e6Fallen };
@@ -67616,21 +68300,21 @@ const E7_GUARD = { helm: "cone", metal: "steel", aventail: true, beard: "full", 
 UNIT_FALLEN_SHIELD[7] = ["#e8d8b0", "#a8946c", UNIT_COLORS.steelLit];
 UNIT_FALLEN_CAP[7] = (inked, flat) => {
   const C = UNIT_COLORS;
-  ctx.beginPath();
-  ctx.moveTo(-11.8, -4.6);
-  ctx.quadraticCurveTo(-17.2, -3.8, -20.6, -0.8);
-  ctx.quadraticCurveTo(-17.2, 2.2, -11.8, 3.2);
-  ctx.closePath();
+  uc.beginPath();
+  uc.moveTo(-11.8, -4.6);
+  uc.quadraticCurveTo(-17.2, -3.8, -20.6, -0.8);
+  uc.quadraticCurveTo(-17.2, 2.2, -11.8, 3.2);
+  uc.closePath();
   inked(C.steel);
   flat(C.steelLit, [-12.2, -4, -16.6, -3.2, -19.4, -1.1, -15.6, -2, -12.2, -2.4]);
   flat(C.steelShade, [-12.2, 1.6, -16.8, 1.2, -12.2, 3]);
   // the mail aventail spills on the ground under the back of the neck
-  ctx.beginPath();
-  ctx.moveTo(-11.8, 1); ctx.quadraticCurveTo(-9.6, 1.6, -7.6, 1.8); ctx.lineTo(-7.4, 4); ctx.quadraticCurveTo(-9.8, 4.8, -11.8, 3.4);
-  ctx.closePath();
+  uc.beginPath();
+  uc.moveTo(-11.8, 1); uc.quadraticCurveTo(-9.6, 1.6, -7.6, 1.8); uc.lineTo(-7.4, 4); uc.quadraticCurveTo(-9.8, 4.8, -11.8, 3.4);
+  uc.closePath();
   inked(C.steelShade);
-  ctx.strokeStyle = "rgba(40, 48, 62, .6)"; ctx.lineWidth = 0.45;
-  ctx.beginPath(); ctx.moveTo(-11, 2.4); ctx.lineTo(-7.8, 2.8); ctx.moveTo(-10.8, 3.6); ctx.lineTo(-7.8, 3.6); ctx.stroke();
+  uc.strokeStyle = "rgba(40, 48, 62, .6)"; uc.lineWidth = 0.45;
+  uc.beginPath(); uc.moveTo(-11, 2.4); uc.lineTo(-7.8, 2.8); uc.moveTo(-10.8, 3.6); uc.lineTo(-7.8, 3.6); uc.stroke();
 };
 
 // ---- horse and rider ---------------------------------------------------------------------------
@@ -68051,26 +68735,26 @@ UNIT_FALLEN_SHIELD[8] = [E8.shield, E8.shieldShade, UNIT_COLORS.steelLit];
 UNIT_FALLEN_ARMS[8] = (inked, flat, limb, path) => {
   const C = UNIT_COLORS;
   path([-4.6, -8.8, 13.6, -7.2, 15.4, -6.4, 13.4, -5.8, -4.6, -7]);
-  ctx.closePath();
+  uc.closePath();
   inked(C.steelLit);
   limb(C.gold, 1.2, [[-5, -9.6], [-4.8, -6.2]]);
   limb(C.leatherShade, 1.5, [[-9.4, -8.2], [-5.2, -7.9]]);
 };
 UNIT_FALLEN_CAP[8] = (inked, flat) => {
   const C = UNIT_COLORS;
-  ctx.beginPath();
-  ctx.moveTo(-11.8, -4.4);
-  ctx.quadraticCurveTo(-18.6, -4.6, -19.2, -0.6);
-  ctx.quadraticCurveTo(-18.6, 3.4, -11.8, 3);
-  ctx.closePath();
+  uc.beginPath();
+  uc.moveTo(-11.8, -4.4);
+  uc.quadraticCurveTo(-18.6, -4.6, -19.2, -0.6);
+  uc.quadraticCurveTo(-18.6, 3.4, -11.8, 3);
+  uc.closePath();
   inked(C.steel);
   flat(C.steelLit, [-12.4, -3.8, -16.8, -3.6, -18.2, -1.6, -15.2, -2.2, -12.4, -2.2]);
   // the turban wound round the helmet's rim
-  ctx.beginPath(); ctx.ellipse(-13.4, -0.7, 1.6, 4.5, 0, 0, Math.PI * 2);
+  uc.beginPath(); uc.ellipse(-13.4, -0.7, 1.6, 4.5, 0, 0, Math.PI * 2);
   inked(C.linen);
   flat(C.linenShade, [-13.4, 1.6, -11.9, 0.8, -12.1, 2.8, -13.4, 3.8]);
-  ctx.strokeStyle = "rgba(112, 92, 60, .6)"; ctx.lineWidth = 0.45;
-  ctx.beginPath(); ctx.moveTo(-14.6, -3.4); ctx.quadraticCurveTo(-13, -0.8, -14.4, 2.6); ctx.stroke();
+  uc.strokeStyle = "rgba(112, 92, 60, .6)"; uc.lineWidth = 0.45;
+  uc.beginPath(); uc.moveTo(-14.6, -3.4); uc.quadraticCurveTo(-13, -0.8, -14.4, 2.6); uc.stroke();
 };
 
 // ---- horse and rider: the horse archer, and Mari's guard ----------------------------------------
@@ -75460,6 +76144,43 @@ function bgVan1915(c) {
   }
 }
 
+// (polish 361) What stands in the middle distance of Van and Musa Dagh, between the size of the skyline's trees and the
+// size of the field's: one crown, its shaded side and its light, and a thin contour. `ink` is the contour's strength,
+// which grows with nearness, as the haze over the colours thins. kind: "poplar", "round" or "pine"
+function plainTree(c, x, y, h, kind, lit, shade, ink) {
+  const w = h * (kind === "poplar" ? 0.13 : kind === "pine" ? 0.27 : 0.42), mid = y - h * (kind === "poplar" ? 0.54 : 0.6);
+  const body = () => {
+    c.beginPath();
+    if (kind === "pine") {
+      c.moveTo(x, y - h);
+      c.lineTo(x + w * 0.62, y - h * 0.52); c.lineTo(x + w * 0.42, y - h * 0.54); c.lineTo(x + w, y - h * 0.1);
+      c.lineTo(x - w, y - h * 0.1); c.lineTo(x - w * 0.42, y - h * 0.54); c.lineTo(x - w * 0.62, y - h * 0.52);
+      c.closePath();
+    } else if (kind === "poplar") {
+      c.moveTo(x, y - h);
+      c.bezierCurveTo(x + w * 0.9, y - h * 0.8, x + w * 1.5, y - h * 0.16, x, y - h * 0.1);
+      c.bezierCurveTo(x - w * 1.5, y - h * 0.16, x - w * 0.9, y - h * 0.8, x, y - h);
+      c.closePath();
+    }
+    else { c.ellipse(x - w * 0.3, mid + h * 0.06, w * 0.72, h * 0.29, 0, 0, Math.PI * 2); c.moveTo(x + w * 1.05, mid); c.ellipse(x + w * 0.35, mid, w * 0.7, h * 0.36, 0, 0, Math.PI * 2); }
+  };
+  c.strokeStyle = c.fillStyle = terrInkCss(ink);
+  c.lineWidth = Math.max(0.8, h * 0.05);
+  c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - h * 0.35); c.stroke();
+  c.lineWidth = Math.max(1.2, h * 0.09);
+  c.lineJoin = "round";
+  body(); c.stroke();
+  c.lineJoin = "miter";
+  c.fillStyle = shade;
+  body(); c.fill();
+  c.fillStyle = lit;
+  c.beginPath();
+  if (kind === "pine") { c.moveTo(x, y - h); c.lineTo(x - w * 0.62, y - h * 0.52); c.lineTo(x - w * 0.42, y - h * 0.54); c.lineTo(x - w, y - h * 0.1); c.lineTo(x - w * 0.1, y - h * 0.1); }
+  else if (kind === "poplar") { c.moveTo(x, y - h * 0.97); c.bezierCurveTo(x + w * 0.3, y - h * 0.7, x + w * 0.35, y - h * 0.2, x - w * 0.5, y - h * 0.2); c.bezierCurveTo(x - w * 1.15, y - h * 0.3, x - w * 0.75, y - h * 0.75, x, y - h * 0.97); }
+  else c.ellipse(x - w * 0.22, mid - h * 0.07, w * 0.55, h * 0.22, 0, 0, Math.PI * 2);
+  c.fill();
+}
+
 TERR_SCENERY.van = {
   // the Aygestan gardens: orchards in blossom inside their walls, rows of poplars along the water channels,
   // and the flat-roofed mud-brick houses of the quarter
@@ -75491,6 +76212,117 @@ TERR_SCENERY.van = {
     nearHut("cart", 32, 36, { margin: 10 });
     nearHut("carpet", 22, 16, { margin: 10, front: 1 });
     stork();
+  },
+  // (polish 361) The ground between the skyline and the field, in place of the shared farmland. We stand with the
+  // defenders in Aygestan and look west, to the Rock, the old city under it and the lake beyond. So the garden suburb
+  // comes toward us on the left: plots inside mud walls, poplars along their channels, fruit trees in blossom, flat
+  // roofs; to the right it thins out into the open tilled land before the city wall, and then the meadows of the lake.
+  // The plots are cells of one net of lanes that draws together toward the skyline, so size, tone and contour all fall
+  // off together; nothing in it is level, and its trees and roofs stand up across the foot of the skyline
+  far() {},
+  near(c, o) {
+    const { y0, y1, sky, B, open, standing } = o, rand = mulberry32(19153), ground = terrRgb(THEME.top);
+    const wave = terrNoise(rand, 17), near = y => Math.max(0, Math.min(1, (y - y0) / (y1 + 4 - y0)));
+    const tone = (rgb, y, a) => terrCss(terrMix(rgb, sky, 0.46 - 0.3 * near(y)), a), ink = y => 0.2 + 0.32 * near(y);
+    // how much of the garden suburb there is at x, seen at the foot of the skyline: all of it left of the old city
+    const suburb = u => Math.max(0, Math.min(1, (690 - u) / 170));
+    const VX = 700, VY = 114, rows = [y0 - 1.5, y0 + 4.5, y0 + 12, y0 + 22, y0 + 35], net = [], first = -25, last = 14;
+    for (let j = 0; j < rows.length; j++) {
+      net.push([]);
+      const gap = (rows[j] - VY) * 1.62;
+      for (let i = first; i <= last; i++) {
+        const x = VX + i * gap + (rand() - 0.5) * gap * 0.34;
+        net[j].push([x, rows[j] + wave(x / 95 + j * 3.7) * (1.3 + j * 0.8) + (rand() - 0.5) * (0.8 + j * 0.5)]);
+      }
+    }
+    const shoreAt = y => 1046 + Math.min(34, (y - y0) * 2.4);   // (short of the lake's beach)
+    const lush = terrMix(B.leaf[1], ground, 0.42), meadow = terrMix(B.leaf[2], ground, 0.6), tilled = terrMix(B.earth, ground, 0.45), dry = terrMix(B.dry, ground, 0.35);
+    const mudLit = [214, 190, 148], mudShade = [150, 122, 94], stands = [];
+    // a mud wall from p to q: its face, the light along its top, ink under it; it stops short for whatever stands there
+    const wall = (p, q) => {
+      const at = t => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t], n = 6, tall = v => 1.5 + 3.1 * near(v[1]);
+      for (let k = 0; k < n; k++) {
+        const a = at(k / n), b = at((k + 1) / n);
+        if (a[1] > y1 - 7 && !(open(a[0]) && open(b[0]))) continue;
+        stands.push([Math.max(a[1], b[1]), () => {
+          const side = Math.abs(q[0] - p[0]) < Math.abs(q[1] - p[1]) * 2.2 && q[0] > p[0];
+          skyPoly(c, [[a[0] - 0.3, a[1]], [a[0] - 0.3, a[1] - tall(a)], [b[0] + 0.3, b[1] - tall(b)], [b[0] + 0.3, b[1]]], tone(side ? mudShade : terrMix(mudLit, mudShade, 0.35), a[1]));
+          c.strokeStyle = tone(mudLit, a[1]); c.lineWidth = 0.7 + 0.5 * near(a[1]);
+          c.beginPath(); c.moveTo(a[0], a[1] - tall(a)); c.lineTo(b[0], b[1] - tall(b)); c.stroke();
+          c.strokeStyle = terrInkCss(ink(a[1])); c.lineWidth = 0.8;
+          c.beginPath(); c.moveTo(a[0], a[1] + 0.3); c.lineTo(b[0], b[1] + 0.3); c.stroke();
+        }]);
+      }
+    };
+    // (none out on the bare point of the lake, where a crown would stand on the sand)
+    const tree = (x, y, kind, h) => {
+      if (x > 1034 || y > y1 - 7 && !open(x)) return;
+      // no tall crown behind a pad or a plot of the first row: a tower and its bar will stand there
+      for (const p of standing) if (Math.abs(p.x - x) < 34) h = Math.min(h, 9);
+      const bloom = kind === "bloom", lit = bloom ? [244, 230, 226] : kind === "poplar" ? B.leaf[2] : terrMix(B.leaf[1], B.leaf[2], 0.4), shade = bloom ? [204, 178, 180] : B.leaf[0];
+      stands.push([y, () => plainTree(c, x, y, h, kind === "poplar" ? kind : "round", tone(lit, y), tone(terrMix(shade, lit, 0.25), y), ink(y))]);
+    };
+    const house = (x, y, w) => {
+      const h = w * (0.44 + rand() * 0.14), pale = rand() * 0.5;
+      if (y > y1 - 7 && !(open(x) && open(x + w))) return;
+      stands.push([y, () => {
+        c.fillStyle = terrInkCss(ink(y));
+        c.fillRect(x - 0.9, y - h - 2.3, w + 1.8, h + 2.9);
+        skyHouse(c, x, y, w, h, terrMix(terrMix(mudLit, [240, 220, 186], pale), sky, 0.34 - 0.24 * near(y)), terrMix(mudShade, sky, 0.34 - 0.24 * near(y)), { win: tone([78, 56, 44], y), door: tone([72, 50, 40], y), rand });
+      }]);
+    };
+    for (let j = 0; j < rows.length - 1; j++) for (let i = 0; i < last - first; i++) {
+      const A = net[j][i], D = net[j][i + 1], P = net[j + 1][i], Q = net[j + 1][i + 1];
+      if (Math.max(D[0], Q[0]) < -30 || Math.min(A[0], P[0]) > shoreAt(P[1])) continue;
+      const u = VX + (i + 0.5 + first) * (y0 - VY) * 1.62, town = suburb(u), roll = rand(), pick = rand(), deep = rand();
+      const at = (s, t) => [(A[0] + (D[0] - A[0]) * s) * (1 - t) + (P[0] + (Q[0] - P[0]) * s) * t, (A[1] + (D[1] - A[1]) * s) * (1 - t) + (P[1] + (Q[1] - P[1]) * s) * t];
+      const y = (A[1] + P[1]) / 2, right = shoreAt(P[1]) - 4;
+      // the plot itself; the nearest ones lie open to the field here and there
+      if (D[0] < right && Q[0] < right + 6 && (j < rows.length - 2 || deep < 0.62)) {
+        c.fillStyle = tone(roll < 0.46 ? lush : roll < 0.66 ? tilled : roll < 0.86 ? meadow : dry, y, j === rows.length - 2 ? 0.75 : 0.95);
+        const m = 0.03, e = j === rows.length - 2 ? 0.6 + deep * 0.5 : 1;
+        c.beginPath();
+        [at(m, 0.05), at(1 - m, 0.05), at(1 - m, e * 0.97), at(0.5, e * 1.02), at(m, e * 0.94)].forEach((p, k) => (k ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])));
+        c.closePath(); c.fill();
+        // furrows, on the tilled plots near enough to show them
+        if (roll >= 0.46 && roll < 0.66 && j > 0) {
+          c.strokeStyle = terrCss(terrLit(tilled, -0.35), 0.2 + 0.12 * j); c.lineWidth = 0.7;
+          c.beginPath();
+          for (let k = 1; k < 7; k++) { const a = at(k / 7, 0.12), b = at(k / 7, e * 0.86); if (Math.max(a[0], b[0]) < right) { c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); } }
+          c.stroke();
+        }
+      }
+      if (rand() < town * 0.72) wall(A, D);
+      if (rand() < town * 0.62) wall(A, j === rows.length - 2 ? at(0, 0.55) : P);
+      const big = 0.5 + 0.9 * near(y) + 0.15 * j;
+      if (rand() < town * [0.7, 0.62, 0.55, 0.12][j]) { const h = at(0.14 + rand() * 0.4, 0.3 + rand() * 0.3); house(h[0], h[1], (14 + rand() * 6) * (0.62 + 0.86 * near(h[1]))); }
+      // poplars in a row along the channel at the plot's side, an orchard inside it, or nothing
+      if (pick < 0.2 + 0.22 * town - 0.09 * Math.max(0, j - 1)) {
+        const side = rand() < 0.5 ? 0.06 : 0.94, n = (j > 1 ? 2 : 3) + Math.floor(rand() * 3);
+        for (let k = 0; k < n; k++) { const p = at(side + (rand() - 0.5) * 0.05, (k + 0.5) / n * 0.92); tree(p[0], p[1], "poplar", (11 + rand() * 9) * big * 1.2); }
+      } else if (pick < 0.32 + 0.45 * town && (j < 3 || town > 0.3)) {
+        const bloom = rand() < 0.55, n = j > 2 ? 3 : 5;
+        for (let k = 0; k < n; k++) { const p = at(0.14 + (k % 3) * 0.34 + rand() * 0.08, k < 3 ? 0.36 : 0.74); tree(p[0], p[1], bloom ? "bloom" : "round", (6.4 + rand() * 2) * big * 1.2); }
+      }
+    }
+    // the road from the edge of the field to the gate of the old city, narrowing as it goes
+    const gate = FAR_ROAD_TO.van, from = gate + 176;
+    const way = t => [from + (gate - from) * t * t * (3 - 2 * t) + Math.sin(t * 7 + 0.6) * 22 * Math.pow(1 - t, 1.3), y1 + 5 - (y1 + 5 - y0) * (1 - (1 - t) * (1 - t))];
+    for (const pass of [0, 1]) for (let i = 0; i < 44; i++) {
+      c.globalAlpha = Math.min(1, 0.02 + i / 22);   // (it comes out of the grass of the field)
+      const a = way(i / 44), b = way((i + 1) / 44);
+      c.strokeStyle = pass ? tone(terrMix(B.crown, ground, 0.15), a[1]) : terrInkCss(0.12 + 0.2 * near(a[1]));
+      c.lineWidth = 1 + 4.4 * Math.pow(1 - i / 44, 1.7) + (pass ? 0 : 1.2);
+      c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke();
+    }
+    c.globalAlpha = 1;
+    // the gardens nearest the city wall, against its foot
+    for (let i = 0; i < 26; i++) {
+      const x = 640 + rand() * 390, kind = rand();
+      if (Math.abs(x - gate) > 12) tree(x, y0 + 0.6 + rand() * 3, kind < 0.3 ? "poplar" : kind < 0.55 ? "bloom" : "round", kind < 0.3 ? 9 + rand() * 4 : 4.4 + rand() * 1.8);
+    }
+    stands.sort((a, b) => a[0] - b[0]);
+    for (const s of stands) s[1]();
   },
 };
 // ==================================== END BACKDROP SECTION: van ====================================
@@ -75667,6 +76499,91 @@ TERR_SCENERY.musadagh = {
     const { nearHut, shepherd, fold } = k;
     shepherd(fold(), "#5a4a3c");
     nearHut("carpet", 22, 16, { margin: 10, front: 1 });
+  },
+  // (polish 361) The ground between the skyline and the field, in place of the shared farmland: the mountain itself, for
+  // there is no plain up here. Its spurs come down one before the other toward the sea on the left, each nearer one lower
+  // on the picture, stronger in tone and with larger trees, and the last runs out into the field without an edge. Scrub
+  // oak and pine in stands with bare slope between them, limestone in the gullies, and under the villages on the right
+  // the old garden terraces behind their dry walls
+  far() {},
+  near(c, o) {
+    const { y0, y1, sky, B, open, standing } = o, rand = mulberry32(19163), ground = terrRgb(THEME.top);
+    const slope = terrMix(B.leaf[2], ground, 0.5), shade = terrMix(B.leaf[1], ground, 0.42), stone = B.rock[0];
+    // the spurs, far to near: crest as [x, down from the foot of the skyline], haze, tree height, share of wood
+    const spurs = [
+      { keys: [[452, 2], [500, -7], [570, -12], [640, -5], [720, -13], [800, -9], [860, -3], [920, -7], [990, -1], [1060, 4], [1140, 3], [1210, 0], [1300, 3]], air: 0.34, tall: 5.8, wood: 0.5, foot: 14 },
+      { keys: [[384, 13], [410, 4], [462, -1], [520, 6], [590, 10], [680, 0], [740, -3], [830, 10], [940, 11], [1030, 5], [1130, 10], [1220, 5], [1300, 8]], air: 0.22, tall: 8.4, wood: 0.46, foot: 17, terraces: [930, 1290] },
+      { keys: [[226, 17], [262, 7], [312, 3], [366, 9], [440, 21], [540, 15], [626, 21], [724, 12], [810, 20], [900, 23], [1000, 16], [1090, 23], [1190, 16], [1300, 21]], air: 0.12, tall: 11, wood: 0.34, foot: 20, last: 1 },
+    ];
+    spurs.forEach((S, n) => {
+      const ridge = skyRidgeline(S.keys.map(k => [k[0], y0 + k[1]]), rand, 0.16), crest = x => skyRidgeY(ridge, x), x0 = S.keys[0][0];
+      const tone = (rgb, a) => terrCss(terrMix(rgb, sky, S.air), a), ink = 0.5 - S.air * 0.7, foot = y0 + S.keys[0][1] + S.foot;
+      const body = () => { c.beginPath(); c.moveTo(ridge[0][0], ridge[0][1]); for (const p of ridge) c.lineTo(p[0], p[1]); };
+      c.strokeStyle = terrInkCss(ink); c.lineWidth = 1.1; c.lineJoin = "round";
+      body(); c.stroke();
+      c.save();
+      body();
+      for (let x = 1300; x >= x0; x -= 20) c.lineTo(x, Math.min(y1 + 14, crest(x) + (S.foot + 6) * Math.min(1, 0.1 + (x - x0) / (S.last ? 150 : 55))));
+      c.closePath(); c.clip();
+      // (the last one is gone before the field's own patches of grass and flowers begin, which would lose their colour under it)
+      const low = y0 + (S.last ? 14 : 12 + n * 10), g = c.createLinearGradient(0, low, 0, low + (S.last ? 17 : 24));
+      g.addColorStop(0, tone(slope)); g.addColorStop(1, tone(slope, S.last ? 0 : 0.8));
+      c.fillStyle = g; c.fillRect(x0 - 4, y0 - 30, VW + 40 - x0, 90);
+      // gullies: the side of each rib that is turned from the sun, with pale rock at the head of some
+      for (let x = x0 + 14; x < 1290; x += 34 + rand() * 46) {
+        const y = crest(x), w = 12 + rand() * 20, d = S.foot * (0.6 + rand() * 0.35);
+        skyPoly(c, [[x, y - 1], [x + w * 0.55, crest(x + w * 0.55) - 1], [x + w * 1.5, y + d * 0.7], [x + w * 1.1, y + d], [x + w * 0.45, y + d * 0.55]], tone(shade, 0.78));
+        // broken ledges of it, wide and low, never one block alone
+        if (rand() < 0.5) for (let k = 0, rx = x - 4, ry = y + 3 + rand() * 4; k < 3; k++) {
+          const a = (3 + rand() * 3.4) * (0.7 + n * 0.3), h = a * (0.34 + rand() * 0.2);
+          skyPoly(c, [[rx - a, ry], [rx - a * 0.7, ry - h * 0.7], [rx - a * 0.1, ry - h], [rx + a * 0.6, ry - h * 0.6], [rx + a, ry]], tone(terrMix(stone, ground, 0.3)));
+          skyPoly(c, [[rx + a * 0.1, ry], [rx - a * 0.1, ry - h], [rx + a * 0.6, ry - h * 0.6], [rx + a, ry]], tone(terrMix(B.rock[1], ground, 0.2)));
+          c.strokeStyle = terrInkCss(ink * 0.8); c.lineWidth = 0.7;
+          c.beginPath(); c.moveTo(rx - a, ry); c.lineTo(rx + a, ry); c.stroke();
+          rx += a * (0.7 + rand() * 0.6); ry += h * (0.6 + rand() * 0.7);
+        }
+      }
+      // terraces: short dry walls that follow the slope, the bed above each a little lighter
+      if (S.terraces) for (let k = 0; k < 4; k++) for (let x = S.terraces[0] + rand() * 40; x < S.terraces[1];) {
+        const len = 30 + rand() * 54, dy = 3 + k * 3.3, line = q => crest(q) * 0.7 + (y0 + 7.5) * 0.3 + dy;
+        c.beginPath();
+        for (let t = 0; t <= 6; t++) { const q = x + len * t / 6; if (t) c.lineTo(q, line(q)); else c.moveTo(q, line(q)); }
+        c.strokeStyle = tone(terrMix(B.dry, ground, 0.2), 0.7); c.lineWidth = 2.4; c.stroke();
+        c.translate(0, 1.4); c.strokeStyle = tone(B.wall[1]); c.lineWidth = 1.4; c.stroke();
+        c.translate(0, 0.9); c.strokeStyle = terrInkCss(0.26); c.lineWidth = 0.7; c.stroke();
+        c.translate(0, -2.3);
+        x += len + 6 + rand() * 26;
+      }
+      c.restore();
+      c.lineJoin = "miter";
+      // the wood: stands of pine and scrub oak with open slope between them, thickest along the crests
+      const trees = [], stand = terrNoise(rand, 29), wooded = x => stand(x / 74) * 0.5 + 0.5 < S.wood;
+      // (the ground under a stand lies in its shade, so that from afar it is one dark mass and not a row of strokes)
+      c.fillStyle = tone(terrMix(B.leaf[1], ground, 0.3), 0.85);
+      c.beginPath();
+      for (let x = x0 + 20; x < 1290; x += 8) if (wooded(x) && !(S.terraces && x > S.terraces[0])) { const y = crest(x) + S.foot * 0.2; c.moveTo(x + 13, y); c.ellipse(x, y, 13, S.foot * (0.14 + rand() * 0.1), 0, 0, Math.PI * 2); }
+      c.fill();
+      for (let i = 0; i < 300 - n * 70; i++) {
+        const x = x0 + 8 + rand() * (1296 - x0), v = rand() * rand();
+        if (!wooded(x) && rand() < 0.94 || S.terraces && v > 0.12 && x > S.terraces[0]) continue;
+        const y = crest(x) + 0.6 + v * (S.foot * 0.8), pine = stand(x / 90 + 9) > -0.15;
+        if (y > y1 - 4 && !open(x)) continue;
+        let h = S.tall * (0.55 + rand() * 0.75) * (pine ? 1.1 : 0.66);
+        // no tall crown behind a pad or a plot of the first row: a tower and its bar will stand there
+        if (S.last) for (const p of standing) if (Math.abs(p.x - x) < 34) h = Math.min(h, 7);
+        trees.push([x, y, h, pine]);
+      }
+      trees.sort((a, b) => a[1] - b[1]);
+      for (const t of trees) plainTree(c, t[0], t[1], t[2], t[3] ? "pine" : "round", tone(terrMix(B.leaf[1], B.leaf[2], t[3] ? 0.1 : 0.4)), tone(terrMix(B.leaf[0], B.leaf[1], 0.25)), ink);
+    });
+    // wind-bent pines and scrub on the low ground behind the beach, in two loose companies with a gap between them
+    const haze = rgb => terrCss(terrMix(rgb, sky, 0.12)), shoreTrees = [];
+    for (const at of [40, 206]) for (let i = 0, m = 4 + Math.floor(rand() * 3); i < m; i++) {
+      const x = at + (rand() - 0.5) * 74, y = y0 + 23 + rand() * 11;
+      if (open(x)) shoreTrees.push([x, y, (rand() < 0.6 ? 12 : 7) * (0.8 + rand() * 0.4)]);
+    }
+    shoreTrees.sort((a, b) => a[1] - b[1]);
+    for (const t of shoreTrees) plainTree(c, t[0], t[1], t[2], t[2] > 9 ? "pine" : "round", haze(terrMix(B.leaf[1], B.leaf[2], 0.2)), haze(terrMix(B.leaf[0], B.leaf[1], 0.25)), 0.42);
   },
 };
 // ==================================== END BACKDROP SECTION: musadagh ====================================
@@ -79643,6 +80560,58 @@ function startBriefMosaic(lvl) {
 }
 let briefMosaicReplay = true;   // the stones fly in every time a chronicle opens
 
+// (polish 361) the plate's own band, for the plate itself and for the War Council's card (plateBandUrl): nx and ny are
+// the bead steps between the corner knots
+function paintPlateBand(c, W, H, gilt, madder, nx, ny) {
+  const F = BRIEF_FRAME;
+  c.fillStyle = "#2c1e10";
+  c.fillRect(0, 0, W, H);
+  c.fillStyle = gilt;
+  c.fillRect(2, 2, W - 4, H - 4);
+  c.fillStyle = "#2c1e10";
+  c.fillRect(9, 9, W - 18, H - 18);
+  c.fillStyle = madder;
+  c.fillRect(11, 11, W - 22, H - 22);
+  c.fillStyle = "#2c1e10";
+  c.fillRect(F - 9, F - 9, W - (F - 9) * 2, H - (F - 9) * 2);
+  c.fillStyle = gilt;
+  c.fillRect(F - 7, F - 7, W - (F - 7) * 2, H - (F - 7) * 2);
+  c.fillStyle = "#2c1e10";
+  c.fillRect(F - 2, F - 2, W - (F - 2) * 2, H - (F - 2) * 2);
+  c.fillStyle = "#f0cf85";
+  const beadAt = (x, y) => { c.moveTo(x + 2.6, y); c.arc(x, y, 2.6, 0, Math.PI * 2); };
+  c.beginPath();
+  const mid = (11 + F - 9) / 2;
+  for (let x = 56; x <= W - 56; x += (W - 112) / nx) { beadAt(x, mid); beadAt(x, H - mid); }
+  for (let y = 56; y <= H - 56; y += (H - 112) / ny) { beadAt(mid, y); beadAt(W - mid, y); }
+  c.fill();
+  for (const corner of [[mid + 4, mid + 4], [W - mid - 4, mid + 4], [mid + 4, H - mid - 4], [W - mid - 4, H - mid - 4]]) {
+    c.fillStyle = "#2c1e10";
+    c.fillRect(corner[0] - 17, corner[1] - 17, 34, 34);
+    c.fillStyle = "#7d211b";
+    c.fillRect(corner[0] - 15, corner[1] - 15, 30, 30);
+    briefKnot(c, corner[0], corner[1], 11.5);
+  }
+}
+// (polish 361) the same band as a frame's border-image: a small ring of it, four beads to a side, cut in nine by the
+// stylesheet (its corners are 42 of 196 parts). Baked once, when the Hall first opens, for the War
+// Council's card; flat colours, because a gradient would show a step at every repeat. "" where it cannot be made: the old frame stays
+let plateBandData = null;
+function plateBandUrl() {
+  if (plateBandData !== null) return plateBandData;
+  plateBandData = "";
+  try {
+    const k = (window.devicePixelRatio || 1) > 1.5 ? 1.5 : 1, cv = document.createElement("canvas"), c = cv.getContext("2d");
+    cv.width = cv.height = 196 * k;
+    c.scale(k, k);
+    paintPlateBand(c, 196, 196, "#d7a64c", "#8f2a22", 3, 3);
+    // the middle is open but for the knots' inner corners, which stand 3 parts over the band
+    c.clearRect(BRIEF_FRAME, 42, 196 - BRIEF_FRAME * 2, 112);
+    c.clearRect(42, BRIEF_FRAME, 112, 196 - BRIEF_FRAME * 2);
+    plateBandData = "url(" + cv.toDataURL() + ")";
+  } catch (err) { plateBandData = ""; }
+  return plateBandData;
+}
 function renderBriefArt(levelIndex) {
   const cv = $("briefArt");
   if (!cv || levelIndex === briefArtLevel) return;
@@ -79657,41 +80626,14 @@ function renderBriefArt(levelIndex) {
     c.clearRect(0, 0, W, H);
 
     // the border: ink, a gilt fillet, a crimson band set with gold beads, a second fillet
-    c.fillStyle = "#2c1e10";
-    c.fillRect(0, 0, W, H);
     const gilt = c.createLinearGradient(0, 0, W, H);
     gilt.addColorStop(0, "#fbe7a1");
     gilt.addColorStop(0.5, "#d7a64c");
     gilt.addColorStop(1, "#a87c34");
-    c.fillStyle = gilt;
-    c.fillRect(2, 2, W - 4, H - 4);
-    c.fillStyle = "#2c1e10";
-    c.fillRect(9, 9, W - 18, H - 18);
     const madder = c.createLinearGradient(0, 0, W, H);
     madder.addColorStop(0, "#bf4234");
     madder.addColorStop(1, "#8f2a22");
-    c.fillStyle = madder;
-    c.fillRect(11, 11, W - 22, H - 22);
-    c.fillStyle = "#2c1e10";
-    c.fillRect(F - 9, F - 9, W - (F - 9) * 2, H - (F - 9) * 2);
-    c.fillStyle = gilt;
-    c.fillRect(F - 7, F - 7, W - (F - 7) * 2, H - (F - 7) * 2);
-    c.fillStyle = "#2c1e10";
-    c.fillRect(F - 2, F - 2, W - (F - 2) * 2, H - (F - 2) * 2);
-    c.fillStyle = "#f0cf85";
-    const beadAt = (x, y) => { c.moveTo(x + 2.6, y); c.arc(x, y, 2.6, 0, Math.PI * 2); };
-    c.beginPath();
-    const mid = (11 + F - 9) / 2;
-    for (let x = 56; x <= W - 56; x += (W - 112) / 30) { beadAt(x, mid); beadAt(x, H - mid); }
-    for (let y = 56; y <= H - 56; y += (H - 112) / 27) { beadAt(mid, y); beadAt(W - mid, y); }
-    c.fill();
-    for (const corner of [[mid + 4, mid + 4], [W - mid - 4, mid + 4], [mid + 4, H - mid - 4], [W - mid - 4, H - mid - 4]]) {
-      c.fillStyle = "#2c1e10";
-      c.fillRect(corner[0] - 17, corner[1] - 17, 34, 34);
-      c.fillStyle = "#7d211b";
-      c.fillRect(corner[0] - 15, corner[1] - 15, 30, 30);
-      briefKnot(c, corner[0], corner[1], 11.5);
-    }
+    paintPlateBand(c, W, H, gilt, madder, 30, 27);
 
     // spandrels of deep madder above the arch, a knot in each
     const deep = c.createLinearGradient(0, y0, 0, y0 + BRIEF_ARCH);
@@ -96909,6 +97851,7 @@ function openHall(tabId) {
     // the page under the Hall is out of reach while it is open: no Tab stop, no screen-reader detour
     overlayEl.setAttribute("inert", "");
     hallEl.classList.remove("hlHidden");
+    if (plateBandUrl()) hallEl.style.setProperty("--plateBand", plateBandUrl());
     document.body.classList.add("hallUp");
     hallLayoutWas = hallLayout();
     // the tap that opened the Hall may be the first of two: for a moment the Hall takes no press (.hlSettling),
@@ -102661,9 +103604,12 @@ function photoBlow(p) {
   if (p < 0) { foe.hp = foe.maxHp * 0.12; return; }
   const at = enemyPos(foe), boss = foe.type === "boss", age = Cam.gameS(p, boss);
   enemies = [];
-  corpses.push({ x: at.x, y: at.y, k: foe.r / 11, color: foe.def.color, t: Math.max(0.05, 0.8 - age), type: foe.type, name: foe.def.name, fly: !!foe.fly });
+  // (polish 361: drawn once where he stands, so that he falls in the pose he was seen in; the frame paints over it)
+  ctx.setTransform(DPR * scale, 0, 0, DPR * scale, DPR * offX, DPR * offY); drawEnemy(foe, at);
+  const falls = layFallen(foe, at), body = corpses[corpses.length - 1];
+  body.t = Math.max(0.05, body.t - age);
   particles.push({ x: at.x, y: at.y - 22 - 26 * age, vx: 0, vy: -26, life: 0.9 - age, color: "#ffd27a", size: 0, text: "+" + foe.bounty });
-  for (let i = 0; i < 8; i++) {
+  if (!falls) for (let i = 0; i < 8; i++) {
     const a = i * 0.785 + 0.3, sp = 28 + (i * 37 % 45);
     particles.push({ x: at.x + Math.cos(a) * sp * age, y: at.y - 6 + (Math.sin(a) * sp * 0.6 - 30) * age + 30 * age * age, vx: 0, vy: 0, life: 0.55 - age, color: "#e8c88a", size: 2.5 });
   }
