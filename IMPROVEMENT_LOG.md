@@ -5499,3 +5499,8 @@ The fall photographed on the merged page (Ani, Dvin, Shushi): with the old beat 
 ### gfx-medium-198: group 3 started (22 December, 21:16 UTC)
 
 smoke, book, kit, banks: run wf_dd11bfa6-2f6, same script, base and md5. Then the merge of all twelve.
+
+Owner's ruling, 23 December: "Keep walls broken". The citadel keeps its broken walls through the fall; merge.py changed and the
+fall photographed again (Ani, Dvin, Shushi: walls and fires stay in place). Everything else about the fall stays as it was, and
+effects-8 stays out. Merged page of the eight areas is now md5 8fae3424.
+Group 3 at 03:12 UTC: the machine restarted, the run went on by itself; all four first judges "better", the revisions are running.

@@ -36,9 +36,8 @@ if 'far' in areas and 'dusk' in areas:
     once("function skylineLampsOn(tod) { return tod.lit && bgBaked && bgBaked.lamps && !(photo && photo.plain) ? unit01(tod.dark + tod.dusk * 0.4) : 0; }",
          "function skylineLampsOn(tod) {\n  if (!bgBaked || !bgBaked.lamps || (photo && photo.plain)) return 0;\n  const at = h => (h.lit ? unit01(h.dark + h.dusk * 0.4) : 0);\n  return hourPass.on ? mix(at(hourPass.from), at(tod), hourPass.k) : at(tod);   // (they come up with the passing hour)\n}")
 if 'citadel' in areas:
-    # the owner's ruling: the beat after the fall stays as it was, whole walls and the fires' old places
-    once("  if (!fallen) fortHurt = fortHurtStage();\n", "  fortHurt = fallen ? 0 : fortHurtStage();\n")
-    i = t.index("The beat\n  // after the fall changes nothing: the citadel stands in it as it stood when the last defender fell\n")
+    # the owner's word, 23 December ("Keep walls broken"): the area's own code stands, the walls stay through the fall as they were
+    assert t.count("  if (!fallen) fortHurt = fortHurtStage();\n") == 1
     once("The beat\n  // after the fall changes nothing: the citadel stands in it as it stood when the last defender fell\n",
-         "The beat\n  // after the fall keeps the picture it always had (the owner's ruling, 22 December)\n")
+         "The beat\n  // after the fall leaves it as it stood when the last defender fell (the owner's word, 23 December)\n")
 open(out, 'w').write(t)
