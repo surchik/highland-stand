@@ -5694,3 +5694,10 @@ modern towers' ranks alike, vehicles as boxes, early towers with western blue co
 - Drawing speed measured (1600x900, software drawing, late waves, three alternating runs of 170 frames a page; ms a frame, medium → large): median Avarayr 33.0→32.5,
   Van 32.9→31.9, Sis 36.3→33.7, Sardarapat 36.0→36.3, Shushi 33.3→35.9. Slowest frame 48.5→46.5, 47.3→56.9, 46.2→49.3, 55.8→50.2, 47.5→57.7. So no
   steady cost; Shushi (+8% at the median) and the slowest frames at Van and Shushi (about +10 ms) are worse in this run, too few runs to call. Not measured on a real iPhone.
+
+### ground-trial-200: started (23 December; owner's word: "Try the ground repaint")
+
+- A trial on three fields only: Erebuni, Sis, Stepanakert 2023 (the three the judges name most that are also in the usual 21 pictures). The other 14 must stay identical to the
+  pixel (guard.js hashes the baked ground). The loop as a whole stays paused.
+- Cause of the fault, in the code: terrPlanPatches strews ovals of two tones until half of any field is covered, and the detail is spread evenly.
+- Three designs built apart, each on all three fields: landform, land use, value masses. Then judged blind against today's ground. Brief and tools: docs/wip/ground-trial.
