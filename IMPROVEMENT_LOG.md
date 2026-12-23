@@ -5559,7 +5559,7 @@ modern towers' ranks alike, vehicles as boxes, early towers with western blue co
 - Hills: two designs (patches/banks.patch: worked hills; patches/banks2.patch: broken banks) against the present domes and the old wedges, four
   blind judges with rotated letters (run wf_9ab3099c-07a).
 
-### gfx-medium-198: the hills, chosen blind twice (23 December, 12:00 UTC)
+### gfx-medium-198: the hills, chosen blind twice (23 December, 11:52 UTC)
 
 - Round one, four judges, twelve pictures, four versions with rotated letters (overall / mean rank): present hills 6.25 / 1.5, broken banks 6.0 / 2.0,
   worked hills 4.75 / 3.25, the old wedges 4.6 / 3.25. One judge of four put the old wedges first. Both redesigns lose.
@@ -5569,3 +5569,9 @@ modern towers' ranks alike, vehicles as boxes, early towers with western blue co
   blind rounds, 3 pictures of 19 change).
 - What all eight say: relief here stands as single pieces on flat ground; the best of the kind let height shape the road and the field. More work on
   the hills will not close that. The flat ground is the next thing, if the owner agrees to the repaint trial.
+
+### gfx-medium-198: the small fixes judged, final merge (23 December, 11:58 UTC)
+
+- Independent judge: arrows, smoke, map, helmet all better. Two low faults on the map: a siege tent in the moved Araxes at Avarayr (fixed: camps keep
+  13 units clear of every river; six of sixteen camps moved, all looked at), water glints over the bridge decks (left, barely visible).
+- All twelve areas merged again into the final page; full regression and blind round 13, second take, to follow.
