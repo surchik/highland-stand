@@ -1,0 +1,269 @@
+diff --git a/index.html b/index.html
+index a9bcc22..3412304 100644
+--- a/index.html
++++ b/index.html
+@@ -29791,6 +29791,10 @@ function bgHorizonFringe(c, rand) {
+     const w = unprojGround(x, edge + 2);
+     return terrClear(w.x, w.y, 7, true) && !(T.gorge && T.gorge.near(w.x, w.y));
+   };
++  // (polish 361) Van and Musa Dagh paint the whole middle distance themselves, from the foot of the skyline down over
++  // the edge of the field, in place of the fringe: a row of shrubs at one height was the second ruler line under the first
++  const near = TERR_SCENERY[T.name] && TERR_SCENERY[T.name].near;
++  if (near) { bgFarWater(c); near(c, { y0: HORIZON - BACKDROP_LIFT, y1: edge, sky, B, open, standing }); return; }
+   // in winter the brush carries snow: a pale body with the dark twigs showing along its shaded underside
+   const leaf = kind === "snow" ? [[62, 70, 78], [206, 218, 234], B.snow] : B.leaf.map(t => terrMix(t, sky, 0.1));
+   for (let x = -14 + r() * 50; x < VW + 10;) {
+@@ -75460,6 +75464,43 @@ function bgVan1915(c) {
+   }
+ }
+ 
++// (polish 361) What stands in the middle distance of Van and Musa Dagh, between the size of the skyline's trees and the
++// size of the field's: one crown, its shaded side and its light, and a thin contour. `ink` is the contour's strength,
++// which grows with nearness, as the haze over the colours thins. kind: "poplar", "round" or "pine"
++function plainTree(c, x, y, h, kind, lit, shade, ink) {
++  const w = h * (kind === "poplar" ? 0.13 : kind === "pine" ? 0.27 : 0.42), mid = y - h * (kind === "poplar" ? 0.54 : 0.6);
++  const body = () => {
++    c.beginPath();
++    if (kind === "pine") {
++      c.moveTo(x, y - h);
++      c.lineTo(x + w * 0.62, y - h * 0.52); c.lineTo(x + w * 0.42, y - h * 0.54); c.lineTo(x + w, y - h * 0.1);
++      c.lineTo(x - w, y - h * 0.1); c.lineTo(x - w * 0.42, y - h * 0.54); c.lineTo(x - w * 0.62, y - h * 0.52);
++      c.closePath();
++    } else if (kind === "poplar") {
++      c.moveTo(x, y - h);
++      c.bezierCurveTo(x + w * 0.9, y - h * 0.8, x + w * 1.5, y - h * 0.16, x, y - h * 0.1);
++      c.bezierCurveTo(x - w * 1.5, y - h * 0.16, x - w * 0.9, y - h * 0.8, x, y - h);
++      c.closePath();
++    }
++    else { c.ellipse(x - w * 0.3, mid + h * 0.06, w * 0.72, h * 0.29, 0, 0, Math.PI * 2); c.moveTo(x + w * 1.05, mid); c.ellipse(x + w * 0.35, mid, w * 0.7, h * 0.36, 0, 0, Math.PI * 2); }
++  };
++  c.strokeStyle = c.fillStyle = terrInkCss(ink);
++  c.lineWidth = Math.max(0.8, h * 0.05);
++  c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - h * 0.35); c.stroke();
++  c.lineWidth = Math.max(1.2, h * 0.09);
++  c.lineJoin = "round";
++  body(); c.stroke();
++  c.lineJoin = "miter";
++  c.fillStyle = shade;
++  body(); c.fill();
++  c.fillStyle = lit;
++  c.beginPath();
++  if (kind === "pine") { c.moveTo(x, y - h); c.lineTo(x - w * 0.62, y - h * 0.52); c.lineTo(x - w * 0.42, y - h * 0.54); c.lineTo(x - w, y - h * 0.1); c.lineTo(x - w * 0.1, y - h * 0.1); }
++  else if (kind === "poplar") { c.moveTo(x, y - h * 0.97); c.bezierCurveTo(x + w * 0.3, y - h * 0.7, x + w * 0.35, y - h * 0.2, x - w * 0.5, y - h * 0.2); c.bezierCurveTo(x - w * 1.15, y - h * 0.3, x - w * 0.75, y - h * 0.75, x, y - h * 0.97); }
++  else c.ellipse(x - w * 0.22, mid - h * 0.07, w * 0.55, h * 0.22, 0, 0, Math.PI * 2);
++  c.fill();
++}
++
+ TERR_SCENERY.van = {
+   // the Aygestan gardens: orchards in blossom inside their walls, rows of poplars along the water channels,
+   // and the flat-roofed mud-brick houses of the quarter
+@@ -75492,6 +75533,117 @@ TERR_SCENERY.van = {
+     nearHut("carpet", 22, 16, { margin: 10, front: 1 });
+     stork();
+   },
++  // (polish 361) The ground between the skyline and the field, in place of the shared farmland. We stand with the
++  // defenders in Aygestan and look west, to the Rock, the old city under it and the lake beyond. So the garden suburb
++  // comes toward us on the left: plots inside mud walls, poplars along their channels, fruit trees in blossom, flat
++  // roofs; to the right it thins out into the open tilled land before the city wall, and then the meadows of the lake.
++  // The plots are cells of one net of lanes that draws together toward the skyline, so size, tone and contour all fall
++  // off together; nothing in it is level, and its trees and roofs stand up across the foot of the skyline
++  far() {},
++  near(c, o) {
++    const { y0, y1, sky, B, open, standing } = o, rand = mulberry32(19153), ground = terrRgb(THEME.top);
++    const wave = terrNoise(rand, 17), near = y => Math.max(0, Math.min(1, (y - y0) / (y1 + 4 - y0)));
++    const tone = (rgb, y, a) => terrCss(terrMix(rgb, sky, 0.46 - 0.3 * near(y)), a), ink = y => 0.2 + 0.32 * near(y);
++    // how much of the garden suburb there is at x, seen at the foot of the skyline: all of it left of the old city
++    const suburb = u => Math.max(0, Math.min(1, (690 - u) / 170));
++    const VX = 700, VY = 114, rows = [y0 - 1.5, y0 + 4.5, y0 + 12, y0 + 22, y0 + 35], net = [], first = -25, last = 14;
++    for (let j = 0; j < rows.length; j++) {
++      net.push([]);
++      const gap = (rows[j] - VY) * 1.62;
++      for (let i = first; i <= last; i++) {
++        const x = VX + i * gap + (rand() - 0.5) * gap * 0.34;
++        net[j].push([x, rows[j] + wave(x / 95 + j * 3.7) * (1.3 + j * 0.8) + (rand() - 0.5) * (0.8 + j * 0.5)]);
++      }
++    }
++    const shoreAt = y => 1046 + Math.min(34, (y - y0) * 2.4);   // (short of the lake's beach)
++    const lush = terrMix(B.leaf[1], ground, 0.42), meadow = terrMix(B.leaf[2], ground, 0.6), tilled = terrMix(B.earth, ground, 0.45), dry = terrMix(B.dry, ground, 0.35);
++    const mudLit = [214, 190, 148], mudShade = [150, 122, 94], stands = [];
++    // a mud wall from p to q: its face, the light along its top, ink under it; it stops short for whatever stands there
++    const wall = (p, q) => {
++      const at = t => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t], n = 6, tall = v => 1.5 + 3.1 * near(v[1]);
++      for (let k = 0; k < n; k++) {
++        const a = at(k / n), b = at((k + 1) / n);
++        if (a[1] > y1 - 7 && !(open(a[0]) && open(b[0]))) continue;
++        stands.push([Math.max(a[1], b[1]), () => {
++          const side = Math.abs(q[0] - p[0]) < Math.abs(q[1] - p[1]) * 2.2 && q[0] > p[0];
++          skyPoly(c, [[a[0] - 0.3, a[1]], [a[0] - 0.3, a[1] - tall(a)], [b[0] + 0.3, b[1] - tall(b)], [b[0] + 0.3, b[1]]], tone(side ? mudShade : terrMix(mudLit, mudShade, 0.35), a[1]));
++          c.strokeStyle = tone(mudLit, a[1]); c.lineWidth = 0.7 + 0.5 * near(a[1]);
++          c.beginPath(); c.moveTo(a[0], a[1] - tall(a)); c.lineTo(b[0], b[1] - tall(b)); c.stroke();
++          c.strokeStyle = terrInkCss(ink(a[1])); c.lineWidth = 0.8;
++          c.beginPath(); c.moveTo(a[0], a[1] + 0.3); c.lineTo(b[0], b[1] + 0.3); c.stroke();
++        }]);
++      }
++    };
++    // (none out on the bare point of the lake, where a crown would stand on the sand)
++    const tree = (x, y, kind, h) => {
++      if (x > 1034 || y > y1 - 7 && !open(x)) return;
++      // no tall crown behind a pad or a plot of the first row: a tower and its bar will stand there
++      for (const p of standing) if (Math.abs(p.x - x) < 34) h = Math.min(h, 9);
++      const bloom = kind === "bloom", lit = bloom ? [244, 230, 226] : kind === "poplar" ? B.leaf[2] : terrMix(B.leaf[1], B.leaf[2], 0.4), shade = bloom ? [204, 178, 180] : B.leaf[0];
++      stands.push([y, () => plainTree(c, x, y, h, kind === "poplar" ? kind : "round", tone(lit, y), tone(terrMix(shade, lit, 0.25), y), ink(y))]);
++    };
++    const house = (x, y, w) => {
++      const h = w * (0.44 + rand() * 0.14), pale = rand() * 0.5;
++      if (y > y1 - 7 && !(open(x) && open(x + w))) return;
++      stands.push([y, () => {
++        c.fillStyle = terrInkCss(ink(y));
++        c.fillRect(x - 0.9, y - h - 2.3, w + 1.8, h + 2.9);
++        skyHouse(c, x, y, w, h, terrMix(terrMix(mudLit, [240, 220, 186], pale), sky, 0.34 - 0.24 * near(y)), terrMix(mudShade, sky, 0.34 - 0.24 * near(y)), { win: tone([78, 56, 44], y), door: tone([72, 50, 40], y), rand });
++      }]);
++    };
++    for (let j = 0; j < rows.length - 1; j++) for (let i = 0; i < last - first; i++) {
++      const A = net[j][i], D = net[j][i + 1], P = net[j + 1][i], Q = net[j + 1][i + 1];
++      if (Math.max(D[0], Q[0]) < -30 || Math.min(A[0], P[0]) > shoreAt(P[1])) continue;
++      const u = VX + (i + 0.5 + first) * (y0 - VY) * 1.62, town = suburb(u), roll = rand(), pick = rand(), deep = rand();
++      const at = (s, t) => [(A[0] + (D[0] - A[0]) * s) * (1 - t) + (P[0] + (Q[0] - P[0]) * s) * t, (A[1] + (D[1] - A[1]) * s) * (1 - t) + (P[1] + (Q[1] - P[1]) * s) * t];
++      const y = (A[1] + P[1]) / 2, right = shoreAt(P[1]) - 4;
++      // the plot itself; the nearest ones lie open to the field here and there
++      if (D[0] < right && Q[0] < right + 6 && (j < rows.length - 2 || deep < 0.62)) {
++        c.fillStyle = tone(roll < 0.46 ? lush : roll < 0.66 ? tilled : roll < 0.86 ? meadow : dry, y, j === rows.length - 2 ? 0.75 : 0.95);
++        const m = 0.03, e = j === rows.length - 2 ? 0.6 + deep * 0.5 : 1;
++        c.beginPath();
++        [at(m, 0.05), at(1 - m, 0.05), at(1 - m, e * 0.97), at(0.5, e * 1.02), at(m, e * 0.94)].forEach((p, k) => (k ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])));
++        c.closePath(); c.fill();
++        // furrows, on the tilled plots near enough to show them
++        if (roll >= 0.46 && roll < 0.66 && j > 0) {
++          c.strokeStyle = terrCss(terrLit(tilled, -0.35), 0.2 + 0.12 * j); c.lineWidth = 0.7;
++          c.beginPath();
++          for (let k = 1; k < 7; k++) { const a = at(k / 7, 0.12), b = at(k / 7, e * 0.86); if (Math.max(a[0], b[0]) < right) { c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); } }
++          c.stroke();
++        }
++      }
++      if (rand() < town * 0.72) wall(A, D);
++      if (rand() < town * 0.62) wall(A, j === rows.length - 2 ? at(0, 0.55) : P);
++      const big = 0.5 + 0.9 * near(y) + 0.15 * j;
++      if (rand() < town * [0.7, 0.62, 0.55, 0.12][j]) { const h = at(0.14 + rand() * 0.4, 0.3 + rand() * 0.3); house(h[0], h[1], (14 + rand() * 6) * (0.62 + 0.86 * near(h[1]))); }
++      // poplars in a row along the channel at the plot's side, an orchard inside it, or nothing
++      if (pick < 0.2 + 0.22 * town - 0.09 * Math.max(0, j - 1)) {
++        const side = rand() < 0.5 ? 0.06 : 0.94, n = (j > 1 ? 2 : 3) + Math.floor(rand() * 3);
++        for (let k = 0; k < n; k++) { const p = at(side + (rand() - 0.5) * 0.05, (k + 0.5) / n * 0.92); tree(p[0], p[1], "poplar", (11 + rand() * 9) * big * 1.2); }
++      } else if (pick < 0.32 + 0.45 * town && (j < 3 || town > 0.3)) {
++        const bloom = rand() < 0.55, n = j > 2 ? 3 : 5;
++        for (let k = 0; k < n; k++) { const p = at(0.14 + (k % 3) * 0.34 + rand() * 0.08, k < 3 ? 0.36 : 0.74); tree(p[0], p[1], bloom ? "bloom" : "round", (6.4 + rand() * 2) * big * 1.2); }
++      }
++    }
++    // the road from the edge of the field to the gate of the old city, narrowing as it goes
++    const gate = FAR_ROAD_TO.van, from = gate + 176;
++    const way = t => [from + (gate - from) * t * t * (3 - 2 * t) + Math.sin(t * 7 + 0.6) * 22 * Math.pow(1 - t, 1.3), y1 + 5 - (y1 + 5 - y0) * (1 - (1 - t) * (1 - t))];
++    for (const pass of [0, 1]) for (let i = 0; i < 44; i++) {
++      c.globalAlpha = Math.min(1, 0.02 + i / 22);   // (it comes out of the grass of the field)
++      const a = way(i / 44), b = way((i + 1) / 44);
++      c.strokeStyle = pass ? tone(terrMix(B.crown, ground, 0.15), a[1]) : terrInkCss(0.12 + 0.2 * near(a[1]));
++      c.lineWidth = 1 + 4.4 * Math.pow(1 - i / 44, 1.7) + (pass ? 0 : 1.2);
++      c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke();
++    }
++    c.globalAlpha = 1;
++    // the gardens nearest the city wall, against its foot
++    for (let i = 0; i < 26; i++) {
++      const x = 640 + rand() * 390, kind = rand();
++      if (Math.abs(x - gate) > 12) tree(x, y0 + 0.6 + rand() * 3, kind < 0.3 ? "poplar" : kind < 0.55 ? "bloom" : "round", kind < 0.3 ? 9 + rand() * 4 : 4.4 + rand() * 1.8);
++    }
++    stands.sort((a, b) => a[0] - b[0]);
++    for (const s of stands) s[1]();
++  },
+ };
+ // ==================================== END BACKDROP SECTION: van ====================================
+ 
+@@ -75668,6 +75820,91 @@ TERR_SCENERY.musadagh = {
+     shepherd(fold(), "#5a4a3c");
+     nearHut("carpet", 22, 16, { margin: 10, front: 1 });
+   },
++  // (polish 361) The ground between the skyline and the field, in place of the shared farmland: the mountain itself, for
++  // there is no plain up here. Its spurs come down one before the other toward the sea on the left, each nearer one lower
++  // on the picture, stronger in tone and with larger trees, and the last runs out into the field without an edge. Scrub
++  // oak and pine in stands with bare slope between them, limestone in the gullies, and under the villages on the right
++  // the old garden terraces behind their dry walls
++  far() {},
++  near(c, o) {
++    const { y0, y1, sky, B, open, standing } = o, rand = mulberry32(19163), ground = terrRgb(THEME.top);
++    const slope = terrMix(B.leaf[2], ground, 0.5), shade = terrMix(B.leaf[1], ground, 0.42), stone = B.rock[0];
++    // the spurs, far to near: crest as [x, down from the foot of the skyline], haze, tree height, share of wood
++    const spurs = [
++      { keys: [[452, 2], [500, -7], [570, -12], [640, -5], [720, -13], [800, -9], [860, -3], [920, -7], [990, -1], [1060, 4], [1140, 3], [1210, 0], [1300, 3]], air: 0.34, tall: 5.8, wood: 0.5, foot: 14 },
++      { keys: [[384, 13], [410, 4], [462, -1], [520, 6], [590, 10], [680, 0], [740, -3], [830, 10], [940, 11], [1030, 5], [1130, 10], [1220, 5], [1300, 8]], air: 0.22, tall: 8.4, wood: 0.46, foot: 17, terraces: [930, 1290] },
++      { keys: [[226, 17], [262, 7], [312, 3], [366, 9], [440, 21], [540, 15], [626, 21], [724, 12], [810, 20], [900, 23], [1000, 16], [1090, 23], [1190, 16], [1300, 21]], air: 0.12, tall: 11, wood: 0.34, foot: 20, last: 1 },
++    ];
++    spurs.forEach((S, n) => {
++      const ridge = skyRidgeline(S.keys.map(k => [k[0], y0 + k[1]]), rand, 0.16), crest = x => skyRidgeY(ridge, x), x0 = S.keys[0][0];
++      const tone = (rgb, a) => terrCss(terrMix(rgb, sky, S.air), a), ink = 0.5 - S.air * 0.7, foot = y0 + S.keys[0][1] + S.foot;
++      const body = () => { c.beginPath(); c.moveTo(ridge[0][0], ridge[0][1]); for (const p of ridge) c.lineTo(p[0], p[1]); };
++      c.strokeStyle = terrInkCss(ink); c.lineWidth = 1.1; c.lineJoin = "round";
++      body(); c.stroke();
++      c.save();
++      body();
++      for (let x = 1300; x >= x0; x -= 20) c.lineTo(x, Math.min(y1 + 14, crest(x) + (S.foot + 6) * Math.min(1, 0.1 + (x - x0) / (S.last ? 150 : 55))));
++      c.closePath(); c.clip();
++      // (the last one is gone before the field's own patches of grass and flowers begin, which would lose their colour under it)
++      const low = y0 + (S.last ? 14 : 12 + n * 10), g = c.createLinearGradient(0, low, 0, low + (S.last ? 17 : 24));
++      g.addColorStop(0, tone(slope)); g.addColorStop(1, tone(slope, S.last ? 0 : 0.8));
++      c.fillStyle = g; c.fillRect(x0 - 4, y0 - 30, VW + 40 - x0, 90);
++      // gullies: the side of each rib that is turned from the sun, with pale rock at the head of some
++      for (let x = x0 + 14; x < 1290; x += 34 + rand() * 46) {
++        const y = crest(x), w = 12 + rand() * 20, d = S.foot * (0.6 + rand() * 0.35);
++        skyPoly(c, [[x, y - 1], [x + w * 0.55, crest(x + w * 0.55) - 1], [x + w * 1.5, y + d * 0.7], [x + w * 1.1, y + d], [x + w * 0.45, y + d * 0.55]], tone(shade, 0.78));
++        // broken ledges of it, wide and low, never one block alone
++        if (rand() < 0.5) for (let k = 0, rx = x - 4, ry = y + 3 + rand() * 4; k < 3; k++) {
++          const a = (3 + rand() * 3.4) * (0.7 + n * 0.3), h = a * (0.34 + rand() * 0.2);
++          skyPoly(c, [[rx - a, ry], [rx - a * 0.7, ry - h * 0.7], [rx - a * 0.1, ry - h], [rx + a * 0.6, ry - h * 0.6], [rx + a, ry]], tone(terrMix(stone, ground, 0.3)));
++          skyPoly(c, [[rx + a * 0.1, ry], [rx - a * 0.1, ry - h], [rx + a * 0.6, ry - h * 0.6], [rx + a, ry]], tone(terrMix(B.rock[1], ground, 0.2)));
++          c.strokeStyle = terrInkCss(ink * 0.8); c.lineWidth = 0.7;
++          c.beginPath(); c.moveTo(rx - a, ry); c.lineTo(rx + a, ry); c.stroke();
++          rx += a * (0.7 + rand() * 0.6); ry += h * (0.6 + rand() * 0.7);
++        }
++      }
++      // terraces: short dry walls that follow the slope, the bed above each a little lighter
++      if (S.terraces) for (let k = 0; k < 4; k++) for (let x = S.terraces[0] + rand() * 40; x < S.terraces[1];) {
++        const len = 30 + rand() * 54, dy = 3 + k * 3.3, line = q => crest(q) * 0.7 + (y0 + 7.5) * 0.3 + dy;
++        c.beginPath();
++        for (let t = 0; t <= 6; t++) { const q = x + len * t / 6; if (t) c.lineTo(q, line(q)); else c.moveTo(q, line(q)); }
++        c.strokeStyle = tone(terrMix(B.dry, ground, 0.2), 0.7); c.lineWidth = 2.4; c.stroke();
++        c.translate(0, 1.4); c.strokeStyle = tone(B.wall[1]); c.lineWidth = 1.4; c.stroke();
++        c.translate(0, 0.9); c.strokeStyle = terrInkCss(0.26); c.lineWidth = 0.7; c.stroke();
++        c.translate(0, -2.3);
++        x += len + 6 + rand() * 26;
++      }
++      c.restore();
++      c.lineJoin = "miter";
++      // the wood: stands of pine and scrub oak with open slope between them, thickest along the crests
++      const trees = [], stand = terrNoise(rand, 29), wooded = x => stand(x / 74) * 0.5 + 0.5 < S.wood;
++      // (the ground under a stand lies in its shade, so that from afar it is one dark mass and not a row of strokes)
++      c.fillStyle = tone(terrMix(B.leaf[1], ground, 0.3), 0.85);
++      c.beginPath();
++      for (let x = x0 + 20; x < 1290; x += 8) if (wooded(x) && !(S.terraces && x > S.terraces[0])) { const y = crest(x) + S.foot * 0.2; c.moveTo(x + 13, y); c.ellipse(x, y, 13, S.foot * (0.14 + rand() * 0.1), 0, 0, Math.PI * 2); }
++      c.fill();
++      for (let i = 0; i < 300 - n * 70; i++) {
++        const x = x0 + 8 + rand() * (1296 - x0), v = rand() * rand();
++        if (!wooded(x) && rand() < 0.94 || S.terraces && v > 0.12 && x > S.terraces[0]) continue;
++        const y = crest(x) + 0.6 + v * (S.foot * 0.8), pine = stand(x / 90 + 9) > -0.15;
++        if (y > y1 - 4 && !open(x)) continue;
++        let h = S.tall * (0.55 + rand() * 0.75) * (pine ? 1.1 : 0.66);
++        // no tall crown behind a pad or a plot of the first row: a tower and its bar will stand there
++        if (S.last) for (const p of standing) if (Math.abs(p.x - x) < 34) h = Math.min(h, 7);
++        trees.push([x, y, h, pine]);
++      }
++      trees.sort((a, b) => a[1] - b[1]);
++      for (const t of trees) plainTree(c, t[0], t[1], t[2], t[3] ? "pine" : "round", tone(terrMix(B.leaf[1], B.leaf[2], t[3] ? 0.1 : 0.4)), tone(terrMix(B.leaf[0], B.leaf[1], 0.25)), ink);
++    });
++    // wind-bent pines and scrub on the low ground behind the beach, in two loose companies with a gap between them
++    const haze = rgb => terrCss(terrMix(rgb, sky, 0.12)), shoreTrees = [];
++    for (const at of [40, 206]) for (let i = 0, m = 4 + Math.floor(rand() * 3); i < m; i++) {
++      const x = at + (rand() - 0.5) * 74, y = y0 + 23 + rand() * 11;
++      if (open(x)) shoreTrees.push([x, y, (rand() < 0.6 ? 12 : 7) * (0.8 + rand() * 0.4)]);
++    }
++    shoreTrees.sort((a, b) => a[1] - b[1]);
++    for (const t of shoreTrees) plainTree(c, t[0], t[1], t[2], t[2] > 9 ? "pine" : "round", haze(terrMix(B.leaf[1], B.leaf[2], 0.2)), haze(terrMix(B.leaf[0], B.leaf[1], 0.25)), 0.42);
++  },
+ };
+ // ==================================== END BACKDROP SECTION: musadagh ====================================
+ 
