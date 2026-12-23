@@ -5635,3 +5635,12 @@ modern towers' ranks alike, vehicles as boxes, early towers with western blue co
 - The usual 21 pictures hardly see this batch: 14 are unchanged, and Van, Sardarapat's towers, the fallen and the Council are not in them. So two
   blind scorings: round 15 on the usual set (comparable with the earlier rounds) and 15b on 23 pictures of the changed scenes (chosen for the change: its
   scores are NOT comparable with earlier rounds, only its old against its new). Gate as before: regression passes, no reviewer lower.
+
+### Blind round 15, the usual 21 pictures (23 December, 19:39 UTC; medium batch → large batch)
+
+- Overall 7.5→7.5, 7.5→7.5, 7.5→7.5, 7.5→8.0 (mean 7.5→7.63); all four prefer the new page, none scores any part lower. Figures 7.25→7.75,
+  buildings 7.5→8.0, finish 7.38→7.5; identity 8.25, terrain 7.5, readability 7.5, page art 8.5 unchanged.
+- The gain comes from four pictures (Musa Dagh, the vehicles from ahead and behind); 17 of 21 look the same to all four judges.
+- New and low: Shushi's armoured car from ahead still tall and narrow, like a van. Shared and high, as in every round: flat blotched ground (4 of 4),
+  pile-ups on the road, the skyline as a separate card on the fields without their own middle distance.
+- Scores: docs/specs/reviews/gfx-round-15-scores.json. Round 15b and the regression still run.
