@@ -1,5 +1,5 @@
 diff --git a/index.html b/index.html
-index 900ac20..e1dc5da 100644
+index 900ac20..db1cd75 100644
 --- a/index.html
 +++ b/index.html
 @@ -17984,6 +17984,7 @@ function resetGame() {
@@ -83,7 +83,7 @@ index 900ac20..e1dc5da 100644
    if (plots.length && overlayEl.classList.contains("hidden")) {
      const m = ctx.getTransform();
      for (const plot of plots) {
-@@ -35941,6 +35943,229 @@ function smokeBillow(kind) {
+@@ -35941,6 +35943,230 @@ function smokeBillow(kind) {
    return (smokeBillowSprites[kind] = { line, fill });
  }
  
@@ -157,7 +157,8 @@ index 900ac20..e1dc5da 100644
 +    const out = rota && ((time - u / speed) / 45000 + rota.turn) % 1 > rota.lit, size = Math.min(1, 0.6 + u * 6, ((q < 0.16 ? 0.6 : 1) - u) * 4.5);
 +    puffAt[i * 3] = x + (lean * Math.pow(u, bend) + Math.sin(u * 5 + h(9) * 6) * sway * u + (q * 7 % 1 - 0.5) * fat * 1.3 * Math.min(1, u * 3)) * k;
 +    puffAt[i * 3 + 1] = y - tall * up * u * k;
-+    puffAt[i * 3 + 2] = out || size < 0.6 ? 0 : fat * (0.62 + grow * u) * (0.65 + 0.6 * q) * k * size;
++    // (from three fifths of its size a puff shrinks away within a tenth of a second: cut off there, the plume's top blinked)
++    puffAt[i * 3 + 2] = out ? 0 : fat * (0.62 + grow * u) * (0.65 + 0.6 * q) * k * (size < 0.6 ? Math.max(0, 0.6 - (0.6 - size) * 7.4) : size);
 +  }
 +  layPuffs(c, kind, n, w, a);
 +}
@@ -313,7 +314,7 @@ index 900ac20..e1dc5da 100644
  // the billows of one cloud: where each stands on the ground (unit ellipse), how high, how big, how dense
  // (polish 352: 5, 3 and 2 clumps of four lobes, were 10, 6 and 4 single puffs: a dark shape and a clump for each is
  // twenty images a heap, as the old haze drew)
-@@ -47361,25 +47586,16 @@ function e5Leaning(x, y, len, lean, g) {
+@@ -47361,25 +47587,16 @@ function e5Leaning(x, y, len, lean, g) {
  // the old hunting guns at Musa Dagh still throw out black-powder smoke) ----
  const e5Muzzles = [];
  function e5Puff(c, x, y, dx, dy, f, p, a, black) {
@@ -347,7 +348,7 @@ index 900ac20..e1dc5da 100644
  }
  function e5Flash(c, x, y, dx, dy, r, a) {
    if (typeof musketFlash === "function") { musketFlash(c, x, y, dx, dy, r, a); return; }
-@@ -50489,18 +50705,9 @@ function a6Smoke(c, x, y, dx, dy, f, p, a, big) {
+@@ -50489,18 +50706,9 @@ function a6Smoke(c, x, y, dx, dy, f, p, a, big) {
      c.fill();
    }
  }
@@ -369,7 +370,7 @@ index 900ac20..e1dc5da 100644
  }
  // the seconds since the tower last fired (99 when it has not)
  function a6Since(t) {
-@@ -51828,7 +52035,7 @@ function paintMinefield(lvl, spec) {
+@@ -51828,7 +52036,7 @@ function paintMinefield(lvl, spec) {
  
  function minefieldLive(t, cx) {
    const fit = cx.fit, c = ctx, k = cx.k;
@@ -378,7 +379,7 @@ index 900ac20..e1dc5da 100644
    // the charges go up together: a flash, then a bank of earth and smoke
    if (fit.charges && t.novaFx > 0) {
      const p = 1 - structClamp(t.novaFx, 0, 1);
-@@ -52243,7 +52450,7 @@ function commandPostLive(t, cx) {
+@@ -52243,7 +52451,7 @@ function commandPostLive(t, cx) {
        c.globalAlpha = fade;
      }
    }
@@ -387,16 +388,17 @@ index 900ac20..e1dc5da 100644
    // the aircraft-warning light at a mast's tip: a short red blink every second and a half
    const on = ((cx.time * 0.001 + t.x * 0.013) % 1.5) < 0.35;
    for (const b of fit.blinks || []) {
-@@ -56360,6 +56567,8 @@ function drawTower(t, time) {
+@@ -56360,6 +56568,9 @@ function drawTower(t, time) {
    const sp = structSprite(key, pxu, (art && art.box) || TOWER_BOX[type],
      art ? () => art.paint(lvl, spec, variant) : () => paintTowerBody(type, lvl, spec, variant), glow);
    const fit = sp.fit;
 +  // (polish 360) what still burns in a wreck, laid before the stump is: it rises from inside, over the broken edge
 +  if (t.wreck) layPlume(ctx, "soot", x, y - structClamp(fit.crown * 0.2, 4, 13) * k, k, 52, 6, t.pad * 7.1 + t.x * 0.13, time, 0.0002, 0.9 * k, 0.94);
++  ctx.globalAlpha = 1;
    // a wrecked tower is its ruin: the broken stump, rubble and smoke, and nothing moving
    if (t.wreck) {
      blitStructSprite(ctx, ruinSprite(sp), x, y, k, m);
-@@ -56414,6 +56623,7 @@ function drawTower(t, time) {
+@@ -56414,6 +56625,7 @@ function drawTower(t, time) {
    if (veilY !== null) blitStructVeiled(ctx, body.cv, sp, x, sy, k, m, fade, veilY);
    else blitStructSprite(ctx, body, x, sy, k, m);
    noteNightLit(sp, x, sy, k, glow * fade);
@@ -404,7 +406,7 @@ index 900ac20..e1dc5da 100644
    if (kick > 0 && drop > 0) {
      // the frame slams down on its platform: dust jumps from both ends
      const puff = 1 - kick;
-@@ -56885,13 +57095,6 @@ function drawRuinRubble(t, x, y, k, time) {
+@@ -56885,13 +57097,6 @@ function drawRuinRubble(t, x, y, k, time) {
      ctx.lineWidth = 0.9 * k;
      ctx.stroke();
    }

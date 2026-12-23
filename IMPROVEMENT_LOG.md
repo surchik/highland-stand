@@ -5507,3 +5507,14 @@ Group 3 at 03:12 UTC: the machine restarted, the run went on by itself; all four
 Group 3 at 04:20 UTC: smoke (d31a6b80), book (9aa2fb02) and banks (d8dc293b) revised, their patches kept beside the others; kit in
 its last tests; the second judges come next. merge.py now takes eleven areas: one new conflict (smoke against the towers' new
 ruins: the towers' ruin stays, the old three smoke discs go). Trial page of the eleven: md5 94f69a78, parses, not yet played.
+
+### gfx-medium-198: group 3 judged, all twelve areas merge (23 December, 06:50 UTC)
+
+- Second judges: smoke, book and banks better, every item passed. Kit: three items passed, phone-7 WORSE at an iPhone's Safari
+  sizes (734x343, 852x343, 667x320 and others): the tower picture on a payable mastery plate covers the plate's figures ("DPS 72"
+  reads "S 72"; the garrison post on 16 of 17 fields). The implementer had not tested those sizes. It does not go in like that.
+- Small fixes by the coordinator: smoke's puffs shrink away in a tenth of a second instead of blinking out, and the plume no longer
+  leaves the canvas at 94 percent for the tower drawn after it; Van's right-hand hill loses its two boulders, which brought a light strip.
+- merge.py merges all twelve (kit without a conflict). Trial page md5 9c415ed1, parses, not yet through the regression.
+- Running: wf_483b914b-625 (docs/wip/gfx-medium-198/finish.js): a third round for phone-7 with a clean withdrawal allowed, and three
+  reviewers looking for faults that exist only in the merged page (code, fields as stills, phone and motion).
