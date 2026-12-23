@@ -5598,3 +5598,11 @@ modern towers' ranks alike, vehicles as boxes, early towers with western blue co
   and Target word; late waves 3 to 9% slower at the median on a loaded machine with software drawing, not measured on an iPhone.
 - Next by the owner's standing order: the large batch (vehicles, deaths, building places, Van and Musa Dagh's plains, the narrow frame step). The fall
   (effects-8) stays out. The ground repaint waits for the owner's word.
+
+### gfx-large-199: started (23 December, 13:00 UTC)
+
+- The owner's standing order ("start the large batch once the medium one scores"); the gate held. Base e01090b (polish 360, page 303a965d).
+- Rules, briefs and script in docs/wip/gfx-large-199 (deleted when the batch is committed). Worktrees /home/user/hs-wt/l-<area>.
+- Group 1, run wf_3b3daad2-260: vehicles (BMP-3, BMP-2, 2S1, BRDM-2 from front and rear), slots (Van, Musa Dagh, Sardarapat towers), deaths (a fall,
+  bodies by kind). Group 2 after it, args areas plains and frames.
+- Not in it: the fall of the citadel (owner's ruling); the ground repaint (question open with the owner).
