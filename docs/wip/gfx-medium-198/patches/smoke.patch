@@ -1,8 +1,26 @@
 diff --git a/index.html b/index.html
-index 900ac20..db1cd75 100644
+index 900ac20..7c1d324 100644
 --- a/index.html
 +++ b/index.html
-@@ -17984,6 +17984,7 @@ function resetGame() {
+@@ -15658,13 +15658,16 @@ function rebuildTower(t) {
+   t.maxHp = towerMaxHp(t); t.hp = t.maxHp;
+   t.cd = 0; t.novaT = 0;
+   Snd.play("upgrade", { x: t.x });
++  spendAnswer("build", t, -1, 0);
+   toast("Rebuilt.");
+   saveRun(); syncHud();
+   if (selected === t) showPanel(t);
+ }
+ function clearRuin(t) {
+   if (!t || !t.wreck) return;
+-  spendGold(-salvageValue(t));
++  const back = salvageValue(t);
++  spendGold(-back);
++  spendAnswer("sale", t, -1, back);
+   postRelease(t);
+   if (rallying === t) rallying = null;
+   towers = towers.filter(x => x !== t);
+@@ -17984,6 +17987,7 @@ function resetGame() {
    leaks = {}; fallen = null; heartT = 0; Cam.reset();
    autoT = 0;
    towers = []; enemies = []; projectiles = []; particles = [];
@@ -10,7 +28,7 @@ index 900ac20..db1cd75 100644
    aidWalkers = [];   // (the Aid Post's returning defenders: a new battle has none on their way)
    spawnQueue = []; waveTime = 0;
    droneWarned = false;
-@@ -21009,6 +21010,7 @@ function placeTower(type, padIdx) {
+@@ -21009,6 +21013,7 @@ function placeTower(type, padIdx) {
    mineInit(towers[towers.length - 1]);
    spotInit(towers[towers.length - 1]);
    Snd.play("build", { x, type, skin: skinDrawn(towerSkin(type)) });
@@ -18,7 +36,7 @@ index 900ac20..db1cd75 100644
    saveRun();
    syncHud();
  }
-@@ -21026,6 +21028,7 @@ function upgradeTower(t) {
+@@ -21026,6 +21031,7 @@ function upgradeTower(t) {
    track("tower_upgraded", { type: t.type, level: t.level + 1, spec: "" });
    towerSyncHp(t);
    Snd.play("upgrade", { x: t.x });
@@ -26,7 +44,7 @@ index 900ac20..db1cd75 100644
    saveRun();
    syncHud();
    showPanel(t);
-@@ -21044,6 +21047,7 @@ function specializeTower(t, key) {
+@@ -21044,6 +21050,7 @@ function specializeTower(t, key) {
    track("tower_upgraded", { type: t.type, level: t.level + 1, spec: key });
    towerSyncHp(t);
    Snd.play("upgrade", { x: t.x });
@@ -34,7 +52,7 @@ index 900ac20..db1cd75 100644
    toast(spec.name + "!");
    saveRun();
    syncHud();
-@@ -21061,6 +21065,7 @@ function sellTower(t) {
+@@ -21061,6 +21068,7 @@ function sellTower(t) {
    towers = towers.filter(x => x !== t);
    if (TOWER_DEFS[t.type].mark) spotTick(0, true);   // a sold post's marks go with it, paused or not
    Snd.play("coin");
@@ -42,7 +60,7 @@ index 900ac20..db1cd75 100644
    hidePanel();
    saveRun();
    syncHud();
-@@ -25137,7 +25142,7 @@ function drawCultureLamp(L, time) {
+@@ -25137,7 +25145,7 @@ function drawCultureLamp(L, time) {
    ctx.globalCompositeOperation = "source-over";
  }
  function drawCultureSmoke(L, time) {
@@ -51,7 +69,7 @@ index 900ac20..db1cd75 100644
    if (L.glow && tod.lit) {
      // the embers in the oven's mouth, seen only once the light goes
      ctx.globalCompositeOperation = "lighter";
-@@ -25147,17 +25152,13 @@ function drawCultureSmoke(L, time) {
+@@ -25147,17 +25155,13 @@ function drawCultureSmoke(L, time) {
      ctx.globalAlpha = 1;
      ctx.globalCompositeOperation = "source-over";
    }
@@ -75,7 +93,7 @@ index 900ac20..db1cd75 100644
    ctx.globalAlpha = 1;
  }
  // a white stork standing in its nest: now and then it throws its head back over its shoulders and
-@@ -32801,6 +32802,7 @@ function draw(time) {
+@@ -32801,6 +32805,7 @@ function draw(time) {
    queuePostMen(objs, time);
    queueAidWalkers(objs, time);
    queueHorseRiders(objs, time);
@@ -83,7 +101,7 @@ index 900ac20..db1cd75 100644
    if (plots.length && overlayEl.classList.contains("hidden")) {
      const m = ctx.getTransform();
      for (const plot of plots) {
-@@ -35941,6 +35943,230 @@ function smokeBillow(kind) {
+@@ -35941,6 +35946,230 @@ function smokeBillow(kind) {
    return (smokeBillowSprites[kind] = { line, fill });
  }
  
@@ -314,7 +332,7 @@ index 900ac20..db1cd75 100644
  // the billows of one cloud: where each stands on the ground (unit ellipse), how high, how big, how dense
  // (polish 352: 5, 3 and 2 clumps of four lobes, were 10, 6 and 4 single puffs: a dark shape and a clump for each is
  // twenty images a heap, as the old haze drew)
-@@ -47361,25 +47587,16 @@ function e5Leaning(x, y, len, lean, g) {
+@@ -47361,25 +47590,16 @@ function e5Leaning(x, y, len, lean, g) {
  // the old hunting guns at Musa Dagh still throw out black-powder smoke) ----
  const e5Muzzles = [];
  function e5Puff(c, x, y, dx, dy, f, p, a, black) {
@@ -348,7 +366,7 @@ index 900ac20..db1cd75 100644
  }
  function e5Flash(c, x, y, dx, dy, r, a) {
    if (typeof musketFlash === "function") { musketFlash(c, x, y, dx, dy, r, a); return; }
-@@ -50489,18 +50706,9 @@ function a6Smoke(c, x, y, dx, dy, f, p, a, big) {
+@@ -50489,18 +50709,9 @@ function a6Smoke(c, x, y, dx, dy, f, p, a, big) {
      c.fill();
    }
  }
@@ -370,7 +388,7 @@ index 900ac20..db1cd75 100644
  }
  // the seconds since the tower last fired (99 when it has not)
  function a6Since(t) {
-@@ -51828,7 +52036,7 @@ function paintMinefield(lvl, spec) {
+@@ -51828,7 +52039,7 @@ function paintMinefield(lvl, spec) {
  
  function minefieldLive(t, cx) {
    const fit = cx.fit, c = ctx, k = cx.k;
@@ -379,7 +397,7 @@ index 900ac20..db1cd75 100644
    // the charges go up together: a flash, then a bank of earth and smoke
    if (fit.charges && t.novaFx > 0) {
      const p = 1 - structClamp(t.novaFx, 0, 1);
-@@ -52243,7 +52451,7 @@ function commandPostLive(t, cx) {
+@@ -52243,7 +52454,7 @@ function commandPostLive(t, cx) {
        c.globalAlpha = fade;
      }
    }
@@ -388,7 +406,7 @@ index 900ac20..db1cd75 100644
    // the aircraft-warning light at a mast's tip: a short red blink every second and a half
    const on = ((cx.time * 0.001 + t.x * 0.013) % 1.5) < 0.35;
    for (const b of fit.blinks || []) {
-@@ -56360,6 +56568,9 @@ function drawTower(t, time) {
+@@ -56360,6 +56571,9 @@ function drawTower(t, time) {
    const sp = structSprite(key, pxu, (art && art.box) || TOWER_BOX[type],
      art ? () => art.paint(lvl, spec, variant) : () => paintTowerBody(type, lvl, spec, variant), glow);
    const fit = sp.fit;
@@ -398,7 +416,7 @@ index 900ac20..db1cd75 100644
    // a wrecked tower is its ruin: the broken stump, rubble and smoke, and nothing moving
    if (t.wreck) {
      blitStructSprite(ctx, ruinSprite(sp), x, y, k, m);
-@@ -56414,6 +56625,7 @@ function drawTower(t, time) {
+@@ -56414,6 +56628,7 @@ function drawTower(t, time) {
    if (veilY !== null) blitStructVeiled(ctx, body.cv, sp, x, sy, k, m, fade, veilY);
    else blitStructSprite(ctx, body, x, sy, k, m);
    noteNightLit(sp, x, sy, k, glow * fade);
@@ -406,7 +424,7 @@ index 900ac20..db1cd75 100644
    if (kick > 0 && drop > 0) {
      // the frame slams down on its platform: dust jumps from both ends
      const puff = 1 - kick;
-@@ -56885,13 +57097,6 @@ function drawRuinRubble(t, x, y, k, time) {
+@@ -56885,13 +57100,6 @@ function drawRuinRubble(t, x, y, k, time) {
      ctx.lineWidth = 0.9 * k;
      ctx.stroke();
    }

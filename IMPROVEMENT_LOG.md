@@ -5508,7 +5508,7 @@ Group 3 at 04:20 UTC: smoke (d31a6b80), book (9aa2fb02) and banks (d8dc293b) rev
 its last tests; the second judges come next. merge.py now takes eleven areas: one new conflict (smoke against the towers' new
 ruins: the towers' ruin stays, the old three smoke discs go). Trial page of the eleven: md5 94f69a78, parses, not yet played.
 
-### gfx-medium-198: group 3 judged, all twelve areas merge (23 December, 06:50 UTC)
+### gfx-medium-198: group 3 judged, all twelve areas merge (23 December, 06:33 UTC)
 
 - Second judges: smoke, book and banks better, every item passed. Kit: three items passed, phone-7 WORSE at an iPhone's Safari
   sizes (734x343, 852x343, 667x320 and others): the tower picture on a payable mastery plate covers the plate's figures ("DPS 72"
@@ -5518,3 +5518,17 @@ ruins: the towers' ruin stays, the old three smoke discs go). Trial page of the 
 - merge.py merges all twelve (kit without a conflict). Trial page md5 9c415ed1, parses, not yet through the regression.
 - Running: wf_483b914b-625 (docs/wip/gfx-medium-198/finish.js): a third round for phone-7 with a clean withdrawal allowed, and three
   reviewers looking for faults that exist only in the merged page (code, fields as stills, phone and motion).
+
+### gfx-medium-198: the merged page reviewed (23 December, 09:45 UTC)
+
+- Kit, third round: the tower picture is WITHDRAWN from the mastery plates on phones (those plates are the base's again); it stays on
+  desktop and tablet where every word and figure clears it (172 of 238 panels at 1600x900) and in the chronicle. Third judge running.
+- Fields as stills (17 fields, day, dusk, night, plus staged ruins and burning citadels): clean.
+- Phone and motion: three low faults, no page error. Code: one MEDIUM fault nobody had seen: blowTurned (hits) turned the canvas back
+  by hand, the rounding took every tower drawn after it off the pixel grid, so towers flickered between sharp and soft while foes were
+  struck (2,776 of 16,412 blits, in 207 of 399 frames). Fixed with save and restore: 0 of 16,412 on desktop, 0 of 14,018 on a phone.
+- Also added: a rebuilt tower and a cleared ruin get the same dust and coins as a built and a sold one.
+- Left, low: ground marks take the new hour's tone at once while the ground fades (about 5 of 255); the foes' rims and shadows too (as in
+  the base); a wreck's old soft blot beside the inked plume; a busy late wave costs 3 to 9 percent more at the median (software
+  drawing, loaded machine; not measured on an iPhone).
+- Final candidate: md5 a603f8ab in /home/user/hs-wt/merge, before the regression.

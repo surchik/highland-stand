@@ -1,5 +1,5 @@
 diff --git a/index.html b/index.html
-index 900ac20..4ca6733 100644
+index 900ac20..62aef52 100644
 --- a/index.html
 +++ b/index.html
 @@ -17252,6 +17252,8 @@ function mineArmedNow(t) {
@@ -119,7 +119,7 @@ index 900ac20..4ca6733 100644
    objs.sort((a, b) => a.y - b.y);
    for (const o of objs) o.fn();
  
-@@ -35508,6 +35515,384 @@ function drawBoltAir(fx, pp) {
+@@ -35508,6 +35515,387 @@ function drawBoltAir(fx, pp) {
    ctx.restore();
  }
  
@@ -225,9 +225,12 @@ index 900ac20..4ca6733 100644
 +  ctx.drawImage(sp.cv, x - sp.left * k, y - sp.top * h, sp.w * k, sp.h * h);
 +}
 +function blowTurned(sp, x, y, a, k) {
++  // (saved and restored, not turned back by hand: the rounding left in the transform took every tower drawn after it off
++  // the pixel grid, blitStructSprite, and the towers flickered between sharp and soft while foes were struck)
++  ctx.save();
 +  ctx.translate(x, y); ctx.rotate(a);
 +  ctx.drawImage(sp.cv, -sp.left * k, -sp.top * k, sp.w * k, sp.h * k);
-+  ctx.rotate(-a); ctx.translate(-x, -y);
++  ctx.restore();
 +}
 +
 +// --- a struck foe ---
@@ -504,7 +507,7 @@ index 900ac20..4ca6733 100644
  // ground decals of the spells sit under the units; the airborne parts are drawn in drawSpellFx
  function drawSpellGround() {
    for (const fx of spellFx) {
-@@ -48440,26 +48825,7 @@ function fgunLive(t, cx) {
+@@ -48440,26 +48828,7 @@ function fgunLive(t, cx) {
  }
  
  // the shell and the bomb in flight; the boulders of Musa Dagh are the slot's own lobbed stone
@@ -532,7 +535,7 @@ index 900ac20..4ca6733 100644
  PROJ_ART.e5bomb = (pr) => {
    const bp = proj(pr.x, pr.gy || pr.sy), s = bp.s, y = bp.y - (pr.arc || 0) * s;
    const lift = unit01((pr.arc || 0) / 85), spin = (pr.t || 0) * 14;
-@@ -51616,26 +51982,7 @@ PROJ_ART.mortar = pr => {
+@@ -51616,26 +51985,7 @@ PROJ_ART.mortar = pr => {
    ctx.restore();
  };
  // a Grad rocket in flight: a long body, its motor burning, a short grey wake
@@ -560,7 +563,7 @@ index 900ac20..4ca6733 100644
  // ====================================== END SKIN SECTION: rocketbattery ======================================
  
  
-@@ -52896,6 +53243,9 @@ function drawMineGround(time) {
+@@ -52896,6 +53246,9 @@ function drawMineGround(time) {
        ctx.strokeStyle = "rgba(60, 40, 16, .32)"; ctx.lineWidth = 1.2 * s; ctx.setLineDash([3 * s, 4 * s]);
        ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(p.x, p.y); ctx.stroke();
        ctx.restore();
@@ -570,7 +573,7 @@ index 900ac20..4ca6733 100644
        ctx.fillStyle = "rgba(58, 40, 22, .55)";
        ctx.beginPath(); ctx.ellipse(p.x, p.y, 11 * s, 11 * s * ELLIPSE * 0.6, 0, 0, Math.PI * 2); ctx.fill();
        ctx.fillStyle = "rgba(150, 120, 84, .7)";
-@@ -52903,15 +53253,12 @@ function drawMineGround(time) {
+@@ -52903,15 +53256,12 @@ function drawMineGround(time) {
          const a = i * 1.05 + m.x * 0.01;
          ctx.beginPath(); ctx.ellipse(p.x + Math.cos(a) * 9 * s, p.y + Math.sin(a) * 4 * s, 1.6 * s, 1 * s, 0, 0, Math.PI * 2); ctx.fill();
        }
@@ -587,7 +590,7 @@ index 900ac20..4ca6733 100644
      }
    }
  }
-@@ -52929,10 +53276,13 @@ function drawMineMarks(time) {
+@@ -52929,10 +53279,13 @@ function drawMineMarks(time) {
      t.mines.forEach((m, i) => {
        const p = proj(m.x, m.y), s = p.s;
        if (m.fx > 0) {
@@ -605,7 +608,7 @@ index 900ac20..4ca6733 100644
        }
        if (m.spent) return;
        if (chosen || (rallying === t && (t.layIdx | 0) === i)) drawRange(p.x, p.y, st.splash, "rgba(255, 150, 70, .75)", s);
-@@ -57566,6 +57916,10 @@ function drawEnemy(e, p) {
+@@ -57566,6 +57919,10 @@ function drawEnemy(e, p) {
      }
      ctx.restore();
    }
@@ -616,7 +619,7 @@ index 900ac20..4ca6733 100644
    unitBlit(sprite, m, sp.x, sp.y - bob);
    if (ghost) {
      // the heat shimmer: a second figure a pixel off, wandering, and a pale outline
-@@ -57602,6 +57956,8 @@ function drawEnemy(e, p) {
+@@ -57602,6 +57959,8 @@ function drawEnemy(e, p) {
      ctx.globalAlpha = 1;
    }
    ctx.globalAlpha = 1;
