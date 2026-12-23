@@ -5606,3 +5606,13 @@ modern towers' ranks alike, vehicles as boxes, early towers with western blue co
 - Group 1, run wf_3b3daad2-260: vehicles (BMP-3, BMP-2, 2S1, BRDM-2 from front and rear), slots (Van, Musa Dagh, Sardarapat towers), deaths (a fall,
   bodies by kind). Group 2 after it, args areas plains and frames.
 - Not in it: the fall of the citadel (owner's ruling); the ground repaint (question open with the owner).
+
+### gfx-large-199: group 1 judged once, revised, with the second judges (23 December, 16:55 UTC)
+
+- First judges: vehicles, slots and deaths all better, no high fault. Revisers fixed the listed ones (Sardarapat's gun row, tents off the shields,
+  Van's bale, the BMP-2's gun, horses no longer pressed flat as they fall). Patches of this state in docs/wip/gfx-large-199/patches.
+- Left low: a flanker's body drawn over a house wall (Avarayr), the one-frame change from the leaning to the lying body, track cleats creeping the
+  wrong way on a machine going away (as before the batch), Sardarapat slot 1's green sods on green ground.
+- Stepanakert 1992's night shows the new end views of the machines; its smoke and tank side stay held. The comment at night92Held ("held as it was to the last
+  pixel") is to be corrected at the merge. The hold itself waits for the owner.
+- Selftests run at the edge of the 150 s budget while agents work, on the base page as well: quiet run after the merge.

@@ -1,0 +1,823 @@
+diff --git a/index.html b/index.html
+index a9bcc22..c969d5e 100644
+--- a/index.html
++++ b/index.html
+@@ -21668,11 +21668,12 @@ function update(dt) {
+       coachEvent("kill");
+       Snd.play("death", { x: p.x, kind: e.type, variant: e.def.variant, mounted: !!e.def.mounted, era: curEra });
+       Snd.play("coin", { x: p.x });
+-      corpses.push({ x: p.x, y: p.y, k: e.r / 11, color: e.def.color, t: 0.8, type: e.type, name: e.def.name, fly: !!e.fly });
++      const falls = layFallen(e, p);   // (polish 361)
+       particles.push({ x: p.x, y: p.y - 22, vx: 0, vy: -26, life: 0.9, color: "#ffd27a", size: 0, text: "+" + bounty });
+       for (let i = 0; i < 8; i++) {
+         const a = Math.random() * Math.PI * 2, s = 20 + Math.random() * 55;
+-        particles.push({ x: p.x, y: p.y - 6, vx: Math.cos(a) * s, vy: Math.sin(a) * s * 0.6 - 30, life: 0.55, color: "#e8c88a", size: 2.5 });
++        // (polish 361: the body raises its own dust, drawFallDust. The draws above are kept: the saved battles count them)
++        if (!falls) particles.push({ x: p.x, y: p.y - 6, vx: Math.cos(a) * s, vy: Math.sin(a) * s * 0.6 - 30, life: 0.55, color: "#e8c88a", size: 2.5 });
+       }
+       syncHud();
+     }
+@@ -33379,6 +33380,7 @@ function draw(time) {
+   drawFlankLines(time);
+   drawMineGround(time);
+   queueBlasts(objs);   // (polish 360)
++  if (corpses.length) queueToppling(objs);   // (polish 361)
+   objs.sort((a, b) => a.y - b.y);
+   for (const o of objs) o.fn();
+ 
+@@ -36726,42 +36728,42 @@ function drawLobbedShot(pr, gx, gy, y, s) {
+ // An age with arms of its own registers what lies beside the body: UNIT_FALLEN_ARMS[era](inked, flat, limb, path)
+ // paints the dropped weapon, UNIT_FALLEN_SHIELD[era] = [face, shade, boss] colours the round shield (null: none)
+ const UNIT_FALLEN_ARMS = [], UNIT_FALLEN_SHIELD = [];
++// (polish 361: painted through uc, so that a body can be baked: fallenSprite. c.flip, c.cap, c.bare and c.baked come from there)
+ function drawFallen(c, x, y, k, a) {
+   const C = UNIT_COLORS;
+-  const flip = Math.floor(c.x) % 2 ? 1 : -1;
++  const flip = c.flip || (Math.floor(c.x) % 2 ? 1 : -1);
+   const era = artEra((LEVELS[curLevel] && LEVELS[curLevel].era) || 0);
+   if (UNIT_ERA_ART[era] && UNIT_ERA_ART[era].fallen) { UNIT_ERA_ART[era].fallen(c, x, y, k, a); return; }
+   const cloth = c.color, lit = shade(c.color, 34), dim = shade(c.color, -34), deep = shade(c.color, -62);
+-  const m = ctx.getTransform();
++  const m = uc.getTransform();
+   const ink = Math.max(1.5, Math.min(3.2, 2.5 / Math.max(0.05, k * Math.hypot(m.a, m.b))));
+-  ctx.save();
+-  ctx.translate(x, y + (1 - a) * 3 * k);
+-  ctx.scale(k * flip, k * (0.6 + 0.4 * a));
+-  ctx.globalAlpha = Math.pow(a, 0.7);
+-  ctx.lineCap = "round";
+-  ctx.lineJoin = "round";
++  uc.save();
++  uc.translate(x, y + (1 - a) * 3 * k);
++  uc.scale(k * flip, k * (0.6 + 0.4 * a));
++  uc.globalAlpha = Math.pow(a, 0.7);
++  uc.lineCap = "round";
++  uc.lineJoin = "round";
+   const inked = fill => {
+-    ctx.lineWidth = ink; ctx.strokeStyle = UNIT_INK; ctx.stroke();
+-    ctx.fillStyle = fill; ctx.fill();
++    uc.lineWidth = ink; uc.strokeStyle = UNIT_INK; uc.stroke();
++    uc.fillStyle = fill; uc.fill();
+   };
+   const path = pts => {
+-    ctx.beginPath();
+-    ctx.moveTo(pts[0], pts[1]);
+-    for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]);
++    uc.beginPath();
++    uc.moveTo(pts[0], pts[1]);
++    for (let i = 2; i < pts.length; i += 2) uc.lineTo(pts[i], pts[i + 1]);
+   };
+-  const flat = (fill, pts) => { path(pts); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); };
++  const flat = (fill, pts) => { path(pts); uc.closePath(); uc.fillStyle = fill; uc.fill(); };
+   const limb = (color, width, pairs) => {
+-    ctx.beginPath();
+-    pairs.forEach((pt, i) => (i ? ctx.lineTo(pt[0], pt[1]) : ctx.moveTo(pt[0], pt[1])));
+-    ctx.strokeStyle = UNIT_INK; ctx.lineWidth = width + ink; ctx.stroke();
+-    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke();
++    uc.beginPath();
++    pairs.forEach((pt, i) => (i ? uc.lineTo(pt[0], pt[1]) : uc.moveTo(pt[0], pt[1])));
++    uc.strokeStyle = UNIT_INK; uc.lineWidth = width + ink; uc.stroke();
++    uc.strokeStyle = color; uc.lineWidth = width; uc.stroke();
+   };
+   const blob = (fill, cx, cy, rx, ry, rot) => {
+-    ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, rot || 0, 0, Math.PI * 2);
++    uc.beginPath(); uc.ellipse(cx, cy, rx, ry, rot || 0, 0, Math.PI * 2);
+     inked(fill);
+   };
+-  ctx.fillStyle = "rgba(22, 12, 4, .3)";
+-  ctx.beginPath(); ctx.ellipse(0.5, 3.4, 19, 5.4, 0, 0, Math.PI * 2); ctx.fill();
++  if (!c.baked) { uc.fillStyle = "rgba(22, 12, 4, .3)"; uc.beginPath(); uc.ellipse(0.5, 3.4, 19, 5.4, 0, 0, Math.PI * 2); uc.fill(); }
+ 
+   // the weapon lies where it was dropped, beyond the body
+   if (UNIT_FALLEN_ARMS[era]) {
+@@ -36770,33 +36772,33 @@ function drawFallen(c, x, y, k, a) {
+     limb(C.steel, 1, [[-3, -8.4], [15.6, -7]]);
+     limb(C.woodLit, 2.2, [[-12.6, -8.4], [-2.6, -8.2]]);
+   } else if (era === 2) {
+-    ctx.beginPath();
+-    ctx.moveTo(-7.4, -7.6);
+-    ctx.quadraticCurveTo(3, -11.2, 12.6, -6);
+-    ctx.quadraticCurveTo(3.6, -8.6, -7, -6.2);
+-    ctx.closePath();
++    uc.beginPath();
++    uc.moveTo(-7.4, -7.6);
++    uc.quadraticCurveTo(3, -11.2, 12.6, -6);
++    uc.quadraticCurveTo(3.6, -8.6, -7, -6.2);
++    uc.closePath();
+     inked(C.steelLit);
+     limb(C.gold, 1.2, [[-10.6, -6.6], [-7.2, -6.9]]);
+   } else {
+     limb(C.wood, 1.3, [[-14.6, -8.6], [10.6, -6.8]]);
+     path([10.2, -8.4, 17, -6.2, 10.6, -5.2]);
+-    ctx.closePath();
++    uc.closePath();
+     inked(C.steelLit);
+   }
+ 
+   // round shield fallen face-up by the knees (the musket and rifle armies of eras 4 and 5 carried none)
+   const shieldOf = UNIT_FALLEN_SHIELD[era] !== undefined ? UNIT_FALLEN_SHIELD[era] : era < 4 ?
+     [[C.bronze, C.wicker, C.leather, C.crimson][era], [C.bronzeShade, C.wickerShade, C.leatherShade, C.crimsonShade][era], era === 2 ? C.steelLit : C.gold] : null;
+-  if (shieldOf) {
++  if (shieldOf && !c.bare) {   // (polish 361: a man who carried none drops none)
+   const rimFill = shieldOf[0], rimDark = shieldOf[1];
+   blob(rimFill, 10.4, 7.6, 6.6, 3.5, -0.06);
+-  ctx.fillStyle = rimDark;
+-  ctx.beginPath();
++  uc.fillStyle = rimDark;
++  uc.beginPath();
+   // the shaded side is the screen-right one, whichever way the body lies
+-  ctx.ellipse(10.4, 7.6, 6.6, 3.5, -0.06, flip > 0 ? -0.9 : Math.PI - 0.9, flip > 0 ? 0.9 : Math.PI + 0.9);
+-  ctx.closePath(); ctx.fill();
+-  ctx.strokeStyle = rimDark; ctx.lineWidth = 0.7;
+-  ctx.beginPath(); ctx.ellipse(10.4, 7.6, 4.5, 2.3, -0.06, 0, Math.PI * 2); ctx.stroke();
++  uc.ellipse(10.4, 7.6, 6.6, 3.5, -0.06, flip > 0 ? -0.9 : Math.PI - 0.9, flip > 0 ? 0.9 : Math.PI + 0.9);
++  uc.closePath(); uc.fill();
++  uc.strokeStyle = rimDark; uc.lineWidth = 0.7;
++  uc.beginPath(); uc.ellipse(10.4, 7.6, 4.5, 2.3, -0.06, 0, Math.PI * 2); uc.stroke();
+   blob(shieldOf[2], 10.4, 7.3, 1.8, 1.1, 0);
+   }
+ 
+@@ -36811,19 +36813,19 @@ function drawFallen(c, x, y, k, a) {
+   blob(C.skin, -16.2, -5.6, 1.4, 1.4);
+ 
+   // the tunic: shoulders to hem, belted, lit along its upper edge
+-  ctx.beginPath();
+-  ctx.moveTo(-7.2, -4.2);
+-  ctx.quadraticCurveTo(-1, -5.8, 6.4, -4.8);
+-  ctx.lineTo(8, 3.8);
+-  ctx.quadraticCurveTo(0.4, 5, -6.8, 3.6);
+-  ctx.quadraticCurveTo(-8.8, 0, -7.2, -4.2);
+-  ctx.closePath();
++  uc.beginPath();
++  uc.moveTo(-7.2, -4.2);
++  uc.quadraticCurveTo(-1, -5.8, 6.4, -4.8);
++  uc.lineTo(8, 3.8);
++  uc.quadraticCurveTo(0.4, 5, -6.8, 3.6);
++  uc.quadraticCurveTo(-8.8, 0, -7.2, -4.2);
++  uc.closePath();
+   inked(cloth);
+   flat(lit, [-6.6, -3.9, -1, -5.2, 6, -4.3, 6.2, -2.8, -1, -3.6, -6.9, -2.2]);
+   flat(dim, [-6.6, 2.2, 0, 3.4, 7.6, 2.4, 7.8, 3.6, 0.4, 4.7, -6.4, 3.4]);
+   flat(deep, [2.2, -5, 3.9, -4.9, 4.9, 4.1, 3.1, 4.3]);
+-  ctx.strokeStyle = "rgba(30, 16, 22, .34)"; ctx.lineWidth = 0.55;
+-  ctx.beginPath(); ctx.moveTo(5.2, -3.4); ctx.lineTo(7.2, 2.6); ctx.moveTo(-2.6, -3.6); ctx.lineTo(-1.2, 3.6); ctx.stroke();
++  uc.strokeStyle = "rgba(30, 16, 22, .34)"; uc.lineWidth = 0.55;
++  uc.beginPath(); uc.moveTo(5.2, -3.4); uc.lineTo(7.2, 2.6); uc.moveTo(-2.6, -3.6); uc.lineTo(-1.2, 3.6); uc.stroke();
+ 
+   // near arm out across the ground
+   limb(cloth, 2.6, [[-4.8, 3], [-1.8, 7], [3.2, 6.6]]);
+@@ -36831,25 +36833,26 @@ function drawFallen(c, x, y, k, a) {
+ 
+   // head on its side, bearded, eye shut, still in its helmet
+   blob(C.skin, -11, -0.6, 3.6, 3.6);
+-  ctx.fillStyle = C.hair;
+-  ctx.beginPath(); ctx.arc(-11, -0.6, 3.6, -0.5, Math.PI * 0.62); ctx.closePath(); ctx.fill();
+-  ctx.strokeStyle = C.eye; ctx.lineWidth = 0.7;
+-  ctx.beginPath(); ctx.moveTo(-12.4, -1.6); ctx.lineTo(-11.2, -1.2); ctx.stroke();
+-  if (era === 0) {
+-    ctx.beginPath();
+-    ctx.moveTo(-11.8, -4.6);
+-    ctx.quadraticCurveTo(-17.2, -3.8, -20.4, -0.9);
+-    ctx.quadraticCurveTo(-17.2, 2, -11.8, 3.2);
+-    ctx.closePath();
++  uc.fillStyle = C.hair;
++  uc.beginPath(); uc.arc(-11, -0.6, 3.6, -0.5, Math.PI * 0.62); uc.closePath(); uc.fill();
++  uc.strokeStyle = C.eye; uc.lineWidth = 0.7;
++  uc.beginPath(); uc.moveTo(-12.4, -1.6); uc.lineTo(-11.2, -1.2); uc.stroke();
++  if (c.cap) c.cap(inked, flat);   // (polish 361: his own headgear, fallenCap)
++  else if (era === 0) {
++    uc.beginPath();
++    uc.moveTo(-11.8, -4.6);
++    uc.quadraticCurveTo(-17.2, -3.8, -20.4, -0.9);
++    uc.quadraticCurveTo(-17.2, 2, -11.8, 3.2);
++    uc.closePath();
+     inked(C.bronze);
+     flat(C.bronzeLit, [-12.2, -4, -16.6, -3.2, -19.2, -1.2, -15.6, -2, -12.2, -2.4]);
+     limb(C.bronzeShade, 1, [[-11.8, -4.4], [-11.8, 3]]);
+   } else if (era === 1) {
+-    ctx.beginPath();
+-    ctx.moveTo(-11.8, -4.6);
+-    ctx.quadraticCurveTo(-17.6, -4.6, -17.6, -0.7);
+-    ctx.quadraticCurveTo(-17.6, 3.2, -11.8, 3.2);
+-    ctx.closePath();
++    uc.beginPath();
++    uc.moveTo(-11.8, -4.6);
++    uc.quadraticCurveTo(-17.6, -4.6, -17.6, -0.7);
++    uc.quadraticCurveTo(-17.6, 3.2, -11.8, 3.2);
++    uc.closePath();
+     inked(C.steel);
+     flat(C.steelLit, [-12.2, -4, -15.4, -3.8, -16.6, -2, -14.6, -2.6, -12.2, -2.6]);
+     limb(C.gold, 1, [[-11.8, -4.4], [-11.8, 3]]);
+@@ -36857,19 +36860,356 @@ function drawFallen(c, x, y, k, a) {
+   } else if (era === 2) {
+     blob(C.linen, -14, -0.7, 3.5, 4.6, 0);
+     flat(C.linenShade, [-14.6, 1.6, -11.4, 1.4, -11.2, 3.2, -14.2, 3.8]);
+-    ctx.strokeStyle = "rgba(112, 92, 60, .6)"; ctx.lineWidth = 0.5;
+-    ctx.beginPath(); ctx.moveTo(-15.4, -4.4); ctx.quadraticCurveTo(-11.6, -0.8, -15.2, 3.2); ctx.moveTo(-13, -4.8); ctx.quadraticCurveTo(-16.2, -0.4, -12.6, 3.4); ctx.stroke();
++    uc.strokeStyle = "rgba(112, 92, 60, .6)"; uc.lineWidth = 0.5;
++    uc.beginPath(); uc.moveTo(-15.4, -4.4); uc.quadraticCurveTo(-11.6, -0.8, -15.2, 3.2); uc.moveTo(-13, -4.8); uc.quadraticCurveTo(-16.2, -0.4, -12.6, 3.4); uc.stroke();
+   } else if (UNIT_FALLEN_CAP[era]) {
+     UNIT_FALLEN_CAP[era](inked, flat);
+   } else {
+     path([-11.8, -4.2, -20, -3.4, -20.6, 1.4, -11.8, 2.8]);
+-    ctx.closePath();
++    uc.closePath();
+     inked(C.linen);
+     flat(C.linenShade, [-12, 1, -20.2, 0, -20.4, 1.2, -12, 2.6]);
+     limb(C.gold, 1.2, [[-12.2, -4], [-12.2, 2.6]]);
+   }
++  uc.restore();
++}
++
++// ----- how a struck foe falls, and what then lies there (polish 361) -----
++// "Death is a one-frame swap to a body that is gone in 0.8 s", and a horseman, an elephant and a siege gun all left the
++// same foot soldier behind (effects-6, graphics review). Now the figure itself goes over, away from the blow, in the
++// pose and the light it was last drawn in; then its own kind of body lies there, baked once per age, kind and facing, so
++// a body is one blit; it stays whole for DEATH.hold and goes as it always did. All of it runs on the battle's clock (c.t).
++// The machines of 1992 to 2023 keep the wreck of their own (e6Fallen), and a man in the lake goes under as before
++const DEATH = { hold: 1.6, fade: 0.8, max: 10, near: 40, crowd: 2,
++  fall: { man: 0.24, horse: 0.3, boss: 0.38, engine: 0.32, gun: 0.32, ladder: 0.3, sappers: 0.3, elephant: 0.46 } };
++// what lies there, by what fell: "" for what falls as it did before
++function fallenKind(e, d, look) {
++  const v = d.variant;
++  if (unitEra(e, d) === 6 && !E6_FOOT[e6Kind(e, d)]) return "";
++  if (e.type === "boss") return "boss";
++  if (e.fly) return look.foot ? "man" : "horse";
++  if (v === "elephant" || v === "ladder" || v === "sappers") return v;
++  if (v === "cannon") return "gun";
++  return e.type === "ram" && v !== "guard" ? "engine" : e.type === "cavalry" || v === "guard" ? "horse" : "man";
++}
++// a foe is down (update's kill, photoBlow): true when he falls in this way
++function layFallen(e, p) {
++  const d = e.def || eraUnit(e.type), look = unitLook(e, d, p), kind = e.fly && outflankWater(e, p) ? "" : fallenKind(e, d, look);
++  const c = { x: p.x, y: p.y, k: e.r / 11, color: d.color, t: DEATH.fade, type: e.type, name: d.name, fly: !!e.fly };
++  corpses.push(c);
++  if (!kind) return false;
++  // away from the tower that struck him; from one straight above or below, and from anything else, over backwards
++  const face = look.end || Math.cos(p.ang) >= -0.01 ? 1 : -1, from = e.lastHit && e.lastHit.x != null ? p.x - e.lastHit.x : 0;
++  c.kind = kind; c.era = unitEra(e, d); c.trim = d.trim; c.guard = d.variant === "guard"; c.face = face;
++  c.side = Math.abs(from) > 18 ? (from < 0 ? -1 : 1) : -face;
++  c.size = unitDrawnSize(e, look) * look.f; c.sprite = e.spriteVis; c.bz = e.zoomVis || 1;
++  c.fall = DEATH.fall[kind]; c.life = c.t = c.fall + DEATH.hold + DEATH.fade;
++  // on the fields of 1915 to 2023 he goes down and no more: no slide, no dust
++  c.quiet = eraAge(curEra) >= 5;
++  c.turn = Math.floor(seededUnit(p.x * 0.7 + p.y * 1.3) * 3) - 1;
++  // never a carpet: of more than two together, and of more than DEATH.max on the field, the first to fall go first. A horse,
++  // a commander or an elephant counts as two: beside another body their rims made a tangle behind whoever stood there at night
++  const near = DEATH.near * PHONE_UNIT_K;
++  let all = 0, close = 0;
++  for (let i = corpses.length - 1; i >= 0; i--) {
++    const o = corpses[i];
++    if (!o.kind || o.t <= DEATH.fade) continue;
++    all++;
++    if (Math.abs(o.x - c.x) < near && Math.abs(o.y - c.y) < near * 0.6) close += o.kind === "horse" || o.kind === "boss" || o.kind === "elephant" ? 2 : 1;
++    else if (all <= DEATH.max) continue;
++    if (all <= DEATH.max && close <= DEATH.crowd) continue;
++    // (one shot may fell two at once: he who must go still finishes his fall)
++    const t = DEATH.fade * 0.6 + Math.max(0, o.fall - (o.life - o.t));
++    o.fade = DEATH.fade * 0.6; o.life += t - o.t; o.t = t;
++  }
++  return true;
++}
++// the figure going over about its feet: slowly at first, then all at once. A horse, a gun or a beast sinks on to its side
++// (by leaning more than by losing height: pressed much below three quarters it read as a shrinking cut-out)
++function drawToppling(c) {
++  const p = proj(c.x, c.y), k = c.size * p.s, u = unit01((c.life - c.t) / c.fall), v = u * u * (1.6 - 0.6 * u), m = ctx.getTransform(), man = c.kind === "man";
++  const a = c.side * v * (man ? 1.42 : c.kind === "horse" || c.kind === "boss" ? 0.66 : 0.3), low = 1 - v * (man ? 0.16 : 0.25);
++  const x = p.x - (man && !c.quiet ? c.side * 5 * v * k : 0);
++  ctx.fillStyle = "rgba(22, 12, 4, .3)";
++  ctx.beginPath(); ctx.ellipse(p.x + (man ? c.side * 9 * v * k : 0), p.y + 1.6 * k, (man ? 8 + 11 * v : 18) * k, (3.4 + 1.6 * v) * k, 0, 0, Math.PI * 2); ctx.fill();
++  ctx.save();
++  ctx.setTransform(1, 0, 0, 1, Math.round(m.a * x + m.c * p.y + m.e), Math.round(m.b * x + m.d * p.y + m.f));
++  if (man) { ctx.rotate(a); ctx.scale(1, low); } else { ctx.scale(1, low); ctx.rotate(a); }
++  ctx.scale(c.bz, c.bz);
++  ctx.drawImage(c.sprite.c, -c.sprite.ox, -c.sprite.oy);
++  ctx.restore();
++}
++function corpseToppling(c) { return !!(c.kind && c.sprite) && c.life - c.t < c.fall && !reducedMotion(); }
++// who is still going over stands among the living, in his own row
++function queueToppling(objs) {
++  for (const c of corpses) if (corpseToppling(c)) objs.push({ y: c.y - 0.5, fn: () => drawToppling(c) });
++}
++// two low puffs of the ground's own dust, thrown out from under him as he comes down, in place of eight pale beads.
++// (Laid before the body: over it, and standing clear at its two ends, they read as a pair of boulders)
++function drawFallDust(c, x, y, k) {
++  const v = (c.life - c.t - c.fall) / 0.4;
++  if (c.quiet || v < 0 || v >= 1 || reducedMotion()) return;
++  const wide = c.kind === "man" ? 13 : 19, big = c.kind === "man" ? 4.4 : 5.6, g = 1 - (1 - v) * (1 - v), size = (0.7 + 0.5 * g) * (v < 0.4 ? 1 : 1 - (v - 0.4) / 0.6);
++  for (let i = 0; i < 2; i++) {
++    const s = (i ? -1 : 1) * c.side;
++    puffAt[i * 3] = s * (wide + (i ? 5 : 8) * g) * k; puffAt[i * 3 + 1] = (1.5 - (i ? 2 : 4) * g) * k; puffAt[i * 3 + 2] = big * (i ? 0.78 : 1) * size * k;
++    puffUp[i] = 0.35 + 0.5 * v;
++  }
++  ctx.save(); ctx.translate(x, y); ctx.scale(1.25, 0.72);
++  layPuffs(ctx, tintedPuffs("dust"), 2, 0.8 * k, 1, true);
+   ctx.restore();
+ }
++// what each rode: the horse, its cloth and the cloth's border, as the living are painted
++function fallenMount(c, pal) {
++  const H = UNIT_HORSES, C = UNIT_COLORS, e = c.era;
++  if (c.kind === "boss") return [[H.bay, pal.base, C.gold], [H.black, "#d0a548", pal.base, 1], [H.white, pal.base, C.gold], [H.grey, C.crimson, C.gold, 1],
++    [H.black, pal.base, C.gold], [H.grey, "#3e3a30", pal.trim], null, [H.grey, E7.redShade, C.gold], [H.white, pal.base, C.gold]][e];
++  if (c.fly) return e === 5 ? [H.bay, "#4e4a3a", pal.dark] : [OUTFLANK_HORSE, pal.base, pal.trim];
++  if (c.guard) return [H.dark, E8.quiltCover, pal.trim, 1];
++  if (e === 4 || e === 5) { const M = E45_MOUNTS[e45RiderStyle(e, c.name)], t = M.tack(pal); return [M.horse, t.cloth, t.clothTrim]; }
++  return e === 1 ? [H.dark, C.steel, C.gold, 1] : e === 3 ? [H.bay, C.crimson, C.gold] : [e === 8 ? E8_CHESTNUT : H.bay, pal.dark, pal.trim];
++}
++// a horse down on its side, its back up the field and its legs toward the eye, head at +x
++function paintFallenHorse(h, cloth, trim, full, crest) {
++  const C = UNIT_COLORS;
++  const leg = (pts, coat) => { const n = pts.length; uLine(pts, coat, 2.3); uSeg(pts[n - 2], pts[n - 1], pts[n - 2] + (pts[n - 2] - pts[n - 4]) * 0.22, pts[n - 1] + (pts[n - 1] - pts[n - 3]) * 0.22, 1.7, C.hoof); };
++  leg([6.4, -3, 12.4, 0.6, 17.4, 0.2], h.coatShade);
++  leg([-7.6, -3, -2.6, 2.2, 2.6, 3], h.coatShade);
++  uc.beginPath(); uc.moveTo(-11.2, -8); uc.quadraticCurveTo(-18.4, -8.6, -21.6, -2.6); uc.quadraticCurveTo(-16.6, -3.6, -11, -4.6); uc.closePath(); uInk(h.mane);
++  uc.beginPath();
++  uc.moveTo(-12, -4.6);
++  uc.quadraticCurveTo(-12, -9.8, -6, -9.8); uc.quadraticCurveTo(0, -8.8, 6, -10); uc.quadraticCurveTo(11.6, -9.8, 11.8, -5);
++  uc.quadraticCurveTo(11, -0.6, 5.6, 0); uc.quadraticCurveTo(0, 1.4, -6, 0.6); uc.quadraticCurveTo(-11.4, 0, -12, -4.6);
++  uInk(h.coat);
++  uFlatOval(0.4, -0.9, 9, 1.5, 0, h.coatShade);
++  if (full) {   // (armour or a housing from withers to tail)
++    uPoly([-12, -8.4, -6, -10.2, 6, -10.4, 11.6, -8.6, 11.8, -1.6, 5.6, 0.4, -6, 1, -12.2, -1], cloth);
++    uFlatPoly([-12, -2.6, 11.6, -3.2, 11.7, -1.8, 5.6, 0, -6, 0.6, -12.1, -1.2], trim);
++    for (const x of [-8.6, -4.4, 0, 4.4, 8.6]) uFlatLine([x, -9.6, x + 0.3, -2.8], "rgba(30, 20, 30, .34)", 0.5);
++    uFlatLine([-11.8, -5.8, 11.6, -6.2], "rgba(30, 20, 30, .34)", 0.5);
++  } else {
++    uPoly([-5.4, -9.9, 5, -10, 5.6, -1.4, -5.8, -1.2], cloth);
++    uFlatPoly([-5.8, -3.2, 5.5, -3.4, 5.6, -1.6, -5.8, -1.4], trim);
++  }
++  leg([8.6, -2.4, 13.6, 3.4, 18.8, 5.4], h.coat);
++  leg([-9, -2.2, -5.4, 4, -9.6, 7.4], h.coat);
++  // the mane spread up the field, the neck stretched along the ground
++  uPoly([6.6, -9.4, 11.4, -12.8, 18.6, -10.6, 19, -7.6, 10, -6], h.mane);
++  uc.beginPath();
++  uc.moveTo(7, -9); uc.quadraticCurveTo(13, -10.4, 18.4, -8.4); uc.lineTo(21.4, -7.6);
++  uc.quadraticCurveTo(26, -5, 27, -2.2); uc.quadraticCurveTo(26, -0.4, 23.6, -1); uc.quadraticCurveTo(20.6, -2.6, 18, -3.2);
++  uc.quadraticCurveTo(13, -2.6, 9, -1.4); uc.closePath();
++  uInk(h.coat);
++  uFlatPoly([10, -3, 17.8, -4.6, 18, -3.4, 10, -1.9], h.coatShade);
++  if (full) { uPoly([8, -9.2, 13.4, -9.8, 17.6, -8.2, 17.2, -3.2, 12.8, -2.4, 9, -1.4], cloth); uFlatLine([12.6, -9.2, 12.4, -3], "rgba(30, 20, 30, .34)", 0.5); }
++  uPoly([18, -8.2, 17.8, -11.4, 20.4, -8.2], h.coat);
++  if (crest) uPoly([16.6, -9.4, 13.6, -14, 18.8, -11.6], crest);
++  uFlatLine([20.4, -7.4, 19.6, -3], h.tack, 0.7); uFlatLine([24, -5.4, 22.6, -1.8], h.tack, 0.7);
++  uFlatLine([20.8, -5.4, 22.2, -5], C.eye, 0.8);
++}
++// a wheel lying flat, and one still leaning on its rim
++function paintFallenWheel(x, y, r, flat) {
++  uc.save(); uc.translate(x, y); if (flat) uc.scale(1, 0.46); else uc.rotate(0.3);
++  unitPaintWheel(0, 0, r, false); uc.restore();
++}
++function fallenBeam(x0, y0, x1, y1, w) { const C = UNIT_COLORS; uSeg(x0, y0, x1, y1, w, C.wood); uFlatSeg(x0, y0 - w * 0.22, x1, y1 - w * 0.22, w * 0.3, C.woodLit); }
++// the wheeled ram or the shed, broken down: its floor on the road, one side stove in, the hides slipped off it, a wheel away
++function paintFallenEngine(c) {
++  const C = UNIT_COLORS, shed = c.era >= 2;
++  fallenBeam(-19, -3, -12, -18, 1.8); fallenBeam(12, -4, 17, -14, 1.8);
++  uPoly([-19, 0, -17.6, -9.6, -12, -7.4, -9.4, -14, -5, -9, 3.6, -12.4, 9, -8.6, 14.4, -11.4, 16, 0], C.wood);
++  uFlatPoly([-18.6, -0.6, -18, -3.6, 15.4, -3.6, 15.7, -0.6], C.woodShade);
++  for (const [x, t] of [[-14, -8], [-9, -12.6], [-4, -10], [1, -10.6], [6, -9], [11, -7.8]]) uFlatSeg(x, t, x + 0.3, -1, 0.6, "rgba(58, 36, 16, .75)");
++  // the hides
++  const w = shed ? 1.25 : 1, X = x => (x + 2) * w - 2;
++  uPoly([X(-9), -10.6, X(-2), -13.8, X(8), -10.4, X(12), -4.6, X(10), 1.2, X(6.4), -1.4, X(3), 1.6, X(-1), -1.6, X(-4.6), 0.6, X(-7), -3.6], C.hide);
++  uFlatPoly([X(-8), -10.4, X(-2), -13, X(7.4), -10, X(8.6), -8, X(-2), -9.6], C.hideLit);
++  for (const x of [-4, 1.4, 6.4]) uFlatLine([X(x), -11.6 + Math.abs(x) * 0.16, X(x + 0.6), -7, X(x - 0.4), -2.4], C.hideShade, 0.9);
++  if (!shed) { uc.beginPath(); uc.moveTo(8, -11.6); uc.quadraticCurveTo(13.4, -20.4, 19.4, -12.6); uc.closePath(); uInk(C.bronze); uFlatPoly([9.6, -12.2, 12.4, -15.6, 14.8, -16, 13, -12.4], C.bronzeLit); }   // the turret's bronze cap
++  paintFallenWheel(-15.6, -4.4, 5, false);
++  // the ram run out over the road, its head in the dust; the wheel that came away
++  fallenBeam(1, 1, 21, 3.6, 2.7);
++  uPoly([20.4, 0.6, 26.4, 4.6, 20, 6.6], shed ? C.bronze : C.steel);
++  uFlatPoly([20.8, 1.4, 25, 4.3, 20.7, 3.8], shed ? C.bronzeLit : C.steelLit);
++  paintFallenWheel(-9, 5.4, 4.8, true);
++  fallenBeam(-24, 4.2, -15.4, 2.4, 1.6);
++}
++// a gun off its carriage: the barrel down across the broken trail, one wheel leaning, one flat
++function paintFallenGun(c) {
++  const C = UNIT_COLORS, late = c.era === 5, r = late ? 6 : 7;
++  const m = late ? [E45.field, E45.fieldLit, E45.fieldShade] : [C.bronze, C.bronzeLit, C.bronzeShade];
++  paintFallenWheel(-8.6, -r, r, false);
++  if (late) { uPoly([-3, -3, -1.4, -15.4, 7, -13.6, 5.4, -2.2], m[0]); uFlatPoly([3.6, -13.8, 6.6, -13.2, 5.2, -2.8, 2.6, -3], m[2]); }   // the shield, knocked back
++  uPoly([-19.6, 1.6, -18.4, -1.6, -3, -7.2, 2, -5, 1, -1.4], late ? m[0] : C.wood);
++  uFlatPoly([-18.6, 0.6, -2.4, -4.2, 0.6, -2.8, 0.4, -1.8], late ? m[2] : C.woodShade);
++  fallenBeam(2, 0.6, 14, -7.4, 1.8);
++  uc.save(); uc.translate(5, -2.4); uc.rotate(late ? 0.14 : 0.2);
++  const w = late ? 2 : 3.7, n = late ? 17 : 14;
++  uPoly([-11, -w * 1.06, n, -w * 0.9, n, w * 0.9, -11, w * 1.06], m[0]);
++  uFlatPoly([-10.6, -w * 0.9, n - 0.4, -w * 0.76, n - 0.4, -w * 0.3, -10.6, -w * 0.4], m[1]);
++  uFlatPoly([-10.6, w * 0.45, n - 0.4, w * 0.4, n - 0.4, w * 0.8, -10.6, w * 0.92], m[2]);
++  if (!late) for (const x of [-8, -2, 4, 9]) uPoly([x - 0.8, -4.4, x + 0.8, -4.4, x + 0.8, 4.4, x - 0.8, 4.4], m[2]);
++  uFlatOval(n + 0.1, 0, w * 0.26, w * 0.8, 0, "#1c120a");
++  uc.restore();
++  paintFallenWheel(-7, 5.6, r * 0.92, true);
++}
++// a war elephant down: the great flank, the head laid along the ground, the tower off its back
++function paintFallenElephant(c, pal) {
++  const C = UNIT_COLORS;
++  uPoly([-17.6, -12.6, -14, -23, -3, -20.4, -4.6, -9.6], C.wood);
++  uFlatPoly([-16.6, -13.4, -13.6, -21.8, -11.4, -21.2, -14.4, -12.8], C.woodShade);
++  uFlatLine([-14, -22.8, -3.2, -20.2], pal.trim, 1.5); uFlatLine([-17, -13, -5, -10.2], pal.trim, 1.3);
++  uLine([-15.4, -7, -20.6, -3.4, -21.6, 0.6], pal.base, 1.1);
++  uc.beginPath();
++  uc.moveTo(-16.4, -3); uc.quadraticCurveTo(-17, -13.6, -7, -15); uc.quadraticCurveTo(3, -16.4, 9.6, -12.6);
++  uc.quadraticCurveTo(13.6, -6, 10, 1); uc.quadraticCurveTo(-2, 3.4, -13, 2.2); uc.quadraticCurveTo(-16.2, 1, -16.4, -3);
++  uInk(pal.base);
++  uFlatOval(-3, 0.4, 11.4, 1.7, 0, pal.dark);
++  uFlatOval(-6, -13, 6.4, 1, -0.06, pal.lit);
++  uPoly([-9.4, -15, 4.2, -15.6, 6, -3.4, -10.4, -2.4], C.crimson);
++  uFlatPoly([-10.3, -4.6, 5.8, -5.6, 6, -3.6, -10.3, -2.6], pal.trim);
++  uFlatLine([-8.6, -11.4, -2, -8.2, 4.4, -11.8], pal.trim, 0.6);
++  for (const x of [-11, 5.6]) { uLine([x, -0.4, x + 4.4, 3.6, x + 9, 4.4], pal.base, 4.6); uFlatLine([x + 8.8, 2.9, x + 9.4, 5.7], C.ivory, 1); }
++  // trunk along the ground, head, ear folded back, tusk
++  uc.beginPath(); uc.moveTo(18.6, -3.6); uc.quadraticCurveTo(23.4, 1.6, 28, 1); uc.quadraticCurveTo(31.4, 0.2, 29.8, -2.4); uStroke(pal.base, 3);
++  uOval(14.6, -6.4, 6.6, 6.2, 0.2, pal.base);
++  uFlatOval(15, -2.4, 4.4, 1.7, 0.1, pal.dark);
++  uc.beginPath(); uc.moveTo(11.8, -12); uc.quadraticCurveTo(4, -13.4, 4.8, -5.4); uc.quadraticCurveTo(6.8, -0.4, 11.4, -2.8); uc.quadraticCurveTo(13.4, -7, 11.8, -12); uInk(pal.lit);
++  uFlatLine([10.4, -10, 7.8, -6.4, 10, -4], pal.deep, 0.55);
++  uc.beginPath(); uc.moveTo(17.4, -2.2); uc.quadraticCurveTo(20.4, 2.4, 24.6, 3.4); uStroke(C.ivory, 1.5);
++  uFlatLine([16.4, -7.6, 18.2, -7.2], C.eye, 0.9);
++}
++// the ladder in two, its pot broken; the sappers' roof down on its posts. A man lies by either
++function paintFallenLadder() {
++  const C = UNIT_COLORS;
++  const run = (x0, y0, x1, y1) => {
++    const n = 5;
++    for (let i = 0; i < n; i++) { const t = (i + 0.6) / n, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t; uSeg(x - 0.8, y - 5, x + 0.8, y, 1, C.woodShade); }
++    fallenBeam(x0 - 0.8, y0 - 5, x1 - 0.8, y1 - 5, 1.6); fallenBeam(x0 + 0.8, y0, x1 + 0.8, y1, 1.6);
++  };
++  run(-32, -7, -3.6, -11.6); run(1, -8.4, 29, -3.6);
++  uc.beginPath(); uc.arc(-22, 3.4, 3, 0.2, Math.PI + 0.5); uc.closePath(); uInk("#b2643a");
++  uPoly([-17.6, 4.8, -15, 3.4, -14.4, 5.8], "#7a3d1f");
++}
++function paintFallenRoof() {
++  const C = UNIT_COLORS;
++  fallenBeam(-24, 1, -19, -15, 2); fallenBeam(17, 0, 24, -11, 2);
++  uPoly([-23, -5, -17, -16.6, 19, -12.6, 24.6, -2.6, 14, -4, 4, -1.4, -6, -4.6, -14, -1.8], C.hide);
++  uFlatPoly([-16.4, -15.6, 18.4, -11.8, 20.4, -8.8, -18, -12.4], C.hideLit);
++  for (const x of [-11, -2, 7, 15]) uFlatLine([x, -15 + (x + 17) * 0.11, x - 1.4, -9, x - 1, -3.6], C.hideShade, 0.8);
++}
++const FALLEN_BOX = {
++  man: { back: 24, front: 24, up: 15, down: 13, top: 9, shadow: 18 }, horse: { back: 30, front: 30, up: 18, down: 19, top: 12, shadow: 24 },
++  boss: { back: 34, front: 34, up: 20, down: 24, top: 13, shadow: 26 }, engine: { back: 28, front: 29, up: 23, down: 10, top: 16, shadow: 24 },
++  gun: { back: 24, front: 25, up: 19, down: 11, top: 12, shadow: 21 }, elephant: { back: 25, front: 34, up: 26, down: 9, top: 15, shadow: 24 },
++  ladder: { back: 36, front: 34, up: 19, down: 17, top: 12, shadow: 30 }, sappers: { back: 28, front: 28, up: 20, down: 17, top: 14, shadow: 25 },
++};
++// what he wore on his head, off the kit he was painted in: drawFallen knew one helmet an age, so a sipahi, an azap and
++// a pasha all lay there in a janissary's cap. null: the age's own helmet (its spearman's), as before
++function fallenKit(c) {
++  const e = c.era, t = c.type;
++  if (c.kind === "boss") return [{ helm: "tall", cap: "#f3ead2", capShade: "#e8b93e" }, { helm: "crown" }, { helm: "turban" }, { helm: "turban" }, { helm: "turban" }, { helm: "kalpak" }, null, { helm: "gilt" }, { helm: "gilt" }][e];
++  if (c.kind === "ladder" || c.kind === "sappers") return { helm: "turban" };
++  if (c.fly) return c.kind === "horse" ? (e === 5 ? E45_RIDERS.trooper : { helm: e === 7 ? "turban" : "headcloth", cap: "#e4dcc4", capShade: "#b0a488" }) : e === 5 && /Skirmish/.test(c.name) ? E45_SKIRMISHER : OUTFLANK_KITS[e];
++  if (c.kind === "horse") return e === 1 ? UNIT_RIDERS.cataphract : e === 3 ? { helm: "steel" } : e === 4 || e === 5 ? E45_RIDERS[e45RiderStyle(e, c.name)] : e > 5 ? null : UNIT_RIDERS.archer;
++  const kit = UNIT_KITS[e] && UNIT_KITS[e][t];
++  return kit && kit.byName ? kit.byName(c.name) : kit;
++}
++function fallenCap(kit) {
++  const C = UNIT_COLORS, h = kit && kit.helm, cap = kit && kit.cap, dim = kit && kit.capShade;
++  const bell = (len, inked, fill) => { uc.beginPath(); uc.moveTo(-11.8, -4.8); uc.quadraticCurveTo(-12 - len, -4.8, -12 - len, -0.7); uc.quadraticCurveTo(-12 - len, 3.5, -11.8, 3.4); uc.closePath(); inked(fill); };
++  if (h === "turban" || h === "fez") return (inked, flat) => {
++    if (cap && h === "turban") bell(6.6, inked, cap);
++    uc.beginPath(); uc.ellipse(-14, -0.7, 3.5, 4.8, 0, 0, Math.PI * 2); inked(C.linen);
++    flat(C.linenShade, [-14.6, 1.6, -11.4, 1.4, -11.2, 3.2, -14.2, 3.9]);
++    uc.strokeStyle = "rgba(112, 92, 60, .6)"; uc.lineWidth = 0.5;
++    uc.beginPath(); uc.moveTo(-15.4, -4.4); uc.quadraticCurveTo(-11.6, -0.8, -15.2, 3.2); uc.moveTo(-13, -4.8); uc.quadraticCurveTo(-16.2, -0.4, -12.6, 3.4); uc.stroke();
++  };
++  if (h === "felt" || h === "tiara" || h === "e7felt" || h === "headcloth") return (inked, flat) => {
++    bell(h === "headcloth" ? 5.6 : 7.4, inked, cap);
++    flat(dim, [-12, 1, -18, 0.6, -16.6, 2.6, -12, 3.2]);
++    uc.lineWidth = 1.2; uc.strokeStyle = kit.band || dim; uc.beginPath(); uc.moveTo(-12.6, -4.4); uc.lineTo(-12.6, 3.2); uc.stroke();
++  };
++  if (h === "kalpak" || h === "papakha") return (inked, flat) => {
++    uc.beginPath(); uc.moveTo(-11.8, -5); uc.lineTo(-18.4, -4.6); uc.quadraticCurveTo(-19.6, -0.6, -18.4, 3.4); uc.lineTo(-11.8, 3.6); uc.closePath(); inked("#3a322c");
++    flat("#5e5248", [-12.4, -4.2, -17.8, -3.9, -18.2, -2.2, -12.4, -2.4]);
++  };
++  if (h === "steel" || h === "gilt" || h === "tall" || h === "crown") return (inked, flat) => {
++    if (h === "crown") { bell(5, inked, "#5a3a8a"); uc.beginPath(); uc.moveTo(-11.6, -5.2); uc.lineTo(-17, -5.8); uc.lineTo(-15.2, -3); uc.lineTo(-17.6, -0.7); uc.lineTo(-15.2, 1.6); uc.lineTo(-17, 4.4); uc.lineTo(-11.6, 3.8); uc.closePath(); inked(C.gold); return; }
++    uc.beginPath(); uc.moveTo(-11.8, -4.6); uc.quadraticCurveTo(-17.2, -3.8, -20.4, -0.8); uc.quadraticCurveTo(-17.2, 2.2, -11.8, 3.2); uc.closePath();
++    inked(h === "gilt" ? C.gold : h === "tall" ? cap : C.steel);
++    if (h === "tall") { flat(dim, [-14.6, -4.2, -16, -3.7, -16, 2.2, -14.6, 2.7]); flat(dim, [-11.9, -4.4, -13, -4.4, -13, 3, -11.9, 3]); return; }
++    flat(h === "gilt" ? "#fbe39a" : C.steelLit, [-12.2, -4, -16.6, -3.2, -19.2, -1.2, -15.6, -2, -12.2, -2.4]);
++    uc.beginPath(); uc.ellipse(-12.8, -0.7, 1.3, 4.6, 0, 0, Math.PI * 2); inked(C.linen);
++  };
++  return null;
++}
++// the men are drawn by drawFallen, each kit as before; bare: he carried no shield
++function paintFallenMan(c, color, flip, x, y, z, turn) {
++  uc.save(); uc.translate(x, y); uc.rotate(turn);
++  const o = { x: 0, color, type: c.type === "shield" || c.type === "spearman" ? c.type : "raider", name: c.name, flip, baked: true, cap: fallenCap(fallenKit(c)), bare: c.type !== "shield" && c.type !== "spearman" };
++  drawFallen(o, 0, 0, z, 1);
++  uc.restore();
++}
++function paintFallen(c) {
++  const C = UNIT_COLORS, f = c.face, near = c.side === f ? 1 : -1, pal = unitPalette(c.color, c.trim || c.color);
++  if (c.kind === "man") { paintFallenMan(c, c.color, -c.side, 0, 0, 1, c.turn * 0.15); return; }
++  uc.save();
++  unitFace(c.kind === "gun" && c.era >= 4 ? -f : f);   // (a gun towed behind its team points back the way it came)
++  const M = c.kind === "horse" || c.kind === "boss" ? fallenMount(c, pal) : null;
++  if (M) { uc.translate(-3, -2); if (c.kind === "boss" && c.era === 0) paintFallenWheel(-19, -7.4, 6.6, false);   // (the king's chariot, or his general's)
++    paintFallenHorse(M[0], M[1], M[2], M[3], c.kind === "boss" && (c.era === 0 || c.era === 3 || c.era === 4) ? C.crimson : null); }
++  else if (c.kind === "engine") paintFallenEngine(c);
++  else if (c.kind === "gun") paintFallenGun(c);
++  else if (c.kind === "elephant") paintFallenElephant(c, pal);
++  else if (c.kind === "ladder") paintFallenLadder();
++  else paintFallenRoof();
++  if (c.kind === "horse") paintFallenMan(c, c.color, near, near * -5, 9.5, 0.86, 0.06);
++  else if (c.kind === "boss") {
++    // the commander on his own cloak, its border in his colour
++    if (c.era !== 5) {   // (an officer of 1915 or 1918 in his field coat: he had none)
++      uPoly([-20, 6, -12, 3.6, 5, 4.8, 14, 9.4, 6, 17.6, -11, 18.6, -19, 13.4], pal.dark);
++      uFlatLine([-17.6, 13.4, -10.6, 17.2, 5.6, 16.2, 12, 9.8], pal.trim, 1.1);
++    }
++    paintFallenMan(c, c.color, 1, -2, 11, 0.94, 0.05);
++  } else if (c.kind === "ladder" || c.kind === "sappers") paintFallenMan(c, c.color, near, near * -4, 7.4, 0.9, -0.05);
++  uc.restore();
++}
++// the baked body for this size of screen, its shadow under it; on a phone at its own density one bake serves three sizes
++function fallenSprite(c, step, q) {
++  const look = FALLEN_BOX[c.kind], key = "down|" + c.era + "|" + c.kind + "|" + (c.fly ? "f" : c.guard ? "g" : c.type) + "|" + c.name + c.color + "|" + c.face + c.side + "|" + (c.kind === "man" ? c.turn : 0) + "|" + step;
++  unitPhase = 0;
++  let sp = unitSprite(key, q, look, c.face < 0, () => paintFallen(c));
++  if (!sp.laid) {
++    const g = sp.c.getContext("2d");
++    sp.laid = true;
++    g.setTransform(q, 0, 0, q, sp.ox, sp.oy);
++    g.globalCompositeOperation = "destination-over";
++    g.fillStyle = "rgba(22, 12, 4, .32)";
++    g.beginPath(); g.ellipse(0.5, 2.6, look.shadow + 1, look.shadow * 0.2 + 2.4, 0, 0, Math.PI * 2); g.fill();
++  }
++  return timeOfDay().snow ? unitSnowSprite(sp) : sp;
++}
++// (the battle's clock stands still through the victory dance: whoever still lies there goes with its first second)
++function bodyLeft(c) {
++  const S = celebration || parley, gone = !S ? 0 : HARNESS_ON ? 1 : unit01((performance.now() - (S.start || 0)) / 900);
++  return unit01(c.t / (c.fade || DEATH.fade)) * (1 - gone);
++}
++function drawBody(c, m, px) {
++  const p = proj(c.x, c.y), a = bodyLeft(c), man = c.kind === "man";
++  if (a <= 0) return;
++  // a man lies the length of the living, a little less than their height's worth: he is seen from above
++  const want = c.size * p.s * (man ? 0.82 : 0.94), n = DPR > 2 ? 3 : 1, step = Math.round(Math.log(Math.max(0.2, Math.min(16, want * px))) / UNIT_SCALE_STEP / n) * n;
++  const q = Math.exp(step * UNIT_SCALE_STEP), z = n > 1 ? want * px / q : 1, light = unitLightBucket(timeOfDay());
++  if (!c.body || c.bodyStep !== step || c.bodyLight !== light) { c.body = fallenSprite(c, step, q); c.bodyStep = step; c.bodyLight = light; }
++  const x = p.x + (man ? c.side * 8 * want : 0), s = c.body, h = z * (0.6 + 0.4 * a);
++  drawFallDust(c, x, p.y, want);
++  ctx.setTransform(1, 0, 0, 1, 0, 0);
++  ctx.globalAlpha = Math.pow(a, 0.7);
++  ctx.drawImage(s.c, Math.round(m.a * x + m.c * p.y + m.e) - s.ox * z, Math.round(m.b * x + m.d * p.y + m.f + (1 - a) * 3 * want * px) - s.oy * h, s.c.width * z, s.c.height * h);
++  ctx.globalAlpha = 1;
++  ctx.setTransform(m);
++}
+ 
+ function drawSpellFx(time) {
+   for (const fx of spellFx) {
+@@ -37467,7 +37807,9 @@ function drawAtmosphere(time) {
+ 
+ // fallen foes sink into the field instead of vanishing
+ function drawCorpses() {
++  const m = ctx.getTransform(), px = Math.hypot(m.a, m.b) || 1;
+   for (const c of corpses) {
++    if (c.kind) { if (!corpseToppling(c)) drawBody(c, m, px); continue; }   // (polish 361)
+     const pp = proj(c.x, c.y);
+     const a = unit01(c.t / 0.8);
+     // the same height rule as the standing foot soldier, so the dead are no smaller than the living
+@@ -59805,6 +60147,7 @@ function drawEnemy(e, p) {
+     e.poseVis = pose;
+     e.spriteVis = sprite;
+   }
++  e.zoomVis = bz;   // (polish 361: the size he is drawn at, should he fall in this pose)
+   // (polish 291) an aircraft casts its own silhouette on the ground, flattened and thrown down-right with the sun: a
+   // round blot read as debris on the snow, and the jets as "on the snowfield with no shadow or altitude cue" (B, rounds
+   // 182 to 185)
+@@ -64956,21 +65299,21 @@ UNIT_KITS[5] = {
+ 
+ // ---- the fallen of 1915: the kabalak on the head (drawFallen draws the rest; no shield)
+ UNIT_FALLEN_CAP[5] = (inked, flat) => {
+-  ctx.beginPath();
+-  ctx.moveTo(-11.8, -4.8);
+-  ctx.quadraticCurveTo(-18.6, -5, -18.6, -0.7);
+-  ctx.quadraticCurveTo(-18.6, 3.6, -11.8, 3.4);
+-  ctx.closePath();
++  uc.beginPath();
++  uc.moveTo(-11.8, -4.8);
++  uc.quadraticCurveTo(-18.6, -5, -18.6, -0.7);
++  uc.quadraticCurveTo(-18.6, 3.6, -11.8, 3.4);
++  uc.closePath();
+   inked(E45.khaki);
+   flat(E45.khakiShade, [-12, 1.4, -18.2, 0.6, -17.8, 2.6, -12, 3.2]);
+-  ctx.strokeStyle = "rgba(64, 52, 26, .55)"; ctx.lineWidth = 0.5;
+-  ctx.beginPath();
+-  ctx.moveTo(-13, -4.4); ctx.lineTo(-17.6, 1.6);
+-  ctx.moveTo(-15.4, -4.2); ctx.lineTo(-18, -1.6);
+-  ctx.moveTo(-13, 3); ctx.lineTo(-17.8, -2.6);
+-  ctx.stroke();
+-  ctx.lineWidth = 1.1; ctx.strokeStyle = E45.khakiShade;
+-  ctx.beginPath(); ctx.moveTo(-12.4, -4.4); ctx.lineTo(-12.4, 3.2); ctx.stroke();
++  uc.strokeStyle = "rgba(64, 52, 26, .55)"; uc.lineWidth = 0.5;
++  uc.beginPath();
++  uc.moveTo(-13, -4.4); uc.lineTo(-17.6, 1.6);
++  uc.moveTo(-15.4, -4.2); uc.lineTo(-18, -1.6);
++  uc.moveTo(-13, 3); uc.lineTo(-17.8, -2.6);
++  uc.stroke();
++  uc.lineWidth = 1.1; uc.strokeStyle = E45.khakiShade;
++  uc.beginPath(); uc.moveTo(-12.4, -4.4); uc.lineTo(-12.4, 3.2); uc.stroke();
+ };
+ 
+ // ---- horse and rider ---------------------------------------------------------------------------
+@@ -67332,48 +67675,47 @@ function e6PaintPose(e, p, d, dir) {
+ // smaller one. Nothing more: no wreckage of bodies, no blood.
+ function e6Fallen(c, x, y, k, a) {
+   const kind = e6KindOf(c.type, c.name, c.fly);
+-  ctx.save();
+-  ctx.translate(x, y + (1 - a) * 3 * k);
++  uc.save();
++  uc.translate(x, y + (1 - a) * 3 * k);
+   if (!E6_FOOT[kind]) {
+     const big = E6_AIR[kind] ? 0.6 : c.type === "boss" ? 1.6 : c.type === "ram" ? 1.3 : 1;
+     const rise = 1 - a;
+-    ctx.scale(k * big, k * big);
+-    ctx.globalAlpha = Math.pow(a, 0.7);
+-    ctx.fillStyle = "rgba(30, 24, 18, .42)";
+-    ctx.beginPath(); ctx.ellipse(0, 1, 15, 4.4, 0, 0, Math.PI * 2); ctx.fill();
++    uc.scale(k * big, k * big);
++    uc.globalAlpha = Math.pow(a, 0.7);
++    uc.fillStyle = "rgba(30, 24, 18, .42)";
++    uc.beginPath(); uc.ellipse(0, 1, 15, 4.4, 0, 0, Math.PI * 2); uc.fill();
+     for (let i = 0; i < 4; i++) {
+       const u = i / 4;
+-      ctx.fillStyle = "rgba(" + (60 - i * 6) + ", " + (56 - i * 6) + ", " + (52 - i * 6) + ", " + (0.55 - u * 0.25).toFixed(3) + ")";
+-      ctx.beginPath();
+-      ctx.arc((i % 2 ? 3 : -2) + rise * 4 * u, -4 - i * 6 - rise * 8, 4 + i * 1.6 + rise * 3, 0, Math.PI * 2);
+-      ctx.fill();
++      uc.fillStyle = "rgba(" + (60 - i * 6) + ", " + (56 - i * 6) + ", " + (52 - i * 6) + ", " + (0.55 - u * 0.25).toFixed(3) + ")";
++      uc.beginPath();
++      uc.arc((i % 2 ? 3 : -2) + rise * 4 * u, -4 - i * 6 - rise * 8, 4 + i * 1.6 + rise * 3, 0, Math.PI * 2);
++      uc.fill();
+     }
+-    ctx.restore();
++    uc.restore();
+     return;
+   }
+   const kit = e6KitFor(kind, c.type);
+-  const flip = Math.floor(c.x) % 2 ? 1 : -1;
++  const flip = c.flip || (Math.floor(c.x) % 2 ? 1 : -1);
+   const cloth = kit.uniform || c.color, lit = shade(cloth, 30), dim = shade(cloth, -30);
+-  const m = ctx.getTransform();
++  const m = uc.getTransform();
+   const ink = Math.max(1.5, Math.min(3.2, 2.5 / Math.max(0.05, k * Math.hypot(m.a, m.b))));
+-  ctx.scale(k * flip, k * (0.6 + 0.4 * a));
+-  ctx.globalAlpha = Math.pow(a, 0.7);
+-  ctx.lineCap = "round";
+-  ctx.lineJoin = "round";
+-  const inked = fill => { ctx.lineWidth = ink; ctx.strokeStyle = UNIT_INK; ctx.stroke(); ctx.fillStyle = fill; ctx.fill(); };
++  uc.scale(k * flip, k * (0.6 + 0.4 * a));
++  uc.globalAlpha = Math.pow(a, 0.7);
++  uc.lineCap = "round";
++  uc.lineJoin = "round";
++  const inked = fill => { uc.lineWidth = ink; uc.strokeStyle = UNIT_INK; uc.stroke(); uc.fillStyle = fill; uc.fill(); };
+   const poly = (fill, pts) => {
+-    ctx.beginPath(); ctx.moveTo(pts[0], pts[1]);
+-    for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]);
+-    ctx.closePath(); inked(fill);
++    uc.beginPath(); uc.moveTo(pts[0], pts[1]);
++    for (let i = 2; i < pts.length; i += 2) uc.lineTo(pts[i], pts[i + 1]);
++    uc.closePath(); inked(fill);
+   };
+   const limb = (color, width, pts) => {
+-    ctx.beginPath(); ctx.moveTo(pts[0], pts[1]);
+-    for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]);
+-    ctx.strokeStyle = UNIT_INK; ctx.lineWidth = width + ink; ctx.stroke();
+-    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke();
++    uc.beginPath(); uc.moveTo(pts[0], pts[1]);
++    for (let i = 2; i < pts.length; i += 2) uc.lineTo(pts[i], pts[i + 1]);
++    uc.strokeStyle = UNIT_INK; uc.lineWidth = width + ink; uc.stroke();
++    uc.strokeStyle = color; uc.lineWidth = width; uc.stroke();
+   };
+-  ctx.fillStyle = "rgba(22, 12, 4, .3)";
+-  ctx.beginPath(); ctx.ellipse(0.5, 3.4, 19, 5.4, 0, 0, Math.PI * 2); ctx.fill();
++  if (!c.baked) { uc.fillStyle = "rgba(22, 12, 4, .3)"; uc.beginPath(); uc.ellipse(0.5, 3.4, 19, 5.4, 0, 0, Math.PI * 2); uc.fill(); }
+   // the rifle dropped beyond the body
+   limb(E6.stock, 2, [-12, -8.6, -5, -8.4]);
+   limb(E6.gun, 1.4, [-5, -8.4, 12, -7.6]);
+@@ -67384,27 +67726,27 @@ function e6Fallen(c, x, y, k, a) {
+   limb(kit.leg, 3.2, [5.6, 1.4, 12, 2.8, 17.2, 1.6]);
+   limb("#26201c", 3.4, [17.4, 1.6, 19.4, 0.6]);
+   limb(dim, 2.6, [-5.6, -3, -10.4, -7, -15, -6]);
+-  ctx.beginPath(); ctx.arc(-15.6, -5.8, 1.4, 0, Math.PI * 2); inked(kit.skin);
++  uc.beginPath(); uc.arc(-15.6, -5.8, 1.4, 0, Math.PI * 2); inked(kit.skin);
+   // jacket under the plate carrier
+   poly(cloth, [-7.2, -4.2, 6.4, -4.8, 8, 3.8, -6.8, 3.6]);
+   poly(kit.vest, [-6, -4, 4, -4.4, 4.6, 3.2, -5.6, 3.2]);
+-  ctx.fillStyle = shade(kit.vest, 24);
+-  ctx.fillRect(-5.6, -3.8, 9.6, 1.6);
++  uc.fillStyle = shade(kit.vest, 24);
++  uc.fillRect(-5.6, -3.8, 9.6, 1.6);
+   limb(lit, 2.6, [-4.8, 3, -1.8, 7, 3.2, 6.6]);
+-  ctx.beginPath(); ctx.arc(4, 6.6, 1.4, 0, Math.PI * 2); inked(kit.skin);
++  uc.beginPath(); uc.arc(4, 6.6, 1.4, 0, Math.PI * 2); inked(kit.skin);
+   // head on its side, eyes shut, the helmet still on
+-  ctx.beginPath(); ctx.arc(-11, -0.6, 3.6, 0, Math.PI * 2); inked(kit.skin);
+-  ctx.strokeStyle = UNIT_COLORS.eye; ctx.lineWidth = 0.7;
+-  ctx.beginPath(); ctx.moveTo(-12.4, -1.6); ctx.lineTo(-11.2, -1.2); ctx.stroke();
+-  ctx.beginPath();
+-  ctx.moveTo(-11.6, -4.8);
+-  ctx.quadraticCurveTo(-18.8, -4.6, -19, -0.6);
+-  ctx.quadraticCurveTo(-18.8, 3.4, -11.6, 3.4);
+-  ctx.closePath();
++  uc.beginPath(); uc.arc(-11, -0.6, 3.6, 0, Math.PI * 2); inked(kit.skin);
++  uc.strokeStyle = UNIT_COLORS.eye; uc.lineWidth = 0.7;
++  uc.beginPath(); uc.moveTo(-12.4, -1.6); uc.lineTo(-11.2, -1.2); uc.stroke();
++  uc.beginPath();
++  uc.moveTo(-11.6, -4.8);
++  uc.quadraticCurveTo(-18.8, -4.6, -19, -0.6);
++  uc.quadraticCurveTo(-18.8, 3.4, -11.6, 3.4);
++  uc.closePath();
+   inked(kit.helmCol);
+-  ctx.fillStyle = shade(kit.helmCol, 30);
+-  ctx.beginPath(); ctx.ellipse(-16.2, -2, 2, 1.2, -0.4, 0, Math.PI * 2); ctx.fill();
+-  ctx.restore();
++  uc.fillStyle = shade(kit.helmCol, 30);
++  uc.beginPath(); uc.ellipse(-16.2, -2, 2, 1.2, -0.4, 0, Math.PI * 2); uc.fill();
++  uc.restore();
+ }
+ 
+ UNIT_ERA_ART[6] = { look: e6Look, paint: e6PaintPose, fallen: e6Fallen };
+@@ -67616,21 +67958,21 @@ const E7_GUARD = { helm: "cone", metal: "steel", aventail: true, beard: "full",
+ UNIT_FALLEN_SHIELD[7] = ["#e8d8b0", "#a8946c", UNIT_COLORS.steelLit];
+ UNIT_FALLEN_CAP[7] = (inked, flat) => {
+   const C = UNIT_COLORS;
+-  ctx.beginPath();
+-  ctx.moveTo(-11.8, -4.6);
+-  ctx.quadraticCurveTo(-17.2, -3.8, -20.6, -0.8);
+-  ctx.quadraticCurveTo(-17.2, 2.2, -11.8, 3.2);
+-  ctx.closePath();
++  uc.beginPath();
++  uc.moveTo(-11.8, -4.6);
++  uc.quadraticCurveTo(-17.2, -3.8, -20.6, -0.8);
++  uc.quadraticCurveTo(-17.2, 2.2, -11.8, 3.2);
++  uc.closePath();
+   inked(C.steel);
+   flat(C.steelLit, [-12.2, -4, -16.6, -3.2, -19.4, -1.1, -15.6, -2, -12.2, -2.4]);
+   flat(C.steelShade, [-12.2, 1.6, -16.8, 1.2, -12.2, 3]);
+   // the mail aventail spills on the ground under the back of the neck
+-  ctx.beginPath();
+-  ctx.moveTo(-11.8, 1); ctx.quadraticCurveTo(-9.6, 1.6, -7.6, 1.8); ctx.lineTo(-7.4, 4); ctx.quadraticCurveTo(-9.8, 4.8, -11.8, 3.4);
+-  ctx.closePath();
++  uc.beginPath();
++  uc.moveTo(-11.8, 1); uc.quadraticCurveTo(-9.6, 1.6, -7.6, 1.8); uc.lineTo(-7.4, 4); uc.quadraticCurveTo(-9.8, 4.8, -11.8, 3.4);
++  uc.closePath();
+   inked(C.steelShade);
+-  ctx.strokeStyle = "rgba(40, 48, 62, .6)"; ctx.lineWidth = 0.45;
+-  ctx.beginPath(); ctx.moveTo(-11, 2.4); ctx.lineTo(-7.8, 2.8); ctx.moveTo(-10.8, 3.6); ctx.lineTo(-7.8, 3.6); ctx.stroke();
++  uc.strokeStyle = "rgba(40, 48, 62, .6)"; uc.lineWidth = 0.45;
++  uc.beginPath(); uc.moveTo(-11, 2.4); uc.lineTo(-7.8, 2.8); uc.moveTo(-10.8, 3.6); uc.lineTo(-7.8, 3.6); uc.stroke();
+ };
+ 
+ // ---- horse and rider ---------------------------------------------------------------------------
+@@ -68051,26 +68393,26 @@ UNIT_FALLEN_SHIELD[8] = [E8.shield, E8.shieldShade, UNIT_COLORS.steelLit];
+ UNIT_FALLEN_ARMS[8] = (inked, flat, limb, path) => {
+   const C = UNIT_COLORS;
+   path([-4.6, -8.8, 13.6, -7.2, 15.4, -6.4, 13.4, -5.8, -4.6, -7]);
+-  ctx.closePath();
++  uc.closePath();
+   inked(C.steelLit);
+   limb(C.gold, 1.2, [[-5, -9.6], [-4.8, -6.2]]);
+   limb(C.leatherShade, 1.5, [[-9.4, -8.2], [-5.2, -7.9]]);
+ };
+ UNIT_FALLEN_CAP[8] = (inked, flat) => {
+   const C = UNIT_COLORS;
+-  ctx.beginPath();
+-  ctx.moveTo(-11.8, -4.4);
+-  ctx.quadraticCurveTo(-18.6, -4.6, -19.2, -0.6);
+-  ctx.quadraticCurveTo(-18.6, 3.4, -11.8, 3);
+-  ctx.closePath();
++  uc.beginPath();
++  uc.moveTo(-11.8, -4.4);
++  uc.quadraticCurveTo(-18.6, -4.6, -19.2, -0.6);
++  uc.quadraticCurveTo(-18.6, 3.4, -11.8, 3);
++  uc.closePath();
+   inked(C.steel);
+   flat(C.steelLit, [-12.4, -3.8, -16.8, -3.6, -18.2, -1.6, -15.2, -2.2, -12.4, -2.2]);
+   // the turban wound round the helmet's rim
+-  ctx.beginPath(); ctx.ellipse(-13.4, -0.7, 1.6, 4.5, 0, 0, Math.PI * 2);
++  uc.beginPath(); uc.ellipse(-13.4, -0.7, 1.6, 4.5, 0, 0, Math.PI * 2);
+   inked(C.linen);
+   flat(C.linenShade, [-13.4, 1.6, -11.9, 0.8, -12.1, 2.8, -13.4, 3.8]);
+-  ctx.strokeStyle = "rgba(112, 92, 60, .6)"; ctx.lineWidth = 0.45;
+-  ctx.beginPath(); ctx.moveTo(-14.6, -3.4); ctx.quadraticCurveTo(-13, -0.8, -14.4, 2.6); ctx.stroke();
++  uc.strokeStyle = "rgba(112, 92, 60, .6)"; uc.lineWidth = 0.45;
++  uc.beginPath(); uc.moveTo(-14.6, -3.4); uc.quadraticCurveTo(-13, -0.8, -14.4, 2.6); uc.stroke();
+ };
+ 
+ // ---- horse and rider: the horse archer, and Mari's guard ----------------------------------------
+@@ -102661,9 +103003,12 @@ function photoBlow(p) {
+   if (p < 0) { foe.hp = foe.maxHp * 0.12; return; }
+   const at = enemyPos(foe), boss = foe.type === "boss", age = Cam.gameS(p, boss);
+   enemies = [];
+-  corpses.push({ x: at.x, y: at.y, k: foe.r / 11, color: foe.def.color, t: Math.max(0.05, 0.8 - age), type: foe.type, name: foe.def.name, fly: !!foe.fly });
++  // (polish 361: drawn once where he stands, so that he falls in the pose he was seen in; the frame paints over it)
++  ctx.setTransform(DPR * scale, 0, 0, DPR * scale, DPR * offX, DPR * offY); drawEnemy(foe, at);
++  const falls = layFallen(foe, at), body = corpses[corpses.length - 1];
++  body.t = Math.max(0.05, body.t - age);
+   particles.push({ x: at.x, y: at.y - 22 - 26 * age, vx: 0, vy: -26, life: 0.9 - age, color: "#ffd27a", size: 0, text: "+" + foe.bounty });
+-  for (let i = 0; i < 8; i++) {
++  if (!falls) for (let i = 0; i < 8; i++) {
+     const a = i * 0.785 + 0.3, sp = 28 + (i * 37 % 45);
+     particles.push({ x: at.x + Math.cos(a) * sp * age, y: at.y - 6 + (Math.sin(a) * sp * 0.6 - 30) * age + 30 * age * age, vx: 0, vy: 0, life: 0.55 - age, color: "#e8c88a", size: 2.5 });
+   }
