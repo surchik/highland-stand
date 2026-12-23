@@ -1,0 +1,420 @@
+diff --git a/index.html b/index.html
+index 900ac20..e1dc5da 100644
+--- a/index.html
++++ b/index.html
+@@ -17984,6 +17984,7 @@ function resetGame() {
+   leaks = {}; fallen = null; heartT = 0; Cam.reset();
+   autoT = 0;
+   towers = []; enemies = []; projectiles = []; particles = [];
++  spendFx.length = 0;
+   aidWalkers = [];   // (the Aid Post's returning defenders: a new battle has none on their way)
+   spawnQueue = []; waveTime = 0;
+   droneWarned = false;
+@@ -21009,6 +21010,7 @@ function placeTower(type, padIdx) {
+   mineInit(towers[towers.length - 1]);
+   spotInit(towers[towers.length - 1]);
+   Snd.play("build", { x, type, skin: skinDrawn(towerSkin(type)) });
++  spendAnswer("build", towers[towers.length - 1], -1, 0);
+   saveRun();
+   syncHud();
+ }
+@@ -21026,6 +21028,7 @@ function upgradeTower(t) {
+   track("tower_upgraded", { type: t.type, level: t.level + 1, spec: "" });
+   towerSyncHp(t);
+   Snd.play("upgrade", { x: t.x });
++  spendAnswer("rank", t, t.level - 1, 0);
+   saveRun();
+   syncHud();
+   showPanel(t);
+@@ -21044,6 +21047,7 @@ function specializeTower(t, key) {
+   track("tower_upgraded", { type: t.type, level: t.level + 1, spec: key });
+   towerSyncHp(t);
+   Snd.play("upgrade", { x: t.x });
++  spendAnswer("mastery", t, t.level, 0);
+   toast(spec.name + "!");
+   saveRun();
+   syncHud();
+@@ -21061,6 +21065,7 @@ function sellTower(t) {
+   towers = towers.filter(x => x !== t);
+   if (TOWER_DEFS[t.type].mark) spotTick(0, true);   // a sold post's marks go with it, paused or not
+   Snd.play("coin");
++  spendAnswer("sale", t, -1, r.amount);
+   hidePanel();
+   saveRun();
+   syncHud();
+@@ -25137,7 +25142,7 @@ function drawCultureLamp(L, time) {
+   ctx.globalCompositeOperation = "source-over";
+ }
+ function drawCultureSmoke(L, time) {
+-  const n = 6, k = L.k * L.s, tod = timeOfDay(), dark = tod.dark, snow = terrScene.biome.snow;
++  const k = L.k * L.s, tod = timeOfDay();
+   if (L.glow && tod.lit) {
+     // the embers in the oven's mouth, seen only once the light goes
+     ctx.globalCompositeOperation = "lighter";
+@@ -25147,17 +25152,13 @@ function drawCultureSmoke(L, time) {
+     ctx.globalAlpha = 1;
+     ctx.globalCompositeOperation = "source-over";
+   }
+-  // on snow white smoke would vanish: there it shows as the blue-grey of wood smoke against the drifts
+-  // by night the smoke is caught by the light of the fire below it and shows paler against the dark
+-  ctx.fillStyle = snow ? "rgb(" + Math.round(150 + dark * 60) + ", " + Math.round(160 + dark * 50) + ", " + Math.round(180 + dark * 40) + ")"
+-    : "rgb(" + Math.round(236 - dark * 40) + ", " + Math.round(234 - dark * 40) + ", " + Math.round(228 - dark * 30) + ")";
+-  const base = (snow ? 0.45 : 0.34) * (1 + dark * 0.5);
+-  for (let i = 0; i < n; i++) {
+-    const u = (time * 0.00016 + i / n + L.seed) % 1;
+-    const x = L.sx + (u * u * 16 + Math.sin(u * 7 + i * 1.7) * 1.4) * k, y = L.sy - u * 32 * k, rad = (1.3 + u * 4.6) * k;
+-    ctx.globalAlpha = unit01(base * (1 - u) * Math.min(1, u * 6));
+-    ctx.beginPath(); ctx.ellipse(x, y, rad, rad * 0.86, 0, 0, Math.PI * 2); ctx.fill();
++  // (polish 360: inked puffs, layPlume; they were pale ellipses at a third of their strength.) The hearths of a field take
++  // turns, two or so alight at a time: with all five of Sis smoking alike they read as five feathers stuck in the roofs
++  if (L.turn === undefined) {
++    const all = terrScene.live.filter(q => q.kind === "smoke");
++    all.forEach((q, i) => { q.turn = i / all.length; q.lit = Math.min(0.8, 0.2 + 1 / all.length); });
+   }
++  layPlume(ctx, tintedPuffs("hearth"), L.sx, L.sy, k, 28, 3.3, L.seed * 997, time, 0.00017, 0.8 * L.s, 0.9, L);
+   ctx.globalAlpha = 1;
+ }
+ // a white stork standing in its nest: now and then it throws its head back over its shoulders and
+@@ -32801,6 +32802,7 @@ function draw(time) {
+   queuePostMen(objs, time);
+   queueAidWalkers(objs, time);
+   queueHorseRiders(objs, time);
++  if (spendFx.length) queueSpendFx(objs, time);   // (polish 360: a purchase or a sale just made)
+   if (plots.length && overlayEl.classList.contains("hidden")) {
+     const m = ctx.getTransform();
+     for (const plot of plots) {
+@@ -35941,6 +35943,229 @@ function smokeBillow(kind) {
+   return (smokeBillowSprites[kind] = { line, fill });
+ }
+ 
++// (polish 360) The small smokes (a hearth's, a stove pipe's, a crater's, a ruin's, a rifle's) were flat see-through discs,
++// each routine with its own: "smoke and dust are drawn in two languages: one inked cloud, everything else an airbrushed
++// blob" (effects-7, graphics review). They are all laid from these now: three shapes of puff in two flat tones, each
++// with its dark shape baked apart, so a plume wears one ink line about its whole outline, as the heap above does. A
++// puff is never thinned out (inked puffs a quarter there "read as soap bubbles", polish 352): it dwindles as it goes.
++// [ink, body, shade, lit]: wood is pale smoke, a hearth's or a gun's; soot what still burns
++const PUFF_INKS = {
++  wood: ["92, 80, 72", "208, 202, 190", "172, 165, 157", "232, 227, 215"],
++  soot: ["40, 32, 28", "112, 102, 94", "82, 74, 70", "150, 139, 127"],
++};
++// two smokes take the field's own tint. Dust is its ground's colour, dried and paled, and on snow it is snow; a hearth's is
++// grey with something of the ground in it, never the palest thing on a roof. Each is baked again as the light goes, in two
++// steps: in its daylight tones the dust was the brightest thing on a night field
++function tintedPuffs(what) {
++  const late = Math.round(timeOfDay().dark * 2), kind = what + late + THEME.backdrop;
++  if (!PUFF_INKS[kind]) {
++    const snow = backdropSnowy(), earth = mixHex(THEME.mid, "#b48d5c", 0.6);
++    const day = what === "hearth" ? ["#4a433e", "#b7b3aa", "#928e87", "#d0ccc3"].map((h, i) => mixHex(h, snow ? "#7d93b4" : THEME.mid, i ? 0.24 : 0))
++      : snow ? ["#4a5870", "#e8eff5", "#bac8da", "#ffffff"]
++      : [mixHex(earth, "#22140a", 0.76), mixHex(earth, "#f4e6c6", 0.5), mixHex(earth, "#f4e6c6", 0.16), mixHex(earth, "#fff6de", 0.8)];
++    PUFF_INKS[kind] = day.map((h, i) => { const n = parseInt(mixHex(h, snow ? "#4a5c94" : "#2c3650", late * 0.12).slice(1), 16); return (n >> 16) + ", " + ((n >> 8) & 255) + ", " + (n & 255); });
++  }
++  return kind;
++}
++const PUFF_SHAPES = [
++  [[0, -0.04, 0.84], [-0.42, 0.22, 0.52], [0.46, 0.2, 0.48]],
++  [[-0.1, 0.04, 0.82], [0.44, -0.22, 0.5], [0.36, 0.36, 0.48]],
++  [[0.1, 0, 0.84], [-0.46, -0.24, 0.48], [-0.3, 0.38, 0.5]],
++];
++const puffSprites = {};
++function inkPuffs(kind) {
++  if (puffSprites[kind]) return puffSprites[kind];
++  const P = PUFF_INKS[kind], n = 64, h = n / 2, out = [];
++  for (const S of PUFF_SHAPES) for (let fill = 0; fill < 2; fill++) {
++    const c = document.createElement("canvas"), g = c.getContext("2d");
++    c.width = c.height = n;
++    const lobes = (rgb, dx, dy, k) => { g.fillStyle = "rgb(" + rgb + ")"; for (const L of S) { g.beginPath(); g.arc(h + (L[0] + dx * L[2]) * h, h + (L[1] + dy * L[2]) * h, L[2] * k * h, 0, Math.PI * 2); g.fill(); } };
++    lobes(P[fill ? 2 : 0], 0, 0, 1);
++    if (fill) {
++      g.globalCompositeOperation = "source-atop";
++      lobes(P[1], -0.14, -0.18, 0.9);
++      lobes(P[3], -0.26, -0.32, 0.5);
++    }
++    out.push(c);
++  }
++  return (puffSprites[kind] = out);
++}
++// lays the first n puffs of puffAt (x, y, radius) as one smoke under a line w wide
++const puffAt = new Float32Array(36);
++function layPuffs(c, kind, n, w, a) {
++  const P = inkPuffs(kind);
++  c.globalAlpha = unit01(a);
++  for (let fill = 0; fill < 2; fill++) for (let i = 0; i < n; i++) {
++    // (a puff is gone before its line is all that is left of it: that stood over the plume as a black speck)
++    const R = puffAt[i * 3 + 2], r = R + (fill ? 0 : Math.min(w, R * 0.4));
++    if (R > w * 1.5) c.drawImage(P[i % 3 * 2 + fill], puffAt[i * 3] - r, puffAt[i * 3 + 1] - r, r * 2, r * 2);
++  }
++}
++// A plume climbing from (x, y), about `tall` high and `thick` through in units of k. No two alike: its height, girth,
++// lean to either side and sway come from its seed; each puff has a size of its own, and now and then one goes out half
++// way up, so that the column breaks. (With one shape for all, every ruin and roof of the game wore the same leaning stick.)
++// `rate` is the climbs a millisecond; a hearth that takes turns with others (turn, lit) lets no new puff go out of its turn
++function layPlume(c, kind, x, y, k, tall, thick, seed, time, rate, w, a, rota) {
++  const h = i => seededUnit(seed + i * 3.7), up = 0.6 + 0.75 * h(1), lean = (h(2) - 0.5) * 1.3 * tall * up, fat = thick * (0.8 + 0.6 * h(3));
++  const n = structClamp(Math.round(tall * up / fat * 1.15), 5, 12), grow = 0.25 + 0.85 * h(5), sway = (0.03 + 0.08 * h(6)) * tall, bend = 1 + 1.4 * h(7), speed = rate / up;
++  for (let i = 0; i < n; i++) {
++    const v = time * speed + (i + 0.7 * h(10 + i)) / n + h(8), u = v % 1, q = seededUnit(seed + i * 5.3 + Math.floor(v) * 1.9);
++    const out = rota && ((time - u / speed) / 45000 + rota.turn) % 1 > rota.lit, size = Math.min(1, 0.6 + u * 6, ((q < 0.16 ? 0.6 : 1) - u) * 4.5);
++    puffAt[i * 3] = x + (lean * Math.pow(u, bend) + Math.sin(u * 5 + h(9) * 6) * sway * u + (q * 7 % 1 - 0.5) * fat * 1.3 * Math.min(1, u * 3)) * k;
++    puffAt[i * 3 + 1] = y - tall * up * u * k;
++    puffAt[i * 3 + 2] = out || size < 0.6 ? 0 : fat * (0.62 + grow * u) * (0.65 + 0.6 * q) * k * size;
++  }
++  layPuffs(c, kind, n, w, a);
++}
++
++// ----- what the field answers when gold is laid out on a pad or comes back from one (polish 360) -----
++// "build, upgrade, mastery and sell each happen in one frame with nothing on the field" (effects-4, graphics review).
++// Dust of the field's own ground jumps from the pad's foot; what a rank or a mastery has added to the tower flashes
++// (nothing else of it does); a mastery throws short gilt rays; a sale leaves a cloud where the tower stood, a few coins
++// and the gold it paid. Looks only: the tower stands and shoots from its first frame as before. Its clock is the
++// screen's, not the battle's, since towers are bought while the game is paused; nothing of it under the photo harness.
++// For a player who asks for reduced motion: the flash, softer, and the sale's figure standing still.
++const SPEND_LIFE = { build: 0.55, rank: 0.5, mastery: 0.7, sale: 0.95 };
++const spendFx = [];   // { kind, pad, x, y, was: the rank before (-1: none), gain, age in seconds, last: the frame it was last drawn at, seed, glow, top }
++function spendAnswer(kind, t, was, gain) {
++  if (HARNESS_ON) return;
++  for (let i = spendFx.length - 1; i >= 0; i--) if (spendFx[i].pad === t.pad) spendFx.splice(i, 1);
++  if (spendFx.length > 5) spendFx.shift();
++  spendFx.push({ kind, pad: t.pad, x: t.x, y: t.y, was, gain, age: 0, last: -1, seed: fxRnd() * 997, glow: null, top: 60 });
++}
++function queueSpendFx(objs, time) {
++  for (let i = spendFx.length - 1; i >= 0; i--) {
++    const fx = spendFx[i];
++    // (a frame counts for a twentieth of a second at most: the one that bakes a new tower's sprite may be long, and it is
++    // the very one this begins on)
++    if (fx.last >= 0) fx.age += Math.max(0, Math.min(50, time - fx.last)) / 1000;
++    fx.last = time;
++    if (fx.age >= SPEND_LIFE[fx.kind]) { spendFx.splice(i, 1); continue; }
++    objs.push({ y: fx.y + 0.6, fn: () => drawSpendFx(fx, fx.age) });
++  }
++}
++function drawSpendFx(fx, age) {
++  const pp = proj(fx.x, fx.y), s = pp.s * (isPhone() ? 1.1 : 1), x = pp.x, y = pp.y + PAD_OPEN.cy * s, sale = fx.kind === "sale", still = reducedMotion();
++  if (!still) {
++    // the dust: low puffs run out from the front of the pad, fast and then slowing, and dwindle each in its own time;
++    // the great ones to the two sides, so the tower's foot and its studs stay in sight between them
++    const u = unit01(age / 0.52), out = 1 - (1 - u) * (1 - u) * (1 - u), n = fx.kind === "rank" ? 6 : sale ? 7 : 8, m = sale ? n + 5 : n;
++    for (let i = 0; i < m; i++) {
++      const v = seededUnit(fx.seed + i * 7.3), w = seededUnit(fx.seed + 40 + i * 3.1);
++      const size = (fx.kind === "rank" ? 0.82 : 1) * unit01(Math.min((sale ? 0.8 : 0.45) + u * 5, (0.62 + 0.38 * w - u) * 3.4)) * s;
++      if (i < n) {
++        const a = Math.PI * (i + 0.15 + 0.7 * v) / n, ca = Math.cos(a), far = 0.74 + (0.3 + 0.3 * w * Math.abs(ca)) * out;
++        puffAt[i * 3] = x + ca * PAD_OPEN.rx * far * s;
++        puffAt[i * 3 + 1] = y + (Math.sin(a) * PAD_OPEN.ry * far - 2 - 7 * out * w * Math.abs(ca)) * s;
++        puffAt[i * 3 + 2] = (3.2 + 7 * Math.abs(ca) + 3.4 * v) * size;
++      } else {
++        // (a sale: the cloud the tower goes down in, one heap with the ring)
++        const j = i - n, in4 = j === 1 || j === 2;   // (the fifth lies in the middle, over the pad's mark)
++        puffAt[i * 3] = x + ((j < 4 ? j - 1.5 : 0) * 12 * (0.9 + 0.35 * out) + (v - 0.5) * 7) * s;
++        puffAt[i * 3 + 1] = y - (j === 4 ? 2 : (in4 ? 16 : 8) + 6 * w + 3 * out) * s;
++        puffAt[i * 3 + 2] = ((in4 ? 14 : 11) + 4 * v) * size;
++      }
++    }
++    if (u < 1) layPuffs(ctx, tintedPuffs("dust"), m, 1.3 * s, 1);
++  }
++  const join = ctx.lineJoin;
++  ctx.lineJoin = "round";
++  ctx.strokeStyle = INK;
++  if (fx.kind === "mastery" && !still && age < 0.45 && LEVELS[curLevel].era !== 5 && LEVELS[curLevel].era !== 6) {
++    // gilt rays about its crown (not in the ages of 1915 and after, which keep a sober tone)
++    const u = age / 0.45, r0 = (20 + 26 * (1 - (1 - u) * (1 - u))) * s, len = 15 * (1 - u) * Math.min(1, u * 8 + 0.4) * s, cy = pp.y - fx.top * 0.62;
++    ctx.beginPath();
++    for (let i = 0; i < 9; i++) {
++      const a = Math.PI * (1 + (i - 0.5) / 7), ca = Math.cos(a), sa = Math.sin(a), l = len * (i % 2 ? 0.7 : 1), w = 2.3 * s * (1 - u * 0.5);
++      const bx = x + ca * r0 * 1.05, by = cy + sa * r0 * 1.15;
++      ctx.moveTo(bx - ca * l * 0.3, by - sa * l * 0.3); ctx.lineTo(bx - sa * w, by + ca * w); ctx.lineTo(bx + ca * l, by + sa * l); ctx.lineTo(bx + sa * w, by - ca * w); ctx.closePath();
++    }
++    ctx.globalAlpha = 1; ctx.lineWidth = 2.2 * s; ctx.stroke();
++    ctx.fillStyle = "#ffd75e"; ctx.fill();
++  }
++  if (sale) {
++    if (!still) {
++      // six coins tossed up, turning, each gone as it comes down
++      for (let pass = 0; pass < 2; pass++) {
++        ctx.beginPath();
++        for (let i = 0; i < 6; i++) {
++          const v = seededUnit(fx.seed + 11 + i * 5.7), w = seededUnit(fx.seed + 71 + i * 2.9), q = (age - 0.04 * ((i * 3 + 2) % 7)) / (0.5 + 0.2 * v);
++          if (q >= 1 || q < 0) continue;
++          const r = 4.8 * s * Math.min(1, (1 - q) * 5) * (pass ? 0.5 : 1), cx = x + ((i - 2.5) * (4 + 13 * q) + (w - 0.5) * 12) * s, cy = pp.y - (14 + (24 + 38 * v) * 4 * q * (1 - q)) * s;
++          const rx = r * (0.35 + 0.65 * Math.abs(Math.cos(i + q * (5 + 4 * w))));
++          ctx.moveTo(cx + rx, cy); ctx.ellipse(cx, cy, rx, r, 0, 0, Math.PI * 2);
++        }
++        ctx.globalAlpha = 1;
++        if (!pass) { ctx.lineWidth = 2.4 * s; ctx.stroke(); }
++        ctx.fillStyle = pass ? "#fff0b0" : "#f0b93a"; ctx.fill();
++      }
++    }
++    // the gold it paid, in the hand of a kill's (drawParticles)
++    const up = still ? 0 : 1 - (1 - unit01(age / 0.6)) * (1 - unit01(age / 0.6));
++    ctx.globalAlpha = unit01((SPEND_LIFE.sale - age) * 4);
++    ctx.font = "700 " + Math.max(14 / (scale || 1), Math.round(20 * pp.s)).toFixed(1) + "px " + UI_FONT;
++    ctx.textAlign = "center";
++    ctx.lineWidth = 3.4; ctx.strokeStyle = "rgba(30, 16, 4, .85)";
++    ctx.strokeText("+" + fx.gain, x, pp.y - (56 + 18 * up) * s);
++    ctx.fillStyle = "#ffd27a";
++    ctx.fillText("+" + fx.gain, x, pp.y - (56 + 18 * up) * s);
++    ctx.textAlign = "left";
++  }
++  ctx.lineJoin = join;
++  ctx.globalAlpha = 1;
++}
++// the flash of the new part: whatever differs between the sprite the tower wore a frame ago (still in the cache under its
++// old rank) and the one it wears now goes flat and pale for a moment, its ink lines kept, and settles into its colours.
++// Read once per purchase, as every sprite's bake is when it is trimmed; two canvases are kept for it, used in turn
++const SPEND_FLASH_S = 0.36, spendCanvases = [];
++let spendCanvasAt = 0;
++function drawSpendFlash(t, sp, key, skin, x, y, k, m) {
++  let fx = null;
++  for (const f of spendFx) if (f.pad === t.pad && f.kind !== "sale") fx = f;
++  if (!fx) return;
++  fx.top = (sp.fit.crown || 50) * k;
++  const age = fx.age;
++  if (fx.was < 0 || age >= SPEND_FLASH_S) return;
++  if (!fx.glow) {
++    const at = spendCanvasAt++ % 2, cv = spendCanvases[at] || (spendCanvases[at] = document.createElement("canvas")), W = cv.width = sp.cv.width, H = cv.height = sp.cv.height;
++    for (const f of spendFx) if (f.glow && f.glow.cv === cv) f.was = -1;   // (its canvas is taken: that flash is over)
++    const g = cv.getContext("2d", { willReadFrequently: true }), old = structSprites.get(skin + fx.was + "-" + key.slice(skin.length + 2));
++    let was = null, now = null;
++    try {
++      if (old) { g.drawImage(old.cv, Math.round((old.x - sp.x) * sp.pxu), Math.round((old.y - sp.y) * sp.pxu)); was = g.getImageData(0, 0, W, H).data; g.clearRect(0, 0, W, H); }
++      g.drawImage(sp.cv, 0, 0); now = g.getImageData(0, 0, W, H);
++    } catch (e) { fx.was = -1; return; }   // (unreadable, as gateEdgeOf allows: no flash)
++    // which pixels are unlike, then how many of them lie about each one (a running sum along the rows, then down the
++    // columns): a part is new where a third of its neighbourhood is, so it flashes whole and stray specks do not
++    const d = now.data, R = Math.max(1, Math.round(2.4 * sp.pxu)), sum = new Uint16Array(W * H), col = new Uint16Array(W), need = (2 * R + 1) * (2 * R + 1) * 0.3;
++    const unlike = i => !was || Math.abs(d[i] - was[i]) + Math.abs(d[i + 1] - was[i + 1]) + Math.abs(d[i + 2] - was[i + 2]) + Math.abs(d[i + 3] - was[i + 3]) > 48 ? 1 : 0;
++    for (let y0 = 0; y0 < H; y0++) for (let x0 = 0, run = 0, o = y0 * W; x0 < W + R; x0++) {
++      if (x0 < W) run += col[x0] = unlike((o + x0) * 4);
++      if (x0 > 2 * R) run -= col[x0 - 2 * R - 1];
++      if (x0 >= R) sum[o + x0 - R] = run;
++    }
++    col.fill(0);
++    const part = new Uint8Array(W * H);
++    for (let y0 = 0; y0 < H + R; y0++) for (let x0 = 0; x0 < W; x0++) {
++      if (y0 < H) col[x0] += sum[y0 * W + x0];
++      if (y0 > 2 * R) col[x0] -= sum[(y0 - 2 * R - 1) * W + x0];
++      if (y0 >= R && col[x0] > need) part[(y0 - R) * W + x0] = 1;
++    }
++    for (let i = 0, p = 0; p < part.length; i += 4, p++) {
++      const lum = (d[i] + d[i + 1] + d[i + 2]) / 3;   // (the ink is left out: the drawing stays)
++      d[i + 3] = part[p] ? d[i + 3] * unit01((lum - 44) / 40) : 0;
++      d[i] = 255; d[i + 1] = 242; d[i + 2] = 204;
++    }
++    g.putImageData(now, 0, 0);
++    fx.glow = { cv, pxu: sp.pxu, x: sp.x, y: sp.y, w: sp.w, h: sp.h };
++  }
++  const a = unit01((SPEND_FLASH_S - age) / (SPEND_FLASH_S - 0.08));
++  const under = ctx.globalAlpha;
++  ctx.globalAlpha = under * a * (reducedMotion() ? 0.45 : 0.92);
++  blitStructSprite(ctx, fx.glow, x, y, k, m);
++  ctx.globalAlpha = under;
++}
++
+ // the billows of one cloud: where each stands on the ground (unit ellipse), how high, how big, how dense
+ // (polish 352: 5, 3 and 2 clumps of four lobes, were 10, 6 and 4 single puffs: a dark shape and a clump for each is
+ // twenty images a heap, as the old haze drew)
+@@ -47361,25 +47586,16 @@ function e5Leaning(x, y, len, lean, g) {
+ // the old hunting guns at Musa Dagh still throw out black-powder smoke) ----
+ const e5Muzzles = [];
+ function e5Puff(c, x, y, dx, dy, f, p, a, black) {
+-  const q = 1 - p, alpha = a * q * q * (black ? 0.85 : 0.5);
+-  if (alpha < 0.02) return;
+-  c.globalAlpha = alpha;
+-  c.fillStyle = black ? "#e8e6e0" : "#f2efe6";
+-  c.beginPath();
+-  const n = black ? 3 : 2;
++  // (polish 360: inked puffs, layPuffs; they were flat pale discs. It swells, hangs a moment and dwindles)
++  if (p < 0 || p > 0.98) return;
++  const n = black ? 3 : 2, go = Math.min(1, (1 - p) * (black ? 2.4 : 1.8));
+   for (let i = 0; i < n; i++) {
+-    const run = (1.5 + i * 2.6 + p * (3 + i * 5)) * f, r = (black ? 1.8 + p * 3.4 : 1 + p * 2) * f;
+-    const px = x + dx * run + p * 2 * f, py = y + dy * run - (p * 6 + i) * f;
+-    c.moveTo(px + r, py);
+-    c.arc(px, py, r, 0, Math.PI * 2);
+-  }
+-  c.fill();
+-  if (black) {
+-    c.globalAlpha = alpha * 0.5;
+-    c.strokeStyle = "#7a7a80";
+-    c.lineWidth = 0.5 * f;
+-    c.stroke();
++    const run = (1.5 + i * 2 + p * (3 + i * 3)) * f;
++    puffAt[i * 3] = x + dx * run + p * 2 * f;
++    puffAt[i * 3 + 1] = y + dy * run - (p * 6 + i) * f;
++    puffAt[i * 3 + 2] = (black ? 2 + p * 3.6 : 1.5 + p * 2.4) * f * go;
+   }
++  layPuffs(c, "wood", n, 0.6 * f, a * 0.92);
+ }
+ function e5Flash(c, x, y, dx, dy, r, a) {
+   if (typeof musketFlash === "function") { musketFlash(c, x, y, dx, dy, r, a); return; }
+@@ -50489,18 +50705,9 @@ function a6Smoke(c, x, y, dx, dy, f, p, a, big) {
+     c.fill();
+   }
+ }
+-// a soft puff rising from a point, for chimneys, craters and exhaust: three blobs on a slow cycle
+-function a6Wisp(c, x, y, f, time, seed, a, rgb) {
+-  for (let i = 0; i < 3; i++) {
+-    const p = (time * 0.00035 + i / 3 + seed * 0.13) % 1;
+-    const px = x + (Math.sin(p * 5 + seed + i) * 1.6 + p * 4) * f, py = y - p * 16 * f, r = (1.4 + p * 3.2) * f;
+-    c.globalAlpha = a * (1 - p) * 0.75;
+-    c.fillStyle = rgb || "#9a9894";
+-    c.beginPath(); c.arc(px, py, r, 0, Math.PI * 2); c.fill();
+-    c.globalAlpha = a * (1 - p) * 0.55;
+-    c.fillStyle = "#e4e2dc";
+-    c.beginPath(); c.arc(px - r * 0.25, py - r * 0.3, r * 0.65, 0, Math.PI * 2); c.fill();
+-  }
++// smoke rising from a point, for chimneys, craters and exhaust: puffs on a slow cycle (polish 360: inked, layPlume)
++function a6Wisp(c, x, y, f, time, seed, a, kind) {
++  layPlume(c, kind, x, y, f, 15, 3.2, seed, time, 0.0003, 0.6 * f, a);
+ }
+ // the seconds since the tower last fired (99 when it has not)
+ function a6Since(t) {
+@@ -51828,7 +52035,7 @@ function paintMinefield(lvl, spec) {
+ 
+ function minefieldLive(t, cx) {
+   const fit = cx.fit, c = ctx, k = cx.k;
+-  for (const w of fit.wisps || []) a6Wisp(c, cx.x + w[0] * k, cx.y + w[1] * k, k, cx.time, t.x * 0.1, cx.fade * 0.6, "#6a6560");
++  for (const w of fit.wisps || []) a6Wisp(c, cx.x + w[0] * k, cx.y + w[1] * k, k * 0.72, cx.time, t.x * 0.1, cx.fade * 0.9, "soot");
+   // the charges go up together: a flash, then a bank of earth and smoke
+   if (fit.charges && t.novaFx > 0) {
+     const p = 1 - structClamp(t.novaFx, 0, 1);
+@@ -52243,7 +52450,7 @@ function commandPostLive(t, cx) {
+       c.globalAlpha = fade;
+     }
+   }
+-  for (const w of fit.wisps || []) a6Wisp(c, cx.x + w[0] * k, cx.y + w[1] * k, k, cx.time, t.x * 0.07 + w[0], fade * 0.7, "#8a8682");
++  for (const w of fit.wisps || []) a6Wisp(c, cx.x + w[0] * k, cx.y + w[1] * k, k, cx.time, t.x * 0.07 + w[0], fade * 0.9, "wood");
+   // the aircraft-warning light at a mast's tip: a short red blink every second and a half
+   const on = ((cx.time * 0.001 + t.x * 0.013) % 1.5) < 0.35;
+   for (const b of fit.blinks || []) {
+@@ -56360,6 +56567,8 @@ function drawTower(t, time) {
+   const sp = structSprite(key, pxu, (art && art.box) || TOWER_BOX[type],
+     art ? () => art.paint(lvl, spec, variant) : () => paintTowerBody(type, lvl, spec, variant), glow);
+   const fit = sp.fit;
++  // (polish 360) what still burns in a wreck, laid before the stump is: it rises from inside, over the broken edge
++  if (t.wreck) layPlume(ctx, "soot", x, y - structClamp(fit.crown * 0.2, 4, 13) * k, k, 52, 6, t.pad * 7.1 + t.x * 0.13, time, 0.0002, 0.9 * k, 0.94);
+   // a wrecked tower is its ruin: the broken stump, rubble and smoke, and nothing moving
+   if (t.wreck) {
+     blitStructSprite(ctx, ruinSprite(sp), x, y, k, m);
+@@ -56414,6 +56623,7 @@ function drawTower(t, time) {
+   if (veilY !== null) blitStructVeiled(ctx, body.cv, sp, x, sy, k, m, fade, veilY);
+   else blitStructSprite(ctx, body, x, sy, k, m);
+   noteNightLit(sp, x, sy, k, glow * fade);
++  if (spendFx.length) drawSpendFlash(t, sp, key, skin, x, sy, k, m);   // (polish 360: a rank or a mastery just bought)
+   if (kick > 0 && drop > 0) {
+     // the frame slams down on its platform: dust jumps from both ends
+     const puff = 1 - kick;
+@@ -56885,13 +57095,6 @@ function drawRuinRubble(t, x, y, k, time) {
+     ctx.lineWidth = 0.9 * k;
+     ctx.stroke();
+   }
+-  for (let i = 0; i < 3; i++) {
+-    const f = ((time * 0.00035 + i / 3) % 1), rr = (4 + f * 9) * k;
+-    ctx.fillStyle = "rgba(70, 64, 58, " + (0.32 * (1 - f)).toFixed(3) + ")";
+-    ctx.beginPath();
+-    ctx.arc(x + Math.sin(f * 5 + i) * 6 * k, y - 18 * k - f * 46 * k, rr, 0, Math.PI * 2);
+-    ctx.fill();
+-  }
+ }
+ // A tower the hunters have damaged: a copy of its sprite with the marks on it, made once per sprite and stage and kept
+ // on the sprite as its ruin is (ruinSprite), so a damaged tower costs one blit like a sound one.

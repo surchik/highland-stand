@@ -14,6 +14,7 @@ def settle(area, a, b):
         return a.replace('hourPass.lake.cv, S.box.x0, S.box.y0', 'hourPass.lake.cv, S.box.x0, hourPass.lake.y').replace('light.cv, S.box.x0, S.box.y0', 'light.cv, S.box.x0, light.y')
     if area == 'hits' and 'hourPass.washOn' in a and 'drawGroundMarks' in b: return marks(a, b)
     if area == 'hits' and 'sp.y - bob, bz)' in a and 'recoil' in b: return b.replace('unitBlit(sprite, m, sp.x, sp.y - bob);', 'unitBlit(sprite, m, sp.x, sp.y - bob, bz);')
+    if area == 'smoke' and 'f * 46 * k' in a and 'f * 46 * k' not in b: return a   # the towers' ruin; its old smoke goes below
     raise SystemExit('unknown conflict in %s:\n%s=======\n%s' % (area, a, b))
 def marks(a, b):
     # the marks lie on the ground, under the boats and the reeds
@@ -35,6 +36,12 @@ if 'far' in areas and 'dusk' in areas:
     # the lit windows on the horizon come up with the passing hour, not at once
     once("function skylineLampsOn(tod) { return tod.lit && bgBaked && bgBaked.lamps && !(photo && photo.plain) ? unit01(tod.dark + tod.dusk * 0.4) : 0; }",
          "function skylineLampsOn(tod) {\n  if (!bgBaked || !bgBaked.lamps || (photo && photo.plain)) return 0;\n  const at = h => (h.lit ? unit01(h.dark + h.dusk * 0.4) : 0);\n  return hourPass.on ? mix(at(hourPass.from), at(tod), hourPass.k) : at(tod);   // (they come up with the passing hour)\n}")
+if 'smoke' in areas and 'towers' in areas:
+    # the plume is laid before the ruin by layPlume (drawTower): the old three discs, their function and its call go
+    t, n = re.subn(r"// the smoke still rising from a ruin[^\n]*\nfunction drawRuinRubble\(.*?\n\}\n", "", t, flags=re.S); assert n == 1, n
+    once("    drawRuinRubble(t, x, y, k, time);\n", "")
+    assert not re.search(r"\bdrawRuinRubble\(", t)
+if 'banks' in areas: assert 'TERR_BANK_STYLE' not in t, 'a line of the old banks came back'
 if 'citadel' in areas:
     # the owner's word, 23 December ("Keep walls broken"): the area's own code stands, the walls stay through the fall as they were
     assert t.count("  if (!fallen) fortHurt = fortHurtStage();\n") == 1

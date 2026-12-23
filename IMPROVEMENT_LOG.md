@@ -5504,3 +5504,6 @@ Owner's ruling, 23 December: "Keep walls broken". The citadel keeps its broken w
 fall photographed again (Ani, Dvin, Shushi: walls and fires stay in place). Everything else about the fall stays as it was, and
 effects-8 stays out. Merged page of the eight areas is now md5 8fae3424.
 Group 3 at 03:12 UTC: the machine restarted, the run went on by itself; all four first judges "better", the revisions are running.
+Group 3 at 04:20 UTC: smoke (d31a6b80), book (9aa2fb02) and banks (d8dc293b) revised, their patches kept beside the others; kit in
+its last tests; the second judges come next. merge.py now takes eleven areas: one new conflict (smoke against the towers' new
+ruins: the towers' ruin stays, the old three smoke discs go). Trial page of the eleven: md5 94f69a78, parses, not yet played.
