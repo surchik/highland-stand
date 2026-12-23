@@ -5691,3 +5691,6 @@ modern towers' ranks alike, vehicles as boxes, early towers with western blue co
 - Next, only on the owner's word: a trial repaint of the ground on three fields; drawn in-between poses for the falls of large foes. The patches of this batch are in
   git history under docs/wip/gfx-large-199 (last at 30fdeb5).
 - Drawing speed, medium against large: being measured, see the next entry.
+- Drawing speed measured (1600x900, software drawing, late waves, three alternating runs of 170 frames a page; ms a frame, medium → large): median Avarayr 33.0→32.5,
+  Van 32.9→31.9, Sis 36.3→33.7, Sardarapat 36.0→36.3, Shushi 33.3→35.9. Slowest frame 48.5→46.5, 47.3→56.9, 46.2→49.3, 55.8→50.2, 47.5→57.7. So no
+  steady cost; Shushi (+8% at the median) and the slowest frames at Van and Shushi (about +10 ms) are worse in this run, too few runs to call. Not measured on a real iPhone.
