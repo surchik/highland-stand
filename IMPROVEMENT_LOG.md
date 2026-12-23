@@ -5616,3 +5616,12 @@ modern towers' ranks alike, vehicles as boxes, early towers with western blue co
 - Stepanakert 1992's night shows the new end views of the machines; its smoke and tank side stay held. The comment at night92Held ("held as it was to the last
   pixel") is to be corrected at the merge. The hold itself waits for the owner.
 - Selftests run at the edge of the 150 s budget while agents work, on the base page as well: quiet run after the merge.
+
+### gfx-large-199: second judges done, group 2 started (23 December, 17:45 UTC)
+
+- Second judges (own pictures, revised pages): vehicles, slots and deaths all better, only low faults left. Not a blind score; that comes after the merge.
+- Fixed by hand after them, looked at in pictures, not judged again: Sardarapat's gun stores no longer stand before the muzzle, one broad tent
+  behind the two Maxims, sods a cooler green than the field; track belts of machines going away run the right way (read in the code, not watched
+  in motion). No sprite clipped (towers of three fields, all machines). The selftests have not been run on these last edits: the merge's regression does.
+- Left low: a flanker's body over a house wall (Avarayr), the one-frame change from leaning to lying, the BMP-2's gun paler from ahead than from the side.
+- To do at the merge: the comment at night92Held. Group 2 (plains, frames) runs: run wf_565b5ce0-866, same script.

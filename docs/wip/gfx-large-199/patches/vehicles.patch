@@ -1,21 +1,45 @@
 diff --git a/index.html b/index.html
-index a9bcc22..e02965a 100644
+index a9bcc22..759d904 100644
 --- a/index.html
 +++ b/index.html
+@@ -66356,10 +66356,10 @@ function e6Track(x0, x1, top, P) {
+   for (let x = x1 - r * 1.4 - off; x > x0 + r * 1.4; x -= pitch) { uc.beginPath(); uc.moveTo(x, 0.2); uc.lineTo(x + 0.3, -0.9); uc.stroke(); }
+ }
+ // the end of a track seen from ahead or behind: a dark belt with its cleats
+-function e6TrackEnd(x, w, top) {
++function e6TrackEnd(x, w, top, away) {
+   uPoly([x - w / 2, top, x + w / 2, top, x + w / 2, 0.4, x - w / 2, 0.4], E6.track);
+   uc.lineWidth = 0.5; uc.strokeStyle = E6.trackLit;
+-  const off = (unitPhase / (Math.PI * 2)) * 2;
++  const run = (unitPhase / (Math.PI * 2)) * 2, off = away ? 2 - run : run;   // (polish 361: seen from behind the belt runs up)
+   for (let y = top + 1 + off; y < 0; y += 2) { uc.beginPath(); uc.moveTo(x - w / 2 + 0.5, y); uc.lineTo(x + w / 2 - 0.5, y); uc.stroke(); }
+ }
+ // a tyre seen edge-on
+@@ -66722,8 +66722,8 @@ function e6BarrelEnd(x0, y0, w0, x1, y1, w1, P, sleeve, near) {
+ // turret standing on the deck with its roof lit, and the gun with its length. The sprite's box is the old one
+ function e6T72End(P, front) {
+   const far = -17.4;
+-  e6TrackEnd(-13.4, 5.6, -8.6);
+-  e6TrackEnd(13.4, 5.6, -8.6);
++  e6TrackEnd(-13.4, 5.6, -8.6, !front);
++  e6TrackEnd(13.4, 5.6, -8.6, !front);
+   if (!front) e6Exhaust(-12, -14);
+   // the fenders over the tracks, running back, a rubber flap at the near end of each
+   for (const s of [-1, 1]) {
 @@ -66777,6 +66777,36 @@ function e6T72End(P, front) {
    }
  }
  
 +// (polish 361) the near end of a track, looked down on: the belt comes over its wheel and falls to the ground, so its crown
 +// is round and its cleats crowd together toward the top. w its width, top the crown
-+function e6TrackNear(x, w, top) {
++function e6TrackNear(x, w, top, away) {
 +  const l = x - w / 2, r = x + w / 2;
 +  uc.beginPath();
 +  uc.moveTo(l, 0.4); uc.lineTo(l, top + 1.8); uc.quadraticCurveTo(l, top, l + 1.5, top);
 +  uc.lineTo(r - 1.5, top); uc.quadraticCurveTo(r, top, r, top + 1.8); uc.lineTo(r, 0.4);
 +  uc.closePath();
 +  uInk(E6.track);
-+  const off = unitPhase / (Math.PI * 2);
++  const off = away ? 1 - unitPhase / (Math.PI * 2) : unitPhase / (Math.PI * 2);   // (seen from behind the belt runs up)
 +  for (let i = 0; i < 5; i++) {
 +    const u = (i + off) / 5, y = top + 0.8 - (top + 0.6) * u * (0.55 + 0.45 * u);
 +    uFlatSeg(l + 0.6, y, r - 0.6, y, 0.45 + 0.35 * u, E6.trackLit);
@@ -49,8 +73,8 @@ index a9bcc22..e02965a 100644
 -  e6TrackEnd(-12.8, 5.2, -9.2);
 -  e6TrackEnd(12.8, 5.2, -9.2);
 +  const far = -17.6, bow = shade(P.base, 40);
-+  e6TrackNear(-12.8, 5.2, -9);
-+  e6TrackNear(12.8, 5.2, -9);
++  e6TrackNear(-12.8, 5.2, -9, !front);
++  e6TrackNear(12.8, 5.2, -9, !front);
    if (!front) e6Exhaust(-11, -14);
 -  uPoly([-10.2, -1.2, 10.2, -1.2, 11.4, -11.4, -11.4, -11.4], P.base);
 -  uFlatPoly([-10, -1.6, -3.2, -1.6, -3.6, -11, -11, -11], P.lit);
@@ -108,8 +132,8 @@ index a9bcc22..e02965a 100644
 -  e6TrackEnd(-12, 5, -8.6);
 -  e6TrackEnd(12, 5, -8.6);
 +  const far = -15.8, top = shade(P.base, 46), G = { base: E6.gun, lit: E6.gunLit, shade: E6.dark };
-+  e6TrackNear(-12.2, 5, -9.4);
-+  e6TrackNear(12.2, 5, -9.4);
++  e6TrackNear(-12.2, 5, -9.4, !front);
++  e6TrackNear(12.2, 5, -9.4, !front);
    if (!front) e6Exhaust(-10, -13);
 -  uPoly([-15.4, -8.6, 15.4, -8.6, 15.4, -11, -15.4, -11], P.shade);
 +  for (const s of [-1, 1]) uPoly([s * 8.6, -9.8, s * 14.4, -9.8, s * 12, far + 0.8, s * 7.6, far + 0.8], s < 0 ? P.base : P.shade);
@@ -163,8 +187,8 @@ index a9bcc22..e02965a 100644
 -  e6TrackEnd(-12.4, 5, -9);
 -  e6TrackEnd(12.4, 5, -9);
 +  const far = -16.8, top = shade(P.base, 46), G = { base: E6.gun, lit: E6.gunLit, shade: E6.dark };
-+  e6TrackNear(-12.8, 5, -8.6);
-+  e6TrackNear(12.8, 5, -8.6);
++  e6TrackNear(-12.8, 5, -8.6, !front);
++  e6TrackNear(12.8, 5, -8.6, !front);
    if (!front) e6Exhaust(-10, -16);
 -  uPoly([-15.8, -8.2, 15.8, -8.2, 15.8, -11, -15.8, -11], P.shade);
 +  for (const s of [-1, 1]) {
