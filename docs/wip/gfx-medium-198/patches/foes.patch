@@ -1,5 +1,5 @@
 diff --git a/index.html b/index.html
-index 900ac20..9d1381a 100644
+index 900ac20..0470cab 100644
 --- a/index.html
 +++ b/index.html
 @@ -57411,13 +57411,30 @@ function drawEnemy(e, p) {
@@ -200,7 +200,17 @@ index 900ac20..9d1381a 100644
    else if (helm === "bork") uPoly([-3, -10, -6.9, -6.4, -6.5, 4.2, -3.4, 2.8, -2.6, -2], C.linenShade);
    else if (helm === "felt") uPoly([-4.4, -1.6, -6, 4.4, -2.6, 3.6, -2.4, -1], kit.capShade);
    else if (helm === "tiara") uPoly([-4.4, -1, -7, 5.8, -3.8, 5, -2.4, -0.8], kit.capShade);
-@@ -59322,12 +59382,13 @@ function unitPaintHead(kit, pal) {
+@@ -59317,17 +59377,23 @@ function unitPaintHead(kit, pal) {
+     uFlatPoly([-4.9, -2.2, 5.1, -2.2, 5.1, -1.1, -4.9, -1.1], C.gold);
+     uDisc(0.1, -7, 1.15, C.gold);
+     uGlint(-L * 2.3, -4.4, 1.35);
++    if (kit.wrap) {   // (polish 360: the cloth wound round it, its ends flying behind)
++      uPoly([-4.6, -2.6, -8.6, -1.4, -8, 0.6, -4.6, -1], C.linenShade);
++      uPoly([-5.1, -3.2, 5.3, -3.2, 5.4, -0.9, -5.2, -0.9], C.linen);
++      uFlatSeg(-4.6, -2, 5, -2, 0.45, "rgba(120, 100, 70, .55)");
++    }
+     if (kit.nasal) {
+       uFlatSeg(2.45, -1.4, 2.45, 2.5, 1.5, UNIT_INK);
        uFlatSeg(2.45, -1.4, 2.45, 2.2, 0.75, metalLit);
      }
    } else if (helm === "turban") {
@@ -216,7 +226,7 @@ index 900ac20..9d1381a 100644
      uc.fill();
      uc.lineWidth = 0.5;
      uc.strokeStyle = "rgba(112, 92, 60, .6)";
-@@ -59376,7 +59437,7 @@ function unitPaintHeadEnd(kit, pal, front) {
+@@ -59376,7 +59442,7 @@ function unitPaintHeadEnd(kit, pal, front) {
  
    if (front) {
      // what hangs behind the head shows either side of the neck
@@ -225,7 +235,18 @@ index 900ac20..9d1381a 100644
      else if (helm === "bork") uPoly([-4.4, -6, -5.6, 4.2, 5.6, 4.2, 4.4, -6], C.linenShade);
      else if (helm === "felt") uPoly([-4.8, -1.6, -5.6, 3.8, 5.6, 3.8, 4.8, -1.6], kit.capShade);
      else if (helm === "tiara") uPoly([-4.8, -1, -6, 5, 6, 5, 4.8, -1], kit.capShade);
-@@ -59508,13 +59569,14 @@ function unitPaintHeadEnd(kit, pal, front) {
+@@ -59503,18 +59569,25 @@ function unitPaintHeadEnd(kit, pal, front) {
+     uFlatPoly([-5, -2.2, 5, -2.2, 5, -1.1, -5, -1.1], C.gold);
+     uDisc(0, -7, 1.15, C.gold);
+     uGlint(-2.3, -4.4, 1.35);
++    if (kit.wrap) {   // (polish 360: the cloth wound round it, tied behind over the mail)
++      if (!front) { uPoly([-0.6, -1.4, -2.4, 3.4, -0.7, 4, 0.8, -1], C.linenShade); uPoly([0, -1.4, 0.3, 5.8, 2.1, 5.4, 1.2, -1.4], C.linen); }
++      uPoly([-5.2, -3.2, 5.2, -3.2, 5.3, -0.9, -5.3, -0.9], C.linen);
++      uFlatSeg(-4.7, -2, 4.7, -2, 0.45, "rgba(120, 100, 70, .55)");
++      if (!front) uDisc(0.3, -1.8, 1, C.linenShade);
++    }
+     if (front && kit.nasal) {
+       uFlatSeg(0, -1.4, 0, 2.5, 1.5, UNIT_INK);
        uFlatSeg(0, -1.4, 0, 2.2, 0.75, metalLit);
      }
    } else if (helm === "turban") {
@@ -243,7 +264,7 @@ index 900ac20..9d1381a 100644
      uc.fill();
      uc.lineWidth = 0.5;
      uc.strokeStyle = "rgba(112, 92, 60, .6)";
-@@ -59783,9 +59845,9 @@ function unitPaintWeapon(kit) {
+@@ -59783,9 +59856,9 @@ function unitPaintWeapon(kit) {
    uc.rotate(kit.tilt || 0);
    uc.translate(-at[0], -at[1]);
    if (w === "spear") {
@@ -255,7 +276,7 @@ index 900ac20..9d1381a 100644
    } else if (w === "axe") {
      uSeg(7.2, -10.4, 10.3, -25.6, 1.2, C.wood);
      uc.beginPath();
-@@ -59974,7 +60036,7 @@ function unitPaintInfantry(kit, pal, walk) {
+@@ -59974,7 +60047,7 @@ function unitPaintInfantry(kit, pal, walk) {
    // near arm: carries the shield, steadies the weapon or swings free
    if (kit.shield) {
      uLine([-3.2, -15, -2.8, -11.2, 3, -10.8], pal.lit, 2.5);
@@ -264,7 +285,7 @@ index 900ac20..9d1381a 100644
    } else if (kit.weapon === "musket" || kit.steady) {
      uLine([-3.2, -15, -1.6, -10.8, 6.4, -10.6], pal.lit, 2.5);
      uDisc(6.6, -10.6, 1.5, skin);
-@@ -60126,7 +60188,7 @@ function unitPaintInfantryEnd(kit, pal, walk, front) {
+@@ -60126,7 +60199,7 @@ function unitPaintInfantryEnd(kit, pal, walk, front) {
        uLine([sh - 0.4, -15, sh + 0.9, -11.8, 4.6, -10.8], pal.base, 2.5);
        uc.save();
        uc.translate(big ? 3.4 : 4.4, big ? -10.4 : -11);
@@ -273,7 +294,7 @@ index 900ac20..9d1381a 100644
        uc.restore();
      } else if (w === "sling") {
        uLine([sh - 0.4, -15, sh + 1, -11.6, 3.2, -9.4], pal.base, 2.5);
-@@ -63455,6 +63517,69 @@ function hfArmPose(lk, swing) {
+@@ -63455,6 +63528,69 @@ function hfArmPose(lk, swing) {
  }
  // ====================================== END HERO SECTION: herofort ======================================
  
@@ -290,7 +311,7 @@ index 900ac20..9d1381a 100644
 +  else if (kit.helm === "cone" && kit.metal === "bronze") { v.metal = "steel"; v.beardLen = 6.8; }        // iron cones stood beside bronze ones at Nimrud
 +  else if (kit.helm === "cone") { v.wrap = true; v.shieldPal = unitPalette("#e8d8b0", "#8a3a30"); }   // a cloth wound round the helmet
 +  else if (kit.helm === "tiara") { v.cap = "#f3ead2"; v.capShade = "#c2b492"; v.sash = "#a8482f"; v.back = "cloak"; v.cloak = "#b98f5c"; v.tone = 34; }
-+  else if (kit.helm === "round") { v.helm = "tiara"; v.nasal = false; v.cap = "#e6d8b0"; v.capShade = "#ac9a6e"; }        // the levy spearman in his felt cap
++  else if (kit.helm === "round") { v.wrap = true; v.sash = "#a8482f"; }        // the levy spearman's own helmet and mail, a cloth wound round it (in a felt cap he was a blank hood from behind)
 +  else if (kit.helm === "turban") {
 +    v.wound = true; v.cloth = "#fbf4de"; v.clothShade = "#cfc09c";
 +    v.sash = kit.weapon === "lance" ? "#a8482f" : "#ece0c0"; v.leg = "#b39a6c";
@@ -343,7 +364,7 @@ index 900ac20..9d1381a 100644
  function drawSoldier(e, k, d, walk, view) {
    const era = unitEra(e, d);
    const pal = unitPalette(d.color, d.trim);
-@@ -63470,8 +63595,11 @@ function drawSoldier(e, k, d, walk, view) {
+@@ -63470,8 +63606,11 @@ function drawSoldier(e, k, d, walk, view) {
    } else {
      let kit = UNIT_KITS[era][e.type] || UNIT_KITS[era].spearman;
      if (kit.byName) kit = kit.byName(d.name);
@@ -357,7 +378,7 @@ index 900ac20..9d1381a 100644
    }
    uc.restore();
  }
-@@ -63926,7 +64054,7 @@ function e6Back(kit) {
+@@ -63926,7 +64065,7 @@ function e6Back(kit) {
  function e6Soldier(kit, pal, walk) {
    const skin = kit.skin;
    const sway = walk * 0.7;
@@ -366,7 +387,7 @@ index 900ac20..9d1381a 100644
    const lean = () => { uc.translate(0, -9); uc.rotate(tip); uc.translate(0, 9); };
    uc.save(); lean(); e6Back(kit); uc.restore();
    unitPaintLeg(0.5, unitPhase + Math.PI, kit, true);
-@@ -63951,8 +64079,8 @@ function e6Soldier(kit, pal, walk) {
+@@ -63951,8 +64090,8 @@ function e6Soldier(kit, pal, walk) {
    } else {
      uc.save(); uc.translate(hx, hy); unitPaintHead(kit, pal); e6Helmet(kit); uc.restore();
      // levelled at the shoulder on the run, or held across the chest at the port on the march
@@ -377,7 +398,7 @@ index 900ac20..9d1381a 100644
      const fore = e6At(gx, gy, ang, w === "aksu" ? 5.6 : 7.6, 0.9), fx = fore[0], fy = fore[1];
      uLine(port ? [3, -15, 4.4, -13.4, fx, fy] : [3, -15, 8.6, -12.4, fx, fy], pal.base, 2.5);
      e6Hand(fx, fy, skin);
-@@ -64602,8 +64730,9 @@ function e6PaintPose(e, p, d, dir) {
+@@ -64602,8 +64741,9 @@ function e6PaintPose(e, p, d, dir) {
    uc.save();
    if (side) unitFace(dir); else unitLit = 1;
    if (E6_FOOT[kind]) {

@@ -5545,3 +5545,16 @@ NOT committed yet, because the reviewers name faults this batch brought in:
   rocks too blue at night (3 of 4); the Avarayr spearman's cream hood reads worse than his helmet (2 of 4).
 Shared, unchanged: flat blotched ground (4 of 4, high), the hard line under the horizon, foes dark at night, red rings louder than the costumes,
 modern towers' ranks alike, vehicles as boxes, early towers with western blue cones, pile-ups.
+
+### gfx-medium-198: first full regression of the merged page, and the answers to the reviewers (23 December, 11:50 UTC)
+
+- Regression on a603f8ab, run while five agents used the machine: fixtures 8 of 8, p0, padplace, plots, probe, vic, live, waves, platform, music,
+  film, cam, maplife, pzoom PASS. NOT clean: both selftest suites pass every check but run 153 s of 150; iphone at six sizes 11 failures (the
+  Council's second tap on Reset, its card late); nag 2, dance10 4, doors 1. All look like timing (most suites took 2 to 3 times as long as last time),
+  which is NOT proven: every one of them is to be run again alone on the final page.
+- Kit, third judge: phones equal the base in 6,545 states, the chronicle a clear gain; one medium fault on the desktop dock (Target: Strongest
+  reused a picture form worked out for a shorter word and cut the description). The tested one-line fix is in; the probe is running over all fields.
+- Fixed for the reviewers: at most one stuck shaft, a third smaller, never over a face, none on armour; no smoke over the mine's signs, hearth plumes
+  end light; the Araxes goes round Avarayr, small bridges where the campaign road crosses a river; the Avarayr spearman's helmet is back.
+- Hills: two designs (patches/banks.patch: worked hills; patches/banks2.patch: broken banks) against the present domes and the old wedges, four
+  blind judges with rotated letters (run wf_9ab3099c-07a).

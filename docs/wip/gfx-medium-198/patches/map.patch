@@ -1,10 +1,22 @@
 diff --git a/index.html b/index.html
-index 900ac20..9362d06 100644
+index 900ac20..ce08c2d 100644
 --- a/index.html
 +++ b/index.html
-@@ -69182,10 +69182,12 @@ const MAP_ROAD_FEET = { 3: [-1, 2], 4: [1, -1], 14: [1, 1] };
+@@ -69168,7 +69168,7 @@ const MAP_ROADS = [
+   [222, 298, 194, 266],     // Mari -> Sis, round the east of Mari's towers ((art 2) a shallower bend, arriving from the south-east: the deeper one looped back west into Sis like a noose)
+   [250, 190, 396, 124],     // Sis -> Gyumri, back east over the plateau north of Lake Van
+   null,                     // Gyumri -> Halidzor runs between chapters: not drawn
+-  null,                     // Halidzor -> Van
++  [592, 150, 552, 184],     // Halidzor -> Van (polish 360: round the north of Lake Urmia, whose water it ran over)
+   [430, 208, 250, 330],     // Van -> Musa Dagh, south through Mesopotamia
+   [185, 230, 486, 112],     // Musa Dagh -> Sardarapat, north over Anatolia
+   null, null, null, null,
+@@ -69180,12 +69180,14 @@ const MAP_ROAD_FEET = { 3: [-1, 2], 4: [1, -1], 14: [1, 1] };
+ // the fortress vignette of each node; new battlefields borrow the existing kinds until their own are drawn
+ // ((art 2) "shore" and "watch" are the isle's churches and the ford's tower on dry ground: Sevan's fort stands on the
  // shore and Sardarapat's on the plain, with no water lapping at their feet)
- const MAP_FORTS = ["citadel", "crag", "ford", "dome", "gorge", "shore",
+-const MAP_FORTS = ["citadel", "crag", "ford", "dome", "gorge", "shore",
++const MAP_FORTS = ["citadel", "crag", "watch", "dome", "gorge", "shore",
    "citadel", "gorge", "crag", "tuff",
 -  "gorge", "crag", "crag", "watch", "citadel", "crag", "dome"];
 +  "gorge", "crag", "camp", "belfry", "town", "crag", "heads"];
@@ -16,7 +28,49 @@ index 900ac20..9362d06 100644
  
  function levelBestAnyEra(i) {
    let best = 0;
-@@ -70390,18 +70392,163 @@ function mapFortGate(m, pal, x, bottom, w, h) {
+@@ -69483,6 +69485,8 @@ function mapWoods(c, x0, y0, x1, y1, count, rand, firShare) {
+   for (const t of trees) if (!mapKeptOff(t[0] - 3.5 * t[2], t[1] - 9.5 * t[2], t[0] + 3.5 * t[2], t[1] + 1)) mapTree(c, t[0], t[1], t[2], t[3]);
+ }
+ 
++// (polish 360) the rivers of the chart being built, as drawn: a campaign road crosses one on a bridge (mapBridges)
++let mapRiverLines = [];
+ // an inked river through the given points, thin at its source (the first point)
+ function mapRiver(c, pts, w0, w1) {
+   const line = [];
+@@ -69508,6 +69512,7 @@ function mapRiver(c, pts, w0, w1) {
+       if (d < 96) p[1] += need * ky * (d < 38 ? 1 : 0.5 + 0.5 * Math.cos(Math.PI * (d - 38) / 58));
+     }
+   }
++  mapRiverLines.push(line);
+   const hid = p => mapFortFeet.some(n => Math.abs(p[0] - n.x) < 28 && p[1] < n.y + 4 && (p[1] > n.y - 38 || n.y < 70 && Math.abs(p[0] - n.x) < 20));
+   c.lineCap = "round"; c.lineJoin = "round";
+   for (const pass of [["rgba(30, 58, 74, .9)", 1], ["#7fb0bd", 0]]) {
+@@ -69738,10 +69743,12 @@ const MAP_HIGHLANDS = {
+     [[26, 326], [112, 322], [124, 348], [30, 352]],
+   ],
+   // water: the Araxes with its tributary, the Debed in the north, lakes Van and Sevan
++  // (polish 360: the Araxes goes round Avarayr by the north and east, clear of its ring. It ran into the castle's back and
++  // out at its side, and the plain of the battle lies on the river's south bank)
+   rivers: [
+     { pts: [[186, 70], [195, 100], [211, 138], [216, 176], [206, 204], [197, 219]], w0: 0.7, w1: 1.9 },
+-    { pts: [[12, 196], [70, 204], [140, 213], [197, 219], [262, 224], [330, 224], [392, 228], [434, 246], [456, 268], [468, 292],
+-      [502, 300], [540, 309], [590, 328], [650, 344], [708, 350]], w0: 1.4, w1: 3.3 },
++    { pts: [[12, 196], [70, 204], [140, 213], [197, 219], [262, 224], [330, 224], [392, 226], [434, 229], [474, 235],
++      [504, 249], [518, 272], [525, 294], [547, 312], [590, 328], [650, 344], [708, 350]], w0: 1.4, w1: 3.3 },
+     { pts: [[527, 72], [537, 52], [553, 34], [570, 12]], w0: 0.7, w1: 1.9 },
+   ],
+   lakes: [
+@@ -70187,7 +70194,9 @@ function buildWorldTerrain(id, phone) {
+   }
+   for (const sea of spec.seas || []) mapSea(tc, sea, rand);
+ 
++  mapRiverLines = [];
+   for (const r of spec.rivers) mapRiver(tc, r.pts, r.w0, r.w1);
++  canvas.hsRivers = mapRiverLines;
+   for (const l of spec.lakes) mapLake(tc, l.pts, l.ripples);
+   for (const r of spec.ridges) mapRidge(tc, r.pts, r.count, r.size, rand);
+   for (const p of spec.peaks) if (!mapPeakOff(p[0], p[1], p[2], p[3])) mapPeak(tc, p[0], p[1], p[2], p[3], p[4], p[5]);
+@@ -70390,18 +70399,163 @@ function mapFortGate(m, pal, x, bottom, w, h) {
    m.fill();
  }
  
@@ -183,7 +237,7 @@ index 900ac20..9362d06 100644
    const crag = kind === "crag" || kind === "gorge", dry = kind === "shore" || kind === "watch";
    if (dry) kind = kind === "shore" ? "isle" : "ford";
    m.save();
-@@ -70440,7 +70587,7 @@ function drawMapFort(m, kind, locked) {
+@@ -70440,7 +70594,7 @@ function drawMapFort(m, kind, locked) {
      m.moveTo(-3, 2); m.lineTo(-1, 8); m.lineTo(-4, 15);
      m.stroke();
      m.lineWidth = 0.95;
@@ -192,7 +246,7 @@ index 900ac20..9362d06 100644
      const mound = new Path2D();
      mound.ellipse(0, 12, 23, 7, 0, 0, Math.PI * 2);
      m.fillStyle = pal.mound;
-@@ -70492,7 +70639,11 @@ function drawMapFort(m, kind, locked) {
+@@ -70492,7 +70646,11 @@ function drawMapFort(m, kind, locked) {
      mapFortBlock(m, pal, -16, 4.5, 32, 11, 6);
      mapFortGate(m, pal, 1, 11, 3.2, 4.4);
      top = -19;
@@ -205,7 +259,7 @@ index 900ac20..9362d06 100644
      if (kind === "dome") {
        // the cathedral of St. Gregory rises behind the walls
        mapFortCone(m, pal, 0, -22, 13, 2, -11, true);
-@@ -70743,6 +70894,63 @@ function mapRoad(i) {
+@@ -70743,6 +70901,92 @@ function mapRoad(i) {
    return [ax + dx / 3 + dy * k, ay + dy / 3 - dx * k, ax + dx * 2 / 3 + dy * k, ay + dy * 2 / 3 - dx * k, ax, ay, bx, by];
  }
  
@@ -219,7 +273,7 @@ index 900ac20..9362d06 100644
 +  for (let k = 0; k < c; k++) if (CHAPTERS[k].chart === CHAPTERS[c].chart) out.push(...CHAPTERS[k].levels.filter(levelConquered));
 +  return out;
 +}
-+function drawMapPast(m, c, phone) {
++function drawMapPast(m, c, phone, rivers) {
 +  const past = mapPastFields(c), first = CHAPTERS[c].levels[0];
 +  mapPastDrawn = [];
 +  m.setLineDash([3.6, 3.8]);
@@ -231,16 +285,13 @@ index 900ac20..9362d06 100644
 +    if (!on && (i + 1 !== first || !levelUnlocked(first) || MapLife.holds(first))) continue;
 +    // (mapRoad's ends stand at a full fort's foot: a small one's is nearer)
 +    const r = mapRoad(i), a = MAP_NODES[i], b = MAP_NODES[i + 1], near = (n, x) => n.x + (x - n.x) * 0.76;
++    // (the road on into this chapter crosses the river and runs low along its north bank to its fort's west foot: MAP_ROADS'
++    // bend, never drawn before, humped over the plain and crossed the road going north from there)
++    const w = on ? [r[0], r[1], r[2], r[3], near(a, r[4]), r[5] - 2, near(b, r[6]), r[7] - 2] : [a.x + 50, a.y - 7, b.x - 62, b.y + 14, a.x + 21, a.y - 1, b.x - 33, b.y + 15];
++    m.save(); m.setLineDash([]); mapBridges(m, rivers, w, 0.8, 0.72); m.restore();
 +    m.beginPath();
-+    if (on) {
-+      m.moveTo(near(a, r[4]), r[5] - 2);
-+      m.bezierCurveTo(r[0], r[1], r[2], r[3], near(b, r[6]), r[7] - 2);
-+    } else {
-+      // (the road on into this chapter runs low along the river's north bank to its fort's west foot: MAP_ROADS' bend,
-+      // never drawn before, humped over the plain and crossed the road going north from there)
-+      m.moveTo(a.x + 21, a.y - 1);
-+      m.bezierCurveTo(a.x + 50, a.y - 7, b.x - 62, b.y + 14, b.x - 33, b.y + 15);
-+    }
++    m.moveTo(w[4], w[5]);
++    m.bezierCurveTo(w[0], w[1], w[2], w[3], w[6], w[7]);
 +    m.stroke();
 +  }
 +  m.setLineDash([]);
@@ -266,18 +317,56 @@ index 900ac20..9362d06 100644
 +  }
 +}
 +
++// (polish 360) where a road, a cubic given as mapRoad gives one, crosses a river of the chart: a small plank bridge, its deck
++// over the water and a rail at either side. The road ran on over the water as if it were not there
++function mapBridges(m, rivers, r, k, a) {
++  let px = r[4], py = r[5], last = null;
++  m.lineCap = "round";
++  for (let s = 1; s <= 60; s++) {
++    const t = s / 60, u = 1 - t;
++    const x = u * u * u * r[4] + 3 * u * u * t * r[0] + 3 * u * t * t * r[2] + t * t * t * r[6], y = u * u * u * r[5] + 3 * u * u * t * r[1] + 3 * u * t * t * r[3] + t * t * t * r[7];
++    for (const L of rivers || []) for (let i = 1; i < L.length; i++) {
++      const p = L[i - 1], q = L[i], ex = q[0] - p[0], ey = q[1] - p[1], dx = x - px, dy = y - py, d = dx * ey - dy * ex;
++      if (!d) continue;
++      const f = ((p[0] - px) * ey - (p[1] - py) * ex) / d, g = ((p[0] - px) * dy - (p[1] - py) * dx) / d;
++      if (f < 0 || f >= 1 || g < 0 || g >= 1) continue;
++      const bx = px + dx * f, by = py + dy * f, n = Math.hypot(dx, dy);
++      if (last && Math.hypot(bx - last[0], by - last[1]) < 14) continue;
++      last = [bx, by];
++      // (the flatter the road meets the water, the longer the bridge)
++      const len = Math.min(8.5, 3.2 + 2 / Math.max(0.2, Math.abs(d) / (n * Math.hypot(ex, ey)))) * k, w = 3 * k;
++      m.save();
++      m.globalAlpha = a;
++      m.translate(bx, by); m.rotate(Math.atan2(dy, dx));
++      m.fillStyle = "#ecd9a8"; m.fillRect(-len, -w, len * 2, w * 2);
++      m.strokeStyle = MAP_INK; m.lineWidth = 1.1 * k;
++      m.beginPath();
++      for (const e of [-1, 1]) { m.moveTo(-len - 1.6 * k, e * (w + 1.5 * k)); m.lineTo(-len, e * w); m.lineTo(len, e * w); m.lineTo(len + 1.6 * k, e * (w + 1.5 * k)); }
++      m.stroke();
++      m.restore();
++    }
++    px = x; py = y;
++  }
++}
++
  function renderWorldMap() {
    const cv = $("worldMap");
    MapLife.before();
-@@ -70760,6 +70968,7 @@ function renderWorldMap() {
+@@ -70760,11 +71004,13 @@ function renderWorldMap() {
    }
    syncChapterBar();
  
-+  drawMapPast(m, mapChapter(), phone);
++  drawMapPast(m, mapChapter(), phone, terrain.hsRivers);
    // campaign road between nodes: dark ink where it has been marched, a faint dotted line where it is still closed
    m.lineCap = "round";
    for (let k = 0; k < lv.length - 1; k++) {
-@@ -71428,7 +71637,8 @@ const MapLife = (() => {
+     const i = lv[k], a = MAP_NODES[i], b = MAP_NODES[i + 1], r = mapRoad(i);
+     const open = levelUnlocked(i + 1) && !MapLife.holds(i + 1);   // (a road the march has still to ink stays closed)
++    m.setLineDash([]); mapBridges(m, terrain.hsRivers, r, 1, open ? 1 : 0.5);   // (polish 360)
+     m.setLineDash(open ? [7, 5.5] : [1.5, 5.5]);
+     m.strokeStyle = open ? "rgba(112, 44, 24, .95)" : "rgba(96, 62, 34, .46)";
+     m.lineWidth = open ? 2.3 : 1.7;
+@@ -71428,7 +71674,8 @@ const MapLife = (() => {
    function birds(T) {
      const period = 21, c = Math.floor(T / period), u = (T - c * period) / 12;
      if (u >= 1) return;
@@ -287,7 +376,7 @@ index 900ac20..9362d06 100644
      const x = ltr ? -30 + u * (MAP_W + 60) : MAP_W + 30 - u * (MAP_W + 60), y = y0 + dy * u + Math.sin(u * 9) * 5;
      g.strokeStyle = "rgba(38, 24, 12, .72)"; g.lineWidth = 0.95; g.lineCap = "round"; g.lineJoin = "round";
      const n = 3 + Math.floor(hash(c, 3) * 3);
-@@ -99898,6 +100108,19 @@ function runSelftest() {
+@@ -99898,6 +100145,19 @@ function runSelftest() {
            const px = Math.max(a.x, Math.min(n.x, a.x + a.w)), py = Math.max(a.y, Math.min(n.y + MAP_RING_Y, a.y + a.h));
            if (a.i !== s && Math.hypot(px - n.x, py - (n.y + MAP_RING_Y)) < MAP_RING_R + 3) throw new Error("map: " + LEVELS[a.i].name + "'s plate covers the ring of " + LEVELS[s].name + when);
          }

@@ -1,5 +1,5 @@
 diff --git a/index.html b/index.html
-index 900ac20..1ae0f79 100644
+index 900ac20..23df9fd 100644
 --- a/index.html
 +++ b/index.html
 @@ -945,6 +945,33 @@
@@ -546,7 +546,7 @@ index 900ac20..1ae0f79 100644
    return a < 5 ? "flame" : "barricade";
  }
  // "do" or "does" after a tower's name ("Your Nakharar Bowmen do", "Your Field Ballista does")
-@@ -67716,15 +67927,53 @@ function setPanelStats(t) {
+@@ -67716,15 +67927,55 @@ function setPanelStats(t) {
    if (html !== panelStatsHtml) { $("pStats").innerHTML = html; panelStatsHtml = html; }
  }
  
@@ -560,7 +560,9 @@ index 900ac20..1ae0f79 100644
 +function mastPics(t) {
 +  const acts = $("pActions"), cl = panelEl.classList, bs = [...acts.querySelectorAll(".btn.spec")], rg = document.createRange(), far = cl.contains("far");
 +  if (!bs.length || !bs.every(b => b.querySelector(".mPic"))) return "";
-+  const key = [innerWidth, innerHeight, document.body.className, $("pName").textContent, $("pStats").textContent.length, bs.map(b => b.textContent.replace(/need .*? more gold/, "")).join()].join("|");
++  const key = [innerWidth, innerHeight, document.body.className, $("pName").textContent, $("pStats").textContent.length,
++    [...acts.children].filter(b => !b.classList.contains("spec") && !b.classList.contains("sell") && !b.classList.contains("row2")).map(b => b.textContent).join(),   // (the Target button's word takes room of the row)
++    bs.map(b => b.textContent.replace(/need .*? more gold/, "")).join()].join("|");
 +  if (picAsked.has(key)) return picAsked.get(key);
 +  const coins = bs.map(b => b.querySelector(".coin")), was = bs.map((b, i) => [b.classList.contains("poor"), coins[i].dataset.need || "", coins[i].dataset.short || ""]);
 +  const purse = to => bs.forEach((b, i) => { b.classList.toggle("poor", to[i][0]); coins[i].dataset.need = to[i][1]; coins[i].dataset.short = to[i][2]; });
@@ -602,7 +604,7 @@ index 900ac20..1ae0f79 100644
    panelEl.style.width = panelEl.style.height = "";
    if (placePanelDock()) return;
    const acts = $("pActions"), floor = window.innerHeight - $("shop").getBoundingClientRect().height - 10, room = floor - 60;
-@@ -68757,6 +69006,25 @@ function needGold(cost) { toast("Need 🪙" + Math.max(1, Math.ceil(cost - gold)
+@@ -68757,6 +69008,25 @@ function needGold(cost) { toast("Need 🪙" + Math.max(1, Math.ceil(cost - gold)
  // a click from a finger or a pen (the pointer that pressed the button), not a mouse or a key
  function touchClick(b, e) { return !!e && e.detail > 0 && b.dataset.ptr !== "" && b.dataset.ptr !== "mouse" && b.dataset.ptr != null; }
  
@@ -628,7 +630,7 @@ index 900ac20..1ae0f79 100644
  function showPanel(t) {
    selected = t;
    const def = TOWER_DEFS[t.type];
-@@ -68826,6 +69094,13 @@ function showPanel(t) {
+@@ -68826,6 +69096,13 @@ function showPanel(t) {
        const desc = sp.stats.nova && t.buffHaste > 0
          ? sp.desc.replace(/^Every \d+s/, "Every " + +(sp.stats.nova / (1 + t.buffHaste)).toFixed(1) + "s") : sp.desc;
        const b = mkBtn(icon("star") + sp.name + coinBadge(sp.cost), desc, "spec", () => specializeTower(t, key), gold < sp.cost, sp.cost);
@@ -642,7 +644,7 @@ index 900ac20..1ae0f79 100644
        // a phone's squeezed panel tells what each Mastery does in the head's column, beside its button
        $("pMast").insertAdjacentHTML("beforeend", "<p><b>" + escapeHtml(sp.name) + "</b> " + escapeHtml(desc) + "</p>");
        b.insertAdjacentHTML("beforeend", statDeltaHtml(t.type, getStats(t), kitStatsOf(t.type, t.level, key)));
-@@ -76676,7 +76951,8 @@ function briefPlanPage() {
+@@ -76676,7 +76953,8 @@ function briefPlanPage() {
      // tower names ought to carry tower roles or costs" (A, round 183); the page had the room, about 40% of it blank
      const job = k => TOWER_JOB[k] || "";
      function kitHtml() { return '<h4 class="lpT">Your towers' + (struckIn ? struckHtml() : "") + '</h4><div class="lpTowers">' + trayTypes().filter(k => !banned.includes(k))   // (the battle's own tray: a daily's has every tower, round 56 caught four chips beside a fifth tower's advice)
@@ -652,7 +654,7 @@ index 900ac20..1ae0f79 100644
          ? '<em class="lpTw"><b>' + escapeHtml(towerName(k)) + "</b><i>" + escapeHtml(job(k)) + " · " + towerCost(k) + " gold</i></em>"
          : escapeHtml(towerName(k))) + "</span>").join("") +
        // (polish 158) a daily's struck tower stands in the list, struck through: "'No Rolling Stones today' names a
-@@ -76783,6 +77059,28 @@ function setLeafPages(pages, at, refit) {
+@@ -76783,6 +77061,28 @@ function setLeafPages(pages, at, refit) {
    $("ovPager").classList.toggle("on", leafPages.length > 1);
    showLeafPage(Math.max(0, Math.min(leafPages.length - 1, at || 0)));
  }
@@ -681,7 +683,7 @@ index 900ac20..1ae0f79 100644
  function showLeafPage(k) {
    leafPage = k;
    // (polish 192) on a phone a chronicle's history pages show the battlefield's painting in the left column, in place
-@@ -76795,6 +77093,7 @@ function showLeafPage(k) {
+@@ -76795,6 +77095,7 @@ function showLeafPage(k) {
    try { const bl = document.querySelector("#ovPage .briefLeft"), L = LEVELS[curLevel]; if (bl) requestAnimationFrame(() => bl.dispatchEvent(new Event("scroll")));   // (its fold thumb follows the new layout)
      if (bl && L) bl.dataset.cap = L.name + "\n" + ($("ovRubric").textContent || "").replace(/^[\s\u25c6\u2666]+|[\s\u25c6\u2666]+$/g, "").split(" · ").slice(0, 2).join(" · "); } catch (err) {}
    $("ovSub").innerHTML = leafHtml(k);
@@ -689,7 +691,7 @@ index 900ac20..1ae0f79 100644
    // (polish 88) a plan page that does not fit a phone's leaf is set smaller until it does: it is never cut by a
    // fade in the middle of a line (the page cutter leaves plan pages whole)
    try {
-@@ -87292,6 +87591,28 @@ townRegion("art", () => { const TWK = { kits: [], helms: {}, shields: {}, spots:
+@@ -87292,6 +87593,28 @@ townRegion("art", () => { const TWK = { kits: [], helms: {}, shields: {}, spots:
      const k0 = "pl|" + b.k + "|", k1 = "|" + v + "|" + ex;
      return spriteAny(k0 + a + k1, zi, box, paint, aa => k0 + aa + k1, b.k === "tc" ? 2.4 : b.k === "tower" ? 1.4 : 1);
    }
@@ -718,7 +720,7 @@ index 900ac20..1ae0f79 100644
    // the part of a sprite from the ground up to frac of its height above the anchor (what is built so far)
    function blitPart(sp, x, y, zoom, frac, alpha) {
      const sc = zoom * L.dpr / sp.s, top = sp.oy - clamp(frac, 0, 1) * sp.top * sp.s, y0 = Math.max(0, Math.floor(top));
-@@ -89303,7 +89624,7 @@ townRegion("art", () => { const TWK = { kits: [], helms: {}, shields: {}, spots:
+@@ -89303,7 +89626,7 @@ townRegion("art", () => { const TWK = { kits: [], helms: {}, shields: {}, spots:
      },
    };
    return { init, free, layout: (w, h, dpr) => layout(w, h, dpr, false), setAge, prebake, invalidate, draw: drawFrame, drawMini, ghost, fx, pick,
@@ -727,7 +729,7 @@ index 900ac20..1ae0f79 100644
  })();
    // the town's kits and their headgear and shields go into the battle's shared tables last, once nothing in this
    // region can throw (15.4): new tw keys only, checked first, so no campaign row is touched or half written
-@@ -91024,20 +91345,40 @@ townRegion("shell", () => { Town = (() => {
+@@ -91024,20 +91347,40 @@ townRegion("shell", () => { Town = (() => {
      if (key === barKey) return;
      barKey = key;
      el.build.innerHTML = BAR.filter(k => k !== "grove" || G.techs.planted_groves).map(k => '<button type="button" class="twB" data-b="' + k + '">' +

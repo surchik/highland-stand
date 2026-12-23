@@ -1,5 +1,5 @@
 diff --git a/index.html b/index.html
-index 900ac20..5d1701c 100644
+index 900ac20..fab5aa9 100644
 --- a/index.html
 +++ b/index.html
 @@ -26604,8 +26604,6 @@ function terrStandingBoxes() {
@@ -11,7 +11,7 @@ index 900ac20..5d1701c 100644
  
  function bgGroundBase(c, rand) {
    const S = terrScene, B = S.biome;
-@@ -29731,29 +29729,43 @@ function bgBakeIsCurrent(q) {
+@@ -29731,29 +29729,45 @@ function bgBakeIsCurrent(q) {
  function bgBakeMustWait() {
    return !photo && !paused && overlayEl.classList.contains("hidden") && ((phase === "wave" && !gameOver) || !!celebration || !!fallen || !!parley);
  }
@@ -34,29 +34,31 @@ index 900ac20..5d1701c 100644
 +// hand where its roads leave room: a field searched for places came out with one gesture, a slanting wedge, on all 17.
 +// `edge`: a step in the ground along its lip, left to right as [x, y, height]; it runs off the side of the field, and `of`
 +// is what its face is made of (crag: broken blocks, beds: level courses, basalt: columns, earth: gullies).
-+// `knoll`: a low hill, as [middle of its foot, its y, half width, height]; `lean` puts its top to one side, `two` gives it
-+// a second top there, `dark` sets it off from ground of its own tone, `round` runs from 0 for a cone to 1 for a dome, `flat` broadens the top, `dry` keeps the grass off
-+// it, `cut` breaks one side open to the rock (the left where it is below 0), further round to the front the larger it is,
-+// and `stone` sets boulders on its shoulder. `rock`: an outcrop that stands up from the ground, measured like a knoll,
-+// taller toward the side of `lean`, `of` crag blocks or basalt columns.
++// `knoll`: a low hill, as [middle of its oval of ground, its front y, half width, height from there to the crest]; `ridge`
++// holds the lines of its crest and spurs, each as points [across, toward the viewer, share of the height] in half widths and
++// half depths; `flat` levels off what stands above that share, `dry` keeps the grass thin. On it, by the same two measures:
++// `crag` blocks of bare rock [.., .., half width, height], `stone` boulders [.., .., size, shape], `scrub` bushes [.., .., size].
++// The whole hill has to lie inside the frame: a dark side cut by the frame reads as a cave.
++// `rock`: an outcrop that stands up from the ground, as [middle of its foot, its y, half width, height], taller toward the
++// side of `lean`, `of` crag blocks or basalt columns. `nth`: which chance pattern a piece takes, where not its place in the row.
 +const TERR_RELIEF = {
-+  erebuni: [{ edge: [[-20, 352, 26], [40, 356, 36], [96, 348, 32], [136, 342, 28], [160, 348, 18], [172, 358, 8], [176, 364, 0]], of: "earth" }, { knoll: [1150, 268, 82, 52], lean: -0.2, dry: 1, cut: -0.6 }, { rock: [156, 702, 86, 48], of: "crag", lean: 1 }],
-+  urartu: [{ rock: [84, 526, 104, 72], of: "columns", lean: -1 }, { knoll: [710, 448, 90, 50], lean: -0.4, dry: 1, two: 0.9, round: 0.8, stone: 1 }, { edge: [[1090, 472, 0], [1096, 466, 8], [1112, 452, 22], [1150, 436, 34], [1200, 432, 38], [1250, 444, 30], [1310, 452, 24]], of: "basalt" }],
-+  ararat: [{ knoll: [1276, 562, 104, 60], lean: 0.1, round: 0.9, flat: 0.3 }, { knoll: [980, 536, 80, 31], lean: -0.5, two: 0.9, round: 0.9 }, { edge: [[1100, 272, 0], [1106, 267, 6], [1124, 256, 16], [1160, 249, 24], [1220, 250, 30], [1310, 256, 26]], of: "crag" }],
-+  dvin: [{ edge: [[-20, 276, 30], [50, 290, 38], [120, 284, 28], [180, 276, 34], [216, 276, 28], [238, 286, 16], [248, 296, 6], [250, 300, 0]], of: "earth" }, { knoll: [1236, 376, 116, 66], lean: -0.7, dry: 1, flat: 0.2, round: 0.7, dark: 0.12 }],
-+  lori: [{ knoll: [1276, 466, 118, 70], lean: -0.3, stone: 1 }, { rock: [872, 668, 74, 36], of: "columns", lean: 1 }, { knoll: [0, 484, 108, 50], lean: 0.2, round: 0.9 }],
-+  sevan: [{ knoll: [2, 435, 116, 74], lean: 0.2, stone: 1 }, { rock: [210, 280, 62, 42], of: "crag", lean: -1 }, { knoll: [410, 702, 96, 38], lean: 0.4, two: -0.9, round: 1 }],
-+  ani: [{ knoll: [490, 628, 112, 72], lean: -0.1, dry: 1, cut: 1 }, { rock: [902, 670, 84, 46], of: "columns", lean: 1 }, { knoll: [10, 436, 112, 54], lean: 0.3, dry: 1, round: 0.9 }],
-+  mari: [{ knoll: [0, 358, 148, 82], lean: 0.2, stone: 1 }, { rock: [510, 376, 62, 46], of: "crag", lean: -1 }, { edge: [[1092, 272, 0], [1097, 267, 6], [1112, 258, 17], [1150, 251, 26], [1210, 248, 28], [1310, 246, 28]], of: "beds" }],
-+  sis: [{ edge: [[-20, 460, 34], [50, 446, 44], [110, 424, 36], [160, 408, 30], [184, 408, 20], [198, 418, 8], [202, 422, 0]], of: "beds" }, { knoll: [1276, 538, 134, 80], lean: -0.8, round: 0.5, dark: 0.12 }, { rock: [536, 438, 66, 40], of: "crag", lean: 1 }],
-+  gyumri: [{ knoll: [1238, 638, 158, 88], lean: -0.3, round: 0.5 }, { rock: [6, 592, 122, 54], of: "columns", lean: -1 }, { knoll: [450, 508, 86, 36], lean: -0.3, two: 1, round: 0.8 }],
-+  halidzor: [{ rock: [414, 528, 64, 38], of: "columns", lean: 1 }, { edge: [[1090, 538, 0], [1096, 532, 8], [1112, 520, 20], [1146, 508, 30], [1200, 498, 36], [1310, 492, 30]], of: "crag" }, { knoll: [790, 688, 80, 46], lean: 0.3, dry: 1, two: -0.8, round: 0.7 }],
-+  van: [{ knoll: [34, 380, 128, 62], lean: 0.1, dry: 1, cut: 0.7, round: 0.9, flat: 0.3 }, { knoll: [1270, 530, 108, 68], lean: -0.9, round: 0.4, dark: 0.12 }, { knoll: [70, 700, 86, 44], lean: 0.3, two: -0.9, round: 0.9 }],
-+  musadagh: [{ knoll: [1100, 352, 96, 38], lean: 0.4, two: -0.9, round: 0.9, stone: 1 }, { knoll: [1036, 450, 86, 44], lean: 0.1, cut: -0.8, round: 0.7 }, { rock: [640, 700, 98, 46], of: "crag", lean: 1 }],
-+  sardarapat: [{ knoll: [0, 334, 140, 72], lean: 0.2, round: 0.8 }, { knoll: [910, 688, 96, 52], lean: -0.4, round: 0.7, stone: 1 }, { knoll: [450, 418, 86, 44], lean: 0.4, two: -0.8, round: 1 }],
-+  stepanakert92: [{ knoll: [1276, 438, 152, 88], lean: -0.1, two: -1, round: 0.7 }, { rock: [80, 292, 92, 58], of: "crag", lean: 1 }, { knoll: [604, 614, 66, 36], lean: -0.6, round: 0.5, cut: 0.8 }],
-+  shushi: [{ rock: [800, 694, 128, 72], of: "crag", lean: -1 }, { knoll: [102, 328, 86, 46], lean: 0, dry: 1, round: 1, flat: 0.5 }, { knoll: [1210, 268, 80, 48], lean: -0.2, dry: 1, stone: 1 }],
-+  stepanakert23: [{ edge: [[-20, 662, 24], [60, 670, 28], [150, 660, 20], [240, 672, 28], [330, 673, 24], [366, 678, 17], [384, 688, 6], [388, 692, 0]], of: "earth" }, { knoll: [1272, 508, 116, 68], lean: -0.9, dry: 1, round: 0.6, dark: 0.12 }, { rock: [50, 316, 96, 56], of: "crag", lean: -1 }],
++  erebuni: [{ edge: [[-20, 352, 26], [40, 356, 36], [96, 348, 32], [136, 342, 28], [160, 348, 18], [172, 358, 8], [176, 364, 0]], of: "earth" }, { knoll: [1164, 271, 94, 57], dry: 1, ridge: [[[-0.6, 0.15, 0.5], [-0.3, -0.05, 0.9], [-0.05, -0.15, 1], [0.35, -0.05, 0.6], [0.65, 0.1, 0.3]]], crag: [[-0.62, 0.12, 13, 15], [-0.46, 0.06, 15, 26], [-0.28, 0.08, 17, 33], [-0.12, 0.14, 14, 24], [-0.5, 0.42, 9, 9], [0.02, 0.46, 8, 8]], scrub: [[0.6, 0.55, 6]] }, { rock: [156, 702, 86, 48], of: "crag", lean: 1 }],
++  urartu: [{ rock: [84, 526, 104, 72], of: "columns", lean: -1 }, { knoll: [704, 447, 87, 47], dry: 1, ridge: [[[-0.62, 0.15, 0.45], [-0.35, -0.1, 1], [-0.02, 0, 0.66], [0.32, -0.1, 0.86], [0.62, 0.1, 0.4]]], stone: [[0, 0.25, 9, 0.3], [0.7, 0.62, 6, 0.8]] }, { edge: [[1090, 472, 0], [1096, 466, 8], [1112, 452, 22], [1150, 436, 34], [1200, 432, 38], [1250, 444, 30], [1310, 452, 24]], of: "basalt" }],
++  ararat: [{ knoll: [972, 543, 82, 37], ridge: [[[-0.72, 0.2, 0.4], [-0.25, 0.05, 0.62], [0.25, -0.2, 1], [0.62, 0.05, 0.55]]], scrub: [[-0.3, 0.55, 6], [-0.18, 0.66, 5], [0.72, 0.5, 5]] }, { edge: [[1100, 272, 0], [1106, 267, 6], [1124, 256, 16], [1160, 249, 24], [1220, 250, 30], [1310, 256, 26]], of: "crag" }],
++  dvin: [{ edge: [[-20, 276, 30], [50, 290, 38], [120, 284, 28], [180, 276, 34], [216, 276, 28], [238, 286, 16], [248, 296, 6], [250, 300, 0]], of: "earth" }, { knoll: [1192, 371, 77, 50], dry: 1, flat: 0.7, ridge: [[[-0.45, 0.05, 0.95], [0, -0.1, 1], [0.4, 0, 0.95], [0.62, 0.15, 0.55]]], scrub: [[-0.66, 0.6, 5]] }],
++  lori: [{ knoll: [78, 501, 72, 50], ridge: [[[-0.3, -0.4, 0.8], [0.05, -0.15, 1], [0.4, 0.3, 0.55]]], stone: [[-0.12, 0.35, 8, 0.6]] }, { rock: [872, 668, 74, 36], of: "columns", lean: 1, nth: 2 }],
++  sevan: [{ knoll: [62, 391, 58, 41], ridge: [[[-0.5, 0.1, 0.55], [-0.15, -0.15, 1], [0.3, 0.05, 0.7], [0.6, 0.3, 0.35]]], stone: [[-0.08, 0.3, 10, 0.55]], scrub: [[0.62, 0.62, 5]] }, { rock: [210, 280, 62, 42], of: "crag", lean: -1 }, { knoll: [430, 710, 110, 42], ridge: [[[-0.78, 0.15, 0.3], [-0.5, -0.05, 0.72], [-0.2, 0.05, 0.56], [0.15, -0.15, 1], [0.7, 0.1, 0.4]]], scrub: [[-0.3, 0.5, 6], [-0.22, 0.62, 5], [0.62, 0.55, 6]] }],
++  ani: [{ knoll: [486, 637, 120, 67], dry: 1, ridge: [[[-0.68, 0.1, 0.45], [-0.36, -0.12, 0.9], [-0.1, -0.15, 1], [0.3, -0.05, 0.75], [0.66, 0.1, 0.4]]], crag: [[-0.04, 0.1, 17, 26], [0.13, 0.04, 19, 36], [0.32, 0.08, 18, 28], [0.47, 0.18, 15, 19], [0.2, 0.46, 13, 13], [0.42, 0.56, 9, 9]] }, { rock: [902, 670, 84, 46], of: "columns", lean: 1, nth: 2 }],
++  mari: [{ knoll: [76, 377, 69, 48], ridge: [[[-0.66, 0.1, 0.5], [-0.3, -0.05, 0.72], [0.1, -0.2, 1], [0.4, 0.05, 0.6]], [[0.1, -0.2, 1], [0.12, 0.5, 0.42]]], stone: [[-0.22, 0.3, 10, 0.55], [0.58, 0.6, 7, 0.9]], scrub: [[-0.72, 0.5, 6]] }, { rock: [510, 376, 62, 46], of: "crag", lean: -1, nth: 2 }, { edge: [[1092, 272, 0], [1097, 267, 6], [1112, 258, 17], [1150, 251, 26], [1210, 248, 28], [1310, 246, 28]], of: "beds" }],
++  sis: [{ edge: [[-20, 460, 34], [50, 446, 44], [110, 424, 36], [160, 408, 30], [184, 408, 20], [198, 418, 8], [202, 422, 0]], of: "beds" }, { knoll: [1110, 570, 90, 53], ridge: [[[-0.66, 0.3, 0.35], [-0.35, -0.15, 1], [0.1, -0.25, 0.74], [0.42, -0.1, 0.82], [0.68, 0.2, 0.35]]], stone: [[0.04, 0.35, 9, 0.1]], scrub: [[-0.74, 0.55, 7], [0.02, 0.66, 6], [0.13, 0.72, 5]] }, { rock: [536, 438, 66, 40], of: "crag", lean: 1 }],
++  gyumri: [{ knoll: [1156, 650, 100, 62], ridge: [[[-0.62, 0.2, 0.35], [-0.34, -0.1, 0.82], [-0.08, -0.05, 0.7], [0.2, -0.1, 1], [0.64, 0.12, 0.4]]], crag: [[0.36, 0.1, 13, 15], [0.48, 0.12, 14, 20], [0.58, 0.22, 11, 11]] }, { rock: [6, 592, 122, 54], of: "columns", lean: -1 }, { knoll: [446, 523, 90, 40], ridge: [[[-0.6, 0.1, 0.6], [-0.2, -0.1, 1], [0.55, 0.1, 0.5]]] }],
++  halidzor: [{ rock: [414, 528, 64, 38], of: "columns", lean: 1 }, { edge: [[1090, 538, 0], [1096, 532, 8], [1112, 520, 20], [1146, 508, 30], [1200, 498, 36], [1310, 492, 30]], of: "crag" }, { knoll: [780, 681, 83, 45], dry: 1, ridge: [[[-0.68, 0.15, 0.35], [-0.2, 0.05, 0.55], [0.25, -0.15, 1], [0.6, 0.1, 0.5]]], stone: [[-0.14, 0.42, 8, 0.8]] }],
++  van: [{ knoll: [92, 364, 87, 51], dry: 1, ridge: [[[-0.62, 0.05, 0.6], [-0.2, -0.12, 1], [0.25, -0.05, 0.86], [0.62, 0.15, 0.4]]], crag: [[-0.36, 0.08, 14, 17], [-0.2, 0, 17, 32], [0, 0.04, 16, 25], [0.16, 0.12, 13, 15], [-0.12, 0.46, 11, 10]] }, { knoll: [84, 693, 79, 40], ridge: [[[-0.6, -0.1, 0.9], [-0.1, -0.05, 1], [0.6, 0.15, 0.4]]], scrub: [[0.2, 0.62, 6], [0.32, 0.55, 5]] }],
++  musadagh: [{ knoll: [1096, 357, 85, 40], ridge: [[[-0.6, 0.1, 0.55], [-0.25, -0.1, 1], [0.15, 0, 0.72], [0.66, 0.1, 0.45]]], scrub: [[0.1, 0.42, 7], [0.2, 0.52, 6], [-0.76, 0.5, 5]] }, { knoll: [1042, 453, 80, 44], ridge: [[[-0.5, 0, 0.7], [0, -0.15, 1], [0.55, 0.1, 0.5]]], crag: [[-0.4, 0.06, 13, 15], [-0.22, 0, 16, 29], [-0.04, 0.05, 14, 20], [-0.34, 0.42, 10, 9]] }, { rock: [640, 700, 98, 46], of: "crag", lean: 1 }],
++  sardarapat: [{ knoll: [82, 341, 76, 51], ridge: [[[-0.62, 0.1, 0.45], [-0.15, -0.15, 1], [0.6, 0.2, 0.45]], [[-0.15, -0.15, 1], [-0.25, 0.5, 0.4]]], scrub: [[0.6, 0.55, 6]] }, { knoll: [904, 712, 95, 49], ridge: [[[-0.7, 0.1, 0.4], [-0.4, -0.05, 0.7], [-0.05, 0, 0.6], [0.35, -0.15, 1], [0.68, 0.1, 0.45]]], stone: [[-0.04, 0.35, 9, 0.3]] }, { knoll: [442, 422, 82, 38], ridge: [[[-0.65, 0.05, 0.55], [0.05, -0.1, 1], [0.62, 0.1, 0.5]]], scrub: [[0.45, 0.6, 5]] }],
++  stepanakert92: [{ knoll: [1194, 447, 74, 43], ridge: [[[-0.66, 0.15, 0.45], [-0.2, -0.15, 1], [0.2, -0.05, 0.75], [0.62, 0.1, 0.45]]] }, { rock: [80, 292, 92, 58], of: "crag", lean: 1 }, { knoll: [605, 626, 64, 37], ridge: [[[-0.5, 0.05, 0.6], [0, -0.1, 1], [0.5, 0.05, 0.6]]], crag: [[0.04, 0.12, 13, 15], [0.24, 0.1, 14, 23], [0.42, 0.2, 11, 13]] }],
++  shushi: [{ rock: [800, 694, 128, 72], of: "crag", lean: -1 }, { knoll: [98, 339, 91, 51], dry: 1, ridge: [[[-0.6, 0, 0.7], [-0.25, -0.1, 1], [0.3, 0, 0.7], [0.68, 0.15, 0.35]]], scrub: [[0.1, 0.5, 6], [0.22, 0.58, 5]] }, { knoll: [1196, 255, 67, 40], dry: 1, ridge: [[[-0.6, 0.15, 0.4], [0.1, -0.15, 1], [0.6, 0.1, 0.5]]], stone: [[0.12, 0.4, 9, 0.55]] }],
++  stepanakert23: [{ edge: [[-20, 662, 24], [60, 670, 28], [150, 660, 20], [240, 672, 28], [330, 673, 24], [366, 678, 17], [384, 688, 6], [388, 692, 0]], of: "earth", nth: 2 }, { knoll: [1116, 712, 115, 54], dry: 1, ridge: [[[-0.72, 0.1, 0.4], [-0.35, -0.12, 0.85], [0.05, -0.1, 1], [0.35, 0, 0.62], [0.7, 0.12, 0.42]]], stone: [[0.38, 0.45, 8, 0.6]], scrub: [[-0.7, 0.55, 6], [-0.58, 0.64, 5]] }, { rock: [50, 316, 96, 56], of: "crag", lean: -1 }],
 +};
 +// Where the relief of this field lies: the pieces above whose whole outline finds free ground. One that would touch a
 +// road, a pad, a plot, water, or anything that stands on the field is left out. (polish 360)
@@ -73,7 +75,7 @@ index 900ac20..5d1701c 100644
    for (const p of S.props) if (p.pts) lines.push([p.pts, 15]);
    const fp = proj(FORT.x, FORT.y + 32);
    boxes.push([fp.x - 116 * fp.s, fp.y - 152 * fp.s, fp.x + 132 * fp.s, fp.y + 50 * fp.s]);
-@@ -29761,107 +29773,57 @@ function terrPlanScarps() {
+@@ -29761,107 +29775,62 @@ function terrPlanScarps() {
    for (const t of S.taken) if (!S.props.some(p => wood[p.kind] && p.x === t.x && p.y === t.y)) discs.push(t);
    for (const d of (S.ditches || []).concat(S.course ? [S.course.pts] : [], S.dryBed ? [S.dryBed] : [])) lines.push([d, 17]);
    for (const way of terrSitePaths()) lines.push([way, 11]);
@@ -180,6 +182,7 @@ index 900ac20..5d1701c 100644
 -      }
 -      if (!best || top < (pass ? 100 : 130)) break;
 -      out.push(best);
+-    }
 +  for (const piece of TERR_RELIEF[S.name] || []) {
 +    const p = Object.assign({}, piece);
 +    if (p.edge) {
@@ -190,8 +193,13 @@ index 900ac20..5d1701c 100644
 +      const at = p.knoll || p.rock, w = at[2], h = at[3];
 +      p.y = at[1]; p.s = proj(unprojGround(at[0], at[1]).x, unprojGround(at[0], at[1]).y).s;
 +      p.room = [];
-+      for (let i = 0; i <= 12; i++) for (const v of [0, 0.5, 1]) { const u = i / 6 - 1; p.room.push([at[0] + u * w, at[1] + 8 - v * (h * Math.sqrt(1 - u * u * 0.98) + 8)]); }
-     }
++      if (p.knoll) {
++        // a hill lies on an oval of ground and stands up from the middle of it; its shade reaches a little way to the right
++        const d = terrHillDepth(p), m = at[1] - d;
++        for (let i = 0; i <= 14; i++) { const u = i / 7 - 1, k = Math.sqrt(1 - u * u * 0.98); p.room.push([at[0] + u * w, m + d * k + 4], [at[0] + u * w, m], [at[0] + u * w, m - (h - d + 2) * Math.sqrt(1 - Math.pow(u, 4) * 0.98)]); }
++        p.room.push([at[0] + w * 1.12, m + 2]);
++      } else for (let i = 0; i <= 12; i++) for (const v of [0, 0.5, 1]) { const u = i / 6 - 1; p.room.push([at[0] + u * w, at[1] + 8 - v * (h * Math.sqrt(1 - u * u * 0.98) + 8)]); }
++    }
 +    if (p.room.every(q => free(q[0], q[1]))) out.push(p);
    }
 -  // the biggest stands in the map's own rock; the others take the next kinds in turn
@@ -225,7 +233,7 @@ index 900ac20..5d1701c 100644
  const terrScarpPlans = new Map();
  function terrScarpsHere() {
    const key = JSON.stringify([LVLSEED, terrScene.name, LAKE, FORT.x, FORT.y, ROCKS, VISHAPS, PADS.concat(plots).map(p => [p[0], p[1]])]);
-@@ -29869,20 +29831,12 @@ function terrScarpsHere() {
+@@ -29869,20 +29838,12 @@ function terrScarpsHere() {
    return terrScarpPlans.get(key);
  }
  function bgScarps(c) {
@@ -240,7 +248,7 @@ index 900ac20..5d1701c 100644
 -};
 -// One bank. (polish 359) `L` holds the points of its lip from the thin end to the thick one: place, the sideways lean of the
 -// slope (nx), scale, how far along (u) and the height of the face there.
-+  terrScarpsHere().forEach((p, k) => (p.edge ? terrPaintScarp : p.knoll ? terrPaintKnoll : terrPaintLedges)(c, p, mulberry32((LVLSEED || 1) * 11 + 977 * k + 5)));
++  terrScarpsHere().forEach((p, k) => (p.edge ? terrPaintScarp : p.knoll ? terrPaintKnoll : terrPaintLedges)(c, p, mulberry32((LVLSEED || 1) * 11 + 977 * (p.nth === undefined ? k : p.nth) + 5)));
 +}
 +// One step in the ground. (polish 359) `L` holds the points of its lip from left to right, as terrEdgeLine lays them.
  function terrPaintScarp(c, bank, r) {
@@ -251,7 +259,7 @@ index 900ac20..5d1701c 100644
    // a face too low to show is not drawn at all: a thin line on the ground is a crack, not a step
    for (const q of L) if (q.h < 8 * s) q.h = Math.max(0, (q.h - 4 * s) * 2);
    const peak = Math.max(...L.map(q => q.h));
-@@ -29890,15 +29844,14 @@ function terrPaintScarp(c, bank, r) {
+@@ -29890,15 +29851,14 @@ function terrPaintScarp(c, bank, r) {
    const from = L.findIndex(q => q.h > 0), to = L.length - L.slice().reverse().findIndex(q => q.h > 0);
    L = L.slice(Math.max(0, from - 1), to + 1);
    const n = L.length;
@@ -270,7 +278,7 @@ index 900ac20..5d1701c 100644
    });
    // the place `v` of the way down the face (or `d` pixels down it), at any point along the bank
    const at = (i, v) => {
-@@ -29918,54 +29871,13 @@ function terrPaintScarp(c, bank, r) {
+@@ -29918,54 +29878,13 @@ function terrPaintScarp(c, bank, r) {
      for (const q of quads) { trace(q); c.closePath(); }
      c.lineJoin = "round"; c.strokeStyle = terrInkCss(0.72); c.lineWidth = 2.6 * s; c.stroke();
    };
@@ -329,7 +337,7 @@ index 900ac20..5d1701c 100644
    // the tones of the face, each held to the value of the ground it stands on: rock in the field's own colour
    const g0 = terrGroundAt(L[n >> 1].y), west = L[n >> 1].nx < 0 ? 0.05 : -0.04;
    const earthy = terrMix(B.wall[1], B.earth, 0.6), hue = terrMix(B.rock[1], earthy, kind === "crag" ? 0.34 : 0.2);
-@@ -30028,7 +29940,7 @@ function terrPaintScarp(c, bank, r) {
+@@ -30028,7 +29947,7 @@ function terrPaintScarp(c, bank, r) {
      between(lip, foot, rock(0.62));
      mass(quads.map(q => q.pts));
      for (const q of quads) {
@@ -338,7 +346,7 @@ index 900ac20..5d1701c 100644
        shape(P, rock(1.26 + q.v));
        shape([F[0], F[1], F[2], P[3], P[4], P[5]], rock(0.82 + q.v));
        shape([e[0], e[1], mix(e[1], e[3]), mix(e[0], e[2])], rock(0.58 + q.v * 0.6));
-@@ -30046,7 +29958,7 @@ function terrPaintScarp(c, bank, r) {
+@@ -30046,7 +29965,7 @@ function terrPaintScarp(c, bank, r) {
      between(lip, foot, terrCss(terrLit(body, -0.1)));
      mass(cols.map(q => [at(q.a, q.top), at(q.b, q.top), at(q.b, q.bot), at(q.a, q.bot)]));
      for (const q of cols) {
@@ -347,7 +355,7 @@ index 900ac20..5d1701c 100644
        shape([at(q.a, q.top), at(q.b, q.top), at(q.b, q.bot), at(m, q.bot + 0.05), at(q.a, q.bot)], rock(0.92 + q.v));
        shape([at(m, q.top + cap), at(e, q.top + cap * 0.6), at(e, q.bot), at(m, q.bot + 0.05)], rock(0.68 + q.v));
        if (q.top > 0.04) shape([at(w, q.top + cap * 0.5), at(m, q.top - cap * 0.2), at(e, q.top + cap * 0.4), at(m, q.top + cap * 1.1)], rock(1.2 + q.v));
-@@ -30054,7 +29966,7 @@ function terrPaintScarp(c, bank, r) {
+@@ -30054,7 +29973,7 @@ function terrPaintScarp(c, bank, r) {
      }
      c.strokeStyle = ink(0.46); c.lineWidth = 0.8 * s;
      for (const q of cols) { line([at(q.b, q.top + 0.04), at(q.b, q.bot)]); c.stroke(); }
@@ -356,7 +364,7 @@ index 900ac20..5d1701c 100644
      mass([lip.concat(foot.slice().reverse())]);
      between(lip, foot, terrCss(terrLit(body, 0.06)));
      c.save(); between(lip, foot); c.clip();
-@@ -30064,8 +29976,8 @@ function terrPaintScarp(c, bank, r) {
+@@ -30064,8 +29983,8 @@ function terrPaintScarp(c, bank, r) {
        const w = 0.8 + r() * 1.3, v = 0.06 + r() * 0.2, x = i + (r() - 0.5);
        if (tallAt(i) < 8 * s) continue;
        shape([at(i, v), at(x + w * 0.5, 0.6), at(x + w, 1.12), at(x - w * 0.6, 1.12), at(x - w * 0.2, 0.55)], terrCss(terrLit(body, -0.42), 0.85));
@@ -367,7 +375,7 @@ index 900ac20..5d1701c 100644
      }
      // a bed or two of paler gravel across it, and stones still held in the face
      for (const v0 of [0.3 + r() * 0.1, 0.58 + r() * 0.1]) for (let i = 2 + r() * 5; i < n - 4; i += 7 + r() * 8) {
-@@ -30074,46 +29986,15 @@ function terrPaintScarp(c, bank, r) {
+@@ -30074,46 +29993,15 @@ function terrPaintScarp(c, bank, r) {
      }
      for (let k = 0; k < 7; k++) { const i = 2 + r() * (n - 4), q = at(i, 0.25 + r() * 0.5), rr = (1.8 + r() * 2.6) * s; if (tallAt(i) > peak * 0.5) terrInkStone(c, q[0], q[1], rr, rr * 0.8, terrValueTone(hue, g0, 0.95 + r() * 0.2, 1), r, 0); }
      c.restore();
@@ -416,7 +424,7 @@ index 900ac20..5d1701c 100644
      for (let m = 1; m <= 6; m++) lobes.push([(r() - 0.5) * w * 0.5 * m / 3, m / 6, w * (0.2 + 0.075 * m)]);
      lobes.push([-w * 0.62, 0.96, w * 0.42], [w * 0.6, 0.98, w * 0.46]);
      const fan = (dx, dy) => {
-@@ -30126,21 +30007,19 @@ function terrPaintScarp(c, bank, r) {
+@@ -30126,21 +30014,19 @@ function terrPaintScarp(c, bank, r) {
      };
      c.fillStyle = wintry ? "rgba(92, 112, 180, .34)" : "rgba(26, 18, 8, .26)";
      fan(1.6 * s, 1.8 * s);
@@ -442,7 +450,7 @@ index 900ac20..5d1701c 100644
    between(lip.map((q, i) => [q[0], q[1] - 2.4 * Math.min(s, L[i].h / 7)]), over, terrCss(turf));
    c.lineCap = "round";
    c.strokeStyle = wintry ? "#ffffff" : terrCss(terrLit(turf, 0.42), 0.85);
-@@ -30159,41 +30038,156 @@ function terrPaintScarp(c, bank, r) {
+@@ -30159,41 +30045,245 @@ function terrPaintScarp(c, bank, r) {
      terrInkStone(c, x, y, rr, rr * 0.75, terrLit(stone, (r() - 0.5) * 0.24), r, 0);
      if (wintry) { c.fillStyle = "#ffffff"; c.beginPath(); c.ellipse(x - rr * 0.2, y - rr * 0.45, rr * 0.85, rr * 0.4, -0.2, 0, Math.PI * 2); c.fill(); }
    };
@@ -488,70 +496,159 @@ index 900ac20..5d1701c 100644
 -      drop(q[0] + (r() - 0.5) * 8 * s, q[1], (2 + r() * 3.4) * s);
 +  }
 +}
-+// A low hill in flat tones: the lit shoulder, the body, the shaded side and the hollow at its foot, each with a clean edge,
-+// and one ink line along the top that dies out down either flank. (polish 360)
-+function terrPaintKnoll(c, p, r) {
-+  const B = terrBiome(), wintry = !!B.snow, tones = terrGroundTones(), s = p.s, cx = p.knoll[0], cy = p.knoll[1], w = p.knoll[2], h = p.knoll[3];
-+  const wob = terrNoise(r, 19), top = (p.lean || 0) * 0.5, o = r() * 19, N = 52;
-+  // (round: how full the flanks are, from a cone to a dome; flat: how broad the top lies)
-+  const full = p.round === undefined ? 0.6 : p.round, hump = (u, at, lw, rw) => { const t = Math.min(1, Math.max(0, 1 - Math.abs(u - at) / (u < at ? lw : rw)) * (1 + (p.flat || 0))); return t * t * (3 - 2 * t) * (1 - full) + (1 - Math.pow(1 - t, 2.3)) * full; };
-+  const rise = u => { const a = hump(u, top, 1 + top, 1 - top); return p.two ? Math.max(a, 0.66 * hump(u, p.two * 0.5, 0.46, 0.46)) : a; };
-+  const P = [], F = [];
-+  for (let i = 0; i <= N; i++) {
-+    const u = i / N * 2 - 1, k = Math.sqrt(Math.max(0, 1 - u * u));
-+    P.push([cx + u * w, cy - h * rise(u) - wob(o + i * 0.3) * h * 0.05 * k]);
-+    F.push([cx + u * w, cy + (w * 0.11 + wob(o + 7 + i * 0.34) * 4 * s) * k]);
++// The closed lines along which the grid `F` (nx by ny values, a cell dx by dy, its corner at x0, y0) passes `level`, added
++// to the current path; what lies above the level is inside. (polish 360)
++function terrLevelPath(c, F, nx, ny, x0, y0, dx, dy, level) {
++  const v = (i, j) => (i < 1 || j < 1 || i > nx - 2 || j > ny - 2 ? -1 : F[j * nx + i] - level), next = new Map(), at = new Map();
++  // sides of a cell: top, right, bottom, left; for each pattern of its four corners the lines run with the inside to their left
++  const runs = [[], [2, 3], [1, 2], [1, 3], [0, 1], [0, 1, 2, 3], [0, 2], [0, 3], [3, 0], [2, 0], [3, 0, 1, 2], [1, 0], [3, 1], [2, 1], [3, 2], []];
++  for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
++    const q = [v(i, j), v(i + 1, j), v(i + 1, j + 1), v(i, j + 1)], run = runs[(q[0] > 0 ? 8 : 0) + (q[1] > 0 ? 4 : 0) + (q[2] > 0 ? 2 : 0) + (q[3] > 0 ? 1 : 0)];
++    const side = e => {
++      const key = 2 * ((j + (e === 2 ? 1 : 0)) * nx + i + (e === 1 ? 1 : 0)) + (e & 1), a = q[e === 3 ? 0 : e === 2 ? 3 : e], b = q[e === 0 ? 1 : e === 3 ? 3 : 2], t = Math.max(0.04, Math.min(0.96, a / (a - b)));
++      if (!at.has(key)) at.set(key, e & 1 ? [x0 + (i + (e === 1 ? 1 : 0)) * dx, y0 + (j + t) * dy] : [x0 + (i + t) * dx, y0 + (j + (e === 2 ? 1 : 0)) * dy]);
++      return key;
++    };
++    for (let k = 0; k < run.length; k += 2) next.set(side(run[k]), side(run[k + 1]));
 +  }
-+  // the point `v` of the way from the crest to the foot at u; lower down it spreads out from the top
-+  const at = (u, v) => { const i = Math.max(0, Math.min(N, (u + 1) / 2 * N)), j = Math.min(N - 1, Math.floor(i)), t = i - j, x = P[j][0] + (P[j + 1][0] - P[j][0]) * t, a = P[j][1] + (P[j + 1][1] - P[j][1]) * t, b = F[j][1] + (F[j + 1][1] - F[j][1]) * t; return [x, a + (b - a) * v]; };
-+  const area = (pts, css) => { c.beginPath(); pts.forEach((q, i) => (i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]))); c.closePath(); c.fillStyle = css; c.fill(); };
-+  const run = (u0, u1, v, steps) => { const out = []; for (let i = 0; i <= steps; i++) { const t = i / steps; out.push(at(u0 + (u1 - u0) * t, v(t))); } return out; };
-+  const lush = tones.at("lush", cy), base = tones.at("base", cy);
-+  const dark = p.dark || 0, body = wintry ? [238, 243, 253] : terrLit(terrMix(base, lush, p.dry ? 0.12 : 0.5), -dark);
-+  const lit = wintry ? [255, 255, 255] : terrMix(terrLit(body, 0.12), tones.at("dry", cy), 0.42), shade = wintry ? [184, 197, 234] : terrLit(p.dry ? terrMix(base, lush, 0.2) : lush, -0.17 - dark), deep = wintry ? [148, 166, 218] : terrLit(p.dry ? terrMix(base, lush, 0.25) : lush, (p.dry ? -0.32 : -0.34) - dark);
-+  // the shade it throws to the right, on the ground
-+  area(F.slice(N >> 1).concat([[cx + w * 1.1, cy + h * 0.06], [cx + w * 0.9, cy + w * 0.12 + h * 0.16], [cx + w * 0.4, cy + w * 0.13 + h * 0.2]]), wintry ? "rgba(74, 98, 166, .26)" : "rgba(26, 18, 8, .22)");
-+  area(P.concat(F.slice().reverse()), terrCss(body));
-+  // the sunward shoulder, from the crest a third of the way down
-+  area(run(-0.86, top + 0.12, () => 0, 24).concat(run(top + 0.12, -0.86, t => 0.12 + 0.34 * Math.sin(Math.PI * Math.min(1, t * 1.1)) + 0.07 * wob(o + t * 9), 24)), terrCss(lit));
-+  // the side turned from the sun: its edge falls from the top toward the viewer, in two or three soft spurs
-+  const edge = (u0, u1, d) => { const out = []; for (let i = 0; i <= 26; i++) { const v = i / 26; out.push(at(u0 + (u1 - u0) * v + 0.05 * Math.sin(v * 8 + d) + 0.05 * wob(o + d + v * 5), v)); } return out; };
-+  area(edge(top + 0.1, top * 0.5 - 0.02, 1).concat(run(top * 0.5 - 0.02, 1, () => 1, 18), run(1, top + 0.1, () => 0, 24)), terrCss(shade));
-+  area(edge(top + 0.42 * (1 - top), top + 0.62, 3).concat(run(Math.min(0.9, top + 0.62), 1, () => 1, 10), run(1, top + 0.42 * (1 - top), () => 0, 16)), terrCss(deep));
-+  if (p.two) { const k = p.two * 0.5; area(run(k - 0.36, k + 0.02, () => 0, 14).concat(run(k + 0.02, k - 0.36, t => 0.1 + 0.3 * Math.sin(Math.PI * t), 14)), terrCss(lit)); }
-+  c.lineCap = "round";
-+  // short strokes that follow the slope down
-+  c.strokeStyle = wintry ? "rgba(96, 118, 190, .55)" : terrCss(terrLit(lush, -0.46), 0.6);
-+  for (let k = 0; k < 7; k++) {
-+    const u = top - 0.5 + r() * 1.2, v = 0.3 + r() * 0.4, a = at(u, v), b = at(u + (u - top) * 0.14, v + 0.16 + r() * 0.1);
-+    if (Math.abs(u) > 0.8) continue;
-+    c.lineWidth = (0.9 + r() * 0.5) * s; c.beginPath(); c.moveTo(a[0], a[1]); c.quadraticCurveTo(a[0] + (b[0] - a[0]) * 0.3, b[1] - 3 * s, b[0], b[1]); c.stroke();
-+  }
-+  // the ink along the top, heaviest over the shaded side
-+  c.strokeStyle = wintry ? "rgba(52, 58, 100, .74)" : terrInkCss(0.66);
-+  for (let i = 2; i < N - 1; i++) { const u = i / N * 2 - 1, k = Math.min(1, (1 - Math.abs(u)) * 4); c.lineWidth = (0.3 + (u > top ? 1.5 : 1.1) * k) * s; c.beginPath(); c.moveTo(P[i][0], P[i][1]); c.lineTo(P[i + 1][0], P[i + 1][1]); c.stroke(); }
-+  c.lineCap = "butt";
-+  // the steep side broken open: blocks of rock that stand out of it, a high row under the crest and a low one at the foot
-+  if (p.cut) {
-+    const sg = p.cut < 0 ? -1 : 1, open = Math.abs(p.cut), peak = top * sg, list = [];
-+    for (const row of [[0.7, 0.62, 0.1, 0.72], [1, 0.56, 0.02 - 0.34 * open, 0.84]]) {
-+      const from = peak + row[2] * (1 - peak), to = peak + row[3] * (1 - peak), n = Math.max(2, Math.round((to - from) * w / ((row[0] === 1 ? 38 : 44) * s)));
-+      for (let k = 0; k < n; k++) {
-+        const u = from + (to - from) * (k + 0.5 + (r() - 0.5) * 0.5) / n, a = at(sg * u, 0), b = at(sg * u, row[0]);
-+        list.push([b[0], b[1] + (r() - 0.4) * 3 * s, (to - from) * w / n * (0.5 + r() * 0.4), Math.max(9 * s, (b[1] - a[1]) * (0.94 - (row[0] === 1 ? 0.24 + 0.4 * r() : 0.22 * r())))]);
-+      }
-+    }
-+    list.sort((a, b) => a[1] - b[1]);
-+    for (const q of list) terrCragBlock(c, q[0], q[1], q[2], q[3], sg * 0.4, s, wintry ? "#f8fbff" : null, r);
-+  }
-+  // the rock that shows through on the steep side, and stones at the foot
-+  if (p.stone) for (const q of [[top + 0.34, 0.52, 0.26], [top + 0.2, 0.82, 0.15]]) { const g = at(q[0], q[1]); terrOutcrop(c, g[0], g[1], q[2] * h * 1.5, B, r()); }
-+  const blade = terrCss(B.blade), tip = terrCss(B.tip);
-+  for (let k = 0; k < (wintry ? 4 : 15); k++) {
-+    const u = r() * 1.8 - 0.9, v = k < 5 ? 0.02 : k < 11 ? 0.97 : 0.25 + r() * 0.5, q = at(u, v);
-+    terrTuft(c, q[0], q[1] + 1, (4 + r() * 3.4) * s, blade, tip, wintry ? 3 : Math.floor(r() * 2));
++  while (next.size) {
++    const pts = [];
++    for (let k = next.keys().next().value; next.has(k);) { const to = next.get(k); pts.push(at.get(k)); next.delete(k); k = to; }
++    const n = pts.length, mid = i => { const a = pts[i % n], b = pts[(i + 1) % n]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; };
++    if (n < 9) continue;
++    const m = mid(0); c.moveTo(m[0], m[1]);
++    for (let i = 1; i <= n; i++) { const a = pts[i % n], b = mid(i); c.quadraticCurveTo(a[0], a[1], b[0], b[1]); }
++    c.closePath();
 +  }
 +}
++// A low hill, seen from above like everything on the field. Its `ridge` lines are laid on a small grid of heights and
++// cut by gullies, and flat tones follow from how each slope faces the sun: so it has a crown, a shoulder, a saddle and
++// a worn flank, and its foot runs out into the ground without a line. (polish 360)
++function terrPaintKnoll(c, p, r) {
++  const B = terrBiome(), wintry = !!B.snow, tones = terrGroundTones(), s = p.s, w = p.knoll[2], d = terrHillDepth(p), cx = p.knoll[0], cy = p.knoll[1] - d, tall = p.knoll[3] - d;
++  const gully = wintry ? 1.1 : 1.6, spur = terrNoise(r, 17), fine = terrNoise(r, 43), warp = terrNoise(r, 13), o = r() * 13;
++  // the height at a place on the ground, in half widths and half depths from the middle: it falls from the nearest of
++  // the hill's ridges to nothing at the edge of its oval, and gullies run down between the spurs
++  const lift = (u, v) => {
++    let best = 0;
++    const edge = 1 + 0.12 * warp(Math.atan2(v, u) / Math.PI * 6.5 + 6.5) - Math.hypot(u, v);
++    if (edge <= 0) return 0;
++    p.ridge.forEach((line, m) => {
++      let near = 9, top = 0, turn = 0;
++      for (let i = 0; i < line.length - 1; i++) {
++        const a = line[i], b = line[i + 1], x = b[0] - a[0], y = b[1] - a[1], t = Math.max(0, Math.min(1, ((u - a[0]) * x + (v - a[1]) * y) / (x * x + y * y))), e = u - a[0] - x * t, f = v - a[1] - y * t, q = Math.hypot(e, f);
++        if (q < near) { near = q; top = a[2] + (b[2] - a[2]) * t; turn = (i + t + Math.atan2(f, e)) * gully + m * 5; }
++      }
++      const k = edge / (edge + near);
++      best = Math.max(best, top * k * k * (3 - 2 * k) * (1 + (0.24 * spur(turn + 6) + 0.07 * fine(turn * 2.6 + 20)) * 4 * k * (1 - k)));
++    });
++    return p.flat && best > p.flat ? p.flat + (best - p.flat) * 0.25 : best;
++  };
++  const dx = 2, W = w * 1.42, nx = Math.ceil(W * 2 / dx) + 1, gn = Math.ceil(d * 2.5) + 1, gx = cx - w * 1.12, gy = cy - d * 1.2, G = new Float32Array(nx * gn);
++  let peak = 0;
++  for (let j = 0; j < gn; j++) for (let i = 0; i < nx; i++) { const h = lift((gx + i * dx - cx) / w, (gy + j - cy) / d); G[j * nx + i] = h; peak = Math.max(peak, h); }
++  for (let k = 0; k < G.length; k++) G[k] *= tall / peak;
++  const H = (i, j) => G[Math.max(0, Math.min(gn - 1, j)) * nx + Math.max(0, Math.min(nx - 1, i))];
++  // how much more or less sun each place gets than flat ground does (the sun stands over the left shoulder), and
++  // whether the hill's own shade falls on it
++  const sun = [-0.75, 0.16, 0.64], L = new Float32Array(nx * gn), S = new Float32Array(nx * gn);
++  for (let j = 0; j < gn; j++) for (let i = 0; i < nx; i++) {
++    const ax = (H(i + 1, j) - H(i - 1, j)) / (2 * dx) * 1.7, ay = (H(i, j + 1) - H(i, j - 1)) / 2 * 0.42 * 1.7;
++    L[j * nx + i] = (-ax * sun[0] - ay * sun[1] + sun[2]) / Math.sqrt(1 + ax * ax + ay * ay) - sun[2];
++    let over = -1; const h = H(i, j);
++    for (let k = 1; k < 24; k++) over = Math.max(over, H(i - k, j - Math.round(k * 0.3)) - h - k * dx * 0.42);
++    S[j * nx + i] = over;
++  }
++  // what the eye meets at each point of the screen: walk every column from the front to the back, and where the ground
++  // drops out of sight behind the slope, there runs the crest
++  const y0 = cy - d * 1.2 - 4, x0 = gx, dy = 1.25, ny = Math.ceil((cy + d * 1.3 - y0 + Math.max(0, tall - d)) / dy) + 2, yt = y0 - Math.max(0, tall - d), at = new Float32Array(nx * ny).fill(gn - 1), crests = [];
++  for (let i = 0; i < nx; i++) {
++    let low = 1e9, last = gn - 1;
++    for (let j = gn - 1; j >= 0; j--) {
++      const y = gy + j - H(i, j);
++      if (y >= low) continue;
++      const hid = last - j;
++      if (hid > 2 && low < 1e8) crests.push([i, low, hid, H(i, last) / tall]);
++      for (let q = Math.max(0, Math.ceil((y - yt) / dy)); q < ny && yt + q * dy < low; q++) at[q * nx + i] = hid > 1 || low > 1e8 ? j : j + (yt + q * dy - y) / (low - y);
++      low = y; last = j;
++    }
++    for (let q = 0; q < ny && yt + q * dy < low; q++) at[q * nx + i] = 0;
++  }
++  const seen = (A, i, q) => { const g = at[q * nx + i], j = Math.min(gn - 2, Math.floor(g)); return A[j * nx + i] + (A[(j + 1) * nx + i] - A[j * nx + i]) * (g - j); };
++  const F = new Float32Array(nx * ny), level = (f, cut, css) => {
++    for (let q = 0; q < ny; q++) for (let i = 0; i < nx; i++) F[q * nx + i] = f(i, q);
++    c.beginPath(); terrLevelPath(c, F, nx, ny, x0, yt, dx, dy, cut); c.fillStyle = css; c.fill();
++  };
++  // a place on the hill's ground, on the screen; `open`: nothing of the hill stands before it
++  const spot = (u, v) => { const i = Math.max(0, Math.min(nx - 1, Math.round((cx + u * w - gx) / dx))), j = Math.max(0, Math.min(gn - 1, Math.round(cy + v * d - gy))), h = H(i, j), y = gy + j - h, q = Math.max(0, Math.min(ny - 1, Math.round((y - yt) / dy))); return { x: gx + i * dx, y, h: h / tall, l: L[j * nx + i], i, j, open: Math.abs(at[q * nx + i] - j) < 3 }; };
++  const lush = tones.at("lush", cy), base = tones.at("base", cy), dry = tones.at("dry", cy);
++  const body = wintry ? [222, 231, 249] : terrMix(base, lush, p.dry ? 0.25 : 0.62), dim = wintry ? [112, 130, 200] : terrLit(terrMix(lush, base, p.dry ? 0.5 : 0.1), -0.62);
++  // the shade it throws, one flat tone on the ground
++  level((i, q) => seen(S, i, q) + fine(i * 0.21 + q * 0.13) * 0.8, 0, wintry ? "rgba(96, 116, 190, .26)" : "rgba(26, 18, 8, .2)");
++  // its turf: tongues of it run down into the ground
++  const turf = (i, q) => seen(G, i, q) / tall + 0.07 * fine(i * 0.33 + 3) + 0.05 * spur(i * 0.11 + q * 0.06);
++  level(turf, 0.2, terrCss(body));
++  if (!wintry) level((i, q) => Math.min(turf(i, q) - 0.26, 0.16 * warp(i * 0.09 + o) + 0.16 * spur(at[q * nx + i] * 0.12 + i * 0.045 + 4) - 0.1), 0, terrCss(terrMix(body, p.dry ? lush : dry, 0.26)));
++  const face = (i, q) => seen(L, i, q) + 0.2 * Math.max(0, seen(G, i, q) / tall - 0.62) + (0.05 * fine(i * 0.27 + q * 0.19) + 0.05 * spur(q * 0.21 + i * 0.05)) * Math.min(1, seen(G, i, q) / tall * 5);
++  level(face, 0.085, wintry ? "#ffffff" : terrCss(terrMix(terrLit(dry, 0.18), body, 0.12), 0.74));
++  level((i, q) => -face(i, q), 0.085, terrCss(dim, 0.4));
++  level((i, q) => -face(i, q), 0.3, terrCss(dim, 0.42));
++  // pen strokes down the fall of the slope, most of them on the side away from the sun
++  c.lineCap = "round";
++  c.strokeStyle = wintry ? "rgba(74, 94, 168, .5)" : terrCss(terrLit(lush, -0.6), 0.5);
++  for (let k = 0, made = 0; k < 160 && made < w * (wintry ? 0.14 : 0.2); k++) {
++    const a = spot(r() * 1.8 - 0.9, r() * 1.7 - 0.7);
++    if (!a.open || a.h < 0.24 || a.h > 0.94 || (a.l > -0.05 && r() < 0.86)) continue;
++    let i = a.i, j = a.j, n = 0; const pts = [[a.x, a.y]];
++    for (let f = [i, j]; n < 4 + r() * 3 && H(i, j) > tall * 0.14; n++) {
++      const sx = (H(i + 1, j) - H(i - 1, j)) / (2 * dx), sy = (H(i, j + 1) - H(i, j - 1)) / 2 * 0.42, q = Math.hypot(sx, sy) || 1;
++      f = [f[0] - sx / q * 2.4 * s / dx, f[1] - sy / q * 2.4 * s]; i = Math.round(f[0]); j = Math.round(f[1]);
++      pts.push([gx + f[0] * dx, gy + f[1] - H(i, j)]);
++    }
++    if (n < 3) continue;
++    made++;
++    c.lineWidth = (0.75 + r() * 0.5) * s; c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
++    for (let q = 1; q < pts.length - 1; q++) c.quadraticCurveTo(pts[q][0], pts[q][1], (pts[q][0] + pts[q + 1][0]) / 2, (pts[q][1] + pts[q + 1][1]) / 2);
++    c.stroke();
++  }
++  // ink along each crest, dying out where the slope lies down (on snow sooner: there a low arm of the hill has no tone
++  // of its own, and its line would lie about like a stick)
++  const chains = [];
++  for (const q of crests) { const t = chains.find(m => { const e = m[m.length - 1]; return e[0] === q[0] - 1 && Math.abs(e[1] - q[1]) < 5; }); if (t) t.push(q); else chains.push([q]); }
++  c.strokeStyle = wintry ? "rgba(52, 58, 100, .74)" : terrInkCss(0.68);
++  for (const m of chains) for (let k = 1; k < m.length - 1 && m.length > 7; k++) {
++    const f = z => { const a = m[Math.max(0, z - 1)], b = m[z], e = m[Math.min(m.length - 1, z + 1)]; return (a[1] + 2 * b[1] + e[1]) / 4; };
++    c.lineWidth = (0.4 + 1.5 * Math.min(1, m[k][2] / 16) * Math.min(1, Math.min(k, m.length - 1 - k) / 7)) * (wintry ? Math.max(0, Math.min(1, m[k][3] * 5 - 2.6)) : 1) * s;
++    if (wintry && m[k][3] < 0.54) continue;
++    c.beginPath(); c.moveTo(gx + m[k - 1][0] * dx, f(k - 1)); c.lineTo(gx + m[k][0] * dx, f(k)); c.stroke();
++  }
++  c.lineCap = "butt";
++  // what lies and grows on it, the farther first: rock that breaks out of the flank, scree below it, scrub and grass
++  const things = [], stone = terrMix(B.rock[0], B.rock[1], 0.5), blade = terrCss(B.blade), tip = terrCss(B.tip);
++  const put = (a, draw) => { if (a.open) things.push([a.y, draw]); };
++  for (const q of p.crag || []) { const a = spot(q[0], q[1]); put(a, () => {
++    // (cut off along a ragged line at its foot, so that the turf stands up before the rock)
++    c.save(); c.beginPath(); c.moveTo(a.x + q[2] * 2 * s, a.y - q[3] * 1.4 * s); c.lineTo(a.x - q[2] * 2 * s, a.y - q[3] * 1.4 * s);
++    for (let k = 0; k <= 14; k++) c.lineTo(a.x + (k / 3.5 - 2) * q[2] * s, a.y + (k % 2 ? 1.2 : -0.6 - r() * 2.2) * s);
++    c.closePath(); c.clip();
++    terrCragBlock(c, a.x, a.y, q[2] * s, q[3] * s, 0.4, s, wintry ? "#f8fbff" : null, r);
++    c.restore();
++  }); }
++  for (const q of p.stone || []) { const a = spot(q[0], q[1]); put(a, () => terrOutcrop(c, a.x, a.y, q[2] * s, B, q[3])); }
++  for (const q of p.scrub || []) { const a = spot(q[0], q[1]); put(a, () => terrBush(c, a.x, a.y, q[2] * s, B.leaf, r)); }
++  // stones have rolled down the worn side and lie thickest just past its foot
++  for (let k = 0, n = 10; k < n; k++) {
++    const g = r() * 1.5 - 0.35, f = 0.7 + r() * 0.42, a = spot(Math.cos(g) * f, Math.sin(g) * f), rr = (1.2 + r() * r() * 3) * s, tint = terrLit(stone, (r() - 0.6) * 0.2);
++    put(a, () => { terrInkStone(c, a.x, a.y, rr, rr * 0.72, wintry ? tint : terrQuietTone(tint, base, 1, 0.34), r, 0); if (wintry) { c.fillStyle = "#ffffff"; c.beginPath(); c.ellipse(a.x - rr * 0.18, a.y - rr * 0.42, rr * 0.78, rr * 0.34, -0.2, 0, Math.PI * 2); c.fill(); } });
++  }
++  for (let k = 0, n = wintry ? 5 : Math.round(w * (p.dry ? 0.24 : 0.36)); k < n; k++) {
++    const foot = k < n * 0.6, g = r() * Math.PI * 2, f = foot ? 0.72 + r() * 0.3 : Math.sqrt(r()) * 0.7, a = spot(Math.cos(g) * f, Math.sin(g) * f), high = (3.4 + r() * 3.2) * s, kind = wintry ? 3 : r() < 0.2 ? 4 : Math.floor(r() * 2);
++    put(a, () => terrTuft(c, a.x, a.y + 0.6, high, blade, tip, kind));
++  }
++  things.sort((a, b) => a[0] - b[0]).forEach(t => t[1]());
++}
++// half the depth of a hill's footprint on the screen
++function terrHillDepth(p) { return Math.min(p.knoll[2] * 0.36, p.knoll[3] * 0.43); }
 +// An outcrop that stands up out of the ground and climbs in steps to one side. (polish 360)
 +function terrPaintLedges(c, p, r) {
 +  const B = terrBiome(), wintry = !!B.snow, s = p.s, cx = p.rock[0], cy = p.rock[1], w = p.rock[2], h = p.rock[3], side = p.lean < 0 ? -1 : 1;
@@ -584,30 +681,30 @@ index 900ac20..5d1701c 100644
 +        if (r() < 0.6 && q[1] > 14 * s) { const v = t + q[1] * (0.35 + r() * 0.35); c.moveTo(x, v); c.lineTo(m, v + d); c.lineTo(x + w1, v); }
 +        c.stroke();
 +      }
-+    }
+     }
 +  } else {
 +    // crags: blocks of rock that lean one way, tallest near one side
 +    const n = 5 + Math.floor(r() * 2), list = [];
 +    for (let k = 0; k < n; k++) {
 +      const u = (k + 0.5) / n * 2 - 1 + (r() - 0.5) * 0.16, v = u * side, tall = h * Math.max(0.3, 1 - Math.abs(v - 0.3) * (v > 0.3 ? 1.1 : 0.72)) * (0.84 + r() * 0.24);
 +      list.push({ x: cx + u * w * 0.8, y: cy + (r() - 0.3) * w * 0.1, half: w / n * (1.05 + r() * 0.5), tall });
-     }
++    }
 +    list.sort((a, b) => a.y - b.y);
 +    for (const q of list) terrCragBlock(c, q.x, q.y, q.half, q.tall, side, s, cap, r);
-+  }
+   }
 +  c.lineJoin = "miter";
 +  // fallen stones along the foot, more of them under the high side, and grass that closes over it
-+  const stone = terrMix(B.rock[0], hue, 0.4), blade = terrCss(B.blade), tip = terrCss(B.tip);
++  const stone = B.crag ? terrLit(B.crag[0], -0.2) : terrMix(B.rock[0], hue, 0.4), blade = terrCss(B.blade), tip = terrCss(B.tip);
 +  for (let k = 0; k < 6; k++) {
 +    const u = (r() * r() * 1.7 - 0.8) * -side, x = cx + u * w, y = cy + w * 0.12 * Math.sqrt(Math.max(0, 1 - u * u)) + r() * 4 * s, rr = (1.8 + r() * 2.6) * s;
 +    terrInkStone(c, x, y, rr, rr * 0.75, terrLit(stone, (r() - 0.5) * 0.2), r, 0);
 +    if (wintry) { c.fillStyle = "#ffffff"; c.beginPath(); c.ellipse(x - rr * 0.2, y - rr * 0.45, rr * 0.85, rr * 0.4, -0.2, 0, Math.PI * 2); c.fill(); }
-   }
++  }
 +  for (let k = 0; k < (wintry ? 3 : 13); k++) { const u = r() * 2 - 1; terrTuft(c, cx + u * w * 1.02, cy + w * 0.12 * Math.sqrt(1 - u * u) + (1 + r() * 2) * s, (4.2 + r() * 3) * s, blade, tip, wintry ? 3 : Math.floor(r() * 2)); }
 +}
 +// one leaning block of rock: foot at (x, y), half width a, height t, its head pushed over toward `side`
 +function terrCragBlock(c, x, y, a, t, side, s, cap, r) {
-+  const B = terrBiome(), wintry = !!B.snow, g0 = terrGroundAt(y), lift = wintry ? 0.62 : Math.max(1, Math.min(1.4, 122 / terrLum(g0))), hue = terrMix(B.rock[1], terrMix(B.wall[1], B.earth, 0.6), 0.16);
++  const B = terrBiome(), wintry = !!B.snow, g0 = terrGroundAt(y), lift = (wintry ? 0.62 : Math.max(1, Math.min(1.4, 122 / terrLum(g0)))) * (B.crag ? B.crag[1] : 1), hue = B.crag ? B.crag[0] : terrMix(B.rock[1], terrMix(B.wall[1], B.earth, 0.6), 0.16);
 +  const rock = k => terrCss(terrValueTone(hue, g0, lift * k, 0.94)), ink = v => (wintry ? "rgba(40, 42, 74, " + v + ")" : terrInkCss(v));
 +  const area = (pts, css) => { c.beginPath(); pts.forEach((q, i) => (i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]))); c.closePath(); c.fillStyle = css; c.fill(); };
 +  const k = side * t * 0.2, j = () => (r() - 0.5) * 0.16;
@@ -625,7 +722,7 @@ index 900ac20..5d1701c 100644
  }
  function buildBackground() {
    const q = bgBakeDensity();
-@@ -30977,7 +30971,6 @@ TERR_BIOME.sardarapat = Object.assign({}, TERR_BIOME.ararat, {
+@@ -30977,7 +31067,6 @@ TERR_BIOME.sardarapat = Object.assign({}, TERR_BIOME.ararat, {
    flowers: [[208, 46, 38], [234, 86, 60], [242, 236, 214]],   // poppies and chamomile of late May
  });
  BACKDROP_PEAK.sardarapat = 42;
@@ -633,7 +730,7 @@ index 900ac20..5d1701c 100644
  FAR_ROAD_TO.sardarapat = 1004;     // the road runs back to Sardarapat station
  Snd.AMB.sardarapat = Snd.AMB.sardarapat || Snd.AMB.ararat;
  BACKDROP_SCENE.sardarapat = {
-@@ -31149,7 +31142,6 @@ function bgSardarapat(c) {
+@@ -31149,7 +31238,6 @@ function bgSardarapat(c) {
  // =====================================================================================================
  TERR_BIOME.stepanakert92 = Object.assign({}, TERR_BIOME.gyumri);
  BACKDROP_PEAK.stepanakert92 = 80;
@@ -641,15 +738,18 @@ index 900ac20..5d1701c 100644
  FAR_ROAD_TO.stepanakert92 = 640;
  Snd.AMB.stepanakert92 = Snd.AMB.stepanakert92 || Snd.AMB.gyumri;
  BACKDROP_SCENE.stepanakert92 = {
-@@ -31573,7 +31565,6 @@ TERR_BIOME.shushi = {
+@@ -31571,9 +31659,9 @@ TERR_BIOME.shushi = {
+   rock: [[216, 210, 196], [166, 160, 148], [104, 100, 92]],
+   leaf: [[110, 60, 30], [178, 104, 40], [228, 170, 74]],
    wall: [[214, 208, 192], [170, 164, 150], [110, 106, 98]], fringe: 0.9, farTrees: 1,
++  crag: [[158, 138, 104], 0.86],    // its crags are weathered and warm: a clean grey turns to blue crystal by night (polish 360)
  };
  BACKDROP_PEAK.shushi = 62;
 -TERR_BANK_STYLE.shushi = "ledge";
  FAR_ROAD_TO.shushi = 610;
  Snd.AMB.shushi = Snd.AMB.shushi || Snd.AMB.lori;
  BACKDROP_SCENE.shushi = {
-@@ -31732,7 +31723,6 @@ TERR_BIOME.stepanakert23 = Object.assign({}, TERR_BIOME.dvin, {
+@@ -31732,7 +31820,6 @@ TERR_BIOME.stepanakert23 = Object.assign({}, TERR_BIOME.dvin, {
    scrub: [146, 128, 70], flowers: [[226, 196, 120]],
  });
  BACKDROP_PEAK.stepanakert23 = 74;
@@ -657,7 +757,7 @@ index 900ac20..5d1701c 100644
  FAR_ROAD_TO.stepanakert23 = 300;    // the field's road runs on toward the Lachin road
  Snd.AMB.stepanakert23 = Snd.AMB.stepanakert23 || Object.assign({}, Snd.AMB.dvin, { rare: ["churchBell", "cart"], rareGap: [8, 16] });
  BACKDROP_SCENE.stepanakert23 = {
-@@ -72649,7 +72639,6 @@ TERR_BIOME.ani = {
+@@ -72649,7 +72736,6 @@ TERR_BIOME.ani = {
    wall: [[200, 150, 120], [160, 112, 88], [100, 70, 56]], fringe: 0.9, farTrees: 0,
  };
  BACKDROP_PEAK.ani = 80;
@@ -665,7 +765,7 @@ index 900ac20..5d1701c 100644
  FOOT_STONE.ani = ["#b98a6e", "#7e5a48"];
  FAR_ROAD_TO.ani = 640;      // the gate
  
-@@ -73361,7 +73350,6 @@ TERR_BIOME.mari = {
+@@ -73361,7 +73447,6 @@ TERR_BIOME.mari = {
    wall: [[218, 206, 182], [176, 162, 138], [116, 104, 88]], fringe: 0.9, farTrees: 1,
  };
  BACKDROP_PEAK.mari = 53;
@@ -673,7 +773,7 @@ index 900ac20..5d1701c 100644
  FOOT_STONE.mari = ["#cfc6b0", "#938a76"];
  FAR_ROAD_TO.mari = 950;     // the saddle the pass road climbs to
  
-@@ -73686,7 +73674,6 @@ TERR_BIOME.sis = {
+@@ -73686,7 +73771,6 @@ TERR_BIOME.sis = {
    wall: [[206, 192, 166], [166, 152, 128], [106, 96, 80]], fringe: 0.9, farTrees: 0.4,
  };
  BACKDROP_PEAK.sis = 81;
@@ -681,7 +781,7 @@ index 900ac20..5d1701c 100644
  FOOT_STONE.sis = ["#d0c2a4", "#958668"];
  FAR_ROAD_TO.sis = 1040;     // the castle gate, where the road leaves the field
  
-@@ -74202,7 +74189,6 @@ Object.assign(TERR_BIOME, {
+@@ -74202,7 +74286,6 @@ Object.assign(TERR_BIOME, {
  });
  Object.assign(BACKDROP_PEAK, { halidzor: 58, van: 62, musadagh: 54 });
  Object.assign(FOOT_STONE, { halidzor: ["#9e9c94", "#66645f"], van: ["#cdb48e", "#97805e"], musadagh: ["#d2c9b4", "#968d7a"] });
