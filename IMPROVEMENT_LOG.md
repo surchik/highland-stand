@@ -5672,3 +5672,8 @@ modern towers' ranks alike, vehicles as boxes, early towers with western blue co
   A smaller gain than 15d's (+0.5 against +0.88): the opaque cloud hid the body, and the last frames were pressed flat. Scores: gfx-round-15e-falls-scores.json.
 - Tamed: no pressing flat, the dust low, thin and wide. Page md5 f23c2327. The regression was stopped again (nothing had failed) and waits for the decision.
 - Round 15f decides: the blend of 15d (page 3f5ba9cb) against the tamed dust, face to face. The winner goes in; no more tuning of the falls in this batch.
+- Round 15f result: the tamed dust beats the blend with all four judges, 6.5→7.0, 6.5→7.0, 6.5→7.5, 7.0→7.5 (mean 6.63→7.25), no part lower; the played scenes look the same
+  to them. Scores: docs/specs/reviews/gfx-round-15f-falls-scores.json. Page f23c2327 is frozen: only a failed test may change it now.
+- Left in the falls: large foes tip as one piece and need drawn in-between poses; the draught oxen vanish; a crew of three leaves one body; the dust is a row of like puffs;
+  men of the foot lie as small dark bundles; the reward figure covers the first frames.
+- Full regression on f23c2327: started, alone.
