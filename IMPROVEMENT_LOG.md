@@ -5532,3 +5532,16 @@ ruins: the towers' ruin stays, the old three smoke discs go). Trial page of the 
   the base); a wreck's old soft blot beside the inked plume; a busy late wave costs 3 to 9 percent more at the median (software
   drawing, loaded machine; not measured on an iPhone).
 - Final candidate: md5 a603f8ab in /home/user/hs-wt/merge, before the regression.
+
+### gfx-medium-198: blind round 13, first take (23 December, 09:42 UTC; page a603f8ab against the small batch's page)
+
+Overall, old to new: 7.5 to 8, 7.5 to 7.5, 7.5 to 7.5, 7 to 7.5 (average 7.38 to 7.63). All four prefer the new page, none scores it lower.
+By part: identity 7.75 to 8.13, terrain 7.0 to 7.13, figures 7.25 to 7.63, buildings 7.75 to 7.88, readability 7.25 to 7.25, finish 7.13 to
+7.38, pages and HUD 8.13 to 8.5. The gate is passed, 9 is not near.
+NOT committed yet, because the reviewers name faults this batch brought in:
+- arrows stuck in a foe lie across his face (4 of 4); the new hills are bare domes, some cut by the frame, one flat dark side (4 of 4; two of
+  the four give the terrain LESS than before, 7.5 to 7: they prefer the old scarps with a lit lip and a shaded face, which the other two
+  call torn ground); smoke covers the mine's warning signs (3 of 4); Avarayr's castle stands on the Araxes on the map (2 of 4); Shushi's
+  rocks too blue at night (3 of 4); the Avarayr spearman's cream hood reads worse than his helmet (2 of 4).
+Shared, unchanged: flat blotched ground (4 of 4, high), the hard line under the horizon, foes dark at night, red rings louder than the costumes,
+modern towers' ranks alike, vehicles as boxes, early towers with western blue cones, pile-ups.
