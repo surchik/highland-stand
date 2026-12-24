@@ -5701,3 +5701,5 @@ modern towers' ranks alike, vehicles as boxes, early towers with western blue co
   pixel (guard.js hashes the baked ground). The loop as a whole stays paused.
 - Cause of the fault, in the code: terrPlanPatches strews ovals of two tones until half of any field is covered, and the detail is spread evenly.
 - Three designs built apart, each on all three fields: landform, land use, value masses. Then judged blind against today's ground. Brief and tools: docs/wip/ground-trial.
+- Four blind judges (60 pictures each, labels rotated), ground only: today 5.25, landform 7.0, land use 7.13, value masses 7.13; today's ground last on every field with every judge. No design reached 8; no single winner.
+- Second stage: the three joined into one system (table TERR_LAND, one entry a field), each field then refined apart and joined again; guard PASS. Three adversarial checks: no "must" in code or readability, five in the drawing (seam under the horizon, water past the culvert, two closed hollows at Sis, a straw wedge at Stepanakert). Fixing before the second judging. Findings: docs/wip/ground-trial/CHECKS1.md.
