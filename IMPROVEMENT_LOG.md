@@ -5712,3 +5712,8 @@ modern towers' ranks alike, vehicles as boxes, early towers with western blue co
 - **Polish 362 (md5 856b296d): in the game page.** Regression, alone on the machine: selftests 151 checks 126.6 s and 58 checks 103.0 s of 150, fixtures 8/8, iphone 522 states in six sizes, p0, all 16 play suites (platform first could not start in the fresh worktree for want of its pg package; run again with it: PASS, 559 s). Other 14 fields identical to the pixel; bake no slower; nothing new per frame.
 - Not checked: a real phone; the whole-game score of this exact version (7.5 was measured on the one before the last pick).
 - WAITING for the owner's word: the other 14 fields. Not started. The way of working is in docs/wip/ground-trial (BRIEF, BRIEF2); lessons: settle the big light and dark shapes first and guard them while mending details; join fields by three-way merge; judge every correction against the version before it, a correction that pleases a fault list can lose the picture.
+
+## ground-14 (24 December 2026): the other fourteen fields
+The owner: "Repaint the other 14". Four batches of three or four, each painted, joined, judged blind against the page before, regression, then committed: 1 tushpa avarayr dvin sardarapat (polish 363),
+2 tashir sevan mari musadagh (364), 3 gyumri stepanakert92 ani (365), 4 halidzor van shushi (366). Plan and one skeleton a field: docs/wip/ground-14/PLAN.md. Shared faults (far bush belt, twin stones,
+plots that sink at night) go with batch 1. No deploy. Rule for each batch: into the game only if no judge scores it below the page before and the full regression passes.
