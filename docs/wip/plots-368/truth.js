@@ -1,0 +1,3 @@
+const { chromium } = require("playwright");
+(async () => { const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1600, height: 900 } }); await p.goto("file://" + process.argv[2] + "?shot=battle&nohud&lv=sis&wave=3"); await p.waitForFunction(() => /^PHOTO_/.test(document.title), null, { timeout: 120000 });
+ console.log(JSON.stringify(await p.evaluate(() => { const k = 1405 / VW, o = {}; LEVELS.forEach((L, i) => { loadLevel(i); o[L.id] = plots.map(q => { const pp = proj(q[0], q[1]), l = plotLayout(q, pp); return [Math.round(92 + (pp.x + l.shift * pp.s) * k), Math.round(pp.y * k)]; }); }); return o; }))); await b.close(); })();
