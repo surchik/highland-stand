@@ -20,3 +20,4 @@
 - A large red patch reads as blood: no big red or dark-red masses on a battlefield.
 - Foes off the road and empty plots lost a little contrast where the ground under them took their value: check each plot and each open stretch.
 - Bakes: batch strokes into few paths; many single strokes doubled one bake.
+- Judges of batch 1 (6.0 -> 7.5): calm is good, but a calm area must still say what it is (a few drawn marks of use or relief at its rim), or it reads as unfinished; dark ground must stay two clear steps lighter than tower bases and dark foes, by night above all; nothing in the hue of the foes' red rings near the road; strips must bend with the land and end at a margin, not run as ruled slabs; let the land answer the road where they meet (a small cut, ramp or worn shoulder).
