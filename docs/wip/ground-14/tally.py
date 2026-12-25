@@ -8,7 +8,7 @@ for x in g: print(x['id'],'prefers',x['preferred'],'opened',x['opened'],x['old']
 for k in g[0]['old']: print(k.ljust(12),round(sum(x['old'][k] for x in g)/n,2),round(sum(x['new'][k] for x in g)/n,2),'LOWER' if any(x['new'][k]<x['old'][k] for x in g) else '')
 fs={}
 for x in g:
-    for f in x['fields']: fs.setdefault(f['field'].split()[0].lower(),[]).append((f['old'],f['new']))
+    for f in x.get('fields',[]): fs.setdefault(f['field'].split()[0].lower(),[]).append((f['old'],f['new']))
 for k,v in fs.items(): print(k.ljust(14),round(sum(a for a,b in v)/len(v),2),round(sum(b for a,b in v)/len(v),2),v)
 for x in g:
     for f in x['faults']:
