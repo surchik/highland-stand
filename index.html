@@ -22174,9 +22174,10 @@ function terrInHull(x, y, hull) {
 // Returns its rounded convex outline and its three broad planes: the sunlit top-left (`lit`), the
 // left face (the outline itself, in the mid tone) and the shaded right (`dark`), plus the ink cracks,
 // the tufts of the earth lip it sits in and where moss or snow would lie.
-function terrStoneFacets(x, y, w, h, k, cracked) {
+// `cut` (polish 363) is another outline than the usual one: points across (-1 to 1) and up (0 to 1), a little out of true each time.
+function terrStoneFacets(x, y, w, h, k, cracked, cut) {
   const j = mulberry32(Math.floor(k * 9973) + 7), u = () => j() - 0.5;
-  const hull = terrHull([
+  const hull = terrHull(cut ? cut.map(q => [x + w * (q[0] + 0.12 * u()), y - h * (q[1] + (q[1] > 0.1 ? 0.1 * u() : 0))]) : [
     [x - w * 0.94, y - h * 0.03], [x - w * 0.45, y + h * 0.04], [x + w * 0.35, y + h * 0.05], [x + w * 0.93, y - h * 0.02],
     [x - w, y - h * (0.26 + 0.1 * u())], [x - w * (0.86 - 0.16 * k), y - h * (0.6 + 0.12 * u())],
     [x - w * (0.46 - 0.34 * k), y - h * (0.93 + 0.05 * u())], [x + w * (0.3 * k - 0.04), y - h],
@@ -22218,15 +22219,75 @@ function terrRockTones(B) {
   }
   return B.rockCss;
 }
+// Stones for the fields that are described in TERR_LAND (polish 363): the four families below gave the same leaning pair at
+// every turn (all four judges of round 16C). Seven others, none of them a pair of equals; nearest stone first, as below.
+const TERR_STONE_CUTS = {
+  tilted: [[-0.95, 0], [0.92, 0], [1, 0.34], [0.66, 0.98], [0.3, 1], [-0.66, 0.44], [-0.98, 0.18]],       // a bed of rock tipped up to the right
+  wedge: [[-0.9, 0], [0.98, 0], [1, 0.14], [0.36, 0.52], [-0.4, 1], [-0.64, 0.94], [-0.94, 0.3]],          // tall at the left, running out to the right
+  hump: [[-1, 0], [1, 0], [1, 0.3], [0.72, 0.72], [0.2, 0.96], [-0.34, 1], [-0.82, 0.7], [-1, 0.3]],       // worn round
+  flat: [[-1, 0], [1, 0], [1, 0.5], [0.74, 0.92], [-0.52, 1], [-0.9, 0.74], [-1, 0.3]],                    // a plate
+  tooth: [[-0.8, 0], [0.86, 0], [0.92, 0.4], [0.54, 0.8], [0.1, 1], [-0.26, 0.95], [-0.72, 0.42]],
+};
+const TERR_STONE_FORMS = [
+  // [across, down, half-width, height, cut, cracked], all in parts of R
+  [[-0.1, 0, 0.8, 0.62, "hump", 1]],
+  [[-0.74, 0.12, 0.2, 0.16, "flat"], [0.08, 0, 0.9, 0.7, "tilted", 1]],
+  [[0.62, 0.12, 0.34, 0.2, "flat"], [-0.14, 0, 0.62, 1.02, "wedge", 1]],
+  [[0.5, 0.06, 0.36, 0.5, "tilted"], [-0.36, 0, 0.5, 0.86, "tooth", 1]],
+  [[-0.16, 0.08, 0.86, 0.3, "flat", 1], [0.22, -0.06, 0.66, 0.6, "flat"]],
+  [[-0.9, 0.14, 0.18, 0.15, "hump"], [0.78, 0.1, 0.26, 0.28, "hump"], [-0.42, 0.06, 0.4, 0.4, "flat"], [0.2, 0, 0.56, 0.92, "wedge", 1]],
+  [[0, 0, 0.5, 0.4, "wedge"]],
+];
+function terrStoneForm(form, x, y, R, k2, k3) {
+  return TERR_STONE_FORMS[form % TERR_STONE_FORMS.length].map((q, i) => terrStoneFacets(x + R * q[0], y + R * q[1], R * q[2] * (0.92 + 0.16 * k2), R * q[3] * (0.88 + 0.24 * k3), (k2 + i * 0.37) % 1, !!q[5], TERR_STONE_CUTS[q[4]]));
+}
+// How the loose stone of such a field lies: `stones` in its entry is a list of groups [x, y, R, how many, form of the first],
+// on the screen, the largest first and the others lying off it down the slope, each smaller and of another form; an empty
+// list leaves none. Without a list the scattered ones are gathered to the field's rocks, two groups in three being small.
+// Runs after everything else is planned, so nothing that stands on the field moves for it.
+function terrGatherStones(S, r) {
+  const F = TERR_LAND[S.name], loose = S.props.filter(p => p.kind === "outcrop");
+  S.props = S.props.filter(p => p.kind !== "outcrop");
+  let groups = F.stones;
+  if (!groups) {
+    const by = ROCKS.slice().sort((a, b) => b[2] - a[2]);
+    groups = loose.slice(0, Math.ceil(loose.length * 0.5)).map((p, i) => {
+      const k = by[i], o = k ? proj(k[0], k[1]) : proj(p.x, p.y), side = r() < 0.5 ? -1 : 1;
+      return [o.x + (k ? side * k[2] * (2.4 + r()) * o.s : 0), o.y + (k ? (2 + r() * 6) * o.s : 0), p.R * (0.6 + 0.4 * r()), [3, 1, 2, 4, 1][i % 5], Math.floor(r() * 7)];
+    });
+  }
+  // a hill, a crag or a bank is left out, or breaks off, where something stands in its way, and it matters more than a stone:
+  // so no stone is put on one, nor so close before it that it would be in the way
+  const relief = [];
+  for (const p of TERR_RELIEF[S.name] || []) { const a = p.knoll || p.rock; if (a) relief.push([[a[0] - a[2], a[1], a[3]], [a[0] + a[2], a[1], a[3]]]); else relief.push(p.edge.map(q => [q[0], q[1] + q[2], q[2]])); }
+  for (const b of F.banks || []) relief.push(F.lines[b.on].map(q => [q[0], q[1] + (q[2] || 0), q[2] || 0]));
+  const shut = (x, y, rr) => relief.some(L => L.some((b, i) => {
+    if (!i) return false;
+    const a = L[i - 1], t = Math.max(0, Math.min(1, (x - a[0]) / (b[0] - a[0] || 1))), foot = a[1] + (b[1] - a[1]) * t, high = a[2] + (b[2] - a[2]) * t;
+    return x > Math.min(a[0], b[0]) - rr * 1.5 - 9 && x < Math.max(a[0], b[0]) + rr * 1.5 + 9 && y > foot - high - 9 && y < foot + rr * 1.3 + 14;
+  }));
+  for (const [gx, gy, R, many = 1, first = 0] of groups) {
+    const down = r() < 0.5 ? -1 : 1, put = [];
+    for (let i = 0, tries = 0; i < many && tries < many * 14; tries++) {
+      const rr = i ? R * (0.66 - 0.4 * i / many) * (0.8 + r() * 0.4) : R, a = r() * 2.4 - 0.7, d = i ? R * (1.5 + r() * 1.5 + 0.35 * i) : 0, o0 = proj(0, unprojGround(gx, gy).y), s = o0.s;
+      const x = gx + down * Math.cos(a) * d * s, y = gy + Math.sin(a) * d * 0.5 * s, o = unprojGround(x, y);
+      if (put.some(q => Math.hypot(q[0] - x, (q[1] - y) * 2) < (q[2] + rr) * 1.05 * s)) continue;
+      if (shut(x, y, rr * s) || (S.gorge && S.gorge.near(o.x, o.y)) || !terrPropFits(o.x, o.y, rr, rr, 6, true) || S.props.some(p => p.kind !== "bush" && Math.abs(p.x - o.x) < (p.hw || 10) * 0.6 + rr && Math.abs(p.y - o.y) < 7 + rr * 0.6)) { if (!i) break; continue; }
+      put.push([x, y, rr]);
+      S.props.push({ kind: "outcrop", x: o.x, y: o.y, h: rr * 1.6, hw: rr * 1.4, R: rr, form: (first + i * 5 + (i ? Math.floor(r() * 2) : 0)) % 7, seed: Math.floor(r() * 1e9) });
+      i++;
+    }
+  }
+}
 // An outcrop spanning about 1.9 * R in one of four families picked by k: a tall stone, a slab, a pair,
 // a pile. Six paths per frame: the ink contour round the union of the stones, the mid tone, the lit
 // planes, the shaded planes, the lip of earth / moss / snow, then the cracks and the inner outlines.
 // Whatever a nearer stone hides is cut away first, so every layer is one path.
-function terrOutcropLayers(x, y, R, B, k) {
+function terrOutcropLayers(x, y, R, B, k, form) {
   const tones = terrRockTones(B), k2 = (k * 7.31 + 0.37) % 1, k3 = (k * 3.77 + 0.61) % 1;
   const family = Math.floor(k * 4) % 4;
   // nearest first
-  const stones = family === 0 ? [
+  const stones = form !== undefined ? terrStoneForm(form, x, y, R, k2, k3) : family === 0 ? [
     terrStoneFacets(x - R * 0.66, y + R * 0.1, R * 0.22, R * 0.2, k3),
     terrStoneFacets(x + R * 0.52, y + R * 0.08, R * 0.36, R * 0.44, k2),
     terrStoneFacets(x - R * 0.1, y, R * 0.52, R * (1.22 + 0.2 * k2), k3, true),
@@ -22348,8 +22409,8 @@ function terrDrawLayers(g, layers) {
     }
   }
 }
-function terrOutcrop(g, x, y, R, B, k) {
-  terrDrawLayers(g, terrOutcropLayers(x, y, R, B, k));
+function terrOutcrop(g, x, y, R, B, k, form) {
+  terrDrawLayers(g, terrOutcropLayers(x, y, R, B, k, form));
 }
 
 // the scenery's contour is the units' warm ink, a little lighter and thinner
@@ -26432,6 +26493,7 @@ function terrPlanScene() {
       }
     }
   }
+  if (TERR_LAND[name]) terrGatherStones(S, mulberry32(LVLSEED * 53 + 19));   // (polish 363)
   S.props.sort((a, b) => a.y - b.y);
   // crowns that stand behind a nearer crown are darkened where it overlaps them, and the rearmost row of a
   // grove catches the light along its top: a grove reads as one canopy with a dark interior
@@ -26924,7 +26986,11 @@ function terrStandingBoxes() {
 //   haze: the colour of the air over its far edge, where the far plain is not of the tone the field's theme begins with
 //   farFields: { of: tone, air: how much haze lies on it (0 to 1), pts: outline }: what lies across the edge of the far
 //     plain (terrPaintFarFields)
+//   stones: groups of loose stone, [x, y, R, how many, form]: see terrGatherStones; rocks: [form, size] of each of the level's
+//     rocks, in their order (forms 0 to 6: TERR_STONE_FORMS) (polish 363)
+//   belt: what stands in the far belt, between the skyline and the field: see TERR_FAR and terrPaintFarBelt (polish 363)
 //   floor, verge, growth: which tone lies under everything, which along the road, which one grass grows in
+//   wallPath: [tone, how far (0 to 1)]: the path worn along the near wall of a garden, as the ground there worn toward that tone
 //   flowers: the colours of its flowers, if it has drifts or beds in flower (terrPaintBloom). White ones are given as a
 //     warm cream, for the night turns a true white on the ground blue, and a bed of it into a pool of water
 //   lines: the edges of the land, by name, left to right as [x, y, height]. The ground falls toward the viewer below one
@@ -26941,7 +27007,8 @@ function terrStandingBoxes() {
 //     rows: how many, sheaves: [x, y, size] and sheaf: their tone, greens: the [tone, lift] of each watered strip in turn,
 //     pts: an outline of its own within the two edges, for a crop half reaped (a point written twice is a corner)
 //   tracks: { pts: [x, y, half breadth], of: tone, gap: half the space between two wheels, alpha }
-//   water: { pts: [x, y, half breadth], slabs } (see terrPaintCanal)
+//   water: { pts: [x, y, half breadth], slabs } (see terrPaintCanal; one of its slabs may be a painter of the field's own:
+//     { paint: a function (G, slab, random), and what it needs })
 //   shades: the shade of a cloud or of a hill, flat and with a clean edge
 //   clumps: where things gather: [what, x, y, half width, half height, how many], of grass, wisps (dry grass), stones or scrub
 //   drifts: { far, near, dabs, tint: a number in `flowers` }: a stream of flowers between two lines
@@ -26966,6 +27033,19 @@ const TERR_LAND = {
       barley: [[248, 202, 84], [1.1, 1.12, 1.2], 1.3], reaped: [[238, 210, 116], [1.05, 1.08, 1.1], 1.2], plough: [[190, 140, 92], [0.95, 0.96, 1.08], 1.12],
     },
     floor: "mid", verge: "verge", growth: "low", flowers: [[196, 70, 48]],
+    // stone lies under the cut bank and by the dark rocks, a little of it on the dry hill, and none in the fields
+    stones: [[300, 442, 14, 4, 1], [300, 676, 12, 3, 4], [1004, 262, 9, 3, 0], [470, 178, 7, 1, 2]],
+    // a canal comes across the plain from the left, with poplars along it, to the gardens under Arin Berd; the right is dry steppe
+    belt: [
+      { of: "water", pts: [[96, 163], [180, 158], [262, 153], [352, 149]], tall: 2.6 },
+      { of: "poplars", pts: [[60, 168], [150, 160.5], [250, 154], [356, 148]], tall: 17, gap: 0.34 },
+      { of: "orchard", pts: [[498, 158], [596, 157]], tall: 6, rows: 3 },
+      { of: "wood", pts: [[604, 162], [676, 161]], tall: 8, gap: 0.1 },
+      { of: "roofs", pts: [[690, 160], [742, 160]], tall: 7, n: 2 },
+      { of: "hedge", pts: [[740, 169], [830, 167], [930, 160]], tall: 4, gap: 0.3 },
+      { of: "poplars", pts: [[948, 151], [1004, 150]], tall: 11, gap: 0 },
+      { of: "scrub", pts: [[1090, 168], [1270, 163]], tall: 4.4, gap: 0.86 },
+    ],
     farFields: [
       { of: "open", air: 0.5, pts: [[424, 172], [460, 160], [520, 157], [544, 160], [570, 176], [500, 180]] }, { of: "low", air: 0.66, pts: [[836, 172], [870, 160], [930, 157], [952, 172], [900, 178]] },
       { of: "graze", air: 0.5, pts: [[1080, 176], [1120, 160], [1190, 157], [1256, 162], [1262, 176], [1170, 182]] },
@@ -26999,7 +27079,7 @@ const TERR_LAND = {
       { use: "grain", of: "barley", far: [[752, 347], [856, 337]], near: [[728, 388], [862, 386]], pts: [[752, 349], [752, 349], [790, 343], [826, 342], [855, 335], [855, 335], [859, 352], [862, 382], [862, 382], [836, 387], [792, 389], [792, 389], [785, 373], [785, 373], [734, 377], [734, 377]] },
       { use: "reaped", of: "reaped", sheaf: "barley", far: [[704, 516], [782, 492]], near: [[694, 594], [842, 590]], sheaves: [[812, 566], [797, 580, 0.95], [823, 579, 0.9]] },
       { use: "grain", of: "barley", far: [[704, 520], [782, 495]], near: [[696, 588], [812, 590]], pts: [[704, 522], [704, 522], [716, 517], [732, 505], [752, 499], [782, 494], [782, 494], [790, 519], [799, 548], [799, 548], [776, 551], [771, 554], [771, 554], [775, 570], [779, 583], [779, 583], [752, 588], [728, 585], [698, 575], [698, 575], [698, 548]] },
-      { use: "furrows", of: "plough", far: [[782, 690], [1140, 682]], near: [[690, 790], [1240, 790]], rows: 52 },
+      { use: "furrows", of: "plough", far: [[812, 700], [900, 687], [1010, 690], [1120, 678], [1176, 688]], near: [[700, 790], [1260, 790]], rows: 15 },
     ],
     water: [
       { pts: [[-30, 578, 3.9], [30, 571, 3.9], [76, 558, 3.7], [104, 541, 3.7], [134, 524, 3.7], [172, 515, 3.7]] },
@@ -27026,6 +27106,19 @@ const TERR_LAND = {
       fold: [[102, 146, 68], 0.67, 1.2], soft: [[126, 166, 76], 0.87, 1.22], lush: [[104, 152, 64], 0.82, 1.25], wet: [[112, 160, 68], 0.89, 1.26], green: [[144, 178, 82], 0.93, 1.2],
     },
     floor: "mid", verge: "verge", growth: "low", flowers: [[240, 224, 146], [240, 168, 176], [240, 212, 104]], haze: [172, 179, 136],
+    // stone has come down from the hill at the left and from the bank at the right; the meadows are clear of it
+    stones: [[112, 370, 16, 3, 1], [262, 292, 9, 1, 0], [1108, 388, 13, 4, 4], [1196, 206, 9, 2, 2], [632, 566, 10, 1, 6]],
+    // orchards in blossom in their parcels on either side, with hedges between, and a dark wood at the foot of the hill at the left
+    belt: [
+      { of: "wood", pts: [[-20, 169], [70, 165], [124, 163]], tall: 13, gap: 0.05 },
+      { of: "orchard", pts: [[150, 164], [250, 162]], tall: 6.4, rows: 3, hue: [226, 196, 200] },
+      { of: "orchard", pts: [[268, 155], [334, 154]], tall: 6, rows: 2 },
+      { of: "hedge", pts: [[236, 171], [352, 169]], tall: 4.4, gap: 0.2 },
+      { of: "hedge", pts: [[880, 157], [1010, 154]], tall: 4, gap: 0.26 },
+      { of: "poplars", pts: [[1036, 166], [1094, 160], [1136, 155]], tall: 14, gap: 0.1 },
+      { of: "orchard", pts: [[1144, 166], [1236, 167]], tall: 7, rows: 3, hue: [226, 196, 200] },
+      { of: "wood", pts: [[1226, 157], [1300, 156]], tall: 9, gap: 0.1 },
+    ],
     farFields: [
       { of: "open", air: 0.6, pts: [[-60, 172], [30, 161], [96, 157], [150, 159], [138, 172], [116, 186], [40, 183], [-60, 190]] }, { of: "low", air: 0.66, pts: [[164, 162], [214, 158], [280, 161], [338, 168], [300, 174], [226, 178], [150, 182]] },
       { of: "sun", air: 0.55, pts: [[1052, 178], [1078, 166], [1110, 158], [1170, 158], [1196, 170], [1214, 187], [1150, 184]] }, { of: "low", air: 0.66, pts: [[1190, 157], [1250, 155], [1340, 156], [1340, 176], [1270, 173], [1218, 178]] },
@@ -27093,6 +27186,18 @@ const TERR_LAND = {
       yard: [[218, 178, 114], [0.98, 0.95, 1.06], 1.08], worn: [[230, 190, 126], [1.1, 1.1, 1.24], 1.08], clay: [[214, 158, 106], [1, 1, 1.1], 1.08],
     },
     floor: "mid", verge: "verge", growth: "scrub",
+    // the last gardens of the town at the left, a windbreak, hedged stubble with a few ricks, and dry scrub under the wooded slope
+    belt: [
+      { of: "wood", pts: [[-10, 161], [84, 158]], tall: 10, gap: 0.16 },
+      { of: "roofs", pts: [[70, 164], [168, 162]], tall: 8, n: 3, hue: [226, 212, 186], roof: [182, 96, 66] },
+      { of: "orchard", pts: [[176, 163], [244, 162]], tall: 5.6, rows: 2 },
+      { of: "poplars", pts: [[404, 153], [470, 158], [512, 164]], tall: 13, gap: 0.12 },
+      { of: "hedge", pts: [[556, 164], [700, 160]], tall: 4.4, gap: 0.3 },
+      { of: "ricks", pts: [[772, 162], [822, 163]], tall: 5, n: 3, hue: [226, 188, 108] },
+      { of: "hedge", pts: [[838, 153], [986, 152]], tall: 4, gap: 0.22 },
+      { of: "scrub", pts: [[1068, 166], [1180, 163]], tall: 5, gap: 0.8 },
+      { of: "wood", pts: [[1176, 160], [1300, 163]], tall: 9, gap: 0.24 },
+    ],
     farFields: [
       { of: "hay", air: 0.5, pts: [[404, 166], [440, 159], [506, 157], [530, 163], [556, 172], [500, 178], [426, 175]] }, { of: "after", air: 0.62, pts: [[640, 162], [690, 157], [716, 160], [780, 172], [730, 179], [668, 176]] },
       { of: "hay", air: 0.55, pts: [[60, 170], [110, 160], [176, 157], [202, 161], [190, 173], [130, 176]] }, { of: "scrub", air: 0.62, pts: [[1080, 166], [1140, 158], [1200, 158], [1262, 168], [1190, 174], [1110, 173]] },
@@ -27135,6 +27240,329 @@ const TERR_LAND = {
     ],
     clumps: [["wisps", 560, 618, 30, 12, 4], ["grass", 676, 606, 34, 4, 6], ["grass", 590, 612, 30, 5, 5], ["wisps", 762, 500, 12, 26, 5], ["wisps", 540, 508, 10, 24, 4], ["stones", 128, 326, 34, 8, 9], ["grass", 868, 708, 40, 8, 8], ["grass", 1086, 628, 7, 20, 8], ["grass", 200, 712, 90, 5, 9], ["stones", 420, 700, 40, 10, 12], ["wisps", 1052, 486, 30, 9, 5], ["wisps", 118, 482, 24, 10, 4], ["wisps", 1226, 512, 40, 10, 6], ["stones", 1166, 500, 26, 7, 8], ["grass", 660, 712, 46, 4, 9]],
   },
+  // The other fourteen fields (polish 363). Each is painted by its own hand in its own copy of this file, and the copies are
+  // joined line by line: whoever paints a field writes its entry between its two marks here, and its painters between the two
+  // marks of the same name at "painters of single fields" below, and leaves every line outside them as it is. An entry's key
+  // is the name of the field's scene (THEME.backdrop), which for three of them is not the field's own: it is given each time.
+  // ----- tushpa: black lava and Menua's canal; its key is `urartu`
+  // [land tushpa]
+  // The vale below the rock of Van in 735 BC (polish 363). A tongue of black lava, long cold, has come down from the mountains
+  // at the left. The royal road goes straight over it, and it breaks off toward the lake in a front of blue-black columns. In a
+  // hollow of it, where earth has gathered and a spring comes up, stand the poplars. Round it lies the steppe, bare and pale
+  // where the sun falls on it, silver with wormwood on the slope turned away. Menua's canal is the border of life: a ditch
+  // leaves it beyond the right edge to water the slope above, and all between the two and below is deep green, vines and
+  // orchard grass, down to the reeds of the lake.
+  urartu: {
+    tones: {
+      dust: [[190, 184, 146], [0.9, 0.87, 0.98], 1.0], pale: [[230, 206, 156], [1.04, 1.11, 1.28], 1.12], verge: [[186, 170, 132], [0.9, 0.93, 1.0], 1],
+      lava: [[100, 98, 101], [0.54, 0.56, 0.66], 1], slab: [[114, 112, 116], [0.66, 0.69, 0.8], 1], seam: [[160, 148, 116], [0.7, 0.72, 0.84], 1],
+      low: [[98, 128, 54], [0.66, 0.68, 0.84], 1.22], deep: [[70, 104, 46], [0.5, 0.52, 0.64], 1.3], mead: [[124, 146, 66], [0.76, 0.79, 0.98], 1.18], lit: [[236, 216, 160], [1.2, 1.28, 1.42], 1.08],
+      sedge: [[126, 132, 82], [0.72, 0.72, 0.84], 1.08], sage: [[164, 172, 146], [0.94, 0.98, 1.12], 0.9], soil: [[116, 112, 64], [0.6, 0.6, 0.7], 1.05],
+    },
+    floor: "dust", verge: "verge", growth: "sedge",
+    stones: [],
+    // the royal gardens lie under the rock, on the canal's far reach; the lava comes down out of the haze at the left
+    belt: [
+      { of: "scrub", pts: [[-10, 166], [150, 160]], tall: 5, gap: 0.5, hue: [92, 92, 104] },
+      { of: "orchard", pts: [[392, 160], [500, 158]], tall: 6, rows: 3 },
+      { of: "poplars", pts: [[330, 151], [420, 153], [520, 165]], tall: 15, gap: 0.3 },
+      { of: "wood", pts: [[640, 157], [716, 156]], tall: 8, gap: 0.1 },
+      { of: "hedge", pts: [[726, 164], [826, 167]], tall: 4.4, gap: 0.3 },
+      { of: "poplars", pts: [[1010, 156], [1060, 153]], tall: 12, gap: 0.05 },
+      { of: "scrub", pts: [[1130, 167], [1270, 162]], tall: 4.4, gap: 0.84 },
+    ],
+    farFields: [
+      { of: "lava", air: 0.26, pts: [[-60, 160], [0, 161], [44, 166], [84, 174], [112, 184], [130, 198], [60, 200], [-60, 200]] },
+      { of: "low", air: 0.62, pts: [[384, 166], [430, 158], [500, 156], [548, 162], [520, 170], [440, 173]] },
+      { of: "low", air: 0.7, pts: [[640, 160], [720, 157], [800, 160], [836, 168], [760, 171], [670, 168]] },
+    ],
+    lines: {
+      front: [[194, 508, 0], [204, 496, 14], [222, 480, 24], [246, 470, 19], [272, 467, 14], [292, 468, 0], [312, 470, 0], [334, 474, 13], [366, 474, 20], [410, 469, 23], [452, 466, 18], [482, 468, 8], [500, 468, 0], [520, 467, 6], [548, 466, 12], [574, 466, 4], [590, 466, 0], [606, 462, 5], [632, 450, 13], [656, 445, 14], [682, 450, 19], [708, 455, 21], [734, 450, 18], [756, 438, 12], [770, 424, 0]],
+      lobe: [[-60, 336, 12], [0, 342, 13], [56, 336, 11], [104, 345, 14], [154, 341, 12], [194, 328, 11], [222, 308, 7], [236, 288, 0]],
+      toe: [[590, 390, 5], [606, 392, 8], [636, 399, 11], [670, 394, 12], [700, 402, 11], [726, 402, 7], [744, 392, 0]],
+      knee: [[500, 364, 0], [514, 371, 8], [538, 376, 11], [560, 372, 9], [576, 362, 0]],
+      // a last low back of the lava comes up through the earth of the slope at the right
+      rise: [[1136, 452, 0], [1152, 452, 6], [1172, 446, 12], [1200, 446, 15], [1224, 440, 13], [1250, 443, 9], [1274, 440, 5], [1292, 434, 0]],
+      ditch: [[914, 556, 0], [940, 546, 0], [985, 542, 0], [1030, 546, 0], [1090, 547, 0], [1150, 550, 0], [1220, 561, 0], [1340, 568, 0]],
+    },
+    masses: [
+      { of: "pale", edge: "level", cut: 8, pts: [[-60, 150, 1], [1340, 150, 1], [1340, 330, 1], [1240, 338, 1], [1150, 320, 1], [1080, 332, 1], [1010, 350], [900, 338], [814, 328, 1], [800, 280, 1], [786, 238, 1], [640, 240, 1], [580, 240, 1], [566, 268, 1], [470, 268], [384, 256, 1], [300, 262, 1], [-60, 262, 1]] },
+      { of: "pale", edge: "level", cut: 7, pts: [[196, 556], [240, 524], [330, 502], [460, 500], [620, 484], [710, 488], [810, 512], [892, 540], [850, 572], [780, 602], [680, 626], [560, 642, 1], [430, 640, 1], [340, 612, 1], [250, 590, 1]] },
+      { of: "lava", edge: "clean", cut: 5, pts: [[-60, 184], [40, 188], [110, 196], [160, 214], [204, 238], [252, 264], [300, 270], [344, 280], [380, 292], [420, 290], [456, 300], [482, 300], [512, 284], [552, 280], [604, 304], [650, 312], [690, 330], [722, 356], [752, 390], [770, 418], "-front", [150, 522], [60, 520], [-60, 516]] },
+      { of: "slab", edge: "clean", cut: 4, pts: [[-60, 258], [90, 260], [200, 256], [232, 268], "-lobe"] },
+      { of: "slab", edge: "clean", cut: 4, pts: [[584, 306], [650, 316], [686, 334], [714, 358], [742, 386], "-toe"] },
+      { of: "slab", edge: "clean", cut: 3, pts: [[500, 362], [508, 340], [532, 330], [572, 332], [578, 360], "-knee"] },
+      { of: "low", cut: 5, pts: [[46, 396], [70, 378], [112, 378], [150, 392], [196, 398], [232, 414], [240, 436], [214, 450], [170, 446], [140, 430], [96, 426], [58, 420]] },
+      { of: "low", cut: 6, pts: [[222, 604], [262, 596], [300, 606], [326, 628], [366, 648], [440, 654], [520, 656], [610, 650], [690, 640], [748, 632], [800, 634], [850, 634], [900, 626], [928, 604], [916, 576], "ditch", [1340, 780], [200, 780]] },
+      { of: "slab", edge: "clean", cut: 4, pts: [[1130, 454], [1146, 440], [1176, 430], [1206, 431], [1232, 424], [1262, 427], [1296, 430], "-rise"] },
+      // the damp corner between lava and road, about the empty plot
+      { of: "sedge", edge: "grass", cut: 5, pts: [[738, 350], [752, 334], [784, 326], [812, 332], [826, 346], [838, 372], [848, 396], [830, 410], [800, 402], [774, 404], [756, 388]] },
+      { of: "mead", edge: "clean", cut: 4, pts: [[934, 566], [985, 552], [1030, 555], [1096, 557], [1096, 600], [1086, 644], [1000, 650], [900, 670], [748, 672], [790, 654], [880, 648], [934, 624], [942, 590]] },
+      { of: "deep", cut: 5, pts: [[236, 690], [330, 684], [600, 685], [720, 684], [770, 670], [960, 666], [990, 648], [1090, 650], [1120, 640], [1340, 642], [1340, 780], [220, 780]] },
+    ],
+    banks: [{ on: "front", of: terrPaintTushpaFront }, { on: "lobe", of: terrPaintTushpaFront }, { on: "knee", of: terrPaintTushpaFront }, { on: "toe", of: terrPaintTushpaFront }, { on: "rise", of: terrPaintTushpaFront }],
+    plots: [
+      { use: { paint: terrPaintTushpaVines }, of: "soil", leaf: "low", rows: 3, far: [[742, 700], [850, 694], [950, 690], [1022, 690]], near: [[700, 744], [860, 750], [1040, 750]] },
+      { use: { paint: terrPaintTushpaVines }, of: "soil", leaf: "low", rows: 5, far: [[1100, 563], [1190, 570], [1300, 578]], near: [[1086, 636], [1180, 638], [1300, 638]] },
+    ],
+    water: [{ pts: [[1300, 566, 1.9], [1220, 560, 1.9], [1150, 550, 1.8], [1090, 546, 1.7], [1030, 545, 1.7], [985, 541, 1.7], [943, 545, 1.7]], slabs: [{ paint: terrPaintTushpaSluice, at: [940, 545.6] }, { paint: terrPaintTushpaSlab, at: [962, 543] }, { paint: terrPaintTushpaSlab, at: [1039, 546] }] }],
+    clumps: [["grass", 300, 640, 40, 16, 12], ["grass", 210, 424, 22, 8, 6], ["grass", 90, 404, 24, 8, 6], ["grass", 1250, 600, 26, 12, 9], ["grass", 930, 630, 40, 8, 9], ["stones", 700, 484, 50, 7, 14], ["stones", 230, 516, 36, 8, 14], ["wisps", 470, 560, 26, 8, 4], ["wisps", 1170, 480, 30, 8, 5]],
+    swells: [{ crest: [[1010, 352, 6], [1070, 334, 22], [1150, 320, 34], [1230, 336, 32], [1330, 330, 26]], k: 0.7 }],
+    marks: [
+      { paint: terrPaintLevelEdges },
+      { paint: terrPaintTushpaLava,
+        plates: [[[-40, 262], [40, 262], [58, 284], [30, 312], [44, 344], [-40, 340]], [[40, 262], [118, 260], [128, 290], [92, 312], [58, 284]], [[58, 284], [92, 312], [108, 346], [44, 344], [30, 312]], [[118, 260], [196, 258], [206, 286], [168, 300], [128, 290]], [[128, 290], [168, 300], [180, 334], [154, 342], [108, 346], [92, 312]], [[196, 258], [236, 270], [222, 308], [194, 328], [180, 334], [168, 300], [206, 286]],
+          [[586, 348], [640, 362], [650, 398], [588, 396]], [[640, 362], [686, 356], [704, 376], [694, 402], [650, 398]], [[686, 356], [714, 358], [746, 392], [694, 402], [704, 376]], [[504, 340], [534, 332], [542, 354], [536, 376], [502, 366]], [[534, 332], [572, 334], [576, 362], [536, 376], [542, 354]],
+          [[694, 424], [742, 416], [764, 424], [734, 448], [702, 452]], [[380, 430], [440, 436], [448, 466], [388, 468]]],
+        dust: [[286, 384, 32, 11, -0.3], [400, 382, 28, 8, 0], [70, 366, 60, 6, 0.05], [706, 418, 34, 5, -0.1], [440, 312, 40, 5, 0], [300, 280, 26, 4, 0.1], [640, 424, 26, 5, 0.1], [250, 446, 40, 6, 0.1]],
+        blocks: [[270, 402, 26, 5, 6], [738, 408, 22, 5, 7]] },
+      { paint: terrPaintThicket, of: "low", pts: [[262, 606, 6], [286, 634, 16], [300, 664, 18], [360, 676, 8], [470, 676, 5]], sedge: 34 },
+      { paint: terrPaintWormwood, of: "sage", at: [[284, 376, 24, 9, 9], [398, 380, 18, 7, 6], [1010, 392, 12, 5, 5], [690, 268, 18, 5, 6], [250, 556, 20, 6, 6]] },
+      { paint: terrPaintTushpaBrush, of: "sage", at: [[1204, 376, 62, 16, 46], [1236, 504, 44, 13, 30], [1164, 494, 9, 4, 3], [1282, 398, 12, 5, 5]] },
+    ],
+  },
+  // [/land tushpa]
+  // ----- (end of tushpa)
+  // ----- avarayr: the flood meadows of the Tghmut; its key is `ararat`
+  // [land avarayr]
+  // (polish 363) The plain of Avarayr by the Tghmut in the last days of May, 451. Long ago the river swung through here in one
+  // great loop, and the bend it left is the whole field: a dry terrace, pale with grass in seed, that Vardan's camp stands on,
+  // breaks off along the old bank in one long low grassy step, and at its foot the old bed lies as a sickle of dark sedge, with
+  // water still in the lowest of it. The rain of the spring came down to it by shallow draws, which are greener than the rest.
+  // Inside the bend the flood land is a little higher and in fresh grass, and the hamlet stands there on the driest of it.
+  // Between the two the poppies are out, a loose drift of them in the grass. The river of today runs along the front, dark and lush.
+  ararat: {
+    tones: {
+      mid: [[188, 188, 94], [0.98, 0.97, 1.03], 1.18], open: [[216, 202, 112], [1.09, 1.13, 1.24], 1.16], draw: [[146, 162, 74], [0.89, 0.88, 0.92], 1.2], verge: [[178, 178, 96], 0.94, 1.1],
+      low: [[104, 146, 56], [0.8, 0.77, 0.82], 1.26], bend: [[62, 114, 50], [0.62, 0.57, 0.6], 1.24], mead: [[138, 170, 68], [0.9, 0.83, 0.87], 1.24], wet: [[74, 122, 52], [0.68, 0.64, 0.68], 1.24],
+      lit: [[222, 204, 112], [1.12, 1.16, 1.28], 1.16],
+    },
+    floor: "mid", verge: "verge", growth: "low", flowers: [[230, 78, 46], [246, 124, 82], [248, 198, 160], [240, 212, 116], [246, 240, 218], [122, 120, 188]],
+    stones: [[392, 356, 8, 2, 4], [1118, 300, 9, 3, 2], [44, 402, 9, 2, 0]],
+    belt: [
+      { of: "orchard", pts: [[262, 150], [330, 149]], tall: 6, rows: 2 },
+      { of: "hedge", pts: [[352, 152], [446, 150]], tall: 4, gap: 0.3 },
+      { of: "water", pts: [[826, 163], [900, 158], [972, 160], [1050, 154]], tall: 4.6 },
+      { of: "wood", pts: [[930, 157], [1000, 156]], tall: 11, gap: 0.2 },
+      { of: "wood", pts: [[1086, 160], [1150, 158]], tall: 12, gap: 0.1 },
+    ],
+    lines: {
+      step: [[-30, 652, 15], [60, 650, 16], [140, 650, 15], [204, 636, 9], [262, 604, 4], [305, 562, 6], [345, 508, 9], [385, 466, 14], [430, 436, 18], [478, 412, 14], [516, 368, 8], [548, 330, 10], [590, 292, 10], [632, 262, 18], [680, 242, 23], [730, 234, 22], [782, 242, 14], [826, 272, 8], [866, 304, 13], [914, 326, 17], [970, 336, 15], [1024, 352, 8], [1066, 380, 6], [1096, 410, 11], [1124, 420, 15], [1150, 436, 21], [1176, 436, 19], [1198, 424, 13], [1222, 428, 20], [1250, 435, 26], [1320, 424, 28], [1420, 424, 28]],
+      scar: [[345, 508], [385, 466], [430, 436], [478, 412], [516, 368], [548, 330], [590, 292], [632, 262], [680, 242], [730, 234], [782, 242], [826, 272], [866, 304], [914, 326], [970, 336], [1024, 352]],
+    },
+    masses: [
+      // the terrace: pale crowns where the grass has gone to seed
+      { of: "open", edge: "level", cut: 6, pts: [[-60, 300], [60, 306], [150, 290], [196, 262], [190, 220], [120, 200], [-60, 204]] },
+      { of: "open", edge: "level", cut: 6, pts: [[330, 284], [420, 262], [540, 266], [560, 290], [500, 330], [420, 346], [330, 336]] },
+      { of: "open", edge: "level", cut: 6, pts: [[850, 246], [980, 252], [1110, 262], [1340, 240], [1340, 304], [1180, 300], [1060, 316], [930, 300], [860, 286]] },
+      // shallow draws, where the rain of the spring runs off it down to the old bed: they are greener for it
+      { of: "draw", edge: "level", cut: 4, pts: [[318, 262], [380, 264], [440, 284], [500, 304], [560, 318], [560, 350], [510, 368], [462, 352], [410, 322], [350, 296]] },
+      { of: "draw", edge: "level", cut: 4, pts: [[1340, 238], [1240, 240], [1150, 254], [1070, 274], [990, 296], [930, 318], [960, 340], [1030, 356], [1070, 330], [1130, 300], [1220, 276], [1340, 266]] },
+      { of: "draw", edge: "level", cut: 4, pts: [[430, 188], [520, 186], [620, 196], [700, 212], [770, 228], [770, 246], [680, 250], [640, 236], [570, 214], [480, 204]] },
+      { of: "draw", edge: "level", cut: 4, pts: [[-60, 470], [40, 470], [120, 462], [190, 470], [180, 500], [130, 530], [60, 556], [-60, 560]] },
+      // (a wet place in the loop of the road: the empty plot there lay on ground of its own value)
+      { of: "draw", edge: "level", cut: 4, pts: [[404, 250], [440, 232], [490, 222], [560, 222], [582, 236], [574, 262], [530, 276], [470, 282], [420, 272]] },
+      { of: "low", edge: "clean", cut: 5, pts: ["step", [1340, 780], [-60, 780]] },
+      { of: "mead", edge: "level", cut: 5, pts: [[400, 556], [430, 524], [500, 494], [580, 468], [640, 428], [676, 380], [720, 350], [790, 342], [850, 368], [910, 410], [1000, 420], [1060, 440], [1100, 500], [1120, 550], [980, 556], [840, 552], [640, 560], [520, 560]] },
+      { of: "bend", edge: "level", cut: 3, pts: ["scar", [990, 354], [930, 356], [872, 350], [822, 332], [780, 316], [728, 316], [684, 330], [648, 358], [614, 404], [572, 446], [514, 474], [450, 498], [384, 516]] },
+      { of: "low", edge: "level", cut: 3, pts: [[728, 512], [780, 490], [840, 480], [900, 486], [960, 502], [1030, 520], [1000, 540], [930, 546], [850, 544], [770, 536]] },
+      { of: "low", edge: "level", cut: 3, pts: [[850, 432], [920, 414], [1000, 420], [1056, 452], [1086, 500], [1080, 540], [1020, 556], [940, 556], [990, 536], [1014, 506], [1004, 474], [960, 452], [900, 442]] },
+      { of: "bend", edge: "level", cut: 3, pts: [[1140, 552], [1180, 530], [1240, 520], [1340, 524], [1340, 560], [1250, 556], [1200, 572], [1180, 600], [1150, 590]] },
+      { of: "wet", edge: "level", cut: 5, pts: [[-60, 672], [120, 664], [260, 678], [380, 656], [480, 624], [600, 628], [740, 664], [900, 634], [1000, 630], [1080, 610], [1160, 620], [1240, 610], [1340, 600], [1340, 780], [-60, 780]] },
+    ],
+    banks: [{ on: "step", of: terrPaintAvarayrStep }], slumps: [[1204, 25]], overgrown: [1052, 1300],
+    clumps: [["grass", 880, 470, 34, 8, 9], ["grass", 1230, 480, 40, 9, 10], ["grass", 350, 640, 34, 7, 8], ["stones", 1180, 470, 30, 5, 7]],
+    marks: [
+      { paint: terrPaintAvarayrPlumes, at: [[128, 330, 32, 12], [840, 212, 26, 8], [396, 336, 20, 7], [1120, 316, 14, 5], [264, 524, 18, 7]] },
+      { paint: terrPaintLevelEdges },
+      { paint: terrPaintAvarayrBend, of: "bend", far: [[352, 504], [430, 440], [482, 414], [548, 334], [632, 268], [730, 242], [826, 276], [914, 330], [1010, 352]], near: [[384, 516], [450, 498], [514, 474], [572, 446], [614, 404], [684, 330], [780, 316], [872, 350], [990, 354]], stands: [[0.2, 0.09, 36], [0.66, 0.1, 24]], pools: [[690, 279, 21]] },
+      { paint: terrPaintAvarayrBend, of: "bend", far: [[1150, 556], [1190, 532], [1250, 524], [1330, 528]], near: [[1160, 592], [1200, 570], [1250, 558], [1330, 562]], pools: [[1238, 543, 27]] },
+      { paint: terrPaintAvarayrPoppies, heads: [[596, 440, 48, 22, 330], [660, 392, 35, 19, 250], [716, 350, 32, 10, 110]], singles: [[540, 458], [600, 430], [660, 390], [716, 350], [800, 336]], few: 110 },
+    ],
+  },
+  // [/land avarayr]
+  // ----- (end of avarayr)
+  // ----- dvin: the clay plain below the brick city; its key is `dvin`
+  // [land dvin]
+  // The clay plain before Dvin in the autumn of 640, when the grain is in. The city is built of this ground. At the left lie
+  // the pale baked flats, and in them the clay pit where its bricks are dug, trodden with straw and laid out to dry. The
+  // fields of the townsmen run aslant across the plain in long strips, as the ox team went: ochre fallow, straw, and one
+  // broad strip just broken for the winter wheat, the darkest ground there is. Grassy balks part them. Only by the walled
+  // vineyards and the well does anything stay green.
+  dvin: {
+    tones: {
+      mid: [[212, 166, 112], [0.98, 0.98, 1.08], 1.08], pan: [[230, 190, 136], [1.05, 1.07, 1.2], 1.1], crust: [[236, 202, 150], [1.1, 1.14, 1.28], 1.06], fallow: [[212, 158, 88], [0.9, 0.85, 0.95], 1.14],
+      stub: [[234, 194, 112], [1.08, 1.11, 1.24], 1.14], plough: [[162, 108, 70], [0.82, 0.62, 0.71], 1.1], dig: [[194, 128, 86], [0.86, 0.8, 0.92], 1.12], wet: [[130, 92, 66], [0.64, 0.58, 0.64], 1],
+      low: [[138, 136, 72], [0.78, 0.7, 0.8], 1.2], green: [[116, 130, 62], [0.7, 0.63, 0.73], 1.1], graze: [[182, 160, 98], [0.9, 0.86, 0.96], 1.08], yard: [[218, 174, 120], [1, 1, 1.12], 1.08], dry: [[186, 160, 96], [0.86, 0.82, 0.92], 1.06], lit: [[240, 208, 146], 1.14, 1.02], verge: [[200, 162, 112], [0.92, 0.89, 0.98], 1],
+    },
+    floor: "mid", verge: "verge", growth: "dry", wallPath: ["yard", 0.22], stones: [[566, 414, 9, 2, 4], [1092, 402, 9, 3, 0], [28, 690, 12, 3, 2]],
+    belt: [
+      { of: "orchard", pts: [[14, 168], [98, 161]], tall: 6.4, rows: 3 },
+      { of: "wood", pts: [[236, 162], [304, 160]], tall: 10, gap: 0.06 },
+      { of: "roofs", pts: [[306, 163], [352, 162]], tall: 9, n: 2 },
+      { of: "hedge", pts: [[640, 163], [742, 158]], tall: 3.8, gap: 0.24 },
+      { of: "poplars", pts: [[826, 167], [862, 159], [896, 153]], tall: 14, gap: 0.1 },
+      { of: "hedge", pts: [[1002, 160], [1108, 154]], tall: 4.6, gap: 0.3 },
+      { of: "scrub", pts: [[1140, 168], [1270, 164]], tall: 4.2, gap: 0.86 },
+    ],
+    farFields: [
+      { of: "stub", air: 0.5, pts: [[728, 178], [768, 160], [830, 157], [872, 163], [860, 178]] }, { of: "plough", air: 0.62, pts: [[880, 178], [902, 162], [980, 156], [1060, 159], [1066, 178]] },
+      { of: "stub", air: 0.5, pts: [[1080, 178], [1100, 160], [1180, 158], [1238, 166], [1228, 180]] }, { of: "fallow", air: 0.6, pts: [[636, 178], [668, 164], [714, 161], [746, 168], [738, 178]] },
+    ],
+    lines: {
+      pit: [[-40, 260, 30], [14, 254, 36], [66, 257, 42], [116, 251, 38], [152, 256, 30], [184, 260, 27], [214, 268, 20], [234, 281, 11], [246, 296, 0]],
+    },
+    masses: [
+      { of: "pan", edge: "worn", cut: 8, pts: [[-60, 172], [640, 172], [596, 260], [520, 390], [470, 430], [400, 440], [330, 470], [250, 446], [170, 440], [110, 430], [-60, 430]] },
+      { of: "crust", edge: "worn", cut: 6, pts: [[404, 250], [470, 226], [560, 222], [572, 262], [548, 306], [470, 322], [410, 318]] },
+      { of: "crust", edge: "worn", cut: 6, pts: [[310, 366], [350, 382], [450, 372], [500, 372], [478, 400], [400, 428], [330, 440], [296, 424]] },
+      { of: "crust", edge: "worn", cut: 6, pts: [[-60, 356], [60, 352], [170, 354], [150, 366], [40, 370], [-60, 374]] },
+      { of: "fallow", edge: "clean", cut: 4, pts: [[640, 172], [752, 172], [716, 260], [650, 400], [600, 452], [470, 452], [520, 390], [596, 260]] },
+      { of: "stub", edge: "clean", cut: 4, pts: [[752, 172], [866, 172], [830, 260], [762, 380], [712, 460], [600, 460], [650, 400], [716, 260]] },
+      { of: "plough", edge: "clean", cut: 4, pts: [[866, 172], [1072, 172], [1034, 250], [996, 330], [886, 390], [926, 500], [973, 630], [840, 650], [712, 652], [690, 480], [762, 380], [830, 260]] },
+      { of: "stub", edge: "clean", cut: 4, pts: [[1072, 172], [1230, 172], [1206, 250], [1146, 350], [1104, 412], [1040, 400], [990, 340], [1034, 250]] },
+      { of: "fallow", edge: "clean", cut: 4, pts: [[1230, 172], [1420, 172], [1400, 396], [1250, 404], [1104, 412], [1146, 350], [1206, 250]] },
+      { of: "graze", edge: "worn", cut: 7, pts: [[930, 420], [1100, 420], [1340, 430], [1340, 780], [936, 780], [980, 650], [970, 560]] },
+      { of: "low", cut: 7, pts: [[1030, 600], [1120, 560], [1180, 520], [1160, 450], [1220, 430], [1340, 430], [1340, 780], [990, 780], [1000, 690]] },
+      { of: "low", cut: 7, pts: [[-60, 430], [110, 430], [200, 450], [240, 490], [220, 540], [150, 580], [60, 590], [-60, 590]] },
+      { of: "green", cut: 6, pts: [[-60, 428], [70, 434], [116, 456], [128, 494], [104, 530], [96, 568], [40, 594], [-60, 596]] },
+      { of: "green", cut: 6, pts: [[1340, 436], [1240, 440], [1196, 462], [1204, 500], [1176, 540], [1190, 566], [1240, 578], [1262, 620], [1250, 664], [1196, 690], [1160, 730], [1170, 780], [1340, 780]] },
+      { of: "yard", edge: "worn", cut: 7, pts: [[390, 490], [680, 490], [700, 660], [690, 780], [360, 780], [370, 640]] },
+      { of: "graze", edge: "worn", cut: 7, pts: [[-60, 650], [340, 650], [350, 780], [-60, 780]] },
+      { of: "dig", edge: "worn", cut: 4, pts: ["pit", [240, 312], [204, 334], [150, 344], [80, 338], [10, 346], [-60, 342]] },
+      // corners the team could not turn in: under the pomegranates, and before the far house
+      { of: "graze", cut: 4, isle: 1, pts: [[822, 656], [838, 622], [852, 608], [858, 582], [884, 560], [902, 556], [912, 534], [930, 524], [948, 568], [970, 628], [970, 650], [900, 652]] },
+      { of: "yard", edge: "clean", cut: 3, isle: 1, pts: [[868, 160], [1060, 160], [1058, 176], [1016, 179], [984, 188], [966, 184], [936, 191], [918, 184], [886, 186], [866, 180]] },
+    ],
+    banks: [{ on: "pit", of: terrPaintDvinCut }],
+    marks: [
+      { paint: terrPaintDvinStrip, of: "fallow", lands: 3, k: 0.5, left: [[640, 172], [596, 260], [520, 390], [470, 452]], right: [[752, 172], [716, 260], [650, 400], [600, 452]] },
+      { paint: terrPaintDvinStrip, of: "stub", lands: 4, k: 0.6, left: [[752, 172], [716, 260], [650, 400], [600, 460]], right: [[866, 172], [830, 260], [762, 380], [712, 460]] },
+      { paint: terrPaintDvinStrip, of: "plough", lands: 6, k: 1, clods: 1, left: [[866, 172], [830, 260], [762, 380], [718, 500], [700, 650]], right: [[1072, 172], [1034, 250], [990, 340], [950, 440], [974, 650]] },
+      { paint: terrPaintDvinStrip, of: "stub", lands: 5, k: 0.6, left: [[1072, 172], [1034, 250], [980, 350]], right: [[1230, 172], [1206, 250], [1146, 350]] },
+      { paint: terrPaintDvinStrip, of: "fallow", lands: 3, k: 0.5, left: [[1230, 172], [1206, 250], [1146, 350], [1112, 398]], right: [[1430, 172], [1400, 260], [1350, 340], [1320, 392]] },
+      { paint: terrPaintDvinBalk, pts: [[640, 176, 3.2], [596, 262, 4.6], [560, 330, 5.1], [520, 390, 5.9], [486, 430, 4.9]] },
+      { paint: terrPaintDvinBalk, pts: [[752, 176, 2.7], [716, 260, 3.8], [684, 330, 4.3], [650, 400, 4.6], [616, 440, 3.8]] },
+      { paint: terrPaintDvinBalk, pts: [[866, 176, 3.2], [830, 262, 4.9], [762, 380, 6.2], [716, 452, 6.2]] },
+      // (the plot cuts it, and its near end, too short to lie alone, was left out: the two strips met in a small staircase)
+      { paint: terrPaintDvinBalk, least: 6, pts: [[762, 390, 5], [744, 410, 6.6], [724, 427, 7.6], [708, 446, 7], [694, 466, 6]] },
+      { paint: terrPaintDvinBalk, pts: [[1072, 176, 3.2], [1034, 250, 4.9], [1000, 322, 5.1]] },
+      { paint: terrPaintDvinBalk, pts: [[1230, 176, 2.7], [1206, 250, 3.8], [1146, 350, 4.9], [1110, 404, 4.9]] },
+      { paint: terrPaintDvinBalk, pts: [[1112, 412, 4.6], [1180, 409, 6.2], [1250, 404, 6.2], [1310, 400, 6.2]] },
+      { paint: terrPaintDvinBricks, wet: [[7, 311], [16, 305], [34, 304], [47, 309], [48, 317], [34, 323], [16, 321]], rows: [[62, 312, 7], [54, 322, 10], [84, 332, 8]], pile: [160, 324], straw: [40, 322, 15] },
+    ],
+    clumps: [["wisps", 1206, 702, 34, 8, 4], ["grass", 1100, 696, 24, 5, 6], ["grass", 60, 446, 60, 6, 9], ["grass", 190, 548, 40, 10, 8], ["grass", 1190, 560, 30, 12, 8], ["wisps", 470, 402, 30, 8, 5], ["scrub", 1130, 210, 30, 8, 4], ["stones", 210, 326, 24, 6, 8], ["wisps", 944, 250, 18, 4, 4], ["wisps", 1058, 676, 40, 6, 5], ["wisps", 548, 640, 24, 10, 5], ["grass", 1232, 540, 30, 8, 7], ["wisps", 1120, 470, 40, 12, 5], ["wisps", 300, 480, 34, 12, 5], ["wisps", 1010, 560, 20, 16, 4]],
+  },
+  // [/land dvin]
+  // ----- (end of dvin)
+  // ----- tashir: clearings in the dark forest; its key is `lori`
+  // [land tashir]
+  // [/land tashir]
+  // ----- (end of tashir)
+  // ----- sevan: the old shorelines of the lake; its key is `sevan`
+  // [land sevan]
+  // [/land sevan]
+  // ----- (end of sevan)
+  // ----- ani: the tuff plateau between two gorges; its key is `ani`
+  // [land ani]
+  // [/land ani]
+  // ----- (end of ani)
+  // ----- mari: the pass in the Amanus; its key is `mari`
+  // [land mari]
+  // [/land mari]
+  // ----- (end of mari)
+  // ----- gyumri: the snow plain of Shirak; its key is `gyumri`
+  // [land gyumri]
+  // [/land gyumri]
+  // ----- (end of gyumri)
+  // ----- halidzor: the oak mountains at the end of winter; its key is `halidzor`
+  // [land halidzor]
+  // [/land halidzor]
+  // ----- (end of halidzor)
+  // ----- van: the garden suburb in spring; its key is `van`
+  // [land van]
+  // [/land van]
+  // ----- (end of van)
+  // ----- musadagh: the terraces over the sea; its key is `musadagh`
+  // [land musadagh]
+  // [/land musadagh]
+  // ----- (end of musadagh)
+  // ----- sardarapat: the open wheat plain; its key is `sardarapat`
+  // [land sardarapat]
+  // The plain below Ararat at the end of May 1918 (polish 363). It is open ground, and every field on it runs back toward the
+  // horizon: the margins all lead to one place below Masis. Through the middle, under both roads, goes the great dark wedge of
+  // the green crop, wheat on the left of its middle margin and uncut meadow on the right, with the wind lying in it in broad
+  // pale swathes. Beside it, light, lies the fallow, at the left round the farms and at the right about the station; beyond
+  // that is pasture, and lucerne in the near corner. Poppies stand on the margins, where the plough does not come. The three
+  // hills that stood here (TERR_RELIEF) are gone: the plain is level.
+  sardarapat: {
+    tones: {
+      mid: [[196, 184, 96], [0.97, 0.97, 1.02], 1.16], low: [[122, 140, 60], [0.8, 0.78, 0.84], 1.2], lit: [[224, 206, 112], [1.06, 1.08, 1.14], 1.15], verge: [[176, 170, 92], [0.9, 0.86, 0.92], 1.1],
+      wheat: [[104, 134, 58], [0.72, 0.655, 0.71], 1.22], mead: [[116, 146, 60], [0.79, 0.735, 0.79], 1.22], wind: [[158, 176, 86], [0.93, 0.93, 1.03], 1.14], crest: [[190, 198, 110], [1.05, 1.08, 1.2], 1.1],
+      fallow: [[224, 190, 110], [1.03, 1.04, 1.16], 1.12], weeds: [[192, 180, 91], [0.97, 0.95, 1.05], 1.13], past: [[166, 176, 80], [0.92, 0.9, 0.97], 1.18], clover: [[100, 132, 58], [0.78, 0.72, 0.78], 1.2], orch: [[184, 172, 92], [0.94, 0.96, 1.05], 1.12],
+    },
+    floor: "mid", verge: "verge", growth: "low", flowers: [[230, 88, 46], [244, 232, 200]], stones: [], rocks: [[5, 0.8], [0, 0.75], [1, 0.9], [2, 0.8], [6, 0.8]],
+    belt: [
+      { of: "wood", pts: [[104, 163], [200, 160]], tall: 9, gap: 0.12 },
+      { of: "roofs", pts: [[56, 164], [104, 163]], tall: 7, n: 2 },
+      { of: "hedge", pts: [[318, 157], [462, 153]], tall: 3.6, gap: 0.3 },
+      { of: "poplars", pts: [[548, 150], [606, 149]], tall: 12, gap: 0 },
+      { of: "scrub", pts: [[800, 164], [930, 161]], tall: 4, gap: 0.86 },
+      { of: "poplars", pts: [[1040, 150], [1096, 157], [1172, 168], [1250, 182]], tall: 19, gap: 0.2 },
+    ],
+    farFields: [
+      { of: "wheat", air: 0.5, pts: [[536, 178], [560, 163], [604, 147], [686, 146], [678, 162], [664, 178]] }, { of: "mead", air: 0.52, pts: [[674, 178], [686, 162], [692, 146], [756, 147], [792, 163], [822, 178]] },
+      { of: "fallow", air: 0.55, pts: [[830, 178], [806, 164], [784, 154], [900, 154], [964, 164], [1014, 178]] }, { of: "fallow", air: 0.5, pts: [[300, 178], [360, 166], [440, 156], [560, 155], [540, 166], [522, 178]] },
+      { of: "wheat", air: 0.6, pts: [[-60, 176], [-20, 160], [70, 156], [250, 156], [180, 164], [70, 172]] }, { of: "wheat", air: 0.16, pts: [[232, 180], [250, 168], [264, 159], [270, 157], [330, 157], [400, 158], [452, 158], [458, 160], [470, 168], [482, 176], [440, 182], [320, 183]] }, { of: "clover", air: 0.62, pts: [[1060, 172], [1020, 160], [1010, 155], [1180, 155], [1290, 162], [1340, 172], [1200, 176]] },
+    ],
+    lines: {
+      a: [[541, 166, 0], [500, 236, 0], [437, 340, 0], [381, 426, 0], [324, 520, 0], [286, 586, 0], [240, 652, 0], [154, 790, 0]],
+      b: [[660, 166, 0], [642, 246, 0], [628, 330, 0], [614, 392, 0], [604, 424, 0], [582, 452, 0], [572, 500, 0], [560, 580, 0], [546, 680, 0], [522, 790, 0]],
+      d: [[818, 166, 0], [846, 250, 0], [876, 340, 0], [902, 420, 0], [928, 490, 0], [962, 596, 0], [992, 690, 0], [1026, 790, 0]],
+      e: [[1016, 166, 0], [1084, 232, 0], [1150, 296, 0], [1248, 388, 0], [1340, 476, 0]],
+      l: [[302, 166, 0], [206, 232, 0], [90, 312, 0], [-60, 414, 0]],
+    },
+    masses: [
+      { of: "past", edge: "grass", cut: 4, pts: [[-60, 150], "l"] },
+      { of: "fallow", edge: "clean", cut: 3, pts: ["l", [-60, 600], [286, 586], "-a"] },
+      { of: "clover", edge: "grass", cut: 4, pts: [[-60, 566], [200, 566], [286, 586], [240, 652], [154, 790], [-60, 790]] },
+      { of: "fallow", edge: "clean", cut: 3, pts: ["d", [1340, 790], "-e"] },
+      { of: "past", edge: "grass", cut: 4, pts: ["e", [1340, 150]] },
+      // green ground about two empty plots, which lay on a soil of their own value
+      { of: "wheat", edge: "level", cut: 2, pts: [[244, 180], [262, 160], [300, 150], [370, 150], [440, 158], [492, 172], [460, 186], [390, 194], [300, 196]] },
+      { of: "past", edge: "level", cut: 4, pts: [[1030, 436], [1084, 428], [1150, 432], [1208, 458], [1262, 500], [1340, 566], [1340, 612], [1270, 576], [1196, 540], [1130, 510], [1066, 486]] },
+      { of: "orch", edge: "grass", cut: 4, pts: [[976, 640], [1060, 628], [1180, 622], [1340, 600], [1340, 790], [1026, 790], [992, 690]] },
+      { of: "wheat", edge: "clean", cut: 3, pts: ["a", "-b"] },
+      { of: "mead", edge: "clean", cut: 3, pts: ["b", "-d"] },
+    ],
+    marks: [
+      { paint: terrPaintSardarapatLands, left: "l", right: "a", of: "fallow", lands: [[0.45, 0.76, "weeds"]], tufts: [[0.14, 300], [0.34, 236], [0.3, 440], [0.9, 262], [0.86, 420], [0.92, 480]], furrows: [[0.3, 0.42, 250, 420, 4], [0.24, 0.32, 400, 500, 3], [0.82, 0.93, 250, 360, 4]] },
+      { paint: terrPaintSardarapatLands, left: "d", right: "e", of: "fallow", lands: [[0.26, 0.56, "weeds"]], tufts: [[0.12, 250], [0.16, 400], [0.1, 520], [0.72, 460], [0.8, 560], [0.68, 610]], furrows: [[0.62, 0.72, 420, 580, 4], [0.08, 0.2, 330, 430, 3]] },
+      { paint: terrPaintSardarapatWind, on: ["wheat", "mead"], swathes: [
+        [[486, 262, 6], [560, 244, 14], [620, 250, 12], [690, 272, 0]], [[690, 214, 0], [742, 204, 9], [800, 210, 7]],
+        [[400, 420, 0], [470, 372, 22], [560, 352, 27], [650, 366, 23], [730, 372, 11], [800, 352, 0]],
+        [[330, 530, 10], [410, 470, 32], [500, 452, 38], [590, 474, 34], [680, 500, 27], [760, 488, 12], [840, 440, 0]],
+        [[440, 600, 0], [520, 588, 22], [610, 600, 22], [700, 588, 0]],
+        [[840, 560, 0], [890, 540, 20], [946, 552, 10]],
+        [[220, 760, 26], [330, 708, 40], [450, 704, 42], [580, 730, 30], [700, 712, 14], [790, 690, 0]] ] },
+      { paint: terrPaintSardarapatStand, on: ["wheat", "mead"], left: "a", right: "d" },
+      { paint: terrPaintSardarapatMargin, on: "b", wide: 5, of: "wind", overgrown: 1 },
+      { paint: terrPaintSardarapatMargin, on: "a", side: -1, wide: 4 },
+      { paint: terrPaintSardarapatMargin, on: "d", side: 1, wide: 4 },
+      { paint: terrPaintSardarapatPoppies, at: [["a", 456, 40, 18], ["a", 386, 14, 7], ["b", 214, 20, 6], ["b", 552, 36, 8], ["d", 246, 22, 7], ["d", 612, 34, 11], ["d", 690, 14, 8], ["b", 712, 14, 8]] },
+    ],
+    clumps: [["grass", 214, 344, 24, 4, 7], ["grass", 150, 468, 24, 4, 7], ["grass", 1024, 572, 26, 4, 7], ["grass", 1190, 330, 40, 10, 9], ["grass", 60, 300, 40, 8, 9], ["grass", 120, 700, 60, 9, 10], ["grass", 1236, 690, 30, 10, 8]],
+  },
+  // [/land sardarapat]
+  // ----- (end of sardarapat)
+  // ----- stepanakert92: the town's outskirts under snow; its key is `stepanakert92`
+  // [land stepanakert92]
+  // [/land stepanakert92]
+  // ----- (end of stepanakert92)
+  // ----- shushi: the limestone upland in autumn; its key is `shushi`
+  // [land shushi]
+  // [/land shushi]
+  // ----- (end of shushi)
 };
 // Who paints a kind of worked land. `tall`: a standing crop, which shows the flank of its stalks along the near edge.
 const TERR_LAND_USES = {
@@ -27254,7 +27682,7 @@ function terrPlanLand(F) {
     // (the corners are rounded, where the team turns)
     for (let pass = 0; pass < 2; pass++) { const was = raw.map(q => q.slice()), n = raw.length; raw.forEach((q, i) => { for (const j of [0, 1]) q[j] = (was[(i + n - 1) % n][j] + 2 * was[i][j] + was[(i + 1) % n][j]) / 4; }); }
     const line = w.pts ? terrLandCut(terrLandLine(w.pts, 5, true), r, 1.6) : terrLandCut(terrLandNormals(raw.map(q => ({ x: q[0], y: q[1], w: 0 })), true), r, 4);
-    return { w, U: TERR_LAND_USES[w.use], of: w.of, at, line, long: parts * 8 };
+    return { w, U: TERR_LAND_USES[w.use] || w.use, of: w.of, at, line, long: parts * 8 };
   });
 
   // The banks. Where a road, a pad or a house stands in the way of one, or where its foot would crowd the road below it,
@@ -27340,7 +27768,7 @@ function terrPaintLand(c) {
   c.beginPath(); terrBedPath(c, terrRoadPlan().stamps, terrLandVerge); c.fill();
   terrPaintLandFar(c);
   for (const t of F.tracks || []) terrPaintTrack(c, t, G.r);
-  plan.banks.forEach((b, k) => TERR_LAND_BANKS[b.of](c, b, mulberry32(LVLSEED * 13 + 811 * k + 3)));
+  plan.banks.forEach((b, k) => (TERR_LAND_BANKS[b.of] || b.of)(c, b, mulberry32(LVLSEED * 13 + 811 * k + 3)));
   for (const w of plan.water) terrPaintCanal(G, w);
   if (plan.heads.length) terrPaintBloomHeads(G);
 }
@@ -27397,6 +27825,246 @@ function terrPaintFarFields(c) {
     for (let x = -60; x <= VW + 60; x += 12) c.lineTo(x, high + (low - high) * (0.5 + 0.3 * step(x / 60)));
     c.fill(); c.restore();
   }
+}
+// ----- the far belt (polish 363) -----
+// Between the skyline and the field every country had the same row of round bushes and dashes at one even spacing ("like a
+// printed border", "some clumps look like scribbled lettering": all four judges of round 16C). An entry of TERR_LAND may say
+// what stands there instead, as `belt`: a list, and where the list names nothing the plain is bare, which is half of the
+// picture. Each thing in it is
+//   { of: one of TERR_FAR (or a painter), pts: the line it stands along, left to right, in screen units, tall: its height }
+// and may have: gap (0 to 1): how much of the line stands open, in stretches of uneven length; air (0 to 1): the haze on it,
+// which otherwise comes with the distance; hue: a colour of its own; and what its painter asks for. The belt runs from y 140,
+// the foot of the skyline, to 170, where the field begins. `tall` is meant for y 170 and shrinks with the distance; a line
+// that runs from near to far draws the eye in, and one may begin on the field itself (to y 190 or so) and run back.
+// Everything is one flat mass with a level foot, a lit side and no ink: at this size ink closes up and reads as writing.
+const TERR_FAR = {
+  poplars: terrFarPoplars,   // tall slim trees in a row, along a canal or a road
+  wood: terrFarWood,         // broad crowns grown into one mass
+  firs: terrFarFirs,         // the same of firs, with snow on them in a snowbound country
+  orchard: terrFarOrchard,   // small round trees in planted rows. rows: how many (3), deep: from the first to the last
+  hedge: terrFarHedge,       // a low long band of brush
+  reeds: terrFarReeds,       // a pale stand of reed, ragged above
+  scrub: terrFarScrub,       // a few low humps, far apart
+  water: terrFarGlint,       // a reach of river, canal or lake: tall is its breadth
+  wall: terrFarWall,         // a low wall of mud or field stone
+  posts: terrFarPosts,       // a fence: posts, some of them leaning, and a rail that is down in places
+  roofs: terrFarRoofs,       // houses. n: how many, roof: colour of a pitched roof (without one they are flat)
+  ricks: terrFarRicks,       // hay or straw in ricks. n: how many
+  drift: terrFarDrift,       // a long low bank of blown snow
+};
+function terrPaintFarBelt(c, open) {
+  const plan = terrPatchPlan, F = TERR_LAND[terrScene.name], B = terrScene.biome, y0 = HORIZON - BACKDROP_LIFT, y1 = PSP.sTop;
+  const air = terrMix(F.haze || terrRgb(THEME.top), terrRgb(THEME.sky[2]), 0.45);
+  const shore = LAKE ? terrLakeShape() : null;
+  // from the far end of the plain to the near one, whatever order they are written in
+  const list = F.belt.map((w, i) => ({ w, i, y: Math.max(...w.pts.map(q => q[1])) })).sort((a, b) => a.y - b.y || a.i - b.i);
+  for (const { w, i } of list) {
+    const r = mulberry32(LVLSEED * 41 + 977 * i + 13), P = w.pts, x0 = P[0][0], x1 = P[P.length - 1][0], ways = terrNoise(r, 17);
+    const near = y => (y - y0) / (y1 - y0), wet = (x, y) => { if (!LAKE || y < HORIZON + 2) return false; const o = unprojGround(x, y); return shore.inside(o.x, o.y, 1.02); };
+    const K = {
+      c, r, w, B, F, plan, x0, x1, ways,
+      // the line at x, and the height a thing has where it stands
+      y(x) { let k = 0; while (k < P.length - 2 && x > P[k + 1][0]) k++; const a = P[k], b = P[k + 1], t = Math.max(0, Math.min(1, (x - a[0]) / (b[0] - a[0] || 1))); return a[1] + (b[1] - a[1]) * t; },
+      tall: y => w.tall * (0.42 + 0.58 * Math.max(0, Math.min(1.35, near(y)))),
+      // a colour as it looks from here
+      tone(rgb, y, lift, alpha) { return terrCss(terrMix(terrLit(rgb, lift || 0), air, w.air === undefined ? Math.max(0.05, 0.66 - 0.5 * near(y)) : w.air), alpha); },
+      // nothing stands in the lake, in a road, on a pad or a plot, or behind what stands in the first row of the field
+      free: (x, y) => x > -30 && x < VW + 30 && !wet(x, y) && (y < y1 - 5 || (open(x) && plan.roadGap(x, y + 2) > 6 && !plan.siteAt(x, y + 2))),
+      // the stretches of the line that are grown, each [from, to]
+      runs(least, most) {
+        const out = [], gap = w.gap === undefined ? 0.2 : w.gap;
+        for (let x = x0; x < x1 - 2;) {
+          const e = Math.min(x1, x + least + r() * (most - least));
+          out.push([x, x1 - e < least * 0.4 ? x1 : e]);
+          x = out[out.length - 1][1] + (e - x) * gap / Math.max(0.05, 1 - gap) * (0.4 + 1.2 * r());
+        }
+        return out;
+      },
+      // the shade at the foot, thrown to the right as everything's is
+      foot(a, b, y, h) { c.fillStyle = K.tone(TERR_LAND_SHADE, y, 0, 0.2); c.beginPath(); c.moveTo(a, y - 0.3); c.lineTo(b, y - 0.3); c.lineTo(b + h * 0.7, y + h * 0.16); c.lineTo(a + h * 0.5, y + h * 0.2); c.closePath(); c.fill(); },
+      // a mass, and the light on it: the same outline again, a little up and to the left, inside itself
+      mass(path, y, dark, lit, h, up = 0.2) {
+        c.save(); c.beginPath(); path(c); c.fillStyle = dark; c.fill(); c.clip();
+        c.translate(-h * 0.1, -h * up); c.beginPath(); path(c); c.fillStyle = lit; c.fill(); c.restore();
+      },
+    };
+    (TERR_FAR[w.of] || w.of)(K);
+  }
+}
+const terrFarLeaf = K => (K.w.hue ? [terrLit(K.w.hue, -0.34), K.w.hue] : K.B.snow ? [[66, 80, 92], [104, 120, 128]] : [terrMix(K.B.leaf[0], K.B.leaf[1], 0.2), K.B.leaf[1]]);
+function terrFarPoplars(K) {
+  const { c, r } = K, [deep, leaf] = terrFarLeaf(K), dark = new Path2D(), lit = new Path2D();
+  let last = 0;
+  for (const [a, b] of K.runs(16, 74)) for (let x = a; x < b;) {
+    // (planted at one time and in one line, but some died, and none grew as tall as the next)
+    const y = K.y(x), h = K.tall(y) * (0.7 + 0.3 * K.ways(x / 23) + r() * 0.3), w = h * (0.11 + r() * 0.05), lean = (r() - 0.4) * h * 0.05;
+    if (r() > 0.09 && K.free(x, y)) {
+      for (const [p, right] of [[dark, w], [lit, -w * 0.1]]) { p.moveTo(x - w * 0.3, y); p.quadraticCurveTo(x - w * 1.5, y - h * 0.42, x + lean, y - h); p.quadraticCurveTo(x + right * 1.5, y - h * 0.4, x + right * 0.3, y); p.closePath(); }
+      K.foot(x - w, x + w * 0.6, y, h * 0.5);
+      last = y;
+    }
+    x += h * (0.13 + r() * r() * 0.2 + (r() < 0.1 ? 0.35 : 0));
+  }
+  if (!last) return;
+  const y = K.y((K.x0 + K.x1) / 2);
+  c.fillStyle = K.tone(deep, y, -0.1); c.fill(dark);
+  c.fillStyle = K.tone(leaf, y, 0.06); c.fill(lit);
+}
+// crowns side by side along a run, low at both its ends: [x, y, height]
+function terrFarCrowns(K, a, b, step) {
+  const { r } = K, out = [];
+  for (let x = a; x < b;) {
+    const y = K.y(x), t = (x - a) / Math.max(1, b - a), h = K.tall(y) * (0.42 + 0.5 * Math.pow(Math.sin(Math.PI * Math.min(0.97, Math.max(0.03, t))), 0.6)) * (1 + 0.26 * K.ways(x / 19)) * (0.86 + r() * 0.28);
+    if (K.free(x, y)) out.push([x, y, h]); else out.push(null);
+    x += h * (step + r() * step * 0.8);
+  }
+  // (cut where something stands in the way)
+  const parts = [[]];
+  for (const q of out) if (q) parts[parts.length - 1].push(q); else if (parts[parts.length - 1].length) parts.push([]);
+  return parts.filter(p => p.length);
+}
+function terrFarWood(K) {
+  const [deep, leaf] = terrFarLeaf(K);
+  for (const [a, b] of K.runs(34, 120)) for (const row of terrFarCrowns(K, a, b, 0.34)) {
+    const y = row[0][1], h = Math.max(...row.map(q => q[2])), end = row[row.length - 1];
+    K.foot(row[0][0] - h * 0.2, end[0] + h * 0.3, y, h);
+    K.mass(p => {
+      for (const [x, yy, th] of row) { p.moveTo(x + th * 0.46, yy - th * 0.56); p.ellipse(x, yy - th * 0.56, th * 0.46, th * 0.44, 0, 0, Math.PI * 2); }
+      p.moveTo(row[0][0] - h * 0.2, y); row.forEach(q => p.lineTo(q[0], q[1] - q[2] * 0.5)); p.lineTo(end[0] + h * 0.24, end[1]); p.closePath();
+    }, y, K.tone(deep, y, -0.12), K.tone(leaf, y, 0), h);
+  }
+}
+function terrFarFirs(K) {
+  const { c } = K, snow = K.B.snow, [deep, leaf] = K.w.hue || snow ? terrFarLeaf(K) : [K.B.leaf[0], terrMix(K.B.leaf[0], K.B.leaf[1], 0.5)];
+  for (const [a, b] of K.runs(26, 96)) for (const row of terrFarCrowns(K, a, b, 0.26)) {
+    const y = row[0][1], h = Math.max(...row.map(q => q[2])), end = row[row.length - 1];
+    K.foot(row[0][0] - h * 0.2, end[0] + h * 0.2, y, h);
+    c.fillStyle = K.tone(deep, y, -0.1); c.beginPath();
+    for (const [x, yy, th] of row) { c.moveTo(x - th * 0.27, yy); c.lineTo(x - th * 0.13, yy - th * 0.5); c.lineTo(x - th * 0.18, yy - th * 0.5); c.lineTo(x, yy - th * 1.12); c.lineTo(x + th * 0.18, yy - th * 0.5); c.lineTo(x + th * 0.13, yy - th * 0.5); c.lineTo(x + th * 0.27, yy); c.closePath(); }
+    c.fill();
+    c.fillStyle = snow ? K.tone(snow === true ? [240, 245, 250] : snow, y, 0, 0.9) : K.tone(leaf, y, 0.04); c.beginPath();
+    for (const [x, yy, th] of row) { c.moveTo(x - th * 0.02, yy - th * 1.08); c.lineTo(x - th * 0.17, yy - th * 0.5); c.lineTo(x - th * 0.05, yy - th * 0.58); c.closePath(); if (!snow) { c.moveTo(x - th * 0.12, yy - th * 0.48); c.lineTo(x - th * 0.25, yy - th * 0.04); c.lineTo(x - th * 0.06, yy - th * 0.12); c.closePath(); } }
+    c.fill();
+  }
+}
+function terrFarOrchard(K) {
+  const { c, r, w } = K, [deep, leaf] = terrFarLeaf(K), rows = w.rows || 3, mid = (K.x0 + K.x1) / 2, h0 = K.tall(K.y(mid)), deepth = w.deep || h0 * 0.62 * (rows - 1), slant = (r() - 0.5) * h0 * 1.2;
+  // the ground under the trees is tilled, and darker for their shade
+  const at = (x, k) => K.y(x) - deepth * (1 - k), y = K.y(mid);
+  c.fillStyle = K.tone(terrMix(K.B.earth, deep, 0.6), y, 0, 0.8); c.beginPath();
+  c.moveTo(K.x0 - slant - h0 * 0.3, at(K.x0, 0) - 0.4); c.lineTo(K.x1 - slant - h0 * 0.2, at(K.x1, 0) - 0.4); c.lineTo(K.x1 + h0 * 0.5, at(K.x1, 1) + h0 * 0.16); c.lineTo(K.x0 - h0 * 0.1, at(K.x0, 1) + h0 * 0.16); c.closePath(); c.fill();
+  for (let k = 0; k < rows; k++) {
+    const u = rows > 1 ? k / (rows - 1) : 1, dark = new Path2D(), lit = new Path2D(), h = h0 * (0.78 + 0.22 * u);
+    for (let x = K.x0 - slant * (1 - u) + r() * h * 0.4; x < K.x1 - slant * (1 - u); x += h * (0.5 + r() * r() * 0.5)) {
+      const yy = at(x, u), th = h * (0.72 + 0.2 * K.ways(x / 15 + k * 5) + r() * 0.34);
+      if (r() < 0.07 || !K.free(x, yy)) continue;
+      dark.moveTo(x + th * 0.42, yy - th * 0.44); dark.ellipse(x, yy - th * 0.44, th * 0.42, th * 0.42, 0, 0, Math.PI * 2);
+      lit.moveTo(x + th * 0.18, yy - th * 0.56); lit.ellipse(x - th * 0.1, yy - th * 0.56, th * 0.28, th * 0.25, 0, 0, Math.PI * 2);
+    }
+    c.fillStyle = K.tone(deep, y - (1 - u) * 5, -0.06); c.fill(dark);
+    c.fillStyle = K.tone(leaf, y - (1 - u) * 5, 0.08); c.fill(lit);
+  }
+}
+function terrFarHedge(K) {
+  const [deep, leaf] = terrFarLeaf(K), { r } = K;
+  for (const [a, b] of K.runs(36, 150)) {
+    const top = [], foot = [], y = K.y((a + b) / 2), h = K.tall(y);
+    let shut = false;
+    for (let x = a; x <= b; x += 2.4) {
+      const yy = K.y(x), t = Math.min(1, (x - a) / 9, (b - x) / 14);
+      if (!K.free(x, yy)) { shut = true; continue; }
+      top.push([x, yy - h * Math.max(0.05, t) * (0.62 + 0.3 * K.ways(x / 13) + r() * 0.22)]); foot.push([x, yy]);
+    }
+    if (top.length < 4 || shut && foot[foot.length - 1][0] - foot[0][0] > top.length * 3.4) continue;
+    K.foot(a, b - 4, y, h * 0.8);
+    K.mass(p => terrLandBand(p, top, foot), y, K.tone(deep, y, -0.1), K.tone(leaf, y, -0.04), h, 0.36);
+  }
+}
+function terrFarReeds(K) {
+  const { c, r, w } = K, pale = w.hue || terrMix(K.B.tip, [214, 196, 128], 0.5), deep = terrMix(pale, K.B.blade, 0.6);
+  for (const [a, b] of K.runs(30, 110)) {
+    const y = K.y((a + b) / 2), h = K.tall(y), body = new Path2D(), lit = new Path2D();
+    for (let x = a; x < b; x += h * 0.085 * (0.7 + r() * 0.8)) {
+      const yy = K.y(x), t = Math.min(1, (x - a) / 16 + 0.15, (b - x) / 16 + 0.15), hh = h * t * (0.6 + 0.24 * K.ways(x / 11) + r() * 0.34), lean = h * (0.05 + r() * 0.16);
+      if (!K.free(x, yy)) continue;
+      const p = r() < 0.4 ? lit : body, half = h * 0.11;
+      p.moveTo(x - half, yy); p.lineTo(x + lean - half * 0.2, yy - hh); p.lineTo(x + lean + half * 0.5, yy - hh * 0.86); p.lineTo(x + half, yy); p.closePath();
+    }
+    c.fillStyle = K.tone(deep, y); c.fill(body);
+    c.fillStyle = K.tone(pale, y, 0.06); c.fill(lit);
+  }
+}
+function terrFarScrub(K) {
+  const { r } = K, deep = K.w.hue || K.B.scrub;
+  for (const [a, b] of K.runs(5, 26)) {
+    const y = K.y(a), h = K.tall(y), humps = [];
+    for (let x = a; x < b; x += h * (0.7 + r() * 0.7)) if (K.free(x, y)) humps.push([x, h * (0.45 + r() * 0.55)]);
+    if (!humps.length) continue;
+    K.foot(humps[0][0] - h * 0.3, humps[humps.length - 1][0] + h * 0.4, y, h * 0.7);
+    K.mass(p => { for (const [x, th] of humps) { p.moveTo(x - th * 0.8, y); p.quadraticCurveTo(x - th * 0.74, y - th * 0.9, x - th * 0.1, y - th); p.quadraticCurveTo(x + th * 0.7, y - th * 0.8, x + th * 0.86, y); p.closePath(); } }, y, K.tone(deep, y, -0.28), K.tone(deep, y, 0.02), h, 0.24);
+  }
+}
+function terrFarGlint(K) {
+  const { c, w } = K, y = K.y((K.x0 + K.x1) / 2), hue = w.hue || [116, 158, 172];
+  const lay = (k, dy, css) => { const a = [], b = []; for (let i = 0; i <= 24; i++) { const x = K.x0 + (K.x1 - K.x0) * i / 24, yy = K.y(x), h = K.tall(yy) / 2 * k * Math.sqrt(Math.sin(Math.PI * Math.min(0.98, Math.max(0.02, i / 24)))) * (1 + 0.3 * K.ways(x / 27)); a.push([x, yy - h + dy]); b.push([x, yy + h + dy]); } c.fillStyle = css; c.beginPath(); terrLandBand(c, a, b); c.fill(); };
+  lay(1.5, -0.3, K.tone(terrMix(K.B.blade, TERR_LAND_SHADE, 0.3), y, 0, 0.55));
+  lay(1, 0, K.tone(hue, y));
+  lay(0.34, -0.12, K.tone(hue, y, 0.55));
+}
+function terrFarWall(K) {
+  const { r, B } = K, stone = K.w.hue || B.wall[0];
+  for (const [a, b] of K.runs(30, 90)) {
+    const top = [], foot = [], y = K.y((a + b) / 2), h = K.tall(y);
+    for (let x = a, step = 0; x <= b; x += 3) { const yy = K.y(x); if (!K.free(x, yy)) continue; if (r() < 0.2) step = r() * 0.2; top.push([x, yy - h * (0.8 + step)]); foot.push([x, yy]); }
+    if (top.length < 4) continue;
+    K.foot(a, b, y, h);
+    K.mass(p => terrLandBand(p, top, foot), y, K.tone(stone, y, 0.22), K.tone(stone, y, 0.22), h, 0);
+    K.mass(p => terrLandBand(p, top.map(q => [q[0], q[1] + h * 0.26]), foot), y, K.tone(stone, y, -0.24), K.tone(stone, y, -0.24), h, 0);
+  }
+}
+function terrFarPosts(K) {
+  const { c, r, w, B } = K, wood = w.hue || (B.snow ? [92, 82, 84] : [126, 104, 78]);
+  let was = null;
+  for (const [a, b] of K.runs(40, 130)) for (let x = a; x < b;) {
+    const y = K.y(x), h = K.tall(y) * (0.8 + r() * 0.3), lean = (r() - 0.5) * h * 0.34, half = Math.max(0.4, h * 0.09), up = K.free(x, y) && r() > 0.08;
+    if (up) {
+      c.fillStyle = K.tone(wood, y, -0.1); c.beginPath(); c.moveTo(x - half, y); c.lineTo(x + lean - half, y - h); c.lineTo(x + lean + half, y - h); c.lineTo(x + half, y); c.closePath(); c.fill();
+      if (was && x - was[0] < h * 2.6 && r() > 0.24) { c.strokeStyle = K.tone(wood, y, 0.06); c.lineWidth = Math.max(0.5, h * 0.09); c.beginPath(); c.moveTo(was[0], was[1]); c.lineTo(x + lean * 0.7, y - h * (0.6 + r() * 0.14)); c.stroke(); }
+      was = [x + lean * 0.7, y - h * 0.66];
+    } else was = null;
+    x += h * (1.3 + r() * 0.7);
+  }
+}
+function terrFarRoofs(K) {
+  const { c, r, w, B } = K, n = w.n || 3, wall = w.hue || B.wall[0], span = (K.x1 - K.x0) / n;
+  const poly = (pts, css) => { c.fillStyle = css; c.beginPath(); pts.forEach((q, i) => (i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]))); c.closePath(); c.fill(); };
+  for (let i = 0; i < n; i++) {
+    const x = K.x0 + span * (i + 0.1 + r() * 0.7), y = K.y(x), h = K.tall(y) * (0.78 + r() * 0.36), wide = h * (0.95 + r() * 0.8), side = h * 0.5, up = h * 0.56;
+    if (!K.free(x, y) || !K.free(x + wide + side, y)) continue;
+    K.foot(x, x + wide + side, y, h);
+    poly([[x, y], [x, y - up], [x + wide, y - up], [x + wide, y]], K.tone(wall, y, 0.12));
+    poly([[x + wide, y], [x + wide, y - up], [x + wide + side, y - up - h * 0.12], [x + wide + side, y - h * 0.1]], K.tone(wall, y, -0.3));
+    if (w.roof) {
+      const roof = B.snow ? terrMix(w.roof, [240, 245, 250], 0.75) : w.roof;
+      poly([[x - h * 0.08, y - up], [x + side * 0.5, y - h], [x + wide + side * 0.5, y - h], [x + wide + h * 0.04, y - up]], K.tone(roof, y, 0.06));
+      poly([[x + wide, y - up], [x + wide + side * 0.5, y - h], [x + wide + side + h * 0.05, y - up - h * 0.1]], K.tone(roof, y, -0.3));
+    } else poly([[x - h * 0.05, y - up], [x + side, y - up - h * 0.16], [x + wide + side + h * 0.04, y - up - h * 0.16], [x + wide, y - up]], K.tone(B.snow ? [240, 245, 250] : wall, y, 0.34));
+    poly([[x + wide * 0.4, y], [x + wide * 0.4, y - up * 0.6], [x + wide * 0.4 + h * 0.16, y - up * 0.6], [x + wide * 0.4 + h * 0.16, y]], K.tone([64, 48, 38], y));
+  }
+}
+function terrFarRicks(K) {
+  const { r, w } = K, n = w.n || 3, hay = w.hue || K.B.dry;
+  for (let i = 0, x = K.x0; i < n; i++) {
+    const y = K.y(x), h = K.tall(y) * (0.6 + r() * 0.5), half = h * 0.52;
+    if (K.free(x, y)) { K.foot(x - half, x + half, y, h); K.mass(p => { p.moveTo(x - half, y); p.quadraticCurveTo(x - half * 1.1, y - h * 0.62, x, y - h); p.quadraticCurveTo(x + half * 1.1, y - h * 0.62, x + half, y); p.closePath(); }, y, K.tone(hay, y, -0.3), K.tone(hay, y, 0.06), h * 1.6, 0.04); }
+    x += (K.x1 - K.x0) / n * (0.4 + r() * 1.2);
+  }
+}
+function terrFarDrift(K) {
+  const { c, w } = K, y = K.y((K.x0 + K.x1) / 2), n = 26, lee = [], crest = [], foot = [];
+  for (let i = 0; i <= n; i++) { const x = K.x0 + (K.x1 - K.x0) * i / n, yy = K.y(x), h = K.tall(yy) * Math.pow(Math.sin(Math.PI * i / n), 0.7) * (1 + 0.3 * K.ways(x / 41)); crest.push([x, yy - h]); lee.push([x + h * 0.4, yy - h * 0.4]); foot.push([x + h * 0.8, yy + h * 0.1]); }
+  c.fillStyle = K.tone([150, 168, 208], y); c.beginPath(); terrLandBand(c, crest, foot); c.fill();
+  c.fillStyle = K.tone(w.hue || [252, 253, 255], y, 0.2); c.beginPath(); terrLandBand(c, crest, lee); c.fill();
 }
 // The growth and the stones: thick in a few places, with rest between them.
 function terrPaintLandDetail(G) {
@@ -27881,52 +28549,55 @@ function terrPaintReaped(G, p) {
     c.strokeStyle = gold(-0.46, 0.8); c.lineWidth = 0.9 * s; c.beginPath(); c.moveTo(x - 0.4 * s, y - 7 * s); c.lineTo(x - 1 * s, y + 2 * s); c.stroke();
   }
 }
-// Land broken with the ard, flat as a table: the furrows run away from the viewer and draw together, each a dark
-// cut as broad as the ridge of turned earth beside it (thin lines made a floor of planks of it), in lands of a few furrows
-// that take the light a little more or less. Along the far end lies the headland where the team turns, ploughed last and
-// the other way, and clods have rolled out into the grass.
+// Land broken with the ard. The furrows used to run away from the viewer, all of one breadth, and at the lower edge of the field
+// they read as planks or a comb (all four judges of round 16C). Now (polish 363) they go across in a long bow, as the team walked,
+// broad near the viewer and narrow far off, some broken, some missed; the lands between them took the light differently; and at
+// the far side lies a headland that was never ploughed clean, from which the grass comes in over the soil in tongues.
 function terrPaintFurrows(G, p) {
-  const { c, r, plan } = G, { w, of, at, long } = p, thin = terrNoise(r, 29), o = r() * 29, n = w.rows, head = 0.1, poly = pts => { c.beginPath(); pts.forEach((q, i) => (i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]))); c.closePath(); c.fill(); };
-  // a balk of dry grass and earth round it, then the soil
-  c.fillStyle = plan.fill(c, "reaped", -0.1, 0.75); c.beginPath(); terrLandTrace(c, p.line, i => 5.5 + 3 * thin(o + i * 0.13)); c.fill();
+  const { c, r, plan } = G, { w, of, at, long } = p, thin = terrNoise(r, 29), o = r() * 29;
+  c.fillStyle = plan.fill(c, "reaped", -0.1, 0.6); c.beginPath(); terrLandTrace(c, p.line, i => 4 + 5 * thin(o + i * 0.11)); c.fill();
   c.fillStyle = plan.fill(c, of); c.beginPath(); terrLandTrace(c, p.line); c.fill();
   c.save(); c.beginPath(); terrLandTrace(c, p.line); c.clip();
-  const x = (t, v) => at(Math.max(0, Math.min(1, t)), v);
-  for (let k = 0; k < n; k += 4 + Math.floor(r() * 3)) { const e = k + 2 + Math.floor(r() * 3); c.fillStyle = plan.css(of, -0.07, x(0.5, 0.4)[1]); poly([x(k / n, head), x(e / n, head), x(e / n, 1), x(k / n, 1)]); }
-  const wide = 0.2 * long / n;
-  for (let k = 0; k <= n; k++) {
-    const t = (k + (r() - 0.5) * 0.22) / n;
-    for (let v = head + r() * 0.02; v < 1;) {
-      const e = Math.min(1, v + 0.2 + r() * 0.5), a = [], b = [], d = [];
-      for (let i = 0; i <= 6; i++) { const u = v + (e - v) * i / 6, q = x(t, u), m = wide * (0.62 + 0.38 * u) * (1 + 0.5 * thin(o + k * 3 + u * 9)) * (i && i < 6 ? 1 : 0.5), sway = wide * (0.5 * thin(o + 11 + k * 0.9 + u * 5) + 2.6 * thin(o + 2 + u * 1.6 + k * 0.03)); a.push([q[0] + sway - m, q[1]]); b.push([q[0] + sway + m * 0.8, q[1]]); d.push([q[0] + sway + m * 2.5, q[1]]); }
-      const y = a[3][1];
-      c.fillStyle = plan.css(of, 0.12, y); c.beginPath(); terrLandBand(c, b, d); c.fill();
-      c.fillStyle = plan.css(of, -0.23, y); c.beginPath(); terrLandBand(c, a, b); c.fill();
-      v = e + 0.015 + r() * 0.03;
+  // the line a furrow at depth v follows: a bow, and a slope to the right
+  const way = (t, v) => at(Math.max(0, Math.min(1, t)), v + 0.3 * (0.5 - t) - 0.16 * Math.sin(Math.PI * t) + 0.018 * thin(o + 5 + t * 7 + v * 3));
+  const rows = [];
+  for (let v = -0.2, k = 0; v < 1.4; k++) { const step = (0.55 + r() * 0.95) * (0.7 + 0.8 * Math.max(0, v)) / w.rows; rows.push([v, step]); v += step; }
+  // lands of a few furrows, a little lighter or darker
+  for (let k = 0; k < rows.length - 3;) {
+    const e = Math.min(rows.length - 1, k + 2 + Math.floor(r() * 3)), a = [], b = [];
+    for (let i = 0; i <= 24; i++) { a.push(way(i / 24, rows[k][0])); b.push(way(i / 24, rows[e][0])); }
+    c.fillStyle = plan.css(of, r() < 0.5 ? -0.09 : 0.06, b[12][1]); c.beginPath(); terrLandBand(c, a, b); c.fill();
+    k = e + Math.floor(r() * 2);
+  }
+  for (const [v, step] of rows) {
+    if (r() < 0.12) continue;
+    for (let t = r() * 0.08; t < 0.98;) {
+      const e = Math.min(1, t + 0.06 + r() * r() * 0.36), a = [], n = 14, deep = Math.abs(way(0.5, v + step)[1] - way(0.5, v)[1]) * (0.2 + r() * 0.16);
+      for (let i = 0; i <= n; i++) a.push(way(t + (e - t) * i / n, v));
+      const y = a[7][1], full = i => Math.min(1, i / 2, (n - i) / 3) * (0.8 + 0.5 * thin(o + v * 40 + t * 9 + i * 0.5));
+      c.fillStyle = plan.css(of, 0.09, y); c.beginPath(); terrLandBand(c, a, a.map((q, i) => [q[0], q[1] + deep * 2.1 * full(i)])); c.fill();
+      c.fillStyle = plan.css(of, -0.17, y); c.beginPath(); terrLandBand(c, a.map((q, i) => [q[0], q[1] - deep * full(i)]), a); c.fill();
+      t = e + 0.012 + r() * r() * 0.16;
     }
   }
-  // crumbs of it on the ridges, thicker here and thinner there
-  for (let i = 0, count = long * 0.7; i < count; i++) {
-    const t = r(), v = head + r() * (1 - head), q = x(t, v), s = terrLandSize(q[1]), rr = (0.6 + r() * r() * 1.5) * s;
-    if (thin(o + 3 + t * 23) < 0.1 || q[1] > VH + 4) continue;
+  // clods, in knots
+  for (let i = 0, count = long * 0.5; i < count; i++) {
+    const t = r(), q = way(t, r()), s = terrLandSize(q[1]), rr = (0.7 + r() * r() * 2) * s;
+    if (thin(o + 3 + t * 17) < 0.2 || q[1] > VH + 4) continue;
     c.fillStyle = plan.css(of, -0.22, q[1]); c.beginPath(); c.ellipse(q[0] + 0.5 * s, q[1] + 0.5 * s, rr, rr * 0.6, 0, 0, Math.PI * 2); c.fill();
-    c.fillStyle = plan.css(of, 0.13, q[1]); c.beginPath(); c.ellipse(q[0], q[1], rr * 0.9, rr * 0.5, 0, 0, Math.PI * 2); c.fill();
-  }
-  // the headland
-  for (const v of [head * 0.3, head * 0.65, head]) for (let t = r() * 0.05; t < 0.98;) {
-    const e = Math.min(1, t + 0.03 + r() * 0.08), pts = []; for (let i = 0; i <= 6; i++) pts.push(x(t + (e - t) * i / 6, v + head * 0.14 * thin(o + 5 + v * 90 + t * 30 + i)));
-    c.fillStyle = plan.css(of, r() < 0.6 ? -0.14 : 0.09, pts[3][1]); c.beginPath(); terrLandLeaf(c, pts, 0.9 + r() * 0.5); c.fill();
-    t = e + r() * 0.06;
+    c.fillStyle = plan.css(of, 0.12, q[1]); c.beginPath(); c.ellipse(q[0], q[1], rr * 0.9, rr * 0.5, 0, 0, Math.PI * 2); c.fill();
   }
   c.restore();
-  // clods along its edges, in knots, and grass that has come over them
-  const blades = terrLandBlades(r);
-  p.line.forEach((q, i) => {
-    const s = terrLandSize(q.y), k = thin(o + 17 + i * 0.16), px = q.x + (r() - 0.5) * 6, py = q.y + q.ny * (r() * 4 - 1) * s;
-    if (q.ny > 0.5 || !G.open(px, py, 6)) return;
-    if (k > 0.05) { const rr = (0.9 + r() * r() * 2.4) * s; c.fillStyle = plan.css(of, -0.28, py); c.beginPath(); c.ellipse(px + 0.5 * s, py + 0.6 * s, rr, rr * 0.6, 0, 0, Math.PI * 2); c.fill(); c.fillStyle = plan.css(of, 0.04, py); c.beginPath(); c.ellipse(px, py, rr, rr * 0.55, 0, 0, Math.PI * 2); c.fill(); }
-    else if (k < -0.2) blades.stand(px, py + 2 * s, (4 + r() * 4) * s, plan.massAt(q.x + q.nx * 12, q.y + q.ny * 12));
-  });
+  // the grass that comes in from the headland and the sides: tongues of the land round it, no two of one length
+  const blades = terrLandBlades(r), line = p.line;
+  for (let i = Math.floor(r() * 4); i < line.length - 4;) {
+    const n = Math.min(line.length - 1 - i, 5 + Math.floor(r() * r() * 16)), mid = line[i + (n >> 1)], s = terrLandSize(mid.y), into = (4 + r() * r() * 15) * s, high = plan.massAt(mid.x + mid.nx * 14, mid.y + mid.ny * 14), a = [], b = [];
+    for (let k = 0; k <= n; k++) { const q = line[i + k], u = Math.sin(Math.PI * k / n); a.push([q.x + q.nx * 7 * s * u, q.y + q.ny * 5 * s * u]); b.push([q.x - q.nx * into * u * (0.75 + 0.5 * thin(o + i + k * 0.7)), q.y - q.ny * into * 0.6 * u * (0.75 + 0.5 * thin(o + i + k * 0.7))]); }
+    c.fillStyle = plan.css(of, -0.26, mid.y, 0.7); c.beginPath(); terrLandBand(c, a, b.map(q => [q[0] + 0.6 * s, q[1] + 1.6 * s])); c.fill();
+    c.fillStyle = plan.fill(c, high); c.beginPath(); terrLandBand(c, a, b); c.fill();
+    for (let k = 1; k < n; k += 1 + Math.floor(r() * 3)) if (G.open(b[k][0], b[k][1], 5)) blades.stand(b[k][0], b[k][1] + s, (3.5 + r() * 4.5) * s, high);
+    i += n + Math.floor(r() * r() * 9);
+  }
   blades.flush(c);
 }
 // Wormwood, the grey-green brush that holds the dry plain where no water comes: low plumes standing in companies, thick in
@@ -28140,7 +28811,7 @@ function terrPaintCanal(G, w) {
     if (knot(i * 0.21 + side * 4) > 0.42) { if (r() < 0.7) stone(x, y, (1.2 + r() * r() * 2.6) * s); } else if (knot(i * 0.3 + side * 7 + 3) > 0.1) blades.stand(x, y + side, (4 + r() * 5) * s, plan.field.growth);
   }
   blades.flush(c);
-  for (const q of w.slabs) (q[3] ? terrPaintCulvert : terrPaintPool)(c, B, r, q);
+  for (const q of w.slabs) if (q.paint) q.paint(G, q, r); else (q[3] ? terrPaintCulvert : terrPaintPool)(c, B, r, q);
 }
 
 // ----- what gathers on any of these fields (polish 362) -----
@@ -28478,6 +29149,606 @@ function terrPaintLimestone(c, bank, r) {
   for (let i = from + r() * 3; i < to; i += 2 + r() * 8) { const q = foot[Math.floor(i)]; blades.stand(q[0], q[1] + 2.4 * s, (4 + r() * 4) * s, low); }
   blades.flush(c);
 }
+
+// ----- painters of single fields (polish 363) -----
+// What only one field has, by the hand that painted the field: one place for each, so that work done in several copies of this
+// file joins without two hands on one line. A painter here is named after its field (terrPaintTushpa...) and is called from the
+// field's own entry in TERR_LAND: under `marks`, or as the `use` of a plot, the `of` of a bank or of a thing in the `belt`.
+// ----- painters of tushpa
+// [paint tushpa]
+// ----- the vale of Tushpa (polish 363) -----
+// The top of the flow. It cooled in a skin and broke into great plates, a few on each step, no two of quite one value; the cracks
+// between open toward the front and close behind it. The wind has left dust in the lee of the steps, and all along its far edge the
+// skin has gone to rubble. (Ropes of lava, bowed one behind the other, were tried: after dark they made a lake of it.)
+// { plates: outlines, which share their corners, dust: [x, y, half width, half height, slope], blocks: [x, y, half width, half
+// height, how many] }
+function terrPaintTushpaLava(G, m, r) {
+  const { c, B, plan } = G, put = [], heap = (x, y, rr) => { if (G.open(x, y, 9)) put.push([x, y, rr * terrLandSize(y)]); };
+  // (the way from one corner to the next is broken in the same places for both plates that meet there)
+  const side = (a, b) => { const back = a[0] > b[0] || (a[0] === b[0] && a[1] > b[1]), [p, q] = back ? [b, a] : [a, b], own = mulberry32(Math.round(p[0] * 7 + p[1] * 131 + q[0] * 17 + q[1] * 311)), out = [p]; for (const t of [0.24, 0.5, 0.78]) { const u = t + (own() - 0.5) * 0.16, k = (own() - 0.5) * 0.24; out.push([p[0] + (q[0] - p[0]) * u - (q[1] - p[1]) * k, p[1] + (q[1] - p[1]) * u + (q[0] - p[0]) * k * 0.6]); } out.push(q); return { pts: back ? out.reverse() : out, u: own(), v: own() }; };
+  const seen = new Set();
+  for (const plate of m.plates) {
+    const y = plate.reduce((a, q) => a + q[1], 0) / plate.length, x = plate.reduce((a, q) => a + q[0], 0) / plate.length, sides = plate.map((a, i) => side(a, plate[(i + 1) % plate.length]));
+    c.fillStyle = plan.css(plan.massAt(x, y), [-0.11, 0.09, -0.04, 0.13, -0.07][Math.floor(r() * 5)], y);
+    c.beginPath(); sides.forEach((s, i) => s.pts.slice(0, -1).forEach((q, k) => (i || k ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])))); c.closePath(); c.fill();
+  }
+  for (const plate of m.plates) plate.forEach((a, i) => {
+    const S = side(a, plate[(i + 1) % plate.length]), key = S.u.toFixed(6), mid = S.pts[2], s = terrLandSize(mid[1]);
+    if (seen.has(key) || S.v < 0.2) return;
+    seen.add(key);
+    // open at the lower end, a hair at the upper one
+    const L = S.pts[0][1] > S.pts[4][1] ? S.pts.slice().reverse() : S.pts, wide = k => (0.3 + (0.5 + S.u) * k / 4) * 1.5 * s, of = plan.massAt(mid[0], mid[1]), band = (dx, dy, css, k) => { c.fillStyle = css; c.beginPath(); terrLandBand(c, L.map((q, j) => [q[0] + dx - wide(j) * k, q[1] + dy - wide(j) * k * 0.4]), L.map((q, j) => [q[0] + dx + wide(j) * k, q[1] + dy + wide(j) * k * 0.4])); c.fill(); };
+    band(1.1 * s, 1.1 * s, plan.css(of, 0.2, mid[1]), 0.9); band(0, 0, plan.css("lava", -0.46, mid[1]), 1);
+  });
+  for (const [x, y, rx, ry, slope] of m.dust) for (const [k, lift] of [[1, -0.2], [0.72, 0]]) terrLandBrushed(c, x, y, rx * k, ry * k, slope, plan.css("seam", lift, y), r);
+  // the rubble
+  const knot = terrNoise(r, 23), rim = plan.masses.find(q => q.of === "lava").line;
+  rim.forEach((q, i) => { if (q.w > 0.1 || q.ny > -0.25 || !terrLandSeen(q)) return; const k = knot(i * 0.23); for (let j = 0; j < (k > 0.15 ? 3 : k > -0.2 ? 1 : 0); j++) heap(q.x + (r() - 0.5) * 9, q.y - 3 + r() * 9, (1.4 + r() * r() * 5) * (0.7 + k * 0.7)); });
+  for (const [x, y, rx, ry, count] of m.blocks) for (let i = 0; i < count; i++) { const a = r() * Math.PI * 2, d = Math.pow(r(), 0.7); heap(x + Math.cos(a) * d * rx, y + Math.sin(a) * d * ry, (i ? 1.6 + r() * r() * 4 : 6) * (1.15 - 0.5 * d)); }
+  put.sort((a, b) => a[1] - b[1]);
+  for (const [x, y, rr] of put) terrInkStone(c, x, y, rr * 1.15, rr * 0.8, terrValueTone(B.rock[1], plan.toneOf("slab", y), 1.02 + r() * 0.3, 1), r, 0);
+}
+// The front of the lava (polish 363): blue-black rock that cooled in columns, standing in bundles, no two bundles broken off at one
+// height; blocks have come away and lie in the dust before it.
+function terrPaintTushpaFront(c, bank, r) {
+  const plan = terrPatchPlan, B = terrBiome(), L = bank.L, n = L.length, mid = L[n >> 1], s = terrLandSize(mid.y), slow = terrNoise(r, 31), o = r() * 31;
+  const lip = L.map((q, i) => [q.x, q.y + slow(o + i * 0.21) * 2 * s * Math.min(1, q.w / 12)]), foot = L.map((q, i) => [q.x + q.w * 0.1, q.y + q.w * (0.98 + 0.12 * slow(o + 9 + i * 0.2))]), at = terrLandFace(lip, foot);
+  const tall = i => L[Math.max(0, Math.min(n - 1, Math.round(i)))].w, ground = plan.toneOf("lava", mid.y), rock = (k, a) => terrCss(terrValueTone(terrMix(B.rock[1], ground, 0.4), ground, k, 1), a);
+  const band = (a, b, css) => { c.fillStyle = css; c.beginPath(); terrLandBand(c, a, b); c.fill(); }, shape = (pts, css) => { c.fillStyle = css; c.beginPath(); pts.forEach((q, i) => (i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]))); c.closePath(); c.fill(); };
+  band(foot, foot.map((q, i) => [q[0] + L[i].w * 0.6, q[1] + L[i].w * (0.36 + 0.14 * slow(o + 13 + i * 0.14))]), terrCss(TERR_LAND_SHADE, 0.3));
+  band(lip, foot, rock(0.62));
+  for (let i = 0.2 + r(); i < n - 1.2;) {
+    // one bundle: columns of one height, each with a face to the light and one away from it
+    const count = 2 + Math.floor(r() * 4), top = r() < 0.55 ? 0 : 0.14 + r() * 0.34, bot = 0.9 + r() * 0.2, tone = (r() - 0.5) * 0.22;
+    for (let k = 0; k < count && i < n - 1.1; k++) {
+      const w = (0.6 + r() * r() * 1.5) * s, e = Math.min(n - 1, i + w), h = tall(i), t = Math.max(0, top + (r() - 0.5) * 0.08), m = i + (e - i) * 0.45, cap = Math.min(0.24, 3.4 * s / Math.max(6, h));
+      if (h > 5 * s) {
+        shape([at(i, t), at(m, t), at(m, bot + 0.04), at(i, bot)], rock(1.36 + tone));
+        shape([at(m, t), at(e, t), at(e, bot), at(m, bot + 0.04)], rock(0.84 + tone));
+        shape([at(i, t + cap * 0.3), at(m, t - cap * 0.5), at(e, t + cap * 0.2), at(m, t + cap)], rock(1.86 + tone));
+      }
+      i = e;
+    }
+    if (r() < 0.4) i += 0.4 + r() * 1.1;
+  }
+  c.lineCap = "round";
+  for (let i = 0; i < n - 1; i++) {
+    const k = Math.min(1, L[i].w / (12 * s)) * (0.7 + 0.5 * slow(o + 27 + i * 0.3));
+    if (k < 0.2) continue;
+    c.strokeStyle = rock(2.1, 0.8); c.lineWidth = 1.5 * k * s; c.beginPath(); c.moveTo(lip[i][0], lip[i][1] - 0.6 * s); c.lineTo(lip[i + 1][0], lip[i + 1][1] - 0.6 * s); c.stroke();
+  }
+  c.lineCap = "butt";
+  for (let k = 0; k < n * 0.5; k++) {
+    const i = 1 + r() * (n - 3), h = tall(i);
+    if (h < 6 * s || slow(o + 3 + i * 0.3) < -0.1) continue;
+    const q = at(i, 1.02 + r() * 0.5), rr = (1.4 + r() * r() * 4.2) * s;
+    if (!plan.siteAt(q[0], q[1] + 4) && plan.roadGap(q[0], q[1]) > 6) terrInkStone(c, q[0] + (r() - 0.5) * 6, q[1], rr, rr * 0.74, terrValueTone(B.rock[1], ground, 1.1 + r() * 0.5, 1), r, 0);
+  }
+}
+// Wormwood where there is a great deal of it: low bushes of silver stems, dark between and below, each with the sun on its left, large in the middle of a company and small about its rim. (polish 363)
+// { of: tone, at: [x, y, half width, half height, how many] of each company }
+function terrPaintTushpaBrush(G, m, r) {
+  const { c, plan } = G, put = [];
+  for (const [x, y, rx, ry, count] of m.at) for (let i = 0; i < count; i++) {
+    const a = r() * Math.PI * 2, d = Math.pow(r(), 0.75), px = x + Math.cos(a) * d * rx, py = y + Math.sin(a) * d * ry, s = terrLandSize(py);
+    if (G.open(px - 6, py, 13) && G.open(px + 6, py, 13)) put.push([px, py, (6.6 + r() * 4.4) * (1.28 - 0.6 * d) * s, r()]);
+  }
+  put.sort((a, b) => a[1] - b[1]);
+  // (the soil among them is darker for the leaves they shed)
+  for (const [x, y, rx, ry] of m.at) { terrLandBrushed(c, x + 3, y + 1, rx * 1.25, ry * 1.2, 0, plan.css("dust", -0.13, y), r); terrLandBrushed(c, x + 2, y + 1, rx * 0.9, ry * 0.85, 0, plan.css("dust", -0.24, y), r); }
+  c.fillStyle = terrCss(TERR_LAND_SHADE, 0.3); c.beginPath(); for (const [x, y, w] of put) { c.moveTo(x + w * 1.6, y + 0.8); c.ellipse(x + w * 0.45, y + 0.8, w * 1.15, w * 0.32, 0, 0, Math.PI * 2); } c.fill();
+  // each bush a fan of stems over a dark foot, the far left of it in the sun
+  const fan = (x, y, h, wide, n, css) => { c.fillStyle = css; c.beginPath(); for (let i = 0; i < n; i++) { const u = (i + 0.5) / n * 2 - 1, t = h * (1.05 - 0.4 * u * u) * (0.84 + r() * 0.3), tx = x + u * wide + (r() - 0.4) * 1.4, k = h * 0.13; c.moveTo(x + u * wide * 0.4 - k, y); c.quadraticCurveTo(x + u * wide * 0.8 - k, y - t * 0.6, tx, y - t); c.quadraticCurveTo(x + u * wide * 0.8 + k * 1.3, y - t * 0.5, x + u * wide * 0.4 + k, y); c.closePath(); } c.fill(); };
+  for (const [x, y, w, u] of put) {
+    const h = w * (1.05 + 0.3 * u), n = 6 + Math.floor(u * 4);
+    c.fillStyle = plan.css("low", -0.34, y); c.beginPath(); c.ellipse(x, y - h * 0.2, w * 0.9, h * 0.34, 0, 0, Math.PI * 2); c.fill();
+    fan(x + w * 0.2, y, h * 0.94, w * 1.05, n, plan.css(m.of, -0.4, y)); fan(x - w * 0.06, y - h * 0.02, h * 0.9, w * 0.85, n, plan.css(m.of, -0.12, y)); fan(x - w * 0.34, y - h * 0.1, h * 0.78, w * 0.5, 4, plan.css(m.of, 0.2, y));
+  }
+}
+// The end of the ditch: two cheeks of dressed stone with a board let down between them, and before it the wet place where what
+// gets by runs out into the grass. { at: [x, y] } (polish 363)
+function terrPaintTushpaSluice(G, m, r) {
+  const { c, plan, B } = G, [x, y] = m.at, s = 1.3 * terrLandSize(y), blades = terrLandBlades(r), stone = terrLit(terrQuietTone(B.wall[1], plan.toneOf("verge", y), 1, 0.5), 0.06);
+  const box = (a, b, w, h, d, tone) => { const f = (pts, css) => { c.fillStyle = css; c.beginPath(); pts.forEach((q, i) => (i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]))); c.closePath(); c.fill(); }; f([[a - 0.8, b + 0.8], [a - 0.8, b - h - d - 0.8], [a + w + 0.8, b - h - d - 0.8], [a + w + 0.8, b + 0.8]], terrInkCss(0.8)); f([[a, b], [a, b - h], [a + w, b - h], [a + w, b]], terrCss(terrLit(tone, -0.3))); f([[a, b - h], [a, b - h - d], [a + w, b - h - d], [a + w, b - h]], terrCss(terrLit(tone, 0.12))); };
+  for (const [rx, ry, css] of [[21, 6.4, plan.css("low", -0.16, y)], [12, 3, plan.css("deep", -0.2, y)], [7, 1.5, terrCss([84, 116, 116])]]) terrLandBrushed(c, x - 13 * s, y + 3 * s, rx * s, ry * s, -0.1, css, r);
+  box(x - 3.4 * s, y - 2.2 * s, 7 * s, 3 * s, 2.4 * s, stone);
+  box(x - 1.2 * s, y + 2.6 * s, 2 * s, 5.4 * s, 0.8 * s, terrQuietTone([126, 92, 58], plan.toneOf("mead", y), 1, 0.5));
+  box(x - 3.4 * s, y + 6 * s, 7.4 * s, 3 * s, 2.4 * s, stone);
+  for (let k = 0; k < 11; k++) { const u = r() * 2 - 1; blades.stand(x + (-14 + 13 * u) * s, y + (r() < 0.5 ? -1.5 : 7) * s + r() * 2, (4.6 + r() * 5) * s, r() < 0.6 ? "low" : "sedge"); }
+  blades.flush(c);
+}
+// A flat stone laid over the ditch where a footpath crosses it. { at: [x, y] } (polish 363)
+function terrPaintTushpaSlab(G, m, r) {
+  const { c, plan, B } = G, [x, y] = m.at, s = terrLandSize(y), tone = terrQuietTone(B.wall[1], plan.toneOf("verge", y), 1, 0.55);
+  const pts = [[-6.6, -4.6], [4.6, -5.8], [7.2, -1], [6, 5], [-4, 5.8], [-7.4, 1.4]].map(q => [x + (q[0] + r() - 0.5) * s, y + (q[1] + r() - 0.5) * s]), lay = (dy, dx, css) => { c.fillStyle = css; c.beginPath(); pts.forEach((q, i) => (i ? c.lineTo(q[0] + dx, q[1] + dy) : c.moveTo(q[0] + dx, q[1] + dy))); c.closePath(); c.fill(); };
+  lay(2.8 * s, 1.8 * s, terrCss(TERR_LAND_SHADE, 0.36)); c.lineJoin = "round"; c.strokeStyle = terrInkCss(0.7); c.lineWidth = 1.6 * s;
+  lay(1.6 * s, 0, terrCss(terrLit(tone, -0.36))); c.stroke(); lay(0, 0, terrCss(terrLit(tone, 0.16))); c.stroke(); lay(0, 0, terrCss(terrLit(tone, 0.16)));
+  c.strokeStyle = terrCss(terrLit(tone, 0.32)); c.lineWidth = 1 * s; c.beginPath(); c.moveTo(pts[5][0] + s, pts[5][1]); c.lineTo(pts[0][0] + s, pts[0][1] + s); c.lineTo(pts[1][0], pts[1][1] + s); c.stroke(); c.lineJoin = "miter";
+}
+// Vines as they were kept before anyone thought of a trellis: low bushes that trail on the ground, in rows across the slope, every one
+// of its own size, some dead and gone, with tilled earth between, dark where the water has run.
+// { use, of: tone of the earth, leaf: tone of the vines, rows, far, near }
+function terrPaintTushpaVines(G, p) {
+  const { c, r, plan } = G, { w, of, at, long } = p, thin = terrNoise(r, 23), o = r() * 23;
+  c.fillStyle = plan.fill(c, of); c.beginPath(); terrLandTrace(c, p.line); c.fill();
+  c.save(); c.beginPath(); terrLandTrace(c, p.line); c.clip();
+  const vines = [];
+  for (let k = 0; k < w.rows; k++) {
+    const v = (k + 0.62) / w.rows, line = t => at(t, Math.min(1, v + 0.03 * thin(o + k * 3 + t * 5)));
+    // (the furrow the water runs in, on the far side of the row)
+    for (let t = 0.02 + r() * 0.05; t < 0.97;) { const e = Math.min(0.99, t + 0.12 + r() * 0.3), pts = []; for (let i = 0; i <= 8; i++) { const q = line(t + (e - t) * i / 8); pts.push([q[0], q[1] - 0.42 * Math.abs(at(t, v)[1] - at(t, v - 1 / w.rows)[1])]); } c.fillStyle = plan.css(of, -0.2, pts[4][1]); c.beginPath(); terrLandLeaf(c, pts, 1.7 * terrLandSize(pts[4][1])); c.fill(); t = e + 0.02 + r() * 0.05; }
+    for (let t = 0.02 + r() * 0.03; t < 0.985;) {
+      const q = line(t), s = terrLandSize(q[1]), wide = (9 + r() * 8) * s;
+      if (thin(o + 7 + k * 2.3 + t * 9) > -0.55 && r() > 0.07 && G.open(q[0], q[1], 8)) vines.push([q[0] + wide / 2, q[1] + (r() - 0.5) * 1.6 * s, wide * 0.62, (8 + r() * 3.4) * s]);
+      t += (wide * (1 + r() * 0.24) + (r() < 0.12 ? 8 * s : 0)) / long;
+    }
+  }
+  c.restore();
+  // a vine: a low heap of leaves in two or three lobes, dark within, with the sun on the crown of each
+  const lobes = vines.map(([x, y, rx, h]) => { const n = 2 + Math.floor(r() * 2), out = []; for (let i = 0; i < n; i++) { const u = (i + 0.5) / n * 2 - 1; out.push([x + u * rx * 0.62, y - h * (0.3 + r() * 0.3) * (1.1 - 0.4 * Math.abs(u)), rx * (0.95 / n + 0.12 + r() * 0.12), h * (0.34 + r() * 0.12)]); } return { x, y, rx, h, out }; });
+  const lay = (css, dx, dy, k, foot, thin) => { c.fillStyle = css; c.beginPath(); for (const v of lobes) { if (foot) { c.moveTo(v.x + v.rx + dx, v.y + dy); c.ellipse(v.x + dx, v.y + dy, v.rx, v.h * 0.26, 0, 0, Math.PI * 2); } v.out.forEach((q, i) => { if (thin && (i + Math.round(v.x)) % 3 === 0) return; c.moveTo(q[0] + q[2] * k + dx, q[1] + dy); c.ellipse(q[0] + dx, q[1] + dy, q[2] * k, q[3] * k, (i - 0.5) * 0.3, 0, Math.PI * 2); }); } c.fill(); };
+  const y = at(0.5, 0.5)[1], s = terrLandSize(y);
+  lay(terrCss(TERR_LAND_SHADE, 0.34), 2.6 * s, 1.8 * s, 1, true); lay(plan.css(w.leaf, -0.4, y), 0, 0, 1.04, true); lay(plan.css(w.leaf, -0.1, y), -0.7 * s, -1.1 * s, 0.82); lay(plan.css(w.leaf, 0.16, y), -1.5 * s, -2.3 * s, 0.44, false, true);
+}
+// [/paint tushpa]
+// ----- (end of the painters of tushpa)
+
+// ----- painters of avarayr
+// [paint avarayr]
+// The old bank of the Tghmut (polish 363). No water has cut at it for some hundreds of years, and it is a grass slope now, no
+// higher than a man, that goes on and on: a pale brow with the grass in seed on it, a face that lies in shade in two steps,
+// the lower one greener, and the shade it throws on the sedge. It has no overhang and no ink along it, or it is a cliff.
+// The field's entry names where its turf has slid, slumps: [x, half the breadth], and between which two x the growth of the
+// terrace hangs over it, overgrown: [from, to].
+function terrPaintAvarayrStep(c, bank, r) {
+  const plan = terrPatchPlan, L = bank.L, n = L.length, slow = terrNoise(r, 31), o = r() * 31, blades = terrLandBlades(r), size = i => terrLandSize(L[i].y);
+  const yA = Math.min(...L.map(q => q.y)) - 4, yB = Math.max(...L.map(q => q.y + q.w)) + 4, wash = (tone, alpha) => { const gr = c.createLinearGradient(0, yA, 0, yB); [yA, yB].forEach((y, i) => gr.addColorStop(i, terrCss(tone(y), alpha))); return gr; };
+  const lip = L.map((q, i) => [q.x, q.y + 1.8 * slow(o + i * 0.15) * size(i) * Math.min(1, q.w / 10)]), foot = L.map((q, i) => [q.x + q.nx * q.w * 0.6, q.y + q.w * (0.98 + 0.2 * slow(o + 9 + i * 0.12))]);
+  const F = plan.field, slid = (F.slumps || []).filter(([x, half]) => L[0].x < x - half * 1.6 && L[n - 1].x > x + half * 1.6), wild = q => F.overgrown && q.x > F.overgrown[0] && q.x < F.overgrown[1];
+  const at = terrLandFace(lip, foot), band = (a, b, css) => { c.fillStyle = css; c.beginPath(); terrLandBand(c, a, b); c.fill(); }, face = (k, lift) => wash(y => terrLit(terrMix(plan.toneOf("mid", y), plan.toneOf("low", y), k), lift), 1);
+  band(lip.map((q, i) => at(i, 0.8)), foot.map((q, i) => [q[0] + L[i].nx * L[i].w * 0.4, q[1] + L[i].w * (0.5 + 0.24 * slow(o + 13 + i * 0.1))]), terrCss(TERR_LAND_SHADE, 0.3));
+  band(lip, foot, face(0.45, -0.44));
+  band(lip.map((q, i) => at(i, 0.5 + 0.24 * slow(o + 21 + i * 0.1))), foot, face(0.7, -0.33));
+  // the brow has the sun, broad in one place and gone in another, where the grass hangs over it
+  const sun = i => Math.max(0.12, Math.min(1, 0.55 + 1.2 * slow(o + 4 + i * 0.11))) * (!wild(L[i]) ? 1 : slid.some(([x, half]) => Math.abs(L[i].x - x) < half) ? 0 : 0.6);
+  band(lip.map((q, i) => [q[0], q[1] - Math.min(4.2 * size(i), L[i].w * 0.24) * sun(i)]), lip.map((q, i) => at(i, 0.05 * sun(i))), wash(y => terrMix(plan.toneOf("lit", y), plan.toneOf("open", y), 0.15), 1));
+  for (let i = 1 + r() * 4; i < n - 1; i += 0.8 + r() * r() * 7) if (L[Math.floor(i)].w > 5) { const q = at(i, 0.94 + r() * 0.12); blades.stand(q[0], q[1] + 1.5, (4 + r() * 4.5) * terrLandSize(q[1]), slow(o + 30 + i * 0.2) > 0 ? "bend" : "low"); }
+  for (let i = 2 + r() * 6; i < n - 2; i += 2 + r() * 11) if (L[Math.floor(i)].w > 6) { const q = at(i, 0.02); blades.stand(q[0], q[1] + 2.4, (3.4 + r() * 3) * terrLandSize(q[1]), r() < 0.6 ? "mid" : "low"); }
+  // (and in one place the growth of the terrace hangs over it in knots, so that no one line runs along it)
+  for (let i = 1; i < n - 1; i += 0.45 + r() * 0.8) { const q = L[Math.floor(i)], k = slow(o + 17 + i * 0.34); if (q.w > 5 && wild(q) && k > -0.12) blades.stand(lip[Math.floor(i)][0] + (r() - 0.5) * 6, lip[Math.floor(i)][1] + 1 + r() * 4, (5 + 6 * k + r() * 3) * terrLandSize(q.y), r() < 0.45 ? "mid" : r() < 0.4 ? "open" : "low"); }
+  blades.flush(c);
+  // where the turf has slid the bank is laid back: a ramp of rough grass from the brow out over the foot, wider and wider and in
+  // lobes at its end, with a little bare earth where it tore away
+  for (const [x, half] of slid) {
+    const m0 = L.findIndex(q => q.x > x), y = L[m0].y, s = terrLandSize(y), k = half / 6, left = [], right = [], end = [], put = (i, v) => at(Math.max(0, Math.min(n - 1, m0 + i)), v);
+    for (let j = 0; j <= 8; j++) { const v = j / 8, w = slow(o + 40 + j * 0.8) * 0.8; left.push(put(-k * (0.35 + 0.5 * v) + w, v)); right.push(put(k * (0.6 + 0.5 * v * v) + slow(o + 50 + j) * 0.8, v)); }
+    const a = left[8], b = right[8];
+    for (let j = 1; j < 14; j++) { const t = j / 14; end.push([a[0] + (b[0] - a[0]) * t + 3 * s, a[1] + (b[1] - a[1]) * t + (3 + 8 * Math.pow(Math.sin(Math.PI * t), 0.6) + 3.4 * Math.sin(t * 15 + 1)) * s]); }
+    const ramp = left.concat(end, right.slice().reverse()), lay = (pts, dx, dy, css) => { c.fillStyle = css; c.beginPath(); pts.forEach((q, i) => (i ? c.lineTo(q[0] + dx, q[1] + dy) : c.moveTo(q[0] + dx, q[1] + dy))); c.closePath(); c.fill(); };
+    lay(left.slice(5).concat(end, [b]), 2.4 * s, 2.4 * s, terrCss(TERR_LAND_SHADE, 0.26));
+    lay(ramp, 0, 0, plan.css("draw", -0.1, y));
+    lay(right.concat(right.map((q, j) => [q[0] - (3 + 8 * j / 8) * s, q[1] + j * 0.4]).reverse()), 0, 0, plan.css("draw", -0.24, y));
+    c.fillStyle = plan.css("open", -0.04, y); c.beginPath();
+    for (const [v, u0, u1] of [[0.34, -0.3, 0.2], [0.62, -0.1, 0.55], [0.9, -0.55, 0.1]]) { const pts = []; for (let j = 0; j <= 8; j++) pts.push(put(k * (u0 + (u1 - u0) * j / 8), v + 0.03 * slow(o + j))); terrLandLeaf(c, pts, 1.7 * s); }
+    c.fill();
+    lay([put(-k * 0.4, -0.02), put(-k * 0.1, -0.1), put(k * 0.3, -0.04), put(k * 0.62, 0), put(k * 0.4, 0.13), put(0, 0.1)], 0, 0, terrCss(terrMix(plan.toneOf("mid", y), [120, 88, 56], 0.55)));
+    for (const q of left.concat(end, right)) if (r() < 0.6) blades.stand(q[0], q[1] + 2 * s, (3.4 + r() * 4) * s, r() < 0.5 ? "low" : "draw");
+    blades.flush(c);
+  }
+}
+// The bed the river has left: its heart lies a step deeper than its rim, and in the lowest of it the water of the spring
+// still stands, in a few flat pools among the sedge, which grows in close stands and dark at the foot. { far, near: its two
+// edges, stands: [t along it, half its length (0 to 1), how many], pools: [x, y, half its breadth] }
+function terrPaintAvarayrBend(G, m, r) {
+  const { c, plan } = G, S = terrLandSpan(m), sway = terrNoise(r, 13), o = r() * 13, a = [], b = [], blades = terrLandBlades(r);
+  for (let i = 0; i <= 60; i++) { const t = 0.05 + 0.9 * i / 60, k = Math.pow(Math.sin(Math.PI * i / 60), 0.7); a.push(S.at(t, 0.36 - 0.24 * k)); b.push(S.at(t, 0.36 + (0.26 + 0.14 * sway(o + i * 0.16)) * k)); }
+  c.fillStyle = plan.fill(c, m.of, -0.13); c.beginPath(); terrLandBand(c, a, b); c.fill();
+  const lay = (x, y, half, thick, css) => { const pts = []; for (let k = 0; k <= 10; k++) { const u = k / 5 - 1; pts.push([x + u * half, y + 0.7 * sway(o + x + u * 2)]); } c.fillStyle = css; c.beginPath(); terrLandLeaf(c, pts, thick); c.fill(); };
+  for (const [x, y, half] of m.pools || []) {
+    const s = terrLandSize(y), parts = []; for (let k = 0; k < 4; k++) parts.push([x + (k ? (r() - 0.5) * half * 1.1 : 0), y + (k ? (r() - 0.5) * half * 0.16 : 0), half * (k ? 0.4 + r() * 0.3 : 1)]);
+    for (const [grow, dy, css] of [[3.4, 0.6, plan.css(m.of, -0.42, y)], [0, 0, terrCss([84, 116, 112])], [-1.6, 0.9, terrCss([122, 152, 142])]]) for (const [px, py, h] of parts) lay(px, py + dy * s, h + grow * 2 * s, h * 0.15 + (1.4 + grow * 0.6) * s, css);
+    // sedge along the far side, and a tuft or two that stands in it and cuts it short
+    for (let k = 0, count = Math.round(half * 0.9); k < count; k++) { const u = r() * 2 - 1, near = r() < 0.3; blades.stand(x + u * half * 1.12, y + (near ? half * 0.1 + 3 * s : -half * 0.1 * (1 - u * u) - 1), (near ? 4 + r() * 3 : 6 + r() * 6) * s, r() < 0.7 ? m.of : "low"); }
+    blades.flush(c);
+  }
+  for (const [t0, half, count] of m.stands || []) {
+    const put = [];
+    for (let i = 0; i < count; i++) { const u = r() + r() - 1, q = S.at(Math.max(0, Math.min(1, t0 + u * half)), 0.22 + r() * 0.5); if (G.open(q[0], q[1], 9)) put.push([q[0], q[1], (6 + r() * 6) * (1 - 0.45 * Math.abs(u)) * terrLandSize(q[1])]); }
+    put.sort((p, q) => p[1] - q[1]);
+    for (const [x, y, h] of put) blades.stand(x, y, h, r() < 0.62 ? m.of : "low");
+    blades.flush(c);
+  }
+}
+// The poppies: flowers in the grass and never a red ground, which on a field of battle is blood. They stand in small companies,
+// close in the heads of the drift and thinning out to one here and one there, and the green shows between any two of them. The
+// colours are mixed, scarlet with coral, a few pale and yellow ones, a white daisy, a blue spike of larkspur, and all of them
+// so light that the night turns them to a grey rose.
+// { heads: [x, y, half its breadth, half its depth, how many flowers], singles: the line the odd ones follow, few: how many of them }
+function terrPaintAvarayrPoppies(G, m, r) {
+  const { c, plan } = G, [red, coral, pale, gold, white, blue] = plan.field.flowers, blades = terrLandBlades(r), put = [], bell = () => (r() + r() + r()) / 1.5 - 1;
+  const sow = (x, y, k) => {
+    const s = terrLandSize(y);
+    if (!G.open(x, y, 14) || put.some(q => Math.abs(q[0] - x) < 9 && Math.hypot(q[0] - x, (q[1] - y) * 1.5) < 4.3 * s)) return;
+    const u = r(); put.push([x, y, s * (0.86 + r() * 0.34) * k, u < 0.4 ? red : u < 0.76 ? coral : u < 0.84 ? pale : u < 0.89 ? gold : u < 0.965 ? white : blue, r()]);
+  };
+  for (const [x0, y0, rx, ry, count] of m.heads) for (let i = 0; i < count;) {
+    // a company: a few flowers side by side, longer than it is deep
+    const a = r() * Math.PI * 2, d = r() * 1.34, x = x0 + Math.cos(a) * d * rx, y = y0 + Math.sin(a) * d * ry, n = 3 + Math.floor(r() * 8 * Math.max(0, 1.15 - d)), s = terrLandSize(y);
+    for (let k = 0; k < n; k++, i++) sow(x + bell() * (5 + n * 1.5) * s, y + bell() * (2.4 + n * 0.55) * s, 1);
+  }
+  const way = terrLandLine(m.singles, 6);
+  for (let k = 0; k < m.few; k++) { const q = way[Math.floor(r() * way.length)], x = q.x + bell() * 74, y = q.y + bell() * 34; sow(x, y, 0.9); if (r() < 0.4) sow(x + 5 + r() * 5, y + r() * 3, 0.85); }
+  put.sort((a, b) => a[1] - b[1]);
+  // the growth they stand in, dark at the foot
+  for (const [x, y, s, , u] of put) if (u < 0.5) blades.stand(x + (u - 0.25) * 6, y + 3.4 * s, (5 + 7 * u) * s, u < 0.26 ? "low" : u < 0.42 ? "mead" : "bend");
+  blades.flush(c);
+  const dot = (x, y, a, b, css) => { c.fillStyle = css; c.beginPath(); c.ellipse(x, y, a, b, 0, 0, Math.PI * 2); c.fill(); };
+  for (const [x, y, s, tone, u] of put) {
+    const rr = 2.5 * s, ink = plan.css("bend", -0.3, y);
+    if (tone === blue) { for (let k = 0; k < 4; k++) dot(x + (k % 2 - 0.5) * 0.9 * s, y - k * 1.7 * s, (1.3 - k * 0.2) * s, 1.05 * s, terrCss(terrLit(blue, k * 0.07))); continue; }
+    if (tone === white) { dot(x + 0.5 * s, y + 0.8 * s, rr * 0.8, rr * 0.58, ink); dot(x, y, rr * 0.8, rr * 0.56, terrCss(white)); dot(x, y, rr * 0.3, rr * 0.24, terrCss(gold)); continue; }
+    dot(x + 0.6 * s, y + 0.9 * s, rr, rr * 0.78, ink); dot(x, y, rr, rr * 0.76, terrCss(terrLit(tone, -0.08))); dot(x - 0.35 * s, y - 0.4 * s, rr * 0.72, rr * 0.5, terrCss(terrLit(tone, 0.16)));
+    if (u < 0.45 && tone !== gold) dot(x + 0.1 * s, y + 0.1 * s, rr * 0.22, rr * 0.18, terrCss(terrLit(tone, -0.62)));
+  }
+}
+// Feather grass on the dry terrace, out in the last days of May: a few stands, and every plume in one of them bent the same
+// way before the west wind, pale over the dark of its own foot. { at: [x, y, half the breadth of a stand, how many] }
+function terrPaintAvarayrPlumes(G, m, r) {
+  const { c, plan } = G;
+  for (const [x0, y0, wide, count] of m.at) {
+    const list = [];
+    for (let i = 0; i < count; i++) { const u = r() + r() - 1, x = x0 + u * wide, y = y0 + (r() + r() - 1) * wide * 0.24; if (G.open(x, y, 10)) list.push([x, y, (9.5 + r() * 5) * (1 - 0.4 * Math.abs(u)) * terrLandSize(y), r()]); }
+    list.sort((a, b) => a[1] - b[1]);
+    for (const [x, y, h] of list) { c.fillStyle = plan.css("mid", -0.22, y); c.beginPath(); c.ellipse(x + h * 0.2, y + 0.4, h * 0.42, h * 0.13, 0, 0, Math.PI * 2); c.fill(); }
+    for (const [x, y, h, u] of list) for (let k = 0; k < 3; k++) {
+      const long = h * (1 - k * 0.17), bend = h * (0.6 + 0.34 * k + u * 0.2), foot = x + (k - 1) * h * 0.1, w = h * 0.1;
+      c.fillStyle = k === 1 ? plan.css("mid", -0.1, y) : plan.css("lit", 0.2, y); c.beginPath();
+      c.moveTo(foot - w * 0.5, y); c.quadraticCurveTo(foot + bend * 0.12, y - long * 1.05, foot + bend, y - long * 0.86); c.quadraticCurveTo(foot + bend * 0.3 + w, y - long * 0.8, foot + w * 0.6, y); c.closePath(); c.fill();
+    }
+  }
+}
+// [/paint avarayr]
+// ----- (end of the painters of avarayr)
+
+// ----- painters of dvin
+// [paint dvin]
+// The wall of a clay pit, dug with spade and mattock: the pale crust of the plain on top, under it the red clay in cut
+// panels, no two of one breadth, each with a narrow side in the dark; here and there the wall has slumped into a heap.
+// (polish 363)
+function terrPaintDvinCut(c, bank, r) {
+  const plan = terrPatchPlan, L = bank.L, n = L.length, mid = L[n >> 1], s = terrLandSize(mid.y), slow = terrNoise(r, 23), o = r() * 23, clamp = i => Math.max(0, Math.min(n - 1, i));
+  const lip = L.map((q, i) => [q.x, q.y + slow(o + i * 0.4) * 1.6 * s * Math.min(1, q.w / 10)]), foot = L.map((q, i) => [q.x + q.nx * q.w * 0.12, q.y + q.w * (1 + 0.08 * slow(o + 7 + i * 0.2))]), at = terrLandFace(lip, foot);
+  const band = (a, b, css) => { c.fillStyle = css; c.beginPath(); terrLandBand(c, a, b); c.fill(); }, clay = (k, a) => plan.css("dig", k, mid.y, a);
+  const line = (i0, i1, v) => { const out = [], parts = Math.max(3, Math.ceil(i1 - i0)); for (let k = 0; k <= parts; k++) { const i = i0 + (i1 - i0) * k / parts; out.push(at(clamp(i), v(i))); } return out; };
+  // its shade on the floor of the pit, then the wall
+  band(foot, foot.map((q, i) => [q[0] + L[i].w * 0.34, q[1] + L[i].w * (0.26 + 0.1 * slow(o + 13 + i * 0.16))]), terrCss(TERR_LAND_SHADE, 0.24));
+  band(lip, foot, clay(-0.3));
+  for (let i = -r() * 4; i < n - 1;) {
+    const wide = 2.4 + r() * r() * 11, a = Math.max(0, i), b = Math.min(n - 1, i + wide), lean = 0.6 + r() * 0.8, top = 0.16 + r() * 0.12, low = 0.84 + r() * 0.2;
+    if (b - a > 1) {
+      band([at(a, top), at(clamp(a + lean * 0.3), low)], [at(clamp(b - 0.5), top), at(clamp(b - 0.5 + lean * 0.2), low)], clay(-0.06 - r() * 0.13));
+      if (r() < 0.45) { const v = 0.42 + r() * 0.24; band([at(clamp(a + 0.2), v), at(clamp(b - 0.4), v - 0.05 + r() * 0.1)], [at(clamp(a + lean * 0.3), low), at(clamp(b - 0.5 + lean * 0.2), low)], clay(-0.25)); }
+    }
+    i += wide;
+  }
+  // the crust above, a hand deep and uneven, with the shade under it
+  band(lip, line(0, n - 1, i => 0.24 + 0.08 * slow(o + 31 + i * 0.5)), clay(-0.4));
+  band(lip, line(0, n - 1, i => 0.15 + 0.07 * slow(o + 31 + i * 0.5)), plan.css("pan", -0.1, mid.y));
+  // where it has slumped
+  for (let i = 5 + r() * 8; i < n - 5; i += 11 + r() * 16) {
+    const w = 3 + r() * 4, high = 0.45 + r() * 0.3, a = [], b = [], m = clamp(i + w * 0.4);
+    if (L[Math.round(i)].w < 12 * s) continue;
+    for (let k = 0; k <= 8; k++) { const u = k / 8 * 2 - 1, j = clamp(i + u * w), h = 1 - high * (1 - Math.pow(Math.abs(u), 1.5)) * (0.85 + 0.3 * r()); a.push(at(j, h)); b.push(at(j, 1.06 + 0.12 * (1 - u * u))); }
+    band(a, b, clay(-0.07)); band(a.slice(5), b.slice(5), clay(-0.2));
+    for (let k = 0; k < 5; k++) { const q = at(clamp(m + (r() - 0.4) * w * 1.6), 1.08 + r() * 0.24); terrInkStone(c, q[0], q[1], (0.9 + r() * 1.8) * s, (0.7 + r() * 1.1) * s, terrLit(plan.toneOf("dig", mid.y), (r() - 0.6) * 0.2), r, 0); }
+  }
+  // the edge: ink under it, the sun on it, each one tapering band
+  const k = i => Math.min(1, L[i].w / (12 * s)) * s * (0.8 + 0.4 * slow(o + 27 + i * 0.3));
+  band(lip.map(q => [q[0], q[1] + 0.2]), lip.map((q, i) => [q[0], q[1] + 0.2 + 1.5 * k(i)]), terrInkCss(0.55));
+  band(lip.map((q, i) => [q[0], q[1] - 1.7 * k(i)]), lip.map(q => [q[0], q[1] + 0.2]), plan.css("lit", 0.2, mid.y));
+}
+// A strip of tilled land between its two long sides, given from the far end to the near one: lands of uneven breadth that
+// took the plough on different days, and on them the furrows, long and broken, lying in knots with calm soil between. They
+// bend with the strip. { of: tone, left, right, lands: how many, k: how strong, clods } (polish 363)
+function terrPaintDvinStrip(G, m, r) {
+  const { c, plan } = G, { at, long } = terrLandSpan({ far: m.left, near: m.right }), thin = terrNoise(r, 29), o = r() * 29, cuts = [0], rim = [];
+  while (cuts[cuts.length - 1] < 1) { const e = cuts[cuts.length - 1] + (0.4 + r() * 1.2) / m.lands; cuts.push(e > 1 - 0.35 / m.lands ? 1 : e); }
+  const p = (t, v) => at(Math.max(0, Math.min(1, t)), Math.max(0, Math.min(1, v + 0.012 * thin(o + t * 9 + v * 4))));
+  for (let i = 0; i <= 40; i++) rim.push(at(i / 40, 0.02)); for (let i = 40; i >= 0; i--) rim.push(at(i / 40, 0.98));
+  c.save(); c.beginPath(); rim.forEach((q, i) => (i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]))); c.closePath(); c.clip();
+  // (the corners that were never ploughed are left as they lie)
+  plan.masses.forEach((e, i) => { if (!plan.field.masses[i].isle) return; c.beginPath(); c.rect(-90, 0, VW + 400, VH + 90); terrLandTrace(c, e.line); c.clip("evenodd"); });
+  // the lands, each a flat step up or down
+  let was = 0;
+  for (let k = 0; k + 1 < cuts.length; k++) {
+    let lift = [-0.1, -0.05, 0, 0.05, 0.09][Math.floor(r() * 5)] * m.k; if (Math.abs(lift - was) < 0.03 * m.k) lift += 0.06 * m.k; was = lift;
+    // (some were begun later or left off sooner than the next, and their ends lie askew)
+    const t0 = r() < 0.45 ? 0.1 + r() * 0.36 : 0, t1 = r() < 0.45 ? 0.9 - r() * 0.36 : 1, skew = (r() - 0.5) * 0.08, A = [], Z = [];
+    for (let i = 0; i <= 40; i++) { const t = t0 + (t1 - t0) * i / 40; A.push(p(t + skew, cuts[k])); Z.push(p(t - skew, cuts[k + 1])); }
+    c.fillStyle = plan.fill(c, m.of, lift); c.beginPath(); terrLandBand(c, A, Z); c.fill();
+  }
+  // the furrows
+  for (let v = 0.03; v < 0.98; v += (0.16 + r() * 0.3) / m.lands) for (let t = r() * 0.1; t < 0.98;) {
+    const e = Math.min(1, t + 0.09 + r() * r() * 0.3), mid = (t + e) / 2, full = thin(o + 9 + v * 13 + mid * 7);
+    if (full > -0.12) {
+      const pts = []; for (let i = 0; i <= 12; i++) pts.push(p(t + (e - t) * i / 12, v));
+      const s = terrLandSize(pts[6][1]);
+      if (pts.every(q => G.open(q[0], q[1], 7))) {
+        c.fillStyle = plan.css(m.of, 0.09 * m.k, pts[6][1]); c.beginPath(); terrPaintDvinLeaf(c, pts.map(q => [q[0] + 2.6 * s, q[1]]), (1.5 + 1.2 * full) * s); c.fill();
+        c.fillStyle = plan.css(m.of, -0.12 * m.k, pts[6][1]); c.beginPath(); terrPaintDvinLeaf(c, pts, (1.4 + 1.3 * full) * s); c.fill();
+      }
+    }
+    t = e + 0.02 + r() * 0.1;
+  }
+  if (m.clods) for (let i = 0; i < long * 0.6; i++) {
+    const t = r(), v = r(), q = p(t, v), s = terrLandSize(q[1]), rr = (0.8 + r() * r() * 2.2) * s;
+    if (thin(o + 3 + t * 21 + v * 5) < 0.25 || !G.open(q[0], q[1], 7)) continue;
+    c.fillStyle = plan.css(m.of, -0.26, q[1]); c.beginPath(); c.ellipse(q[0] + 0.5 * s, q[1] + 0.5 * s, rr, rr * 0.6, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = plan.css(m.of, 0.14, q[1]); c.beginPath(); c.ellipse(q[0], q[1], rr * 0.9, rr * 0.5, 0, 0, Math.PI * 2); c.fill();
+  }
+  c.restore();
+}
+// a leaf of colour along a row of points that may run any way, full in the middle
+function terrPaintDvinLeaf(c, pts, half) {
+  const n = pts.length - 1, off = side => pts.map((q, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, k = side * half * Math.sin(Math.PI * i / n) / l; return [q[0] - (b[1] - a[1]) * k, q[1] + (b[0] - a[0]) * k]; });
+  terrLandBand(c, off(1), off(-1));
+}
+// The balk between two strips: a low ridge the plough has gone round for generations, in rough grass, with the stones that
+// were thrown on it. It lets go here and there. { pts: [x, y, half breadth], from the far end to the near one, least: how many
+// points of five units a piece of it must have, 14 if nothing is said } (polish 363)
+function terrPaintDvinBalk(G, m, r) {
+  const { c, plan, B } = G, L = terrLandLine(m.pts, 5), knot = terrNoise(r, 17), o = r() * 17, blades = terrLandBlades(r), n = L.length;
+  const lay = run => {
+    if (run.length < (m.least || 14)) return;   // (a short piece looks like a fallen leaf)
+    const side = (k, dx, dy) => run.map((q, i) => { const w = q.w * terrLandSize(q.y) * (1 + 0.45 * knot(o + q.i * 0.3 + (k > 0 ? 5 : 0))) * Math.sqrt(Math.min(1, i / 3, (run.length - 1 - i) / 3)); return [q.x + q.nx * w * k + dx, q.y + q.ny * w * k * 0.7 + dy]; }), y = run[run.length >> 1].y;
+    for (const [css, dx, dy, k] of [[terrCss(TERR_LAND_SHADE, 0.26), 2.6, 1.8, 1], [plan.css("dry", -0.16, y), 0, 0, 1], [plan.css("dry", 0.1, y), -1, -0.8, 0.55]]) { c.fillStyle = css; c.beginPath(); terrLandBand(c, side(-k, dx, dy), side(k, dx, dy)); c.fill(); }
+    for (const q of run) { const s = terrLandSize(q.y); if (knot(o + 3 + q.i * 0.33) > 0.12) for (let k = 0; k < 2; k++) blades.stand(q.x + (r() - 0.5) * 10 * s, q.y + (r() * 4 - 1) * s, (3.4 + r() * 4.4) * s, r() < 0.6 ? "low" : "dry"); else if (r() < 0.1) terrInkStone(c, q.x + 2 * s, q.y + s, (1.3 + r() * 1.8) * s, (1 + r()) * s, terrQuietTone(B.pebble, plan.toneAt(q.x, q.y), 1, 0.3), r, 0); }
+  };
+  let run = [];
+  L.forEach((q, i) => { q.i = i; if (G.open(q.x, q.y, 9) && knot(o + 9 + i * 0.13) > -0.62) run.push(q); else { lay(run); run = []; } });
+  lay(run); blades.flush(c);
+}
+// The brickmakers' floor in the pit: clay trodden with chopped straw beside a shallow of clay water under the wall, the bricks struck from
+// the mould and laid flat to dry in rows of uneven length, and a long low pile of dry ones.
+// { rows: [x, y, how many] of each, pile: [x, y], wet: outline, straw: [x, y, half width] } (polish 363)
+function terrPaintDvinBricks(G, m, r) {
+  const { c, plan } = G, quad = (x, y, w, d, h, skew, k) => {
+    const y0 = y - d, lay = (pts, css) => { c.fillStyle = css; c.beginPath(); pts.forEach((q, i) => (i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]))); c.closePath(); c.fill(); }, tone = lift => terrCss(terrLit(terrMix(plan.toneOf("pan", y), plan.toneOf("dig", y), 0.3), lift));
+    lay([[x + 0.6, y + 1], [x + w + 1.4, y + 1], [x + w + skew + 1.6, y0 + 0.8], [x + w, y0]], terrCss(TERR_LAND_SHADE, 0.34));
+    lay([[x, y], [x + w, y], [x + w, y - h], [x, y - h]], tone(-0.34 + k)); lay([[x, y - h], [x + w, y - h], [x + w + skew, y0 - h], [x + skew, y0 - h]], tone(0.02 + k));
+    lay([[x + w, y], [x + w + skew, y0], [x + w + skew, y0 - h], [x + w, y - h]], tone(-0.46 + k));
+  };
+  // the wet hollow, with straw trodden about it
+  const wet = terrLandCut(terrLandLine(m.wet, 5, true), r, 2);
+  for (const [reach, tone, lift] of [[4, "dig", -0.12], [0.6, "dig", -0.3]]) { c.fillStyle = plan.css(tone, lift, m.wet[0][1]); c.beginPath(); terrLandTrace(c, wet, () => reach); c.fill(); }
+  // (the water in it is thin with clay and lies flat: pale, with the sky in it in level streaks. Left dark it was a cave)
+  const slip = terrMix(plan.toneOf("pan", m.wet[0][1]), [150, 168, 172], 0.42), x0 = wet.reduce((a, q) => a + q.x, 0) / wet.length, y0 = wet.reduce((a, q) => a + q.y, 0) / wet.length;
+  c.fillStyle = terrCss(terrLit(slip, -0.14)); c.beginPath(); terrLandTrace(c, wet, () => -0.8); c.fill();
+  for (const [dx, dy, half, thick, lift] of [[2, 2.6, 15, 1.6, 0.04], [-5, -2, 9, 1.1, 0.22], [7, 0.4, 7, 0.8, 0.3]]) { const pts = []; for (let k = 0; k <= 8; k++) pts.push([x0 + dx + (k / 4 - 1) * half, y0 + dy]); c.fillStyle = terrCss(terrLit(slip, lift)); c.beginPath(); terrLandLeaf(c, pts, thick); c.fill(); }
+  c.strokeStyle = plan.css("stub", 0.1, m.wet[0][1]); c.lineWidth = 0.9; c.beginPath();
+  for (let i = 0; i < 26; i++) { const g = r() * Math.PI * 2, d = Math.sqrt(r()), x = m.straw[0] + Math.cos(g) * d * m.straw[2], y = m.straw[1] + Math.sin(g) * d * m.straw[2] * 0.4, a = (r() - 0.5) * 1.6, h = 1.2 + r() * 1.4; c.moveTo(x - Math.cos(a) * h, y - Math.sin(a) * h * 0.5); c.lineTo(x + Math.cos(a) * h, y + Math.sin(a) * h * 0.5); }
+  c.stroke();
+  const s = terrLandSize(m.pile[1]);
+  for (const [x, y, count] of m.rows) for (let i = 0; i < count; i++) { if (r() < 0.12) continue; quad(x + i * 9.6 * s + (r() - 0.5) * 0.9, y + (r() - 0.5) * 0.7 - i * 0.12, 6.8 * s, 3.4 * s, 1.7 * s, 1.8 * s, (r() - 0.5) * 0.1); }
+  // the pile, three courses high and let down at one end
+  const [px, py] = m.pile;
+  for (let k = 0; k < 3; k++) for (let i = k; i < [6, 6, 4][k]; i++) quad(px + (i * 7.6 - (k % 2) * 3.4) * s, py - k * 3.3 * s, 7 * s, 5 * s, 3.1 * s, 2.6 * s, (r() - 0.5) * 0.16);
+}
+// [/paint dvin]
+// ----- (end of the painters of dvin)
+
+// ----- painters of tashir
+// [paint tashir]
+// [/paint tashir]
+// ----- (end of the painters of tashir)
+
+// ----- painters of sevan
+// [paint sevan]
+// [/paint sevan]
+// ----- (end of the painters of sevan)
+
+// ----- painters of ani
+// [paint ani]
+// [/paint ani]
+// ----- (end of the painters of ani)
+
+// ----- painters of mari
+// [paint mari]
+// [/paint mari]
+// ----- (end of the painters of mari)
+
+// ----- painters of gyumri
+// [paint gyumri]
+// [/paint gyumri]
+// ----- (end of the painters of gyumri)
+
+// ----- painters of halidzor
+// [paint halidzor]
+// [/paint halidzor]
+// ----- (end of the painters of halidzor)
+
+// ----- painters of van
+// [paint van]
+// [/paint van]
+// ----- (end of the painters of van)
+
+// ----- painters of musadagh
+// [paint musadagh]
+// [/paint musadagh]
+// ----- (end of the painters of musadagh)
+
+// ----- painters of sardarapat
+// [paint sardarapat]
+// The wind in the green wheat (polish 363). It lies down in broad swathes that show the pale side of the leaves, each with a darker trough
+// behind it; the rim of a swathe is no line but single stalks, bent the way the wind goes.
+// { on: the tones it blows over, swathes: the crest of each as [x, y, half breadth] }
+function terrPaintSardarapatWind(G, m, r) {
+  const { c, plan } = G, way = terrNoise(r, 37), fine = terrNoise(r, 53), o = r() * 37;
+  // how deep a point lies in a swathe: 1 on its crest, 0 at its rim (each crest kept by columns of four units)
+  const crests = m.swathes.map(pts => { const L = terrLandLine(pts, 4), col = []; for (const q of L) if (q.w >= 2) col[Math.round(q.x / 4)] = q; return col; });
+  const deep = (x, y) => {
+    let best = -1;
+    for (const col of crests) { const k = Math.round(x / 4), q = col[k] || col[k - 1] || col[k + 1]; if (q) best = Math.max(best, 1 - Math.abs(y - q.y) / q.w); }
+    return best;
+  };
+  const stalk = (p, x, y, h, w) => { const lean = h * (0.5 + r() * 0.5); p.moveTo(x - w, y); p.quadraticCurveTo(x - w * 0.4, y - h * 0.7, x + lean, y - h); p.quadraticCurveTo(x + w * 1.4, y - h * 0.4, x + w, y); p.closePath(); };
+  for (const of of m.on) {
+    const back = new Path2D(), lit = new Path2D(), top = new Path2D(), front = new Path2D();
+    for (let y = PSP.sTop + 2, row = 0; y < VH + 8; row++) {
+      const s = terrLandSize(y), step = 5 * s;
+      for (let x = 100 + r() * step; x < 1040; x += step * (0.7 + r() * 0.6)) {
+        if (plan.massAt(x, y) !== of) continue;
+        const rough = 0.3 * way(o + x / 52 + row * 0.2) + 0.16 * fine(o + x / 17 + row * 0.36), v = deep(x, y) + rough, z = y + (r() - 0.5) * 7 * s;
+        if (v > 0.16) { lit.moveTo(x + 6 * s, y); lit.ellipse(x, y, 6 * s, 3.2 * s, 0, 0, Math.PI * 2); if (v < 0.4) stalk(lit, x, z, (6 + r() * 4) * s, 1.5 * s); }
+        else if (Math.max(deep(x, y - 4 * s), deep(x, y - 9 * s)) + rough > 0.12) for (let k = 0; k < 3; k++) stalk(front, x + (r() - 0.5) * 6 * s, z + 3 * s, (8 + r() * 8) * s, 1.9 * s);
+        else if (deep(x - 6 * s, y - 14 * s) + rough > 0.2) stalk(back, x, z + 2 * s, (8 + r() * 5) * s, 2.4 * s);
+        if (v > 0.52 && fine(o + 20 + x / 23 - row * 0.6) > -0.1) stalk(top, x, z + 2 * s, (5 + r() * 4) * s, 1.3 * s);
+      }
+      y += 3.6 * s;
+    }
+    c.save(); c.beginPath(); for (const e of plan.masses) if (e.of === of) terrLandTrace(c, e.line); c.clip();
+    // (the flat strokes that lie on open ground have no place on a standing crop)
+    c.fillStyle = plan.fill(c, of); c.fillRect(0, HORIZON, VW, VH);
+    c.fillStyle = plan.fill(c, of, -0.13); c.fill(back);
+    c.fillStyle = plan.fill(c, "wind"); c.fill(lit);
+    c.fillStyle = plan.fill(c, "crest", 0, 0.7); c.fill(top);
+    c.fillStyle = plan.fill(c, of, -0.05); c.fill(front);
+    c.restore();
+  }
+}
+// The crop stands as high as a man's hip, and that shows where it ends: toward the viewer, above a road, in a low front of stalks
+// with the light on their ears, trodden out here and there (a dark and even one was a clipped hedge); on the left in ears that have the sun; on the right in the shade it throws on the next field. (polish 363)
+// { on: its tones, left, right: the lines it ends at }
+function terrPaintSardarapatStand(G, m, r) {
+  const { c, plan, road } = G, F = plan.field, sway = terrNoise(r, 23), o = r() * 23;
+  const at = name => terrLandLine(F.lines[name], 4).filter(q => q.y > PSP.sTop + 4 && q.y < VH + 10);
+  const shade = at(m.right).map((q, i) => [q.x, q.y, (6 + 3 * sway(o + i * 0.2)) * terrLandSize(q.y)]);
+  c.fillStyle = terrCss(TERR_LAND_SHADE, 0.26); c.beginPath(); terrLandBand(c, shade.map(q => [q[0] - 2, q[1]]), shade.map(q => [q[0] + q[2], q[1] + 1])); c.fill();
+  const ear = (x, y, h, of, lift) => { const s = terrLandSize(y), a = G.ink(plan.css(of, -0.34, y), 1.2 * s, 0), b = G.ink(plan.css("crest", lift, y), 1.7 * s, 1), lean = (1 + r() * 2) * s; a.moveTo(x, y); a.lineTo(x + lean * 0.5, y - h * 0.6); b.moveTo(x + lean * 0.5, y - h * 0.55); b.lineTo(x + lean * 1.3, y - h); };
+  c.lineCap = "round";
+  for (const [name, of] of [[m.left, "wheat"], [m.right, "mead"]]) for (const q of at(name)) for (let k = 0; k < 2; k++) { const s = terrLandSize(q.y); if (sway(o + 9 + q.y * 0.05) > -0.5) ear(q.x + (r() - 0.5) * 3 * s, q.y + (r() * 3 + 2) * s, (6 + r() * 3) * s, of, name === m.left ? 0.06 : -0.2); }
+  // the front above the road
+  for (const route of road.samples) for (const sgn of [-1, 1]) {
+    const top = [], foot = [];
+    const lay = () => {
+      if (top.length > 3) {
+        c.fillStyle = plan.css("wheat", -0.17, foot[0][1]); c.beginPath(); terrLandBand(c, top, foot); c.fill();
+        for (let i = 0; i < top.length - 1; i++) for (let k = 0; k < 3; k++) {
+          const u = (k + r()) / 3, x = top[i][0] + (top[i + 1][0] - top[i][0]) * u, y = top[i][1] + (top[i + 1][1] - top[i][1]) * u, z = foot[i][1] + (foot[i + 1][1] - foot[i][1]) * u, s = terrLandSize(y);
+          const p = G.ink(plan.css("wheat", k ? -0.06 : 0.12, y), 1 * s, 0); p.moveTo(x, z + r() * s); p.lineTo(x + (r() - 0.4) * s, y + 1.5 * s);
+          if (r() < 0.8) { const h = (2.6 + r() * 3) * s, e = G.ink(plan.css("crest", r() < 0.5 ? 0.02 : -0.14, y), 1.6 * s, 1); e.moveTo(x, y + 2 * s); e.lineTo(x + h * 0.4, y + 2 * s - h); }
+        }
+      }
+      top.length = foot.length = 0;
+    };
+    for (const q of route) {
+      const reach = q.r + terrLandVerge(q) + 1.5, p = proj(q.x - q.uy * sgn * reach, q.y + q.ux * sgn * reach), g = proj(q.x, q.y), up = (g.y - p.y) / Math.hypot(g.x - p.x, g.y - p.y), s = terrLandSize(p.y), thin = sway(o + 3 + q.d * 0.024 + sgn), h = 5.2 * s * Math.min(1, Math.max(0, up * 1.6 - 0.2)) * Math.min(1, Math.max(0, (thin + 0.34) * 3)) * (0.8 + 0.3 * sway(o + 11 + q.d * 0.06));
+      if (h < 1 || q.shared || !m.on.includes(plan.massAt(p.x, p.y - h - 2)) || !G.open(p.x, p.y - 2, reach - q.r - 3)) { lay(); continue; }
+      top.push([p.x, p.y - h]); foot.push([p.x, p.y + 1]);
+    }
+    lay();
+  }
+  G.flush(); c.lineCap = "butt";
+}
+// The old lands of a fallow field: strips that were ploughed at one time and another, each grown over in its own way, and in a
+// few places what is left of the furrows. All of it runs back toward the horizon, as the whole plain does. (polish 363)
+// { of: tone of the fallow, left, right: the lines it lies between, lands: [from, to (0 to 1 across), tone],
+// furrows: [from, to (0 to 1 across), far y, near y, how many], tufts: [how far across, y] of each patch of grass in the soil }
+function terrPaintSardarapatLands(G, m, r) {
+  const { c, plan } = G, F = plan.field, A = terrLandLine(F.lines[m.left], 6), Z = terrLandLine(F.lines[m.right], 6);
+  const on = (L, y) => { let i = 0; while (i < L.length - 2 && L[i + 1].y < y) i++; const p = L[i], q = L[i + 1]; return p.x + (q.x - p.x) * (y - p.y) / (q.y - p.y || 1); }, at = (u, y) => { const p = on(A, y); return p + (on(Z, y) - p) * u; };
+  // (only where the fallow lies open, and not over what was laid on it)
+  c.save(); c.beginPath(); terrLandBand(c, A.map(q => [q.x, q.y]), Z.map(q => [q.x, q.y])); c.clip();
+  plan.masses.forEach((e, k) => { if (e.of !== m.of && plan.masses.findIndex(q => q.of === m.of) < k) { c.beginPath(); c.rect(-90, 0, VW + 180, VH + 90); terrLandTrace(c, e.line); c.clip("evenodd"); } });
+  // (the flat strokes of the open ground lie across the lands here, and go under)
+  c.fillStyle = plan.fill(c, m.of); c.fillRect(0, HORIZON, VW, VH);
+  const grown = [];
+  for (const [u0, u1, of] of m.lands) {
+    const a = [], b = [], wob = terrNoise(r, 17), o = r() * 17;
+    for (let i = 0; i <= 30; i++) { const y = PSP.sTop - 10 + i * 20, s = terrLandSize(y); a.push([at(u0, y) + wob(o + i * 0.7) * 6 * s, y]); b.push([at(u1, y) + wob(o + 8 + i * 0.6) * 6 * s, y]); }
+    c.fillStyle = plan.fill(c, of); c.beginPath(); terrLandBand(c, a, b); c.fill();
+    // (grass knows no ruled edge: it creeps into the open soil in long tongues, and the soil shows through it in others; a strip
+    // with two straight sides was a dirt road)
+    const knot = terrNoise(r, 19);
+    for (const [u, out] of [[u0, -1], [u1, 1]]) for (let y = PSP.sTop + 6; y < VH; ) {
+      const s = terrLandSize(y), k = knot(o + y / 34 + out * 5), long = (18 + r() * r() * 70) * s, half = (3 + 7 * Math.abs(k) + r() * 5) * s, into = k > -0.15, side = (into ? out : -out) * half * (0.2 + r() * 0.7), A = [], Z = [];
+      for (let i = 0; i <= 10; i++) { const t = i / 10, z = y + long * (t - 0.5), w = half * Math.sin(Math.PI * Math.min(0.98, Math.max(0.02, t))), x = at(u, z) + side + 2 * s * knot(o + 7 + z / 11); A.push([x - w, z]); Z.push([x + w, z]); }
+      c.fillStyle = plan.fill(c, into ? of : m.of); c.beginPath(); terrLandBand(c, A, Z); c.fill();
+      if (into && r() < 0.5) grown.push([at(u, y) + side + out * half * r(), y, 1]);
+      y += (4 + r() * 12) * s;
+    }
+  }
+  // and it has come up in the open soil too, in patches that lie along the strip
+  for (const [u, y0] of m.tufts || []) for (let k = 0; k < 7; k++) {
+    const y = y0 + (r() + r() - 1) * 46, s = terrLandSize(y), x = at(u, y) + (r() + r() - 1) * 26 * s, long = (18 + r() * 34) * s, half = (1.4 + r() * 2.8) * s, A = [], Z = [];
+    for (let i = 0; i <= 8; i++) { const t = i / 8, z = y + long * (t - 0.5), w = half * Math.sin(Math.PI * Math.min(0.98, Math.max(0.02, t))), q = x + at(u, z) - at(u, y); A.push([q - w, z]); Z.push([q + w, z]); }
+    c.fillStyle = plan.fill(c, "weeds"); c.beginPath(); terrLandBand(c, A, Z); c.fill(); grown.push([x, y + long * 0.3, 0.8]);
+  }
+  for (const [u0, u1, y0, y1, n] of m.furrows) for (let k = 0; k < n; k++) {
+    const u = u0 + (u1 - u0) * (k + 0.2 + r() * 0.6) / n, wob = terrNoise(r, 11);
+    for (let y = y0 + r() * (y1 - y0) * 0.35; y < y1 - 12;) {
+      const e = Math.min(y1, y + (36 + r() * r() * 110) * terrLandSize(y)), half = (0.8 + r() * 0.7) * terrLandSize(y);
+      for (const [dx, lift] of [[0, -0.12], [2 * half, 0.07]]) {
+        const a = [], b = [];
+        for (let i = 0; i <= 10; i++) { const t = i / 10, z = y + (e - y) * t, x = at(u, z) + wob(z / 26) * 1.6 + dx, w = half * Math.sin(Math.PI * Math.min(0.98, Math.max(0.02, t))); a.push([x - w, z]); b.push([x + w, z]); }
+        c.fillStyle = plan.css(m.of, lift, y, 0.8); c.beginPath(); terrLandBand(c, a, b); c.fill();
+      }
+      y = e + (6 + r() * r() * 50) * terrLandSize(y);
+    }
+  }
+  const blades = terrLandBlades(r);
+  for (const [x, y, k] of grown) if (G.open(x, y, 10)) blades.stand(x, y + 2, (3.6 + r() * 3.4) * k * terrLandSize(y), r() < 0.7 ? "past" : "low");
+  blades.flush(c); c.restore();
+}
+// The strip of rough grass that is left between two fields. (polish 363)
+// { on: a line of the entry, side: which side of it (-1 left, 1 right, without it astride), wide: half its breadth }
+function terrPaintSardarapatMargin(G, m, r) {
+  const { c, plan } = G, F = plan.field, L = terrLandLine(F.lines[m.on], 5).filter(q => q.y > PSP.sTop + 2 && q.y < VH + 10), sway = terrNoise(r, 29), o = r() * 29, side = m.side || 0, blades = terrLandBlades(r);
+  if (m.overgrown) return terrPaintSardarapatGrown(G, m, r, L);
+  const w = L.map((q, i) => m.wide * terrLandSize(q.y) * (0.75 + 0.5 * sway(o + i * 0.17))), x = L.map((q, i) => q.x + side * w[i]);
+  c.fillStyle = plan.fill(c, "low", -0.2, 0.8); c.beginPath(); terrLandBand(c, L.map((q, i) => [x[i] - w[i] + 1.4, q.y + 1.6]), L.map((q, i) => [x[i] + w[i] * 1.1 + 1.6, q.y + 1.6])); c.fill();
+  c.fillStyle = plan.fill(c, "past"); c.beginPath(); terrLandBand(c, L.map((q, i) => [x[i] - w[i], q.y]), L.map((q, i) => [x[i] + w[i], q.y])); c.fill();
+  L.forEach((q, i) => { if (r() < 0.4 && sway(o + 5 + i * 0.12) > -0.1 && G.open(x[i], q.y, 6)) blades.stand(x[i] + (r() - 0.5) * w[i] * 2, q.y + 2, (4 + r() * 4) * terrLandSize(q.y), r() < 0.5 ? "low" : "past"); });
+  blades.flush(c);
+}
+// A margin between two standing crops, which close over it: it opens in short runs, no two of one breadth, and between them it is
+// only grass of another green. Left open from end to end it was a footpath. { on, wide, of: tone of its grass }
+function terrPaintSardarapatGrown(G, m, r, L) {
+  const { c, plan } = G, slow = terrNoise(r, 23), fine = terrNoise(r, 31), o = r() * 23, blades = terrLandBlades(r);
+  const w = L.map((q, i) => m.wide * 1.5 * terrLandSize(q.y) * Math.max(0, slow(o + i * 0.13) + 0.16) * (1 + 0.5 * fine(o + i * 0.7))), x = L.map((q, i) => q.x + 3.4 * fine(o + 9 + i * 0.31) * terrLandSize(q.y));
+  for (const [css, dx, dy, k] of [[plan.fill(c, "wheat", -0.14), 1.6, 1.6, 1.15], [plan.fill(c, m.of, -0.12), 0, 0, 1]]) { c.fillStyle = css; c.beginPath(); terrLandBand(c, L.map((q, i) => [x[i] - w[i] * k + dx, q.y + dy]), L.map((q, i) => [x[i] + w[i] * k + dx, q.y + dy])); c.fill(); }
+  L.forEach((q, i) => { const s = terrLandSize(q.y); for (const way of [-1, 1]) if (r() < 0.62 && G.open(x[i], q.y, 6)) blades.stand(x[i] + way * (w[i] + r() * 2 * s), q.y + r() * 3, (4.4 + r() * 4.6) * s, r() < 0.5 ? (way < 0 ? "wheat" : "mead") : r() < 0.5 ? m.of : "past"); });
+  blades.flush(c);
+}
+// Poppies, in stands along the margins, where the plough does not come: rank green growth with the red over it, thin at both
+// ends of a stand and thickest near its middle. (polish 363) at: [line, y of its middle, half its length down the line, half its breadth]
+function terrPaintSardarapatPoppies(G, m, r) {
+  const { c, plan } = G, F = plan.field, red = F.flowers[0], blades = terrLandBlades(r), put = [];
+  for (const [name, y0, long, wide] of m.at) {
+    const L = terrLandLine(F.lines[name], 3), n = Math.round(long * wide * 0.42);
+    for (let k = 0; k < n; k++) {
+      const v = (r() + r() + r()) / 1.5 - 1, y = y0 + v * long * 1.2, q = L.reduce((a, b) => (Math.abs(b.y - y) < Math.abs(a.y - y) ? b : a)), s = terrLandSize(y), d = (r() + r() - 1) * (1.15 - Math.abs(v) * 0.7);
+      put.push([q.x + d * wide * 1.3 * s, y + (r() - 0.5) * 4 * s, s, r()]);
+    }
+  }
+  put.sort((a, b) => a[1] - b[1]);
+  for (const q of put) if (q[3] < 0.62 && G.open(q[0], q[1], 8)) blades.stand(q[0], q[1] + 3 * q[2], (5 + r() * 5) * q[2], r() < 0.7 ? "low" : "clover");
+  blades.flush(c);
+  for (const [x, y, s, u] of put) if (u > 0.3) plan.heads.push([x + 2 * s, y - 4 * s, (1.3 + r() * 1.1) * s, r() < 0.07 ? F.flowers[1] : terrLit(red, (r() - 0.5) * 0.24), r() < 0.35]);
+}
+// [/paint sardarapat]
+// ----- (end of the painters of sardarapat)
+
+// ----- painters of stepanakert92
+// [paint stepanakert92]
+// [/paint stepanakert92]
+// ----- (end of the painters of stepanakert92)
+
+// ----- painters of shushi
+// [paint shushi]
+// [/paint shushi]
+// ----- (end of the painters of shushi)
+
 
 function bgGroundBase(c, rand) {
   const S = terrScene, B = S.biome;
@@ -29146,7 +30417,10 @@ function terrFieldBlock(c, b, B) {
   const soil = terrLit(B.earth, -0.14), garden = b.kind === "garden";
 
   // the path worn along the near wall, then the tilled soil
-  c.fillStyle = terrCss(terrMix(B.bed, B.earth, 0.5), 0.6);
+  // (polish 363: on the green of a field of TERR_LAND the one pale tone lay there like a smear, so an entry may say in `wallPath`
+  // how far the ground it lies on is worn toward a tone of its own)
+  const F = TERR_LAND[terrScene.name], trod = F && F.wallPath, mid = trod && proj((x0 + x1) / 2, near + 5.5);
+  c.fillStyle = trod ? terrCss(terrMix(terrPatchPlan.toneAt(mid.x, mid.y), terrPatchPlan.toneOf(trod[0], mid.y), trod[1])) : terrCss(terrMix(B.bed, B.earth, 0.5), 0.6);
   c.beginPath();
   for (let x = x0 + 4; x < x1 - 2; x += 20) {
     const p = proj(x + 8, near + 5.5 + (r() - 0.5) * 2);
@@ -31078,7 +32352,8 @@ function bgFarPlain(c) {
   // a battlefield may paint its own far ground in place of the fields, hedges and trees (TERR_SCENERY[id].far:
   // the city within Ani's walls, the wooded slopes of the Amanus, the upper rocks of Sis's spur)
   const own = TERR_SCENERY[T.name] && TERR_SCENERY[T.name].far;
-  if (own) own(c, { y0, y1, depth, r, sky, top, B, broken });
+  const belt = (TERR_LAND[T.name] || {}).belt;   // (polish 363: the hedges, fences and trees below are left out where the field has a belt of its own)
+  if (own) own(c, { y0, y1, depth, r, sky, top, B, broken, belt });
   else {
   let landTop = y0 + 1;
   if (water) {
@@ -31135,7 +32410,7 @@ function bgFarPlain(c) {
   // hedges are leafy where the land is green and thorn-brown where it is dry
   const hedge = B.snow ? [86, 112, 164] : terrMix(terrLit(B.leaf[0], -0.25), B.earth, B.greenVerge || water ? 0 : 0.4);
   const count = 6 + Math.floor(r() * 2);
-  for (let i = 0; i < count; i++) {
+  if (!belt) for (let i = 0; i < count; i++) {
     const y = landTop + 2 + r() * (y1 - 5 - landTop), near = nearOf(y);
     const x = (i + 0.15 + r() * 0.7) / count * VW, w = (60 + r() * 180) * (0.5 + 0.5 * near);
     const h = Math.max(2, Math.min(5, (2 + 3.4 * near) * (0.75 + r() * 0.5))), skew = (r() - 0.5) * w * 0.3;
@@ -31161,13 +32436,13 @@ function bgFarPlain(c) {
     }, w * 0.92, 9, 30);
   }
   // and hedgerows that run on their own between them
-  for (let i = 0; i < 6; i++) {
+  if (!belt) for (let i = 0; i < 6; i++) {
     const y = landTop + 3 + r() * (y1 - 6 - landTop), near = nearOf(y), x = r() * VW, len = (70 + r() * 200) * (0.5 + 0.5 * near), tilt = (r() - 0.5) * 3;
     c.strokeStyle = terrCss(hedge, 0.7 + 0.3 * near);
     c.lineWidth = 1 + 0.5 * near;
     broken(t => [x + t * len, y + tilt * t + Math.sin(t * 5 + i) * 0.7], len, 8, 26);
   }
-  if (B.snow) {
+  if (B.snow && !belt) {
     // fence lines: a rail and its posts
     c.fillStyle = terrCss(terrMix([92, 82, 84], sky, 0.25), 0.8);
     for (let i = 0; i < 5; i++) {
@@ -31231,8 +32506,8 @@ function bgFarPlain(c) {
       c.fill();
     }
   };
-  clumps(landTop + 3, landTop + 9, 2, 3, 0.16, Math.round(30 * plenty));
-  clumps(Math.max(landTop + 11, y0 + 17), y1 - 3, 3, 6, 0, Math.round(20 * plenty));
+  if (!belt) clumps(landTop + 3, landTop + 9, 2, 3, 0.16, Math.round(30 * plenty));
+  if (!belt) clumps(Math.max(landTop + 11, y0 + 17), y1 - 3, 3, 6, 0, Math.round(20 * plenty));
   }
   c.lineCap = "butt";
   // the air between here and there: the colour of the low sky, strongest at the foot of the skyline
@@ -31378,7 +32653,9 @@ function bgHorizonFringe(c, rand) {
   // (polish 361) Van and Musa Dagh paint the whole middle distance themselves, from the foot of the skyline down over
   // the edge of the field, in place of the fringe: a row of shrubs at one height was the second ruler line under the first
   const near = TERR_SCENERY[T.name] && TERR_SCENERY[T.name].near;
-  if (near) { bgFarWater(c); near(c, { y0: HORIZON - BACKDROP_LIFT, y1: edge, sky, B, open, standing }); return; }
+  const belt = (TERR_LAND[T.name] || {}).belt;
+  if (near) { bgFarWater(c); near(c, { y0: HORIZON - BACKDROP_LIFT, y1: edge, sky, B, open, standing, belt }); if (belt) terrPaintFarBelt(c, open); return; }
+  if (belt) { terrPaintFarBelt(c, open); bgFarWater(c); return; }   // (polish 363: a belt of its own takes the place of the row of shrubs too)
   // in winter the brush carries snow: a pale body with the dark twigs showing along its shaded underside
   const leaf = kind === "snow" ? [[62, 70, 78], [206, 218, 234], B.snow] : B.leaf.map(t => terrMix(t, sky, 0.1));
   for (let x = -14 + r() * 50; x < VW + 10;) {
@@ -31422,7 +32699,7 @@ function terrPaintProp(c, p) {
   else if (p.kind === "canal") terrCanal(c, p, B, r);
   else if (p.kind === "stall") terrMarketStall(c, q.x, q.y, s);
   else if (p.kind === "arch") terrRuinedArch(c, q.x, q.y, s, B, p);
-  else if (p.kind === "outcrop") terrOutcrop(c, q.x, q.y, p.R * s, B, r());
+  else if (p.kind === "outcrop") terrOutcrop(c, q.x, q.y, p.R * s, B, r(), p.form);
   else if (p.kind === "stack") terrHaystack(c, q.x, q.y, s, r, B.snow);
   else if (p.kind === "well") terrWell(c, q.x, q.y, s, B);
   else if (p.kind === "boat") terrBoat(c, q.x, q.y, s, p.tilt);
@@ -31682,7 +32959,9 @@ function terrRockLayers(r, x, y, rs) {
     // the shape is fixed by where the rock stands; one lying in the lake is a wet boulder
     const k = Math.abs(Math.sin(r[0] * 12.9898 + r[1] * 78.233) * 43758.5453) % 1;
     const wet = !!LAKE && terrLakeShape().inside(r[0], r[1], 0.97);
-    hit = { theme: THEME, lake: LAKE, rs, layers: wet ? terrWetBoulderLayers(x, y, R * 0.92, B) : terrOutcropLayers(x, y, R, B, k) };
+    // (polish 363: on a field of TERR_LAND each rock has a form and a size of its own, from `rocks` in the entry or by its turn)
+    const F = TERR_LAND[terrScene ? terrScene.name : ""], i = F ? ROCKS.indexOf(r) : -1, own = i < 0 ? null : (F.rocks && F.rocks[i]) || [[5, 1, 2, 0, 3, 4][(i + LVLSEED) % 6], [1.12, 0.8, 0.98, 0.86, 1.06, 0.76][(i * 5 + LVLSEED) % 6]];
+    hit = { theme: THEME, lake: LAKE, rs, layers: wet ? terrWetBoulderLayers(x, y, R * 0.92, B) : terrOutcropLayers(x, y, R * (own ? own[1] : 1), B, k, own ? own[0] : undefined) };
     terrRockCache.set(r, hit);
   }
   return hit.layers;
@@ -31753,9 +33032,9 @@ function bgBakeMustWait() {
 // keep only their rock here)
 const TERR_RELIEF = {
   erebuni: [{ knoll: [1150, 268, 82, 52], lean: -0.2, dry: 1, cut: -0.6 }, { rock: [156, 702, 86, 48], of: "crag", lean: 1 }],
-  urartu: [{ rock: [84, 526, 104, 72], of: "columns", lean: -1 }, { knoll: [710, 448, 90, 50], lean: -0.4, dry: 1, two: 0.9, round: 0.8, stone: 1 }, { edge: [[1090, 472, 0], [1096, 466, 8], [1112, 452, 22], [1150, 436, 34], [1200, 432, 38], [1250, 444, 30], [1310, 452, 24]], of: "basalt" }],
-  ararat: [{ knoll: [1276, 562, 104, 60], lean: 0.1, round: 0.9, flat: 0.3 }, { knoll: [980, 536, 80, 31], lean: -0.5, two: 0.9, round: 0.9 }, { edge: [[1100, 272, 0], [1106, 267, 6], [1124, 256, 16], [1160, 249, 24], [1220, 250, 30], [1310, 256, 26]], of: "crag" }],
-  dvin: [{ edge: [[-20, 276, 30], [50, 290, 38], [120, 284, 28], [180, 276, 34], [216, 276, 28], [238, 286, 16], [248, 296, 6], [250, 300, 0]], of: "earth" }, { knoll: [1236, 376, 116, 66], lean: -0.5, dry: 1, flat: 0.2, round: 0.6, cut: -0.7 }],
+  urartu: [{ rock: [84, 526, 104, 72], of: "columns", lean: -1 }],   // (polish 363: a knoll stood where the front of the lava runs now, and a cliff of basalt where the ditch waters the slope)
+  ararat: [],   // (polish 363: the old bank of the Tghmut in TERR_LAND took the place of two knolls and a crag, which a flood plain has none of)
+  dvin: [],   // (polish 363: the clay bank at the left is the pit of its TERR_LAND now; the hill of rock at the right had no place on a plain of clay)
   lori: [{ knoll: [1276, 466, 118, 70], lean: -0.3, stone: 1 }, { rock: [872, 668, 74, 36], of: "columns", lean: 1 }, { knoll: [0, 484, 108, 50], lean: 0.2, round: 0.9 }],
   sevan: [{ knoll: [2, 435, 116, 74], lean: 0.2, stone: 1 }, { rock: [210, 280, 62, 42], of: "crag", lean: -1 }, { knoll: [410, 702, 96, 38], lean: 0.4, two: -0.9, round: 1 }],
   ani: [{ knoll: [490, 628, 112, 72], lean: -0.1, dry: 1, cut: 1 }, { rock: [902, 670, 84, 46], of: "columns", lean: 1 }, { knoll: [10, 436, 112, 54], lean: 0.3, dry: 1, round: 0.9 }],
@@ -31765,7 +33044,7 @@ const TERR_RELIEF = {
   halidzor: [{ rock: [414, 528, 64, 38], of: "columns", lean: 1 }, { edge: [[1090, 538, 0], [1096, 532, 8], [1112, 520, 20], [1146, 508, 30], [1200, 498, 36], [1310, 492, 30]], of: "crag" }, { knoll: [790, 688, 80, 46], lean: 0.3, dry: 1, two: -0.8, round: 0.7 }],
   van: [{ knoll: [34, 380, 128, 62], lean: 0.1, dry: 1, cut: 0.7, round: 0.9, flat: 0.3 }, { knoll: [1270, 530, 108, 68], lean: -0.9, round: 0.4, dark: 0.12 }, { knoll: [70, 700, 86, 44], lean: 0.3, two: -0.9, round: 0.9 }],
   musadagh: [{ knoll: [1100, 352, 96, 38], lean: 0.4, two: -0.9, round: 0.9, stone: 1 }, { knoll: [1036, 450, 86, 44], lean: 0.1, cut: -0.8, round: 0.7 }, { rock: [640, 700, 98, 46], of: "crag", lean: 1 }],
-  sardarapat: [{ knoll: [0, 334, 140, 72], lean: 0.2, round: 0.8 }, { knoll: [910, 688, 96, 52], lean: -0.4, round: 0.7, stone: 1 }, { knoll: [450, 418, 86, 44], lean: 0.4, two: -0.8, round: 1 }],
+  sardarapat: [],   // (polish 363: a level plain. Its three knolls stood in the middle of the wheat and the fallow of its TERR_LAND)
   stepanakert92: [{ knoll: [1276, 438, 152, 88], lean: -0.1, two: -1, round: 0.7 }, { rock: [80, 292, 92, 58], of: "crag", lean: 1 }, { knoll: [604, 614, 66, 36], lean: -0.6, round: 0.5, cut: 0.8 }],
   shushi: [{ rock: [800, 694, 128, 72], of: "crag", lean: -1, warm: 0.75 }, { knoll: [102, 328, 86, 46], lean: 0, dry: 1, round: 1, flat: 0.5 }, { knoll: [1210, 268, 80, 48], lean: -0.2, dry: 1, stone: 1 }],
   stepanakert23: [{ rock: [50, 316, 96, 56], of: "crag", lean: -1 }],
@@ -35149,7 +36428,7 @@ function timeOfDay() {
   const rSun = under(blend([255, 250, 238], [252, 226, 192], [122, 136, 192])), rLee = under(blend([226, 232, 240], [198, 182, 208], [112, 128, 188]));
   TOD.terrRoad = [css(rSun), css(rSun.map((v, i) => mix(v, rLee[i], 0.62))), css(rLee)];
   TOD.flameShade = css(under(lee).map(v => v * 0.62));
-  TOD.padShade = toneFill([20, 16, 30, 0], [64, 40, 110, 0.14], [14, 22, 58, 0.32], dusk, dark);
+  TOD.padShade = toneFill([20, 16, 30, 0], [64, 40, 110, 0.07], [14, 22, 58, 0.12], dusk, dark);
   // (polish 359) the mason's mark on a pad still to be built on, after dark. Its day gold has almost no blue in it, so
   // the night's blue light left it a dull ochre on a grey disc: "at night the empty pad is the dimmest thing the player
   // has to find" (phone lens, 20 December; its skeptic: the quietest marks on the field). By night the mark is the
@@ -35181,7 +36460,7 @@ function hourTick(time) {
     H.t += Math.max(0, Math.min(50, dt)) / HOUR_FADE_MS;   // (a slow frame, the bake's own above all, does not eat the passage)
     if (photo || H.t >= 1) { hourDone(); return; }
     H.k = H.t * H.t * (3 - 2 * H.t);
-    H.pad = toneFill([20, 16, 30, 0], [64, 40, 110, 0.14], [14, 22, 58, 0.32], hourMix("dusk"), hourMix("dark"));
+    H.pad = toneFill([20, 16, 30, 0], [64, 40, 110, 0.07], [14, 22, 58, 0.12], hourMix("dusk"), hourMix("dark"));
     return;
   }
   const was = H.was, lit = tod.lit || !!(was && was.lit);
@@ -35398,6 +36677,7 @@ function gradedGround(tod) {
   g.globalCompositeOperation = "multiply";
   g.drawImage(map, 0, TERRAIN_TOP * k, TERRAIN_W, TERRAIN_H - TERRAIN_TOP * k, 0, TERRAIN_TOP, VW, VH - TERRAIN_TOP);
   if (tod.dark > 0.02) darkRoadGleam(g, tod);   // (polish 359)
+  if (tod.dark > 0.02 || tod.dusk > 0.02) siteGleam(g, tod);   // (polish 363)
   // multiplied light can only give the ground its own colour back: at the heart of each pool a
   // little amber is added, which is what makes grass under a torch read as firelit rather than olive
   g.globalCompositeOperation = "lighter";
@@ -35482,6 +36762,45 @@ function darkRoadGleam(g, tod) {
     g.ellipse(q.sx, q.sy, half * q.s, half * q.vs, 0, 0, Math.PI * 2);
   }
   g.fill();
+}
+// (polish 363) at dusk and by night the empty building plots sank into the ground on every field, and the open pads nearly so
+// (all four judges of round 16C). The trodden earth about each place where a tower can still be raised gets a flat coat of pale
+// light over the graded ground, and a thin rim where the worn ground catches it from the upper left. On snow, where the
+// coat would be lost, a plot's earth is darkened a little instead and the rim does the rest; a pad is dark on white there already. Baked with the ground, once per hour
+// step or when a tower is raised; the light is as strong as that on a road and far below that on a foe. What stands on the
+// spot is lifted with it: see siteLift
+const SITE_GLEAM = { night: "184, 194, 208", dusk: "255, 214, 170", alpha: 0.12, rim: 0.3 };
+function siteGleam(g, tod) {
+  if (photo && photo.plain) return;
+  const D = SITE_GLEAM, on = Math.max(tod.dark, tod.dusk * 0.7), hue = tod.dark > tod.dusk ? D.night : D.dusk;
+  const open = (tod.snow ? [] : PADS.filter((p, i) => !towerAt(i))).concat(plots).map(p => proj(p[0], p[1] + 2));
+  g.globalAlpha = 1;
+  g.globalCompositeOperation = tod.snow ? "source-over" : "lighter";
+  g.fillStyle = tod.snow ? rgbaOf("44, 46, 84", 0.2 * on) : rgbaOf(hue, D.alpha * on);
+  g.beginPath();
+  for (const p of open) { g.moveTo(p.x + 42 * p.s, p.y); g.ellipse(p.x, p.y, 42 * p.s, 20 * p.s, 0, 0, Math.PI * 2); }
+  g.fill();
+  g.globalCompositeOperation = "source-over";
+  g.strokeStyle = rgbaOf(tod.snow ? "250, 252, 255" : hue, D.rim * on * (tod.snow ? 1.5 : 1));
+  g.lineCap = "round";
+  for (const p of open) { g.lineWidth = 1.4 * p.s; g.beginPath(); g.ellipse(p.x, p.y, 42 * p.s, 20 * p.s, 0, Math.PI * 0.95, Math.PI * 1.6); g.stroke(); }
+  g.lineCap = "butt";
+}
+// The stakes, tape and stores of a plot and the slab of an open pad are painted a step paler for the dark, in their sprites, so
+// that a frame costs what it did: 0 by day, 1 at dusk, 2 by night. The slab is broad and pale already and gets little, or it
+// would be the brightest thing on the field; and on snow nothing is lifted, for the caps of snow would outshine a foe
+function siteLift(tod) {
+  return photo && photo.plain ? 0 : tod.dark > 0.5 ? 2 : tod.dusk > 0.5 || tod.dark > 0.02 ? 1 : 0;
+}
+// (the picture is added to itself by a part, `add`, so wood, rope and stone come up and the ink stays as dark as it was)
+function paintSiteLift(add) {
+  if (!add) return;
+  sctx.save();
+  sctx.setTransform(1, 0, 0, 1, 0, 0);
+  sctx.globalCompositeOperation = "lighter";
+  sctx.globalAlpha = add;
+  sctx.drawImage(sctx.canvas, 0, 0);
+  sctx.restore();
 }
 // (polish 360) the ground's warm side at dusk: the low sun rakes the plain under it, so the far ground on its side takes
 // the sky's gold and loses it with the distance. The sky turned three times as hard as the field did, and the orange
@@ -60461,7 +61780,7 @@ function plotSignView(plot, m) {
 
 // pads and plots are blitted from sprites baked per on-screen size
 function paintGroundWorks(m, withPads, withPlots) {
-  const biome = THEME.backdrop;
+  const biome = THEME.backdrop, lift = siteLift(timeOfDay()), pale = lift ? "n" + lift : "";   // (polish 363)
   if (withPads) {
     for (let i = 0; i < PADS.length; i++) {
       const pp = proj(PADS[i][0], PADS[i][1]);
@@ -60469,7 +61788,7 @@ function paintGroundWorks(m, withPads, withPlots) {
       // a tower is raised on its pad and the pad stays: it is the emplacement's footprint on the field.
       // A pad nobody has built on yet carries a mason's mark and a surveyor's pennant
       const empty = !towerAt(i);
-      const pad = structSprite("pad" + biome + (i % 3) + (empty ? "e" : "b") + "|" + Math.round(pxu * 256), pxu, PAD_BOX, () => paintPad(biome, i % 3, empty));
+      const pad = structSprite("pad" + biome + (i % 3) + (empty ? "e" + pale : "b") + "|" + Math.round(pxu * 256), pxu, PAD_BOX, () => { paintPad(biome, i % 3, empty); if (empty && lift === 2 && !timeOfDay().snow) paintSiteLift(0.14); });
       blitStructSprite(ctx, pad, pp.x, pp.y, pp.s, m);
     }
   }
@@ -60479,7 +61798,7 @@ function paintGroundWorks(m, withPads, withPlots) {
     const pxu = structPxu(m, pp.s);
     const lay = plotLayout(plot, pp);
     const pile = lay.lean || (view.spot[0] > pp.x + 4 * pp.s ? -1 : 1);
-    const site = structSprite("plot" + biome + pile + (lay.compact ? "c" : "") + "|" + Math.round(pxu * 256), pxu, PLOT_BOX, () => paintPlot(biome, pile, lay.compact));
+    const site = structSprite("plot" + biome + pile + (lay.compact ? "c" : "") + pale + "|" + Math.round(pxu * 256), pxu, PLOT_BOX, () => { paintPlot(biome, pile, lay.compact); paintSiteLift(structSnow ? 0 : lift === 2 ? 0.3 : lift ? 0.2 : 0); });
     blitStructSprite(ctx, site, pp.x + lay.shift * pp.s, pp.y, pp.s, m);
   }
 }
@@ -79697,8 +81016,8 @@ TERR_SCENERY.sis = {
       pts.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])));
       c.stroke();
     }
-    // scrub and a few almonds dotted over the slope
-    for (let i = 0; i < 120; i++) {
+    // scrub and a few almonds dotted over the slope (polish 363: where the field has a belt, that says what grows here)
+    if (!o.belt) for (let i = 0; i < 120; i++) {
       const y = y0 + 2 + rand() * (depth - 1), near = (y - y0) / depth, x = rand() * VW, h = 1.6 + near * 3.6;
       const bloom = rand() < 0.15, haze = 0.5 - near * 0.36;
       c.fillStyle = terrCss(terrMix(bloom ? B.fruit : terrLit(B.leaf[0], -0.1), sky, haze));
