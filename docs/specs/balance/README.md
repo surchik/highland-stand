@@ -926,3 +926,7 @@ G5's open cells: the post moves none of them (they lie on other battlefields).
   Shushi and in the damage per 100 gold line; every defenders and wins cell, 5.2's two rows, the pars (LEVEL_PAR Hard
   Stepanakert 1992 2223, DAILY_PAR 1902 and 1242) are unchanged. The endless stands are unchanged but one seed:
   minemix on Shushi fell 16 waves beyond, not 17 (no shell over a drone now); mix7's falls are the same.
+
+## Polish 368: ten plots off the road
+
+Ten plots of Erebuni, Avarayr, Tashir and Sevan lay on the road and stand beside it now (LEVEL_REV 4 on those four). `p368-before-*` and `p368-v7-*`: the bot on the page before and after, 3 seeds, `diff` 0 Easy, 1 Normal, 2 Hard. Wins 267 and 268 of 612; pars within 1.5%, so LEVEL_PAR stays. `ruleset-2-p368.json` is the ruleset the page sends.

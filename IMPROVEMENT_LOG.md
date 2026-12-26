@@ -5753,10 +5753,12 @@ plots that sink at night) go with batch 1. No deploy. Rule for each batch: into 
 - Also named: Halidzor's snow is hard-edged and brighter than its brown road (4 of 4); Van's garden walls run so close to the road that they read as a second kerb (3 of 4); plots on snow at night look like shell holes.
 - **"Repaint the other 14" is DONE.** Not checked: a real phone. The loop as a whole stays paused; nothing deployed.
 
-## Fix the building spots (polish 368, asked for by the owner) - in test
+## Fix the building spots (polish 368, asked for by the owner) - DONE
 
 - Cause of the "puddles": every plot was one smooth oval in one flat tone, by night a pale one. Now dug earth: torn edge, spits in rows, clods, warm brown; on snow with shovelled heaps. Smaller, and under its stakes.
 - Ten plots lay on the road (Erebuni 4, Avarayr 1, Tashir 2, Sevan 3): moved beside it. This is a change of rules: LEVEL_REV 4 on those four, new pins, their boards restart, and ruleset 2 has to be published again with the page. A saved battle keeps the places it was saved with. A new self-test forbids a plot within 40 of a road's middle line.
 - Moving them reshuffled the scenery (Erebuni's canal broke): it is planned round the old places still (SCENE_PLOTS).
 - Blind, first version: 7.0 to 7.5, 4 of 4, but too dim at night on dark fields (4 of 4). Mended version: 7.0 to 7.5, 4 of 4, readability +1.0 to +1.5, no field lower, 60 of 60 plots found by two searchers each before and after, 32 of 32 close-ups better drawn. Left: on Ani and Shushi at night the old bright ones were seen a little sooner (4 of 4).
-- The page is docs/wip/plots-368/page-fba14c31.patch.gz (on polish 367). It goes into index.html when the full regression and the balance bot on the four fields are through.
+- Full regression passed (151 and 58 checks, fixtures 8/8, iPhone 522 states 0 fails, p0, 16 of 16 suites). Balance bot, four fields, three difficulties, 612 battles each: 267 wins before, 268 after; best builds and pars within 1.5%.
+- Self-test suite 1 took 149.9 s of its 150 on this machine; timed old against new: 145.8 and 145.1 against 146.6 s. The machine is slow today, but the suite has next to no room left: split it or raise the budget before adding checks.
+- Left: Erebuni's plot at (1240, 610) is close to the right frame (3 of 4 judges, low); brown plots on brown ground by day at Ani, Dvin and Halidzor are quiet; the paths on snow are flat pinkish strips; Stepanakert 1992's two far pads were not touched. The boards of the four fields restart when the owner publishes the ruleset with this page.
