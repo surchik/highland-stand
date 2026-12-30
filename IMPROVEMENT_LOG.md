@@ -5777,3 +5777,10 @@ plots that sink at night) go with batch 1. No deploy. Rule for each batch: into 
 - Regression: unit 437, server 1072, self-tests 151 and 58, fixtures 8/8, iPhone 516 states, p0, 16 of 16 suites, all clean. Suite 1 first went over its budget (151.1 of 150 s) while two readers ran beside it; alone 147.8 and 139.2 s.
 - Two independent readers found no blocker. Costs of a new number, only if 2 was published on the live server: (1) from the release until the owner presses "Publish ruleset 3", no battle is ranked and the boards read "open soon", so press it straight away; (2) a battle saved before the release is finished unranked on every field, and the page does not say so (its stars and records count).
 - Older faults they found, open: the daily's stale check does not see moved plots, so an old open tab and the new page can share one daily board (small: the bot's difference is within 1.5%); events of a resumed older battle carry today's rev.
+
+## Released to the main site, 30 December 2026, 23:34 UTC (owner's word: "publish it to the main site")
+
+- `master` 7c33fb3 to 647bd63, the commit already on `next`: polish 369, build 2026-12-30, ruleset 3, md5 7f028953 at both / and /next/. A plain fast-forward. Opened there at a desktop and a phone size, no errors; beforehand, a browser with the November page's saves and a battle left in the middle took the update with the battle still offered. Not tested: a real sign-in, a whole battle at the live address.
+- The page before it was 7566fb7a (7c33fb3). To go back, put that index.html on master in a new commit; no force push.
+- unit.js holds ruleset 3's table fast now: the next change of rules takes number 4.
+- Owed by the owner: "Publish ruleset 3" at /?stats (and "3-next" at /next/?stats). Until then no battle is ranked and the boards read "open soon".

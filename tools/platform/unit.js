@@ -319,7 +319,7 @@ if (pure) {
     eq(hash(file), pin, "docs/specs/balance/ruleset-" + num + ".json is the page's rulesetData() (RULESET_PIN)");
     // a number that went out to the live address keeps its table for good: the stats page sends one only while the server
     // has no ruleset of its number, so a table changed under an old number would never arrive
-    for (const [n, was] of Object.entries({ 2: "05f080d9" })) {
+    for (const [n, was] of Object.entries({ 2: "05f080d9", 3: "a8202e54" })) {
       eq(hash(table(n)), was, "ruleset " + n + ", released, has the table it was released with");
       ok(num !== n || pin === was, "the page changes the rules under ruleset " + n + ", already released: raise RULESET");
     }
