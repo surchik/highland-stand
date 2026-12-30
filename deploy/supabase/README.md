@@ -472,16 +472,16 @@ delete from highland.hs_config where key = 'cloud';
 
 A score counts only under a ruleset the server has: the page's own table of every battlefield's length, defenders,
 par times and pay (docs/specs/platform.final.md 2.4 and 5.2). Each build of the game carries one, numbered (today
-`2`). The server has none until you publish it, and until then every battle is fought and scored on the device but
+`3`). The server has none until you publish it, and until then every battle is fought and scored on the device but
 ranked nowhere: the victory page says "The boards for this version open soon", and, as the admin, you are told on
-the map: "Admin: publish ruleset 2 on the stats page."
+the map: "Admin: publish ruleset 3 on the stats page."
 
 To publish it, signed in as the admin (step 6):
 
-1. Open `https://highland.avunjian.com/next/?stats` (the staging page publishes its own, `2-next`, whose boards are
+1. Open `https://highland.avunjian.com/next/?stats` (the staging page publishes its own, `3-next`, whose boards are
    kept apart from the live game's), and later `https://highland.avunjian.com/?stats` once the game is live there.
-2. The Health card says "This page plays ruleset 2. The server does not have it." On the **Rulesets** card press
-   **Publish ruleset 2**. It answers "Published. Battles of ruleset 2 are ranked from now on."
+2. The Health card says "This page plays ruleset 3. The server does not have it." On the **Rulesets** card press
+   **Publish ruleset 3**. It answers "Published. Battles of ruleset 3 are ranked from now on."
 3. Do it again after every new build whose Health card says the same: a build that changed the battles carries a new
    number. A battlefield whose own rules did not change keeps its boards; one that changed starts fresh.
 

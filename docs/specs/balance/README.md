@@ -929,4 +929,4 @@ G5's open cells: the post moves none of them (they lie on other battlefields).
 
 ## Polish 368: ten plots off the road
 
-Ten plots of Erebuni, Avarayr, Tashir and Sevan lay on the road and stand beside it now (LEVEL_REV 4 on those four). `p368-before-*` and `p368-v7-*`: the bot on the page before and after, 3 seeds, `diff` 0 Easy, 1 Normal, 2 Hard. Wins 267 and 268 of 612; pars within 1.5%, so LEVEL_PAR stays. `ruleset-2-p368.json` is the ruleset the page sends.
+Ten plots of Erebuni, Avarayr, Tashir and Sevan lay on the road and stand beside it now (LEVEL_REV 4 on those four). `p368-before-*` and `p368-v7-*`: the bot on the page before and after, 3 seeds, `diff` 0 Easy, 1 Normal, 2 Hard. Wins 267 and 268 of 612; pars within 1.5%, so LEVEL_PAR stays. `ruleset-3.json` is the ruleset the page sends: RULESET rose to 3 with it (polish 369), since 2 went out with the November builds; `ruleset-2.json` stays as it was released.

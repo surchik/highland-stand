@@ -99,7 +99,7 @@
 //   7  scores and boards (P5): a player with five battlefields, made an admin; the map's door (#hallBtn) 10 px right of
 //      the tally, uncovered (held sideways the tally is the door); a ranked battle before the ruleset is published
 //      ("The boards for this version open soon", the page's score equal to ref.js's) and the admin's toast on the map;
-//      Publish ruleset 2 on the stats page's Rulesets card (the server then has it); ranked battles won as vic.js wins
+//      Publish ruleset N (the page's own) on the stats page's Rulesets card (the server then has it); ranked battles won as vic.js wins
 //      one, their clock and gold set as a real battle's would stand and the run's start moved back by the stack's
 //      control: the server's score equal to the page's and ref.js's, "#1 of 1 this week", score_posted, the tooltip;
 //      Leaderboard opens the Hall on that battlefield, Normal, This week, Standard, the player's row tinted with
@@ -196,6 +196,8 @@ const log = (m) => { if (o.verbose) console.log(m); };
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "hs-platform-page-"));
   const S = await stackMod.start({ page: dir });
   const src = fs.readFileSync(o.file, "utf8");
+  const RSID = (src.match(/^const RULESET = (\d+);/m) || [])[1];   // the page's own ruleset, by its number
+  if (!RSID) { console.log("FAIL the page's RULESET was not found"); process.exit(1); }
   const filled = src.replace('const HS_SUPABASE_URL = "";', 'const HS_SUPABASE_URL = "' + S.url + '";').replace('const HS_SUPABASE_ANON_KEY = "";', 'const HS_SUPABASE_ANON_KEY = "' + S.anonKey + '";');
   if (filled === src || !filled.includes(S.anonKey)) { console.log("FAIL the page's two constants were not found empty"); process.exit(1); }
   fs.writeFileSync(path.join(dir, "index.html"), filled);
@@ -2666,23 +2668,28 @@ const log = (m) => { if (o.verbose) console.log(m); };
     await toasts(A);
     await gate(A, "welcome");
     await f7map(A);
-    await until(() => A.ev(() => (window.__hsToasts || []).some(t => t === "Admin: publish ruleset 2 on the stats page.")), 15000, "the admin's toast").catch(e => fail(W, e.message));
+    await until(() => A.ev(n => (window.__hsToasts || []).some(t => t === "Admin: publish ruleset " + n + " on the stats page."), RSID), 15000, "the admin's toast").catch(e => fail(W, e.message));
+    // the server holds the ruleset released before (2, the November builds'): the page's own must still be offered and
+    // taken (polish 369: under a number the server already had, the button never showed)
+    const G2 = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "docs", "specs", "balance", "ruleset-2.json"), "utf8"));
+    const old2 = await A.ev(async d => { const r = await pfRpc("hs_admin_publish_ruleset", { p_id: "2", p_data: d }, { auth: true, timeout: 20000 }); return r.ok ? "ok" : r.code; }, G2);
+    if (old2 !== "ok") fail(W, "ruleset 2 was not published beforehand: " + old2);
     // publish from the stats page: the Rulesets card's button
     await A.page.goto(SITE + "/?stats");
     await statsUp(A);
     const rsCard = await A.ev(() => { const c = Array.from(document.querySelectorAll("#statsBody .stCard")).find(x => x.querySelector("h2").textContent === "Rulesets"); return c ? c.innerText : ""; });
-    if (!/This page plays ruleset 2\. The server does not have it\./.test(rsCard)) fail(W, "the Rulesets card: " + rsCard.slice(0, 200));
+    if (!rsCard.includes("This page plays ruleset " + RSID + ". The server does not have it.")) fail(W, "the Rulesets card: " + rsCard.slice(0, 200));
     const hl = await A.ev(() => Array.from(document.querySelectorAll("#statsBody .stCard")).find(x => x.querySelector("h2").textContent === "Health").innerText);
-    if (!/This page plays ruleset 2\. The server does not have it/.test(hl)) fail(W, "the Health card says nothing of the ruleset: " + hl.slice(0, 200));
+    if (!hl.includes("This page plays ruleset " + RSID + ". The server does not have it")) fail(W, "the Health card says nothing of the ruleset: " + hl.slice(0, 200));
     await pressStats(A, "#statsBody .stPublish");
     await A.page.waitForFunction(() => !stBusy && /Published\./.test($("statsBody").innerText), null, { timeout: 30000 }).catch(() => fail(W, "no Published. after the press"));
-    const pub = await S.query("select id, active, data -> 'levels' -> 'erebuni' ->> 'waves' as w from highland.hs_rulesets");
-    if (pub.length !== 1 || pub[0].id !== "2" || !pub[0].active || !(Number(pub[0].w) > 0)) fail(W, "the server's rulesets: " + JSON.stringify(pub));
-    const pubSame = await A.ev(async () => {
-      const r = await pfRpc("hs_board", { p_mode: "campaign", p_level: "erebuni", p_diff: 1, p_loadout: "std", p_ruleset: "2", p_period: "all" }, {});
+    const pub = await S.query("select id, active, data -> 'levels' -> 'erebuni' ->> 'waves' as w from highland.hs_rulesets order by id");
+    if (pub.map(r => r.id).join() !== "2," + RSID || pub.some(r => !r.active || !(Number(r.w) > 0))) fail(W, "the server's rulesets: " + JSON.stringify(pub));
+    const pubSame = await A.ev(async (n) => {
+      const r = await pfRpc("hs_board", { p_mode: "campaign", p_level: "erebuni", p_diff: 1, p_loadout: "std", p_ruleset: n, p_period: "all" }, {});
       return r.ok && r.data && !r.data.ruleset_unknown;
-    });
-    if (!pubSame) fail(W, "hs_board does not know ruleset 2 after the publish");
+    }, RSID);
+    if (!pubSame) fail(W, "hs_board does not know ruleset " + RSID + " after the publish");
     if (K === "desk") {
       await A.ev(() => { const c = Array.from(document.querySelectorAll("#statsBody .stCard")).find(x => x.querySelector("h2").textContent === "Rulesets"); if (c) c.scrollIntoView({ block: "start" }); });
       await f7photo(A, "stats-rulesets");
@@ -3039,7 +3046,7 @@ const log = (m) => { if (o.verbose) console.log(m); };
     // ---- the pick: the page's (gameplay's dailyPick and the platform's dailyOf) equal to the server's for 366 days
     const today = (await S.query("select ((now() at time zone 'utc')::date - date '1970-01-01')::int as d"))[0].d;
     const srv = await S.query(`select g, p.level_id, p.twist from highland.hs_rulesets r, generate_series($1::int, $1::int + 365) g,
-      lateral highland._daily_pick(r.data, date '1970-01-01' + g) p where r.id = '2' order by g`, [today]);
+      lateral highland._daily_pick(r.data, date '1970-01-01' + g) p where r.id = '${RSID}' order by g`, [today]);
     const pg = await A.ev(d0 => { const out = []; for (let d = d0; d < d0 + 366; d++) { const a = dailyPick(d), b = dailyOf(rulesetData().daily, d); out.push([LEVELS[a.levelIndex].id, a.twist, b.level, b.twist]); } return { out, same: JSON.stringify(rulesetData().daily) === JSON.stringify(Object.assign({}, rulesetData().daily, dailyRules())) }; }, today);
     const skip = await A.ev(() => rulesetData().daily.skip);
     const diff = srv.filter((x, i) => !pg.out[i] || pg.out[i][0] !== x.level_id || pg.out[i][1] !== x.twist || pg.out[i][2] !== x.level_id || pg.out[i][3] !== x.twist);
@@ -3186,7 +3193,7 @@ const log = (m) => { if (o.verbose) console.log(m); };
     log("  flow 8: the day changes");
     const toMid = (await S.query("select extract(epoch from (date_trunc('day', now() at time zone 'utc') + interval '1 day') - (now() at time zone 'utc'))::float8 s"))[0].s;
     await S.control("clock", { offset: Math.round((toMid - 8) * 1000) / 1000 });
-    const p2 = (await S.query(`select p.level_id, p.twist from highland.hs_rulesets r, lateral highland._daily_pick(r.data, (now() at time zone 'utc')::date + 1) p where r.id = '2'`))[0];
+    const p2 = (await S.query(`select p.level_id, p.twist from highland.hs_rulesets r, lateral highland._daily_pick(r.data, (now() at time zone 'utc')::date + 1) p where r.id = '${RSID}'`))[0];
     const i2 = await A.ev(id => LEVELS.findIndex(L => L.id === id), p2.level_id);
     const w2 = await A.ev(([i, t, d]) => ({ head: "Daily challenge · " + dailyDateWords(d), field: dailyTitle(i) + ", " + LEVELS[i].date, twist: twistName(t, i) }), [i2, p2.twist, today + 1]);
     await A.ev(() => { openCampaignMap(); });
@@ -3249,7 +3256,7 @@ const log = (m) => { if (o.verbose) console.log(m); };
       if (!dt || dt.play !== "Practice" || dt.note !== "A newer version of the game is out. Reload the page to play for today's board." || dt.badge !== 0) fail(W, "the Daily tab with a newer ruleset: " + JSON.stringify(dt));
       await dyAuditTab(A, W, "Daily tab, a newer ruleset", "tab-stale");
       await A.ev(() => closeHall());
-      // (no call takes a ruleset back: the stack's superuser removes it, so ruleset 2 is the newest again)
+      // (no call takes a ruleset back: the stack's superuser removes it, so the page's ruleset is the newest again)
       { const c = await S.db.client("hs", "supabase_admin"); try { await c.query("delete from highland.hs_rulesets where id = '9'"); } finally { await c.end(); } }
       await A.ev(() => { DY.st = null; pfDrop("hs_pf_daily"); });
       if (await runsNext()) fail(W, "a stale daily spent an attempt");
