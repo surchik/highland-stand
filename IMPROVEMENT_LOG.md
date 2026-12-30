@@ -5762,3 +5762,9 @@ plots that sink at night) go with batch 1. No deploy. Rule for each batch: into 
 - Full regression passed (151 and 58 checks, fixtures 8/8, iPhone 522 states 0 fails, p0, 16 of 16 suites). Balance bot, four fields, three difficulties, 612 battles each: 267 wins before, 268 after; best builds and pars within 1.5%.
 - Self-test suite 1 took 149.9 s of its 150 on this machine; timed old against new: 145.8 and 145.1 against 146.6 s. The machine is slow today, but the suite has next to no room left: split it or raise the budget before adding checks.
 - Left: Erebuni's plot at (1240, 610) is close to the right frame (3 of 4 judges, low); brown plots on brown ground by day at Ani, Dvin and Halidzor are quiet; the paths on snow are flat pinkish strips; Stepanakert 1992's two far pads were not touched. The boards of the four fields restart when the owner publishes the ruleset with this page.
+
+## Published to the preview, 30 December 2026 (owner's word: "Publish to preview")
+
+- Branch `next` 7c33fb3 to 932b1dc: s13/improve at e6f32f2 (polish 368) with the two Supabase lines as on master, nothing else changed. A plain fast-forward, 330 commits. At https://highland.avunjian.com/next/ from 18:54 UTC, md5 a0348a0d; opened there on a desktop and a phone size, no errors. `master` and the main site were not touched (7566fb7a).
+- The preview keeps its own saves (`next:` keys) and its own ruleset, `2-next`, which the owner publishes at /next/?stats before its boards take scores for these rules.
+- This clone was shallow: `git rev-list` counts were too low and a push to `next` was refused until the history was fetched (`git fetch --deepen=400 origin s13/improve`).
