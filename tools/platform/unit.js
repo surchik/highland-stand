@@ -22,7 +22,7 @@
 //      shareFileName,               words for a campaign battle and a daily, the file's name, the canonical address
 //      shareSite, shareDay          as the card names it, the day as it writes it; a guest's card (no name, no rank)
 //      dailyOf, dailyWait,    (P6)  ref.dailyOf for every day of a year, three pool sizes, skips included, and the game's
-//      dailyLines,                  own published daily (ruleset-2.json) for 366 days from today; the Daily tab's words:
+//      dailyLines,                  own published daily (its ruleset's file) for 366 days from today; the Daily tab's words:
 //      dailyYesterday               the time to the next challenge, the attempts and the best, yesterday's first three
 //      Cloud.merge            (P3)  its own cases (written with P3: a key with no rule is carried through, a
 //                                   document of a newer format is left alone, a bare removal of hs_run writes no
@@ -307,15 +307,22 @@ if (pure) {
     let bad = 0; for (let day = 20400; day < 20765; day++) { const a = pure.dailyOf(d, day), b = ref.dailyOf(d, day); if (a.level !== b.level || a.twist !== b.twist) bad++; }
     ok(bad === 0, "the page's daily equals the server's for a year (" + d.pool.length + " x " + d.twists.length + ")");
   }
-  // the game's own daily as published (docs/specs/balance/ruleset-2.json: rulesetData().daily, the same tables the
+  // the game's own daily as published (docs/specs/balance/ruleset-<RULESET>.json: rulesetData().daily, the same tables the
   // server's _daily_pick reads, and sql-tests.js holds the server to ref.dailyOf on them): 366 days from today, the
   // skip lists walked past, never one battlefield two days running
   if (pure.dailyOf) {
-    const file = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "docs", "specs", "balance", "ruleset-2.json"), "utf8")), real = file.daily;
+    const num = (src.match(/^const RULESET = (\d+);/m) || [])[1], table = n => JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "docs", "specs", "balance", "ruleset-" + n + ".json"), "utf8"));
+    const file = table(num), real = file.daily, hash = o => crypto.createHash("sha256").update(JSON.stringify(o)).digest("hex").slice(0, 8);
     // (the file is the page's own rulesetData(): its SHA-256 is the page's RULESET_PIN. A page whose rules moved and a
     // file left behind would hold these checks, and sql-tests.js's, to a daily the page no longer serves)
     const pin = (src.match(/const RULESET_PIN = "([0-9a-f]{8})"/) || [])[1];
-    eq(crypto.createHash("sha256").update(JSON.stringify(file)).digest("hex").slice(0, 8), pin, "docs/specs/balance/ruleset-2.json is the page's rulesetData() (RULESET_PIN)");
+    eq(hash(file), pin, "docs/specs/balance/ruleset-" + num + ".json is the page's rulesetData() (RULESET_PIN)");
+    // a number that went out to the live address keeps its table for good: the stats page sends one only while the server
+    // has no ruleset of its number, so a table changed under an old number would never arrive
+    for (const [n, was] of Object.entries({ 2: "05f080d9" })) {
+      eq(hash(table(n)), was, "ruleset " + n + ", released, has the table it was released with");
+      ok(num !== n || pin === was, "the page changes the rules under ruleset " + n + ", already released: raise RULESET");
+    }
     const d0 = Math.floor(Date.now() / 86400000);
     let bad = 0, skipped = 0, twice = 0, prev = null;
     for (let day = d0; day < d0 + 366; day++) {

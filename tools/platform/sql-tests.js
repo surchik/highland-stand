@@ -720,8 +720,32 @@ group("daily", async () => {
   }
 });
 
+// the game's own tables, as its stats page sends them: ruleset 2 went out with the November builds, ruleset 3 moved ten
+// plots on four battlefields (polish 369). The server must take 3 beside 2, start those four boards fresh and keep the rest
+group("the game's rulesets", async () => {
+  await setClock("");
+  const table = n => JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "..", "docs", "specs", "balance", "ruleset-" + n + ".json"), "utf8"));
+  const G2 = table(2), G3 = table(3), moved = ["erebuni", "avarayr", "tashir", "sevan"];
+  // (on the staging channel, under ids of their own, and taken away again: the groups after this one see none of it)
+  eq((await rpc(U.AD, "hs_admin_publish_ruleset", { p_id: "g2-next", p_data: G2 })).ok, true, "the server takes the game's ruleset 2");
+  eq((await rpc(U.AD, "hs_admin_publish_ruleset", { p_id: "g3-next", p_data: G3 })).ok, true, "and the game's ruleset 3 beside it");
+  const revs = await su("select l.k, a.data -> 'levels' -> l.k ->> 'rev' as was, b.data -> 'levels' -> l.k ->> 'rev' as now from highland.hs_rulesets a, highland.hs_rulesets b, jsonb_object_keys(b.data -> 'levels') l(k) where a.id = 'g2-next' and b.id = 'g3-next'");
+  ok(revs.length === 17 && revs.every(r => (r.was !== r.now) === moved.includes(r.k)), "exactly the four battlefields whose plots moved start a fresh board: " + revs.filter(r => r.was !== r.now).map(r => r.k).join(", "));
+  // and a battle begun under each is posted where that says
+  for (const lv of ["erebuni", "tushpa"]) {
+    const at = {};
+    for (const id of ["g2-next", "g3-next"]) {
+      const r = await rpc(U.B, "hs_run_begin", { p_mode: "campaign", p_level: lv, p_diff: 1, p_ruleset: id });
+      at[id] = (await su("select highland._campaign_board(level_id, diff, 'std', rev, channel) as b from highland.hs_runs where id = $1", [r.run_id]))[0].b;
+    }
+    ok((at["g2-next"] === at["g3-next"]) === !moved.includes(lv), lv + ": a battle of 2 is posted to " + at["g2-next"] + ", of 3 to " + at["g3-next"]);
+  }
+  await su("delete from highland.hs_runs where ruleset in ('g2-next', 'g3-next')");
+  await su("delete from highland.hs_rulesets where id in ('g2-next', 'g3-next')");
+});
+
 // the Daily tab's answer (P6, migration 008): attempts left, a ruleset gone stale, yesterday's first three; and the
-// pick of the game's own published daily (docs/specs/balance/ruleset-2.json, the page's rulesetData().daily) for a
+// pick of the game's own published daily (docs/specs/balance/ruleset-3.json, the page's rulesetData().daily) for a
 // year and a day, skip lists included
 group("daily tab", async () => {
   await setClock("");
@@ -833,7 +857,7 @@ group("daily tab", async () => {
   await setClock("");
   // the game's own daily as published (the page's rulesetData().daily): the server's pick equals the reference's,
   // and so the page's (unit.js and flow 8 hold the page to it), for 366 days from today, never a skipped pair
-  const real = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "..", "docs", "specs", "balance", "ruleset-2.json"), "utf8")).daily;
+  const real = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "..", "docs", "specs", "balance", "ruleset-3.json"), "utf8")).daily;
   const rows = await su(`select g, (highland._daily_pick(jsonb_build_object('daily', $1::jsonb), (date '1970-01-01' + g))).* from generate_series($2::int, $2::int + 365) g order by g`, [JSON.stringify(real), dn]);
   const bad = rows.filter(x => { const w = ref.dailyOf(real, x.g); return w.level !== x.level_id || w.twist !== x.twist; });
   ok(rows.length === 366 && bad.length === 0, "the game's daily: the server's pick equals the page's arithmetic for 366 days (" + bad.length + " differ)");

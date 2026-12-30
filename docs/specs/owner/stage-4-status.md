@@ -113,8 +113,8 @@ You chose a Supabase of the game's own (`deploy/hs-supabase/README.md`, `hs-db.a
    `THE_ADDRESS` your address. Never type it in a file, a script or a shell command. If `show log_statement;` says
    `all`, run `set log_statement = 'none';` first in the same `psql`. **Check:** it answers
    `superadmin: account <id> (game name ...)`, and `?stats` shows the Players tab. It makes you an admin too.
-4. **Open the boards** (`deploy/supabase/README.md`, step 7): on `/next/?stats` press **Publish ruleset 2** on the
-   Rulesets card (the staging page publishes its own, `2-next`, kept apart from the live game's), and on `/?stats`
+4. **Open the boards** (`deploy/supabase/README.md`, step 7): on `/next/?stats` press **Publish ruleset 3** on the
+   Rulesets card (the staging page publishes its own, `3-next`, kept apart from the live game's), and on `/?stats`
    once the live page is stage 4. Do it again after every build whose Health card says the server does not have its
    ruleset. Until then every victory says "The boards for this version open soon".
 5. **Try it on `/next/`** before the merge of step 2 if you can: sign in, win a battle, see the score and the
