@@ -5829,3 +5829,16 @@ plots that sink at night) go with batch 1. No deploy. Rule for each batch: into 
 - **What it costs the player, named by the judges:** the price is seen only on pointing at the lot; the gold piece's plus is like the plus of a free pad; in the full view the bars are about 24 points wide.
 - **Named next:** (high) files going up or down the road fuse into one red mass, number and kind cannot be told; (medium) bars of the rear rank lie on the front rank; shield signs and bars float on stalks (Tushpa, Avarayr); tall towers before the road cover the leading foe (Avarayr 400,510; Gyumri 725,520; Shushi 1165,510).
 - **Full regression green** (unit 439, SQL 1072, self-tests 46 + 105 + 58, fixtures, iPhone 516 states, p0, 16 of 16 suites). Page md5 e35710e3e9d1752a7e83075c7ae00d49. On the working branch only.
+
+## Cycle 4: columns that fused into one red mass (polish 374)
+
+- **Weakness** (every judge, high, three rounds): men who overlap each carried a red rim over the man behind, so a file on an upright stretch of road was cut to pieces by red.
+- **Change**: a foe who covers another has his shadow, ring and red rim laid down before the covered man is drawn, and his own figure without red in his place. The red stays round the troop. Every ground foe also has a dark line inside the red and a thin pale edge at the upper left. Not on phones at a density over 2: there it cost 3 to 7 ms a frame and more long frames.
+- **Blind judges** (4, against the cycle 3 page): overall **7.0 to 7.5**, 4 of 4 prefer the new one; readability 6.75 to 7.12, figures 7.0 to 7.5, place 7.12 to 7.12, balance 7.0 to 7.12, finish 6.88 to 7.5. No picture scored lower.
+- **What it did not do**: the counters found no more foes than before, 96.5% to 95.9% (Van by day 87% to 80%). The troop looks cleaner; it is not easier to count. Judges still call the upright files a high fault in both pages.
+- **An adversarial reader found two faults, both confirmed and repaired**: (medium) a foe standing before the commander, a tower or a garrison man lost his red edge against him (docs/wip/crowding/melee.js: 6 of 6 staged frames, now 0 of 6); (low) the pale edge's tint was not part of the light the pose is stored under. The judges saw the page before these two repairs; apart from Van, whose pictures differ from run to run, at most about 1,900 pixels of a picture changed.
+- **Cost** (docs/wip/crowding/live.js, 61 foes, desktop): median 23.2 to 25.2 ms a frame, 95th 29.6 to 32.2 ms, 3 MB more of stored poses, in a container without a graphics card. Phones unchanged within the noise.
+- Rules pin unchanged (a8202e54): drawing only.
+- **Full regression**: green. Unit 439/0, SQL 1072/0, self-tests 46 + 105 + 58, 8 fixtures, iPhone 516 states with 0 fails, p0, 16 of 16 suites in 1956 s. Other browsers ran beside it for part of the time; no suite failed for it. Known and unchanged: the town's start card covers the way back to the map. Page md5 2d68fea329df95fed54992e5c6b6c0d3.
+- On the working branch only, not published.
+- **Next**: shield badges on stalks; bars of the rear rank on the heads of the front rank; tall towers before the road that cover the leading foe; foes cut off at the citadel's foot.

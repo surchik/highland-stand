@@ -38056,10 +38056,13 @@ function draw(time) {
   // a piece of barricade (the W spell of 1915-18) stands just in front of the foe it holds
   const flyers = [];
   foeRoomTick(time);
+  foeSeats(enemies);
   for (const e of enemies) {
     const p = foeSeat(e);
     if (unitAirborne(e, p)) { flyers.push({ y: p.y, fn: () => drawEnemy(e, p) }); continue; }
-    objs.push({ y: p.y, fn: () => drawEnemy(e, p) });
+    const under = foeUnderY(e, p);
+    if (under < p.y) { objs.push({ y: under, fn: () => drawEnemy(e, p, 1) }); objs.push({ y: p.y, fn: () => drawEnemy(e, p, 2) }); }
+    else objs.push({ y: p.y, fn: () => drawEnemy(e, p) });
     if (e.hold === "barricade" && e.stunT > 0) objs.push({ y: p.y + 0.5, fn: () => drawBarricadeHold(e, p) });
   }
   drawFlankLines(time);
@@ -65067,7 +65070,52 @@ function shade(hex, amt) {
   return "rgb(" + r + "," + g + "," + b + ")";
 }
 
-function drawEnemy(e, p) {
+// (polish 374) men who overlap are one troop with one red edge. Every man's red ring and rim lay over the man behind him, so that a
+// file was cut to pieces by red and neither its number nor its kinds could be told (every judge, high, three rounds). A man who
+// stands before another now has his shadow, ring and rim laid down before that other is drawn (part 1), and his own figure, with
+// its ink and no red, in his place (part 2): the red is left round the troop, and the men part by their own outlines.
+// A man who covers nobody is drawn as he always was
+// (not on a phone at its own density: there each pose is baked at three times the size and the frame has no room for more)
+const foeTroops = () => DPR <= 2;
+const FOE_SEATS = [], FOE_WALLS = [];
+function foeSeats(list) {
+  FOE_SEATS.length = FOE_WALLS.length = 0;
+  if (!foeTroops()) return;
+  // (whoever is no foe and may stand between two of them: a rim laid down before him would be painted over by him)
+  const wall = (x, y, half) => { const q = proj(x, y); FOE_WALLS.push({ y, sx: q.x, sy: q.y, w: half * q.s }); };
+  if (hero && hero.alive && !celebration) wall(hero.x, hero.y, 20);
+  for (const t of towers) {
+    wall(t.x, t.y, 36);
+    if (t.type === "post" && t.men) for (const m of t.men) if (!m.down) wall(m.x, m.y, 14);
+  }
+  wall(FORT.x, FORT.y + 38, 105);
+  for (const e of list) {
+    if (e.dead || foeUnseen(e) || e.iceVis) continue;
+    const p = foeSeat(e);
+    if (unitAirborne(e, p)) continue;
+    const q = proj(p.x, p.y);
+    FOE_SEATS.push({ e, y: p.y, sx: q.x, sy: q.y, h: e.seenH || 52 * q.s, w: e.seenHalf || 12 * q.s });
+  }
+}
+// the depth his ring and rim are laid at: just under the furthest of the men he covers, or his own
+function foeUnderY(e, p) {
+  const me = FOE_SEATS.find(q => q.e === e);
+  let y = p.y, wall = -1e9;
+  // (never under the commander, a tower or a garrison man he stands before: his edge is needed most against them)
+  if (me) for (const b of FOE_WALLS) if (b.y < me.y && b.y > wall && me.sy - b.sy < me.h + 14 && Math.abs(me.sx - b.sx) < me.w * 1.6 + b.w) wall = b.y;
+  if (me) for (const o of FOE_SEATS) {
+    if (o !== me && o.y < me.y && o.y > wall + 0.02 && me.sy - o.sy < me.h + 6 && Math.abs(me.sx - o.sx) < 2.1 * (me.w + o.w)) y = Math.min(y, o.y - 0.01);
+  }
+  return y;
+}
+const FOE_GAP = 1.1;
+function foeEdge(tod) {
+  // (by the same three lights the pose is stored under, so that no two hours mix in one wave)
+  const light = unitLightBucket(tod);
+  unitEdgeTint = light === "night" ? "#cfe0ff" : "#fff4dc";
+  return light === "night" ? 0.76 : light === "dusk" ? 0.55 : 0.5;
+}
+function drawEnemy(e, p, part) {
   const d = e.def || eraUnit(e.type);
   const sp = proj(p.x, p.y);
   // a hidden scout no tower has seen: the player always sees it, faint and shimmering (foeUnseen)
@@ -65124,7 +65172,8 @@ function drawEnemy(e, p) {
   // the sun: long at dusk, drawn in under the feet by moonlight
   const tod = timeOfDay();
   const shW = look.shadow * k;
-  if (look.air) {
+  if (part === 2) { /* his shadow and ring are down already */ }
+  else if (look.air) {
     // the bird's own blot on the ground far below it: six tenths of its wingspan wide
     const half = Math.max(0, (look.span || 40) * 0.3 * k);
     // (polish 259: darker, and cast a little down-right with the sun, so the gap under the lifted machine reads; on snow
@@ -65198,15 +65247,18 @@ function drawEnemy(e, p) {
     unitRim = snowRim ? "rgba(214, 34, 24, 1)" : "rgba(196, 30, 22, .78)";
     unitRimR = snowRim ? 2 : 1.1;
     unitLift = lift;
+    if (!look.air && foeTroops()) { unitEdge = foeEdge(tod); unitGap = FOE_GAP; }
+    unitKeepTroop = part > 0;
+    let raw = null;
     try {
-      sprite = unitSprite(key, bakeQ, look, dir < 0, () => {
+      sprite = raw = unitSprite(key, bakeQ, look, dir < 0, () => {
         unitPhase = frame / UNIT_FRAMES * turn;
         unitTilt = tilt * 0.08;
         if (blow) unitPhase = blow & 1 ? -Math.PI / 2 : Math.PI / 2;   // (polish 360: both feet down, weight back, then the step in)
         unitBlow = blow; unitMan = man;
         unitPaintPose(e, p, d, dir);
       });
-    } finally { unitRim = null; unitRimR = 1.1; unitLift = 0; unitTilt = 0; unitBlow = 0; unitMan = 0; }
+    } finally { unitRim = null; unitRimR = 1.1; unitLift = 0; unitEdge = unitGap = 0; unitKeepTroop = false; unitTilt = 0; unitBlow = 0; unitMan = 0; }
     if (e.iceVis) sprite = unitFrostSprite(key + "|" + light + "|ice", sprite, bakeQ, look, top);
     // (polish 293) on snow a foe on the ground is drawn a shade darker, so it stands off the white: "grey-uniformed
     // infantry, grey armour and grey-white entrenchments share one tonal range" (A), "grey vehicles and grey-helmeted
@@ -65216,17 +65268,25 @@ function drawEnemy(e, p) {
     e.spriteVis = sprite;
     // (polish 361: the same pose without the red rim, baked only if he falls in it: struck down he is no foe any more)
     const at = Object.assign({}, p);
-    e.bareVis = () => {
+    e.bareVis = troop => {
+      if (troop && raw && raw.troop) return tod.snow && !look.air ? unitSnowSprite(raw.troop) : raw.troop;
       try {
         unitLift = lift;
-        const bare = unitSprite(d.name + d.color + "|" + view + "|" + frame + "|" + bakeStep + "|bare" + lifted, bakeQ, look, dir < 0, () => {
+        if (troop) { unitEdge = foeEdge(tod); unitGap = FOE_GAP; }
+        const bare = unitSprite(d.name + d.color + "|" + view + "|" + frame + "|" + bakeStep + (troop ? "|troop" : "|bare") + lifted, bakeQ, look, dir < 0, () => {
           unitPhase = frame / UNIT_FRAMES * turn; unitTilt = tilt * 0.08; unitBlow = blow; unitMan = man;
           if (blow) unitPhase = blow & 1 ? -Math.PI / 2 : Math.PI / 2;
           unitPaintPose(e, at, d, dir);
         });
         return tod.snow && !look.air ? unitSnowSprite(bare) : bare;
-      } finally { unitLift = 0; unitTilt = 0; unitBlow = 0; unitMan = 0; }
+      } finally { unitLift = 0; unitEdge = unitGap = 0; unitTilt = 0; unitBlow = 0; unitMan = 0; }
     };
+  }
+  if (part === 1) { unitBlit(sprite, m, sp.x + (e.hitT > 0 ? foeRecoil(e, k) : 0), sp.y - bob, bz); return; }
+  const rimmed = sprite;
+  if (part === 2 && !e.iceVis) {
+    if (e.bareOf !== sprite) { e.bareSp = e.bareVis(true); e.bareOf = sprite; }
+    sprite = e.bareSp;
   }
   e.zoomVis = bz;   // (polish 361: the size he is drawn at, should he fall in this pose)
   // (polish 291) an aircraft casts its own silhouette on the ground, flattened and thrown down-right with the sun: a
@@ -65302,7 +65362,7 @@ function drawEnemy(e, p) {
   // nothing lingers over the figure afterwards
   if (e.flash > 0.03 && !ghost) {
     ctx.globalAlpha = unit01((e.flash - 0.03) * 30);
-    unitBlit(unitFlashSprite(sprite, bakeQ), m, sp.x, sp.y - bob, bz);
+    unitBlit(unitFlashSprite(rimmed, bakeQ), m, sp.x, sp.y - bob, bz);
     ctx.globalAlpha = 1;
   }
   ctx.globalAlpha = 1;
@@ -65982,6 +66042,43 @@ let unitLift = 0;     // (polish 370: by night, how far the pose being baked is 
 let unitBlow = 0;     // (polish 360: the pose being baked is a fight's: 1 the weapon raised, 2 the blow, 3 and 4 the same from overhead, 5 and 6 toe to toe)
 let unitMan = 0;      // (polish 360: the second costume of his kind, unitManKit)
 let unitTilt = 0;     // (polish 351: an aircraft's nose down (+) or up (-) its line of flight, for the pose being baked)
+// (polish 374) a foe's own edge. unitEdge: a thin pale line along his upper left, where the sun or the moon meets him, which carries a
+// dark coat on a dark road and parts a helmet from the helmet behind it. unitGap: a dark line about him, inside the red
+let unitEdge = 0, unitGap = 0;
+// (a man in a troop needs his pose with the red and without: the one without is kept from the same bake, not painted again)
+let unitKeepTroop = false;
+function unitEdgeSprite(c, a, r) {
+  const mg = unitMask(c.width, c.height);
+  mg.drawImage(c, 0, 0);
+  mg.globalCompositeOperation = "destination-out";
+  mg.drawImage(c, r, r * 1.15);
+  mg.globalCompositeOperation = "source-in";
+  mg.fillStyle = unitEdgeTint;
+  mg.fillRect(0, 0, c.width, c.height);
+  mg.globalCompositeOperation = "source-over";
+  const g = c.getContext("2d");
+  g.save();
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.globalCompositeOperation = "source-atop";
+  g.globalAlpha = a;
+  g.drawImage(unitMaskCanvas, 0, 0, c.width, c.height, 0, 0, c.width, c.height);
+  g.restore();
+}
+let unitEdgeTint = "#fff";
+function unitGapSprite(c, r) {
+  const mg = unitMask(c.width, c.height);
+  for (let i = 0; i < 8; i++) mg.drawImage(c, Math.cos(i * Math.PI / 4) * r, Math.sin(i * Math.PI / 4) * r);
+  mg.globalCompositeOperation = "source-in";
+  mg.fillStyle = "rgba(20, 10, 10, .8)";
+  mg.fillRect(0, 0, c.width, c.height);
+  mg.globalCompositeOperation = "source-over";
+  const g = c.getContext("2d");
+  g.save();
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.globalCompositeOperation = "destination-over";
+  g.drawImage(unitMaskCanvas, 0, 0, c.width, c.height, 0, 0, c.width, c.height);
+  g.restore();
+}
 function unitSprite(key, q, look, mirrored, paint) {
   const light = unitLightBucket(timeOfDay());
   key += "|" + light;
@@ -65998,7 +66095,7 @@ function unitSprite(key, q, look, mirrored, paint) {
     for (const old of UNIT_SPRITES.keys()) { UNIT_SPRITES.delete(old); if (--drop <= 0) break; }
   }
   const thick = DPR > 2 ? DPR / 2 : 1;   // (polish 359: a foe's rim is as thick to the eye on a phone at its own density as it was at 2)
-  const pad = unitRim ? Math.ceil(4 * thick) : 2;   // (polish 340: room for a foe's dark keyline)
+  const pad = unitRim || unitGap ? Math.ceil((unitGap ? 5 : 4) * thick) : 2;   // (polish 340: room for a foe's dark keyline)
   const ox = Math.ceil((mirrored ? look.front : look.back) * q) + pad, oy = Math.ceil(look.up * q) + pad;
   const c = document.createElement("canvas");
   c.width = Math.max(1, Math.min(1536, ox + Math.ceil((mirrored ? look.back : look.front) * q) + pad));
@@ -66013,6 +66110,15 @@ function unitSprite(key, q, look, mirrored, paint) {
   try { paint(); } finally { uc = prev; }
   unitLightSprite(c, q, look, ox, oy, light);
   if (unitLift > 0) unitLiftSprite(c, unitLift);
+  if (unitEdge > 0) unitEdgeSprite(c, unitEdge, Math.max(1, Math.min(2.4, 1.15 * q)) * thick);
+  if (unitGap > 0) unitGapSprite(c, unitGap * thick);
+  let troop = null;
+  if (unitRim && unitKeepTroop) {
+    const t = document.createElement("canvas");
+    t.width = c.width; t.height = c.height;
+    t.getContext("2d").drawImage(c, 0, 0);
+    troop = { c: t, ox, oy };
+  }
   if (unitRim) {
     // the silhouette, in the rim's colour, laid eight ways about the sprite and the sprite over it
     const o = document.createElement("canvas");
@@ -66040,7 +66146,7 @@ function unitSprite(key, q, look, mirrored, paint) {
     cg.clearRect(0, 0, c.width, c.height);
     cg.drawImage(o, 0, 0);
   }
-  sprite = { c, ox, oy };
+  sprite = { c, ox, oy, troop };
   UNIT_SPRITES.set(key, sprite);
   return sprite;
 }
