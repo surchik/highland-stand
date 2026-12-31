@@ -5875,8 +5875,25 @@ plots that sink at night) go with batch 1. No deploy. Rule for each batch: into 
 - **What it did not do**: the counters found no more foes (97.7% and 97.4%). The upright files still overlap by about half; two of the four judges still list it for the new page, as medium; before it was high. In quiet moments on the eight fields the men are smaller for nothing, and in the full view faces are at the limit of what can be read (one judge, low).
 - **The rest of this fault is in the rules, not in the drawing**: how closely the waves are sent. Wider spacing would mean ruleset 4 and new pars.
 - **An adversarial reader found one fault**: the page's self-test expected 1.42 on Erebuni. It now checks a forked field and a one-road field.
-- **Cost** (docs/wip/crowding/live.js): no difference beyond the noise of this container. Three runs each, median ms a frame: desktop 23.4, 22.6, 24.9 before and 21.6, 26.8, 23.0 after; phone 38.0, 39.7, 37.1 before and 47.4, 36.8, 37.8 after (its code is unchanged; the 47.4 did not come back). Stored poses at Erebuni take 20 MB, before 27.
+- **Cost** (docs/wip/crowding/live.js): no difference beyond the noise of this container. Three runs each, median ms a frame: desktop 23.4, 22.6, 24.9 before and 21.6, 26.8, 23.0 after; phone 38.0, 39.7, 37.1 before and 47.4, 36.8, 37.8 after (its code is unchanged; the 47.4 did not come back). Stored poses at Gyumri take 20 MB, before 27.
 - Rules pin unchanged (a8202e54): drawing only.
 - **Full regression**: green, run alone on the exact page. Unit 439/0, SQL 1072/0, self-tests 46 + 105 + 58, 8 fixtures, iPhone 516 states with 0 fails, p0, 16 of 16 suites in 1854 s. Page md5 1b58f7de0b8d240a20bbb9e5b148381d.
 - On the working branch only, not published.
 - **Next**: the citadel's gate and walls lost behind the crowd; bars of the front rank on the men behind; plots beside the road covered by foes; modern foes blue-grey on a blue-grey road at night.
+
+## Cycle 7: one man in several poses (polish 379), 31 December 2026
+
+- **Weakness**: on the modern fields riflemen, gunners, special forces and police were the same slate blue from helmet to boot; only the pose told them apart.
+- **A new measure** (docs/wip/crowding/judge-kinds.js, sort.py, pics-kind.js): fresh eyes sort the foes of a picture into units, and the share of pairs they get right is counted against the game's own list. Run over 15 of the 17 fields (Erebuni and Avarayr were left out by a slip in my field list and not measured). Outside the modern fields nearly every picture lies at 95 to 100%; Dvin, Tushpa and Tashir at night 87 to 100%; **Van by day was the one real outlier, 78 to 88%, ease 2 of 5**: gendarme and Circassian wore the same dark fur cap.
+- **Taken**:
+  1. Modern foot soldiers are told apart by light and dark, all within the cold key that marks the foe: line infantry a light steel helmet over a dark coat; assault men, special forces and OMON a near-black helmet and carrier over a pale coat.
+  2. Van's Circassians wear a grey sheepskin cap over a dark cherkeska, the fallen too. A foot soldier's kit may now bring its own coat (`uniform`).
+- **Turned down on the way**: new colours in the era's table (hardly visible: these men are painted from their own kits); a paler helmet (by day it looked like a peacekeeper's, the wrong meaning on these fields); a near-white cap at Van (a cook's hat); dark helmets one step lighter, to please a low fault in the view from behind: **sorting at night fell from 100% to 72 to 87%**, so they went back and the view from behind got a lit rim instead.
+- **Blind judges on the exact page** (4, four fields, 16 pictures): overall **7.0 to 7.5**, 4 of 4 prefer the new page, no picture lower. Readability 6.5 to 7.12, figures 7.25 to 7.5, place 7.0 to 7.0, balance 7.25 to 7.25, finish 7.5 to 7.5. These scores are for the four changed fields only and cannot be set beside earlier cycles' ten.
+- **Sorting on the exact page**: pairs right 94.4% to 98.1%, sure of it 65% to 93%, ease 2.1 to 2.8 of 5. The old page's share swings between rounds (79.6, 85.8, 88.1, 94.4%), so the gain in "sure" is the firmer figure.
+- **What it did not do**: Van by day sorts no better (88, 88, 100% before, 88, 78, 88% after), though judges prefer it; all four judges still fault its cap as bleached or bucket-like at night (low). In 1992 by day the split nearly vanishes in the brown light. Nothing changes for that field's heap of armoured cars, the worst picture of all (6.0).
+- **An adversarial reader found one fault** (low, the dark helmet from behind), repaired as above. It read the page before the dark cherkeska and the rim went in; those two were checked by eye and by the regression only.
+- Rules pin unchanged (a8202e54): drawing only.
+- **Full regression**: green, run alone on the exact page. Unit 439/0, SQL 1072/0, self-tests 46 + 105 + 58, 8 fixtures, iPhone 516 states with 0 fails, p0, 16 of 16 suites in 1685 s. Page md5 3dd5cd5724a4fd82490aa09aed2f5256.
+- On the working branch only, not published.
+- **Next**: at night the modern foes stand on a road of their own tone (high for one judge, medium for others): darken the night road a step; the foe who stands on the citadel's forecourt; the armoured cars of 1992 (spacing is a rule, not a drawing).

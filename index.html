@@ -41945,8 +41945,8 @@ function fallenCap(kit) {
     uc.lineWidth = 1.2; uc.strokeStyle = kit.band || dim; uc.beginPath(); uc.moveTo(-12.6, -4.4); uc.lineTo(-12.6, 3.2); uc.stroke();
   };
   if (h === "kalpak" || h === "papakha") return (inked, flat) => {
-    uc.beginPath(); uc.moveTo(-11.8, -5); uc.lineTo(-18.4, -4.6); uc.quadraticCurveTo(-19.6, -0.6, -18.4, 3.4); uc.lineTo(-11.8, 3.6); uc.closePath(); inked("#3a322c");
-    flat("#5e5248", [-12.4, -4.2, -17.8, -3.9, -18.2, -2.2, -12.4, -2.4]);
+    uc.beginPath(); uc.moveTo(-11.8, -5); uc.lineTo(-18.4, -4.6); uc.quadraticCurveTo(-19.6, -0.6, -18.4, 3.4); uc.lineTo(-11.8, 3.6); uc.closePath(); inked(kit.fur || "#3a322c");
+    flat(kit.fur ? shade(kit.fur, 26) : "#5e5248", [-12.4, -4.2, -17.8, -3.9, -18.2, -2.2, -12.4, -2.4]);
   };
   if (h === "steel" || h === "gilt" || h === "tall" || h === "crown") return (inked, flat) => {
     if (h === "crown") { bell(5, inked, "#5a3a8a"); uc.beginPath(); uc.moveTo(-11.6, -5.2); uc.lineTo(-17, -5.8); uc.lineTo(-15.2, -3); uc.lineTo(-17.6, -0.7); uc.lineTo(-15.2, 1.6); uc.lineTo(-17, 4.4); uc.lineTo(-11.6, 3.8); uc.closePath(); inked(C.gold); return; }
@@ -41967,7 +41967,7 @@ function paintFallenMan(c, color, flip, x, y, z, turn) {
 }
 function paintFallen(c) {
   const C = UNIT_COLORS, f = c.face, near = c.side === f ? 1 : -1, pal = unitPalette(c.color, c.trim || c.color);
-  if (c.kind === "man") { paintFallenMan(c, c.color, -c.side, 0, 0, 1, c.turn * 0.15); return; }
+  if (c.kind === "man") { paintFallenMan(c, (fallenKit(c) || {}).uniform || c.color, -c.side, 0, 0, 1, c.turn * 0.15); return; }
   uc.save();
   unitFace(c.kind === "gun" && c.era >= 4 ? -f : f);   // (a gun towed behind its team points back the way it came)
   const M = c.kind === "horse" || c.kind === "boss" ? fallenMount(c, pal) : null;
@@ -70408,10 +70408,10 @@ UNIT_HELM_ART.papakha = (kit, pal, v) => {
   uc.quadraticCurveTo(0, -10.2, 6, -8.6);
   uc.lineTo(5.3, -0.7);
   uc.closePath();
-  uInk(E45.papakha);
-  uFlatPoly([L * 2.4, -1.1, L * 5.1, -1.1, L * 5.7, -8.4, L * 2.6, -9.4], E45.kalpakShade);
+  uInk(kit.fur || E45.papakha);
+  uFlatPoly([L * 2.4, -1.1, L * 5.1, -1.1, L * 5.7, -8.4, L * 2.6, -9.4], kit.fur ? shade(kit.fur, -42) : E45.kalpakShade);
   uc.lineWidth = 0.5;
-  uc.strokeStyle = "rgba(255, 240, 220, .16)";
+  uc.strokeStyle = kit.fur ? "rgba(52, 40, 30, .5)" : "rgba(255, 240, 220, .16)";
   for (let x = -4.6; x < 5; x += 1.3) {
     uc.beginPath(); uc.moveTo(x, -8.8 + Math.abs(x) * 0.1); uc.lineTo(x + 0.5, -6); uc.stroke();
     uc.beginPath(); uc.moveTo(x + 0.6, -4.8); uc.lineTo(x + 0.9, -2.2); uc.stroke();
@@ -70721,7 +70721,8 @@ E45_KITS.gendarme = Object.assign({}, E45_KITS.infantry, { helm: "kalpak", tabs:
 E45_KITS.irregular = { helm: "headcloth", cap: "#6a3a2a", capShade: "#4a2618", beard: "full", skin: "#cf9c70", hem: -7.2, hemW: 5.8,
   slim: 0.86, baggy: true, lean: 0.2, hunch: true, leg: "#4e4038", boot: "#3a2618", weapon: "carbine", tilt: 0.72, hold: [0.6, -5.6],
   sash: "#8a5a3a", over: e45Bandoliers, top: 30 };
-E45_KITS.circassian = Object.assign({}, E45_KITS.irregular, { helm: "papakha", beard: "pointed", hem: -5, hemW: 6.2, baggy: false,
+E45_KITS.circassian = Object.assign({}, E45_KITS.irregular, { helm: "papakha", fur: "#968b7a", uniform: "#40352d", beard: "pointed", hem: -5, hemW: 6.2, baggy: false,   // (polish 379: grey sheepskin over a dark cherkeska; the gendarme beside him wears a dark cap over khaki)
+ 
   sash: null, over: e45Cherkeska, leg: "#2e2620", boot: "#1e1612" });
 E45_KITS.sap = Object.assign({}, E45_KITS.infantry, { weapon: "rifle", shield: "sapPlate", back: "pack", brow: true, top: 35 });
 E45_KITS.mg = Object.assign({}, E45_KITS.infantry, { weapon: "mg08", shield: null, steady: false, back: null, brow: true,
@@ -71885,8 +71886,9 @@ function drawSoldier(e, k, d, walk, view) {
   } else {
     let kit = UNIT_KITS[era][e.type] || UNIT_KITS[era].spearman;
     if (kit.byName) kit = kit.byName(d.name);
-    let coat = pal;
-    if (unitMan) { kit = unitManKit(kit); coat = unitPalette(toneHex(d.color, kit.tone), d.trim); }   // (polish 360)
+    const cloth = kit.uniform || d.color;   // (polish 379: a kit may bring its own coat)
+    let coat = kit.uniform ? unitPalette(cloth, d.trim) : pal;
+    if (unitMan) { kit = unitManKit(kit); coat = unitPalette(toneHex(cloth, kit.tone), d.trim); }   // (polish 360)
     if (unitBlow) kit = unitFightKit(kit);
     if (view === "front" || view === "rear") unitPaintInfantryEnd(kit, coat, walk, view === "front");
     else unitPaintInfantry(kit, coat, walk);
@@ -72079,9 +72081,12 @@ UNIT_KITS[6] = {
 };
 // per-name variations of the raider: the 1991-92 OMON police and the 2020 special forces
 const E6_KIT_MODS = {
-  omon:     { hat: "ssh", helmCol: "#4b525c", leg: "#454c58", vest: "#3c424c", weapon: "aksu", back: null, uniform: "#56606c", trim: "#b8c0c8" },
-  spetsnaz: { hat: "ops", helmCol: "#7a8088", leg: "#646a72", vest: "#565c64", beard: "short", weapon: "level", optic: true, uniform: "#727880", trim: "#c6ccd2" },
-  assault:  {},
+  omon:     { hat: "ssh", helmCol: "#2f3640", leg: "#59616c", vest: "#2a3039", weapon: "aksu", back: null, uniform: "#838d98", trim: "#d6dce2" },
+  spetsnaz: { hat: "ops", helmCol: "#30353c", leg: "#666c74", vest: "#2b3037", beard: "short", weapon: "level", optic: true, uniform: "#8f959c", trim: "#dde1e5" },
+  // (polish 379: told apart by light and dark, all within the foe's cold key: the line infantry a light steel helmet over
+  // a dark coat, the assault men a dark helmet and carrier over a pale one. They were one slate man in several poses)
+  assault:  { helmCol: "#2b323b", leg: "#59646f", vest: "#262d36", uniform: "#8b97a3", trim: "#dfe5ea" },
+  rifle:    { helmCol: "#83909c", leg: "#2f3945", vest: "#4d5a67", uniform: "#36434f", trim: "#c4ced6" },
 };
 const E6_KITS = {};
 function e6KitFor(kind, type) {
@@ -72240,6 +72245,7 @@ function e6HelmetEnd(kit, front) {
   uFlatPoly([2, -8, 5.2, -5.6, 5.4, -1, 2.8, -2.6], dk);
   if (ops && front) uPoly([-1.4, -8, 1.4, -8, 1.2, -5.6, -1.2, -5.6], E6.dark);
   if (!ops) uFlatLine([-6.2, 0.8, 6.2, 0.8], dk, 0.9);
+  else if (!front) uFlatLine([-5.4, -2, 5.2, -2], shade(c, 62), 1);   // (polish 379: from behind a dark shell keeps a lit rim over the dark hair)
   uc.restore();
 }
 // plate carrier over the jacket: plates front and back, magazine pouches across the belly
