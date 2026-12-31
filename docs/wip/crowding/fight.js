@@ -1,0 +1,15 @@
+// fight.js <page> <out>: a Garrison Post's men in a fight, by day and by night, the crop laid on the men themselves; truth.json holds each man's and foe's place in the crop
+const { chromium } = require("playwright"), fs = require("fs"), path = require("path");
+(async () => { const b = await chromium.launch(), out = process.argv[3], truth = {}; fs.mkdirSync(out, { recursive: true });
+  for (const id of (process.env.ONLY || "erebuni,avarayr,dvin,halidzor,van,sardarapat,shushi,stepanakert23").split(",")) for (const when of ["day", "night"]) { const p = await b.newPage({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 2 }); p.on("pageerror", e => console.log(id, e.message));
+    await p.goto("file://" + path.resolve(process.argv[2]) + "?shot=battle&nohud&open&lv=" + id + "&wave=5"); await p.waitForFunction(() => /^PHOTO_/.test(document.title), null, { timeout: 180000 });
+    const r = await p.evaluate(when => { Math.random = mulberry32(9); resetGame(); overlayEl.classList.add("hidden"); lives = 1e9; gold = 1e9; waveIdx = when === "day" ? 4 : totalWaves() - 2;
+      const c = PADS.map((q, i) => [i, Math.abs(q[0] - 720) + Math.abs(q[1] - 480)]).filter(q => padTakesRoad(q[0], kitStatsOf("post", 0, null).range)).sort((a, b) => a[1] - b[1]); if (!c.length) return null;
+      placeTower("post", c[0][0]); const T = towers[0]; upgradeTower(T); upgradeTower(T); selected = null;  startWave(); hero.x = -500; hero.rally = null; let best = 0;
+      for (let k = 0; k < 4000 && !gameOver; k++) { update(0.05); lives = 1e9; hero.x = -500; for (const m of T.men) if (!m.down) m.hp = Math.max(m.hp, m.max * 0.7);; const up = T.men.filter(m => !m.down), near = enemies.filter(e => { if (e.dead) return false; const q = enemyPos(e); return up.some(m => Math.hypot(q.x - m.x, q.y - m.y) < 45); }).length, h = enemies.filter(e => postHolds(e)).length; if (up.length >= 3 && h >= 2 && near >= 3) { best = near; break; } best = Math.max(best, h); }
+      const men = T.men.filter(m => !m.down); selected = null; draw(5000); const M = ctx.getTransform(), W = canvas.width, K = W / 1600; const at = (x, y) => { const q = proj(x, y); return [q.x, q.y]; };
+      const cx = men.reduce((s, m) => s + at(m.x, m.y)[0], 0) / men.length, cy = men.reduce((s, m) => s + at(m.x, m.y)[1], 0) / men.length;
+      return { full: canvas.toDataURL(), scale: [scale, offX, offY], dpr: DPR, cx, cy, best, men: men.map(m => at(m.x, m.y)), seats: men.map(m => { const q = typeof postSeat === "function" ? postSeat(m) : m; return at(q.x, q.y); }), foes: enemies.map(e => { const s = foeSeat(e); return at(s.x, s.y); }) }; }, when);
+    if (!r) { console.log(id, "no post"); await p.close(); continue; }
+    const key = id + "-" + when, f = path.join(out, key + ".raw.png"); fs.writeFileSync(f, Buffer.from(r.full.split(",")[1], "base64")); delete r.full; truth[key] = r; console.log(key, "men", r.men.length, "held", r.best, "foes", r.foes.length, "scale", r.scale.map(v => +v.toFixed(2)), r.dpr); await p.close(); }
+  fs.writeFileSync(path.join(out, "truth.json"), JSON.stringify(truth)); await b.close(); })();

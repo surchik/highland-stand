@@ -17214,13 +17214,14 @@ function postGrab(t, m, e, guard) {
 }
 // a man falls: what he held walks on, and he is back after the post's respawn (no defender is lost)
 function postManFalls(t, m) {
+  const seat = postSeat(m), sx = seat.x, sy = seat.y;   // (where he is drawn)
   postDrop(m);
   m.down = true; m.hp = 0; m.state = "down"; m.chasing = false;
   m.respawn = postRespawnS(t);
   Snd.play("heroDown", { x: m.x, arm: postArm(), vol: 0.35 });
   for (let i = 0; i < 6; i++) {
     const a = fxRnd() * Math.PI * 2, s2 = 14 + fxRnd() * 30;
-    particles.push({ x: m.x, y: m.y - 8, vx: Math.cos(a) * s2, vy: Math.sin(a) * s2 * 0.5 - 20, life: 0.5, color: "#c9552e", size: 2.4 });
+    particles.push({ x: sx, y: sy - 8, vx: Math.cos(a) * s2, vy: Math.sin(a) * s2 * 0.5 - 20, life: 0.5, color: "#c9552e", size: 2.4 });
   }
 }
 // a held foe stands still (moveMult 0 in update's march), as under the hero's hold
@@ -49135,7 +49136,7 @@ function ballistaEngineSize(lvl, spec) {
 // engine for that heading, which gives it thickness once it is spun into the ground plane
 function ballistaEngineSprite(lvl, spec, pxu, dir8) {
   const e = ballistaEngineSize(lvl, spec);
-  return structSprite("engine" + lvl + (spec || "-") + dir8 + "|" + Math.round(pxu * 256), pxu, [-26, -22, 38, 22], () => {
+  return structSprite("engine" + lvl + (spec || "-") + dir8 + "|" + Math.round(pxu * 256), pxu, [-26, -24, 38, 24], () => {
     const a = dir8 * Math.PI / 4, drop = 1.5 / ELLIPSE;
     sctx.save();
     sctx.translate(Math.sin(a) * drop, Math.cos(a) * drop);
@@ -50156,8 +50157,7 @@ function musketLive(t, cx) {
   if (!gs) return;
   const c = ctx, k = cx.k, x = cx.x, y = cx.y, fade = cx.fade, kick = cx.kick;
   const ca = Math.cos(cx.aim), sa = Math.sin(cx.aim) * ELLIPSE;
-  const st = getStats(t), rate = st.rate / (1 + (t.buffHaste || 0));
-  const since = t.cd > 0 ? rate - t.cd : 99;
+  const since = shotSince(t);
   musketMuzzles.length = 0;
   c.globalAlpha = fade;
   for (let i = 0; i < gs.length; i++) {
@@ -53174,7 +53174,7 @@ function falconetLive(t, cx) {
   if (!fit.fguns) return;
   const c = ctx, k = cx.k, x = cx.x, y = cx.y, fade = cx.fade, kick = cx.kick;
   const ca = Math.cos(cx.aim), sa = Math.sin(cx.aim) * ELLIPSE, n = Math.hypot(ca, sa) || 1, ux = ca / n, uy = sa / n;
-  const st = getStats(t), rate = st.rate / (1 + (t.buffHaste || 0)), since = t.cd > 0 ? rate - t.cd : 99;
+  const since = shotSince(t);
   c.globalAlpha = fade;
   for (let i = 0; fit.floaders && i < fit.floaders.length; i++) {
     const g = fit.floaders[i];
@@ -54654,8 +54654,7 @@ function e5LiveMen(t, cx, opt) {
   const fit = cx.fit, gs = fit.e5men;
   const c = ctx, k = cx.k, x = cx.x, y = cx.y, fade = cx.fade, kick = cx.kick;
   const ca = Math.cos(cx.aim), sa = Math.sin(cx.aim) * ELLIPSE;
-  const st = getStats(t), rate = st.rate / (1 + (t.buffHaste || 0));
-  const since = t.cd > 0 ? rate - t.cd : 99;
+  const since = shotSince(t);
   e5Muzzles.length = 0;
   c.globalAlpha = fade;
   if (gs) {
@@ -55710,7 +55709,7 @@ function paintFieldGun(lvl, spec, variant) {
 
 function fgunLive(t, cx) {
   const f = cx.fit, k = cx.k, F = e5Field();
-  const st = getStats(t), rate = st.rate / (1 + (t.buffHaste || 0)), since = t.cd > 0 ? rate - t.cd : 99;
+  const since = shotSince(t);
   ctx.globalAlpha = cx.fade;
   if (f.muzzle) {
     // the gun's report: a bright blast at the muzzle, then a bank of smoke and dust that rolls away
@@ -57845,10 +57844,7 @@ function a6Wisp(c, x, y, f, time, seed, a, kind) {
   layPlume(c, kind, x, y, f, 15, 3.2, seed, time, 0.0003, 0.6 * f, a);
 }
 // the seconds since the tower last fired (99 when it has not)
-function a6Since(t) {
-  const st = getStats(t), rate = st.rate / (1 + (t.buffHaste || 0));
-  return t.cd > 0 ? rate - t.cd : 99;
-}
+function a6Since(t) { return shotSince(t); }
 // an oriented box in the ground plane, drawn live: P(u, v, z) maps the box's own axes to the screen
 function a6OBox(c, P, u0, u1, v0, v1, z0, z1, hex, ca, sa, f) {
   const faces = [];
@@ -59780,8 +59776,51 @@ function postLook() {
 function postModern() { return eraAge(curEra) >= 4 && !!heroLook(); }
 // the weapon the men's blows sound with
 function postArm() { const lk = postModern() ? postLook() : null; return lk ? lk.arm : undefined; }
-function drawPostMan(m, time) {
-  const sp = proj(m.x, m.y), s = sp.s, modern = postModern(), look = modern ? UNIT_POST_LOOK : UNIT_LOOKS.foot;
+// (polish 382) where a man of the line is drawn. His spot is the rules' own, 12 px from the next man's, and he is drawn twice that wide: of three men
+// one stood wholly behind the others. Drawn, the line is opened: wider across a road that climbs; along a level one each man further from the eye
+// stands a step nearer the walls, back along the road itself, so that he shows past the shoulder of the one before him and never among the foes.
+// The step is kept for each man and eased: a flag that moves, a man who walks off or falls in again never makes him jump
+const POST_LINE = { side: 10, half: 25, back: 13, most: 30, ease: 0.16 }, postSteps = new WeakMap(), POST_SEAT = { x: 0, y: 0 };
+let postStepAt = 0;
+function postSeat(m) {
+  const q = postSteps.get(m);
+  POST_SEAT.x = m.x + (q ? q.x : 0); POST_SEAT.y = m.y + (q ? q.y : 0);
+  return POST_SEAT;
+}
+// once a frame, by the battle's clock: nobody moves in a pause
+function postStepTick(time) {
+  const gone = time - postStepAt, snap = !!photo || !(gone >= 0 && gone < 400), k = snap ? 1 : paused ? 0 : 1 - Math.exp(-gone / 1000 * (speedMult || 1) / POST_LINE.ease);
+  postStepAt = time;
+  for (const t of towers) {
+    if (t.type !== "post" || !t.men) continue;
+    const R = t.rally, S = t.spots, n = S ? S.length : 0, road = R && ROUTES[R.route], fresh = road && n > 1 && t.spotsKey === R.x + "," + R.y + "," + n;
+    for (const m of t.men) {
+      let q = postSteps.get(m), x = 0, y = 0;
+      const o = fresh && !m.down && S[m.i], w = o ? Math.max(0, Math.min(1, 1.2 - Math.hypot(m.x - o.x, m.y - o.y) / 30)) : 0;
+      if (!fresh && n > 1 && road && q) continue;   // (the flag has moved and the line has not been told yet)
+      if (w > 0) {
+        const a = routeAt(R.route, R.dist).ang, c = Math.cos(a), at = R.dist + (m.i % 2 ? POST_RULES.stagger : 0) * (1 - Math.abs(c));   // (on a level road the steps take the place of the stagger)
+        const back = (c < 0 ? m.i : n - 1 - m.i) * Math.min(POST_LINE.back, POST_LINE.most / (n - 1)) * Math.abs(c);
+        const p = routeAt(R.route, Math.min(road.len, at + back)), px = p.x, py = p.y, pa = p.ang;
+        const across = (m.i - (n - 1) / 2) * (POST_RULES.spot + Math.min(POST_LINE.side, POST_LINE.half * 2 / (n - 1) - POST_RULES.spot) * Math.abs(Math.sin(pa)));
+        x = (px - Math.sin(pa) * across - o.x) * w; y = (py + Math.cos(pa) * across * ELLIPSE - o.y) * w;
+      }
+      if (!q) { postSteps.set(m, { x, y }); continue; }
+      q.x += (x - q.x) * k; q.y += (y - q.y) * k;
+    }
+  }
+}
+// whom a man strikes without holding him: an engine, or a commander who has broken loose (postTick's own choice, read again to turn the man)
+function postStruck(m) {
+  for (const e of enemies) {
+    if (e.dead || e.hp <= 0 || e.fly || (e.type !== "ram" && e.type !== "boss") || foeUnseen(e)) continue;
+    const p = enemyPos(e);
+    if (groundGap(m.x, m.y, p.x, p.y) <= POST_RULES.catch + e.r * 0.5) return e;
+  }
+  return null;
+}
+function drawPostMan(m, time, seat) {
+  const sp = proj(seat ? seat.x : m.x, seat ? seat.y : m.y), s = sp.s, modern = postModern(), look = modern ? UNIT_POST_LOOK : UNIT_LOOKS.foot;
   const M = ctx.getTransform(), pxScale = Math.hypot(M.a, M.b) || 1;
   // (m.k: a smaller man, an Aid Post's returning defender)
   const size = (modern ? s * 1.85 * 0.78 : s * look.f * 0.9) * (m.k || 1) * PHONE_UNIT_K;
@@ -59789,7 +59828,8 @@ function drawPostMan(m, time) {
   const q = Math.exp(step * UNIT_SCALE_STEP), k = q / pxScale, turn = Math.PI * 2;
   const walking = m.state === "walk";
   const frame = walking ? Math.floor((((m.walk || 0) % turn + turn) % turn) / turn * UNIT_FRAMES) % UNIT_FRAMES : 0;
-  const face = m.face >= 0 ? 1 : -1, sw = m.swing > 0.06 ? 1 : 0;
+  const foe = seat && m.foes && (m.foes[0] || (m.swing > 0 && postStruck(m))), turnTo = foe && !foe.dead ? foeSeat(foe).x - seat.x : 0;   // (he turns to his foe as both are drawn)
+  const face = (Math.abs(turnTo) > 3 ? turnTo : m.face) >= 0 ? 1 : -1, sw = m.swing > 0.06 ? 1 : 0;
   shadow(sp.x, sp.y + 1.2 * k, 7 * k, 2.6 * k);
   // the garrison's ground ring, the steel blue of its bars: in every age a man on a blue ring is one of ours,
   // as the commander is the man on the gold one
@@ -59803,8 +59843,11 @@ function drawPostMan(m, time) {
   const plk = modern ? postLook() : null, era = curEra;
   // (polish 323) a rail tile's men are baked without the sun's rim, which at a tile's size read as "stray pale outline
   // strokes on the two riflemen" (review of 322)
-  const key = "post|" + (plk ? plk.id : "e" + era) + (walking ? "w" : "i") + face + "|" + frame + "|" + sw + "|" + step + (m.bare ? "|b" : "");
+  const key = "post|" + (plk ? plk.id : "e" + era) + (walking ? "w" : "i") + face + "|" + frame + "|" + sw + "|" + step + (m.bare ? "|b" : "|rim" + (timeOfDay().snow ? "S" : ""));
   unitNoRim = !!m.bare;
+  // (polish 382) and the garrison's blue about the man himself, as a foe has his red: in a fight the two stood in one dark knot (Van, Sardarapat,
+  // Stepanakert 2023), told apart only by the rings under their feet, which the fight hides
+  if (!m.bare) { unitRim = "rgba(74, 146, 214, .92)"; unitRimR = timeOfDay().snow ? 1.8 : 1.25; }
   let sprite;
   try { sprite = unitSprite(key, q, look, face < 0, () => {
     unitPhase = frame / UNIT_FRAMES * turn;
@@ -59822,16 +59865,17 @@ function drawPostMan(m, time) {
       const kit = POST_KITS[era] || POST_KITS[0];
       unitPaintInfantry(sw ? Object.assign({}, kit, { tilt: (kit.tilt || 0) + 0.55 }) : kit, unitPalette(POST_PAL[0], POST_PAL[1]), walking ? wave : 0);
     }
-  }); } finally { unitNoRim = false; }
+  }); } finally { unitNoRim = false; unitRim = null; unitRimR = 1.1; }
   const bob = walking ? Math.abs(Math.sin(m.walk || 0)) * 1.2 * k : 0;
   unitBlit(sprite, M, sp.x, sp.y - bob);
   m.markX = sp.x; m.markY = sp.y - bob - (modern ? 30 : 34) * k - 4; m.markS = s;
 }
 // every man of every post on the field, in the depth sort with everything else that stands
 function queuePostMen(objs, time) {
+  postStepTick(time);
   for (const t of towers) {
     if (t.type !== "post" || !t.men) continue;
-    for (const m of t.men) if (!m.down) objs.push({ y: m.y, fn: () => drawPostMan(m, time) });
+    for (const m of t.men) if (!m.down) { const q = postSeat(m), seat = { x: q.x, y: q.y }; objs.push({ y: seat.y, fn: () => drawPostMan(m, time, seat) }); }
   }
 }
 // a small strength bar over a man, only when he is hurt (the hero's bar at half size)
@@ -60540,7 +60584,7 @@ SKIN_ART.lookout = {
 
 
 // ---- the fortress: its architecture follows the map's site and era ----
-const FORT_BOX = [-98, -160, 108, 32];
+const FORT_BOX = [-100, -164, 112, 32];   // (polish 382: Ani's and Stepanakert's tops and both sides of Sis were cut)
 // the citadel is drawn a little over life size so it still commands a field of taller towers
 // (polish 376) the citadel is drawn this much further up the field than the point its roads end at, so that whoever comes to it along
 // the wall passes before its rock and not behind it: the foes nearest to the gate were cut off by it, the least seen of all (every
@@ -63956,6 +64000,20 @@ function blitStructVeiled(c, cv, sp, x, y, unitScale, m, fade, cutY) {
   if (top > 0) c.drawImage(cv, 0, 0, cv.width, top, dx, dy, dw, top * per);
 }
 
+// (polish 382) the seconds since a tower last fired, 99 when it is ready. Read off its cooldown, and so against the rate it fired under: with
+// the rate of the moment, a drum tower of high rank rebuilt or planned in one pause beside a gun that had just fired made this fall below nought,
+// the smoke of the shot took a radius below nought with it, and the frame's error ended the battle with the crash card, on four
+// fields (docs/wip/crowding/lateshot.js)
+const shotFrom = new WeakMap();
+function shotSince(t) {
+  if (!(t.cd > 0)) { shotFrom.delete(t); return 99; }
+  let s = shotFrom.get(t);
+  if (!s) shotFrom.set(t, s = { cd: 0, from: 0 });
+  if (t.cd > s.cd) s.from = Math.max(t.cd, getStats(t).rate / (1 + (t.buffHaste || 0)) || 0);
+  s.cd = t.cd;
+  return s.from - t.cd;
+}
+
 function drawTower(t, time) {
   const pp = proj(t.x, t.y);
   const s = pp.s;
@@ -64000,7 +64058,7 @@ function drawTower(t, time) {
   }
 
   // a tower that has only just loosed kicks back and raises dust; read straight off its cooldown
-  const since = rate > 0 && t.cd > 0 ? rate / (1 + (t.buffHaste || 0)) - t.cd : 1;
+  const since = rate > 0 ? shotSince(t) : 1;
   const kick = structClamp(1 - since / 0.28, 0, 1);
 
   // a tower never buries whoever stands behind it: while a foe or the hero is hidden by its body
@@ -65209,7 +65267,7 @@ function foeSeats(list) {
   if (hero && hero.alive && !celebration) wall(hero.x, hero.y, 20);
   for (const t of towers) {
     wall(t.x, t.y, 36);
-    if (t.type === "post" && t.men) for (const m of t.men) if (!m.down) wall(m.x, m.y, 14);
+    if (t.type === "post" && t.men) for (const m of t.men) if (!m.down) { const q = postSeat(m); wall(q.x, q.y, 14); }
   }
   wall(FORT.x, FORT.y + 38 - FORT_SORT, 105);
   for (const e of list) {
@@ -65581,7 +65639,7 @@ const FOE_FIGHT_P = { x: 0, y: 0, ang: 0, tight: false };
 function foeFightFace(e, p, by) {
   // (toe to toe behind the commander he is seen past one side of him only: he is drawn with his weapon arm on that side)
   const tight = by === hero && p.y < by.y + 3 && p.y > by.y - 16 && Math.abs(by.x - p.x) < 22;
-  const dx = tight ? p.x - by.x : by.x - p.x;
+  const byX = by === hero ? by.x : postSeat(by).x, dx = tight ? p.x - byX : byX - p.x;   // (polish 382: a garrison man as he is drawn)
   // (an opponent straight above or below him leaves him the side he faced)
   if (Math.abs(dx) > 3 || !e.faceVis) e.faceVis = (Math.abs(dx) > 3 ? dx : Math.cos(p.ang)) >= -0.01 ? 1 : -1;
   FOE_FIGHT_P.x = p.x; FOE_FIGHT_P.y = p.y; FOE_FIGHT_P.tight = tight; FOE_FIGHT_P.ang = e.faceVis > 0 ? 0 : Math.PI;
@@ -97778,7 +97836,7 @@ townRegion("art", () => { const TWK = { kits: [], helms: {}, shields: {}, spots:
       for (const [id, paint] of [["erebuni", () => paintFortUrartu()], ["dvin", () => paintFortTuff(false)]]) {
         const Lv = LEVELS[levelIndexOf(id)];
         THEME = levelTheme(Lv); curEra = Lv.era;
-        const sp = structSprite(tag + id, 0.8, FORT_BOX, paint, 0);
+        const sp = structSprite(tag + id, 0.8, [-98, -160, 108, 32], paint, 0);   // (its own box: the hashes on record were taken in it)
         out.push(id + " " + pixHash(sp.cv));
         if (structSprites.get(tag + id) === sp) { structSprites.delete(tag + id); structSpritePixels -= sp.px; }
       }
