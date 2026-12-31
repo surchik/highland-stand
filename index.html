@@ -7577,7 +7577,7 @@ const Cam = (() => {
     return F.dur;
   }
   function pushView(k, back) {
-    const fp = proj(FORT.x, FORT.y);
+    const fp = proj(FORT.x, FORT.y - FORT_BACK);
     const e = easeIO(k) * (1 - easeIO(back));
     return { z: 1 + (PUSH_Z - 1) * e, x: fp.x, y: fp.y - 46, k: e, dark: 0.55 * e };
   }
@@ -9301,6 +9301,7 @@ let curLevel = 0, curDiff = 1, curEra = 0;
 // brings back the difficulty it was begun on)
 let prefDiff = 1;
 let PATH, FORT, PADS, ROCKS, VISHAPS, LAKE, THEME, LVLSEED;
+let FORT_BACK = 35, FORT_SORT = 35;   // (polish 376: how far behind the end of its roads the citadel is drawn, and laid among the men; FORT_BACKS)
 let segLens = [], PATH_LEN = 0;
 let ROUTES = [];                 // one entry per road; forked maps have several
 const bg = document.createElement("canvas");
@@ -9338,6 +9339,7 @@ function levelTheme(L) {
 function loadLevel(i) {
   const L = LEVELS[i];
   FORT = L.fort; PADS = L.pads.slice();
+  [FORT_BACK, FORT_SORT] = FORT_BACKS[L.id] || [35, 35];
   plots = (L.plots || []).slice();
   plotsBought = 0;
   ROCKS = L.rocks; VISHAPS = L.vishaps; LAKE = L.lake; THEME = levelTheme(L); LVLSEED = L.seed;
@@ -17276,7 +17278,7 @@ function aidReturn(clean) {
   if (battle.returned >= (getStats(a).restore || 0) || lives >= livesMax()) return false;
   lives++;
   battle.returned++;
-  const tx = FORT.x, ty = FORT.y + 40;
+  const tx = FORT.x, ty = FORT.y + 40 - FORT_BACK;
   aidWalkers.push({ x: a.x, y: a.y + 8, tx, ty, walk: 0, face: tx >= a.x ? 1 : -1 });
   Snd.play("uiTick", { x: a.x });
   return true;
@@ -22078,7 +22080,7 @@ function terrClear(x, y, margin, lakeToo) {
   for (const v of VISHAPS) if (Math.hypot(v[0] - x, v[1] - y) < 12 + margin * 0.6) return false;
   if (Math.hypot(FORT.x - x, (FORT.y + 16 - y) * 1.25) < 110 + Math.max(0, margin - 25)) return false;
   // the fort is a tall sprite drawn every frame: nothing baked may sit under its silhouette either
-  const fp = proj(FORT.x, FORT.y + 32), sp = proj(x, y), slack = (8 + margin * 0.5) * fp.s;
+  const fp = proj(FORT.x, FORT.y + 32 - FORT_BACK), sp = proj(x, y), slack = (8 + margin * 0.5) * fp.s;
   if (sp.x > fp.x - 76 * fp.s - slack && sp.x < fp.x + 96 * fp.s + slack &&
       sp.y > fp.y - 134 * fp.s - slack && sp.y < fp.y + 12 * fp.s + slack) return false;
   if (lakeToo && LAKE) {
@@ -25793,6 +25795,15 @@ const SCENE_PLOTS = {
   tashir: [[240, 410], [700, 240], [980, 660], [500, 320], [1150, 550], [80, 690]], sevan: [[300, 440], [600, 240], [80, 560], [560, 560], [300, 698], [720, 540]],
 };
 function terrPlanScene() {
+  // (polish 376: and round the citadel's old place, for the same reason; only what its walls now stand on or hide is taken away)
+  const back = FORT_BACK;
+  FORT_BACK = 0;
+  try { terrPlanSceneSites(); } finally { FORT_BACK = back; }
+  const f = proj(FORT.x, FORT.y + 32 - back), under = (x, y) => { const q = proj(x, y); return q.x > f.x - 92 * f.s && q.x < f.x + 104 * f.s && q.y > f.y - 134 * f.s && q.y < f.y + 16 * f.s; };
+  terrScene.props = terrScene.props.filter(p => (p.hw || 0) > 80 || p.pts || !under(p.x, p.y));
+  if (terrScene.live) terrScene.live = terrScene.live.filter(p => !under(p.wx, p.wy));
+}
+function terrPlanSceneSites() {
   const L = LEVELS.find(q => q.rocks === ROCKS), was = L && SCENE_PLOTS[L.id];
   if (!was) return terrPlanSceneRound();
   const now = [PADS, plots], sites = PADS.concat(plots).filter(q => !was.some(o => o[0] === q[0] && o[1] === q[1]) && !L.pads.some(o => o[0] === q[0] && o[1] === q[1]));
@@ -34236,7 +34247,7 @@ function bgForecourt(c, rand) {
   // The fort's ramp comes straight down-screen from the gate, while the roads arrive from the side: an apron
   // is paved over the foot of the ramp (which the fort draws over as far as about FORT.y + 62), and from each
   // road a paved link sweeps round the rock the fort stands on and into it.
-  const gate = [FORT.x, FORT.y + 32], foot = [FORT.x, FORT.y + 64];
+  const gate = [FORT.x, FORT.y + 32], foot = [FORT.x, FORT.y + 64 - FORT_BACK];
   const approaches = ROUTES.map((R, ri) => {
     // where this route passes the gate, and the 130 units of road before that
     let best = 1e9, at = 0, d0 = 0;
@@ -34271,7 +34282,7 @@ function bgForecourt(c, rand) {
   // how solid the paving is at a point: 1 in the middle of the court, falling to nothing at its worn rim
   const solid = (x, y) => {
     let v = (1.25 - Math.hypot((x - foot[0]) / 32, (y - foot[1]) / 18)) / 0.4;
-    v = Math.max(v, (1 - Math.hypot((x - FORT.x) / 82, (y - FORT.y - 36) / 28)) * 1.5);
+    v = Math.max(v, (1 - Math.hypot((x - FORT.x) / 82, (y - FORT.y - 36 + FORT_BACK) / 28)) * 1.5);
     for (const a of approaches) {
       v = Math.max(v, (13 - along(x, y, a.link)) / 4);
       // the road itself for the 130 units before it reaches the rock, the flags thinning out with distance
@@ -34282,7 +34293,7 @@ function bgForecourt(c, rand) {
     }
     return Math.max(0, Math.min(1, v));
   };
-  let x0 = FORT.x - 86, x1 = FORT.x + 86, y0 = FORT.y + 6, y1 = foot[1] + 24;
+  let x0 = FORT.x - 86, x1 = FORT.x + 86, y0 = FORT.y + 6 - FORT_BACK, y1 = foot[1] + 24;
   for (const a of approaches) {
     for (const q of a.road.concat(a.link)) { x0 = Math.min(x0, q[0] - 16); x1 = Math.max(x1, q[0] + 16); y0 = Math.min(y0, q[1] - 16); y1 = Math.max(y1, q[1] + 16); }
   }
@@ -35118,7 +35129,7 @@ function terrPlanScarps() {
   // no bank runs in behind a tower, nor behind a plot or a pad where one may be raised
   for (const q of PADS.concat(plots)) { const p = proj(q[0], q[1]); boxes.push([p.x - 34 * p.s, p.y - 104 * p.s, p.x + 34 * p.s, p.y + 12 * p.s]); }
   for (const p of S.props) if (p.pts) lines.push([p.pts, 15]);
-  const fp = proj(FORT.x, FORT.y + 32);
+  const fp = proj(FORT.x, FORT.y + 32 - FORT_BACK);
   boxes.push([fp.x - 116 * fp.s, fp.y - 152 * fp.s, fp.x + 132 * fp.s, fp.y + 50 * fp.s]);
   const wood = { broadleaf: 1, apricot: 1, pomegranate: 1, fir: 1, poplar: 1, bare: 1, bush: 1 };
   for (const t of S.taken) if (!S.props.some(p => wood[p.kind] && p.x === t.x && p.y === t.y)) discs.push(t);
@@ -38027,7 +38038,7 @@ function draw(time) {
   const objs = [];
   for (const r of ROCKS) objs.push({ y: r[1], fn: () => drawRock(r) });
   for (const v of VISHAPS) objs.push({ y: v[1], fn: () => drawVishap(v) });
-  objs.push({ y: FORT.y + 38, fn: () => drawFort(time) });
+  objs.push({ y: FORT.y + 38 - FORT_SORT, fn: () => drawFort(time) });
   for (const sh of sheep) {
     objs.push({ y: sh.y, fn: () => drawSheep(sh) });
     // the box has to hold the whole figure as drawSheep paints it: 1.3x, facing either way
@@ -38060,10 +38071,10 @@ function draw(time) {
   for (const e of enemies) {
     const p = foeSeat(e);
     if (unitAirborne(e, p)) { flyers.push({ y: p.y, fn: () => drawEnemy(e, p) }); continue; }
-    const under = foeUnderY(e, p);
-    if (under < p.y) { objs.push({ y: under, fn: () => drawEnemy(e, p, 1) }); objs.push({ y: p.y, fn: () => drawEnemy(e, p, 2) }); }
-    else objs.push({ y: p.y, fn: () => drawEnemy(e, p) });
-    if (e.hold === "barricade" && e.stunT > 0) objs.push({ y: p.y + 0.5, fn: () => drawBarricadeHold(e, p) });
+    const under = foeUnderY(e, p), at = foeDepth(e, p);
+    if (under < p.y && at === p.y) { objs.push({ y: under, fn: () => drawEnemy(e, p, 1) }); objs.push({ y: p.y, fn: () => drawEnemy(e, p, 2) }); }
+    else objs.push({ y: at, fn: () => drawEnemy(e, p) });
+    if (e.hold === "barricade" && e.stunT > 0) objs.push({ y: at + 0.5, fn: () => drawBarricadeHold(e, p) });
   }
   drawFlankLines(time);
   drawMineGround(time);
@@ -38084,6 +38095,7 @@ function draw(time) {
   drawAtmosphere(time);
   drawDayNight(time);
   sampleBandTint();
+  drawNightLights();   // (polish 377: before the bars and the marks, which it lay over)
   if (gateHit) drawGateFigure();   // (polish 359: a foe at the gate)
   drawFoeMarks();
   drawHuntLines(time);
@@ -38879,7 +38891,7 @@ function gatherLightPools(time, lit) {
     pools.push({ x: pp.x, y: pp.y - 12 * pp.s, gx: pp.x, gy: pp.y, rx: (altar ? 200 : 150) * pk, ry: (altar ? 160 : 120) * pk,
       a: lit * (altar ? 0.97 : 0.93) * (kit ? kit.a : 1), seed: t.x * 0.013 + t.y * 0.029, cast: true, fixed: true, kit });
   }
-  const fp = proj(FORT.x, FORT.y + 32);
+  const fp = proj(FORT.x, FORT.y + 32 - FORT_BACK);
   pools.push({ x: fp.x, y: fp.y - 26 * fp.s, gx: fp.x, gy: fp.y - 6 * fp.s, rx: 190 * fp.s, ry: 150 * fp.s,
     a: lit * 0.95, seed: 4.2, cast: true, fixed: true });
   // (polish 359) a citadel on fire throws its own deeper light over its walls and the ground at its gate. It follows
@@ -41684,6 +41696,10 @@ function fallenKind(e, d, look) {
 function layFallen(e, p) {
   const d = e.def || eraUnit(e.type), look = unitLook(e, d, p), kind = e.fly && outflankWater(e, p) ? "" : fallenKind(e, d, look);
   const c = { x: p.x + (e.roomX || 0), y: p.y + (e.roomY || 0), k: e.r / 11, color: d.color, t: DEATH.fade, type: e.type, name: d.name, fly: !!e.fly };
+  // (polish 376) one who falls behind the citadel falls behind it, and one who falls before it lies on its rock, not under it
+  const at = foeDepth(e, p), line = FORT.y + 38 - FORT_SORT;
+  c.lie = at - p.y + (at > p.y ? 1 : 0);
+  c.front = FORT_SORT > 0 && at >= line && p.y < FORT.y + 60 && Math.abs(p.x - FORT.x) < 130;
   corpses.push(c);
   if (!kind) return false;
   // away from the tower that struck him; from one straight above or below, and from anything else, over backwards
@@ -41731,7 +41747,8 @@ function drawToppling(c) {
 function corpseToppling(c) { return !!(c.kind && c.sprite) && c.life - c.t < c.fall && !reducedMotion(); }
 // who is still going over stands among the living, in his own row
 function queueToppling(objs) {
-  for (const c of corpses) if (corpseToppling(c)) objs.push({ y: c.y - 0.5, fn: () => drawToppling(c) });
+  for (const c of corpses) if (corpseToppling(c)) objs.push({ y: c.y - 0.5 + (c.lie || 0), fn: () => drawToppling(c) });
+  else if (c.front) objs.push({ y: FORT.y + 38.01 - FORT_SORT, fn: () => drawCorpse(c) });
 }
 // low puffs of the ground's own dust, thrown out from under him as he comes down, in place of eight pale beads.
 // (Laid before the body: over it, and standing clear at its two ends, they read as a pair of boulders)
@@ -42614,15 +42631,16 @@ function drawAtmosphere(time) {
 }
 
 // fallen foes sink into the field instead of vanishing
-function drawCorpses() {
+function drawCorpses() { for (const c of corpses) if (!c.front) drawCorpse(c); }
+function drawCorpse(c) {
   const m = ctx.getTransform(), px = Math.hypot(m.a, m.b) || 1;
-  for (const c of corpses) {
-    if (c.kind) { if (!corpseToppling(c)) drawBody(c, m, px); continue; }   // (polish 361)
+  {
+    if (c.kind) { if (!corpseToppling(c)) drawBody(c, m, px); return; }   // (polish 361)
     const pp = proj(c.x, c.y);
     const a = unit01(c.t / 0.8);
     // the same height rule as the standing foot soldier, so the dead are no smaller than the living
     const k = c.k > 0 ? (0.75 + 0.25 * Math.min(1.6, c.k)) * 1.3 * pp.s : 0;
-    if (a <= 0 || k <= 0) continue;
+    if (a <= 0 || k <= 0) return;
     drawFallen(c, pp.x, pp.y, k, a);
   }
 }
@@ -42668,7 +42686,7 @@ function celebrationStage() {
   }
   for (const r of ROCKS) stand(r[0], r[1], r[2] * 1.3, r[2] * 1.25, 4);
   for (const v of VISHAPS) stand(v[0], v[1], 12, 50, 5);
-  const fort = proj(FORT.x, FORT.y + 32);
+  const fort = proj(FORT.x, FORT.y + 32 - FORT_BACK);
   boxes.push([fort.x - 80 * fort.s, fort.y - 136 * fort.s, fort.x + 98 * fort.s, fort.y + 16 * fort.s]);
   if (terrScene) {
     for (const p of terrScene.props) {
@@ -45543,7 +45561,7 @@ function gateStruck(lost) {
   if (was) was.life = 0;
   // (the particle keeps the citadel's own ground, where drawFort anchors the sprite: `lift`, set by drawGateFlash on
   // every frame, stands it over the masonry)
-  particles.push(gateHit = { x: FORT.x, y: FORT.y + 32, vx: 0, vy: 0, life: GATE_HIT_S, color: "#ff6a52", size: 0, text: "\u2212" + lost,
+  particles.push(gateHit = { x: FORT.x, y: FORT.y + 32 - FORT_BACK, vx: 0, vy: 0, life: GATE_HIT_S, color: "#ff6a52", size: 0, text: "\u2212" + lost,
     lift: gateEdge ? gateEdge.top * FORT_K : 110, n: lost, seed: fxRnd() * 997, past: 0, dust: 0 });
 }
 // the citadel's sprite read once: its hard red edge, and how high the masonry over the gate stands. The sprite's own
@@ -45661,7 +45679,7 @@ function drawGateHit(x, y, fs) {
 }
 
 function drawFort(time) {
-  const fp = proj(FORT.x, FORT.y + 32);
+  const fp = proj(FORT.x, FORT.y + 32 - FORT_BACK);
   const fs = fp.s * FORT_K;
   // a leak jolts the citadel (held still for a player who asks for reduced motion: the counter's flash says it)
   const fx = fp.x + (shakeFort > 0 && !reducedMotion() ? (Math.random() - .5) * shakeFort * 6 : 0);
@@ -45973,7 +45991,7 @@ function drawFortDamage(sp, x, y, fs, time) {
 function drawFall(time) {
   const k = unit01((time - fallen.start) / FALL_MS), a = 1 - (1 - k) * (1 - k);
   if (a <= 0) return;
-  const fp = proj(FORT.x, FORT.y);
+  const fp = proj(FORT.x, FORT.y - FORT_BACK);
   const g = ctx.createRadialGradient(fp.x, fp.y - 50, 70, fp.x, fp.y - 50, Math.max(VW, VH) * 0.75);
   g.addColorStop(0, "rgba(40, 12, 4, 0)");
   g.addColorStop(0.3, "rgba(34, 11, 5, " + (0.42 * a).toFixed(3) + ")");
@@ -47135,6 +47153,51 @@ function drawPennant(x, y, len, hgt, hex, phase, ink) {
 // Fire gives out its own light, so whatever burns after dusk is noted here and laid back over
 // the night light-map by drawNightLights: the dark around a fire never dims the fire itself
 const nightFlames = [], nightLit = [];
+// (polish 377) and whoever stands before a lit wall is cut out of its light: the gate's glow, the torches and the windows were laid over
+// the men at the gate, who looked half transparent ("they look like the hidden, unseen foes or like a layer error", two judges of four)
+const litCovers = [];   // each: picture, x, y, width, height on the device, its alpha, how many lights and flames lay behind it
+let litScratch = null;
+function noteLitCover(cv, x, y, w, h) {
+  if ((nightLit.length || nightFlames.length) && litCovers.length < 4800) litCovers.push(cv, x, y, w, h, ctx.globalAlpha, nightLit.length, nightFlames.length);
+}
+// one structure's light with the men before it taken out; false where nobody stands before it
+function drawLitCut(i, m) {
+  const z = nightLit, sp = z[i], us = z[i + 3], C = litCovers;
+  if (m.b !== 0 || m.c !== 0 || !C.length) return false;
+  const x0 = Math.floor(m.a * (z[i + 1] + sp.x * us) + m.e) - 1, y0 = Math.floor(m.d * (z[i + 2] + sp.y * us) + m.f) - 1;
+  const w = Math.ceil(m.a * sp.w * us) + 3, h = Math.ceil(m.d * sp.h * us) + 3;
+  let g = null;
+  for (let j = 0; j < C.length; j += 8) {
+    if (C[j + 6] <= i || C[j + 1] >= x0 + w || C[j + 1] + C[j + 3] <= x0 || C[j + 2] >= y0 + h || C[j + 2] + C[j + 4] <= y0) continue;
+    if (!g) {
+      if (!litScratch) litScratch = document.createElement("canvas");
+      if (litScratch.width < w || litScratch.height < h) { litScratch.width = Math.max(litScratch.width, w); litScratch.height = Math.max(litScratch.height, h); }
+      g = litScratch.getContext("2d");
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.globalAlpha = 1;
+      g.globalCompositeOperation = "source-over";
+      g.clearRect(0, 0, w, h);
+      g.setTransform(m.a, 0, 0, m.d, m.e - x0, m.f - y0);
+      blitStructSprite(g, sp, z[i + 1], z[i + 2], us, { a: m.a, b: 0, c: 0, d: m.d, e: m.e - x0, f: m.f - y0 });
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.globalCompositeOperation = "destination-out";
+    }
+    g.globalAlpha = C[j + 5];
+    g.drawImage(C[j], C[j + 1] - x0, C[j + 2] - y0, C[j + 3], C[j + 4]);
+  }
+  if (!g) return false;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(litScratch, 0, 0, w, h, x0, y0, w, h);
+  ctx.setTransform(m);
+  return true;
+}
+// how much of a flame is lit again: none with a man's body before it, all of it a step to his side
+function flameBare(i, m) {
+  const f = nightFlames, C = litCovers, x = m.a * f[i] + m.e, y = m.d * (f[i + 1] - f[i + 3] * 0.4) + m.f;
+  let bare = 1;
+  for (let j = 0; j < C.length; j += 8) if (C[j + 7] > i && C[j + 5] > 0.9 && y > C[j + 2] + C[j + 4] * 0.3 && y < C[j + 2] + C[j + 4]) bare = Math.min(bare, structClamp((Math.abs(x - C[j + 1] - C[j + 3] / 2) / C[j + 3] - 0.1) / 0.12, 0, 1));
+  return bare;
+}
 function structFlame(x, y, halfW, hgt, phase, great, alpha, replay) {
   ctx.globalAlpha = structClamp(alpha == null ? 1 : alpha, 0, 1);
   if (great) {
@@ -47163,12 +47226,13 @@ function drawNightLights() {
   const m = ctx.getTransform(), f = nightFlames, z = nightLit;
   for (let i = 0; i < z.length; i += 5) {
     ctx.globalAlpha = structClamp(z[i + 4], 0, 1);
-    blitStructSprite(ctx, z[i], z[i + 1], z[i + 2], z[i + 3], m);
+    if (!drawLitCut(i, m)) blitStructSprite(ctx, z[i], z[i + 1], z[i + 2], z[i + 3], m);
   }
   ctx.globalAlpha = 1;
-  for (let i = 0; i < f.length; i += 7) structFlame(f[i], f[i + 1], f[i + 2], f[i + 3], f[i + 4], f[i + 5] === 1, f[i + 6], true);
+  for (let i = 0; i < f.length; i += 7) structFlame(f[i], f[i + 1], f[i + 2], f[i + 3], f[i + 4], f[i + 5] === 1, f[i + 6] * flameBare(i, m), true);
   f.length = 0;
   z.length = 0;
+  litCovers.length = 0;
 }
 
 // ---- tower bodies: painted once per type / level / mastery into a sprite ----
@@ -60448,6 +60512,13 @@ SKIN_ART.lookout = {
 // ---- the fortress: its architecture follows the map's site and era ----
 const FORT_BOX = [-98, -160, 108, 32];
 // the citadel is drawn a little over life size so it still commands a field of taller towers
+// (polish 376) the citadel is drawn this much further up the field than the point its roads end at, so that whoever comes to it along
+// the wall passes before its rock and not behind it: the foes nearest to the gate were cut off by it, the least seen of all (every
+// judge, four rounds). The roads, the foes and every rule keep their places (FORT_BACK, set with the level)
+// (less where a building spot stands close behind it; nothing at Dvin for that reason, at Ani and Sis, where it is a piece of the city's wall, and at
+// Avarayr, whose main road comes down through the camp from behind). Each entry: [how far back it is drawn, how far back it is laid among
+// the men]: the second is enough to bring the foes at the gate before it where it cannot move
+const FORT_BACKS = { dvin: [0, 23], stepanakert23: [15, 23], halidzor: [14, 23], mari: [14, 23], sardarapat: [16, 23], ani: [0, 23], sis: [0, 23], avarayr: [0, 0] };
 const FORT_K = 1.1;
 function fortStyle() {
   const site = hfFortSite();
@@ -63562,7 +63633,7 @@ function plotLayout(plot, pp) {
     box(q, 1, -46, 48, -34, 24);       // the pad, its rim stones and a tower's stores
     box(q, 1, -36, 42, -104, -34);     // the body of a tower that may be raised on it
   }
-  const fp = proj(FORT.x, FORT.y + 32);
+  const fp = proj(FORT.x, FORT.y + 32 - FORT_BACK);
   box(fp, FORT_K, -86, 94, -70, 26);
   box(fp, FORT_K, -62, 68, -94, -70);
   box(fp, FORT_K, -22, 54, -150, -94);
@@ -63610,7 +63681,7 @@ function plotSignSpot(plot, pp, ks) {
   const stamp = PADS.length + "," + built + "," + FORT.x + "," + FORT.y + "," + ROCKS.length + "," + (scenery ? scenery.length : -1);
   const known = plotSignSpots.get(plot);
   if (known && known.stamp === stamp) return known.spot;
-  const fp = proj(FORT.x, FORT.y + 32);
+  const fp = proj(FORT.x, FORT.y + 32 - FORT_BACK);
   // what stands on the field, as screen boxes with the price of touching each: [x0, y0, x1, y1, cost]
   const solid = [[fp.x - 84 * fp.s, fp.y - 145 * fp.s, fp.x + 98 * fp.s, fp.y + 18 * fp.s, 300]];
   // a standing stone is drawn on its two-step plinth, which runs back to the right: its real box
@@ -65011,7 +65082,7 @@ function drawEyeMark(cx, cy, r, open) {
   ctx.restore();
 }
 // the trick marks over a foe's head (drawEnemyMarks): a hidden foe's eye and its reveal ring, a guard's shield
-function drawTrickMarks(e, bx, by, bw) {
+function drawTrickMarks(e, by, gx, gy) {
   const px = trickPxPerUnit(), r = Math.max(hudBigOn ? 7.8 : 5.2, 6.4 / px);   // (polish 340: a full window's 6.8 -> 7.8, with the glass)
   if (e.hid) {
     const seen = e.seenT > 0;
@@ -65024,7 +65095,7 @@ function drawTrickMarks(e, bx, by, bw) {
       ctx.stroke();
     }
   }
-  if (e.guard) drawGuardMark(e, bx + bw + r + 2, by + 1, r);
+  if (e.guard) drawGuardMark(e, gx, gy, guardMarkR());
 }
 // the Observation Post's mark on a foe (3.6): the hunters' ring painter in the defenders' color, a thin ring that
 // breathes under the foe, and a tick over its head above the strength bar
@@ -65078,6 +65149,28 @@ function shade(hex, amt) {
 // (not on a phone at its own density: there each pose is baked at three times the size and the frame has no room for more)
 const foeTroops = () => DPR <= 2;
 const FOE_SEATS = [], FOE_WALLS = [];
+// (polish 376) the depth a foe is drawn at: his own, but he passes the citadel on one side only. Whoever comes to it from well behind
+// stays behind it to the end, or he would step out through its front wall; whoever only clips its corner passes before it. The side
+// is his path's, not his own (docs/wip/crowding/gate.js walks them all)
+const fortSides = new WeakMap();
+function fortSide(e) {
+  if (!FORT_SORT) return 0;   // (Avarayr is as it was: its two roads meet before the camp, one from behind it and one from below)
+  const path = e.fly || ROUTES[e.route || 0] || ROUTES[0];
+  if (!path) return 0;
+  const had = fortSides.get(path);
+  if (had && had.fort === FORT) return had.side;
+  const line = FORT.y + 38 - FORT_SORT, at = e.fly ? d => flyPos({ fly: e.fly, dist: d }) : d => routeAt(ROUTES.indexOf(path), d);
+  let lo = 1e9, hi = -1e9;
+  for (let d = Math.max(0, path.len - 520); d <= path.len; d += 4) { const p = at(d); if (Math.abs(p.x - FORT.x) < 95 && p.y > FORT.y - 150) { lo = Math.min(lo, p.y); hi = Math.max(hi, p.y); } }
+  const side = lo >= line || hi < line ? 0 : line - lo > 20 ? -1 : 1;
+  fortSides.set(path, { fort: FORT, side });
+  return side;
+}
+function foeDepth(e, p) {
+  if (e.off || e.pin || Math.abs(p.x - FORT.x) > 95 || p.y < FORT.y - 150 || p.y > FORT.y + 60) return p.y;
+  const side = fortSide(e), line = FORT.y + 38 - FORT_SORT;
+  return side < 0 ? Math.min(p.y, line - 1) : side > 0 ? Math.max(p.y, line) : p.y;
+}
 function foeSeats(list) {
   FOE_SEATS.length = FOE_WALLS.length = 0;
   if (!foeTroops()) return;
@@ -65088,7 +65181,7 @@ function foeSeats(list) {
     wall(t.x, t.y, 36);
     if (t.type === "post" && t.men) for (const m of t.men) if (!m.down) wall(m.x, m.y, 14);
   }
-  wall(FORT.x, FORT.y + 38, 105);
+  wall(FORT.x, FORT.y + 38 - FORT_SORT, 105);
   for (const e of list) {
     if (e.dead || foeUnseen(e) || e.iceVis) continue;
     const p = foeSeat(e);
@@ -65543,7 +65636,7 @@ function unitFlameLight(p) {
     if (g > gain) { gain = g; side = dx >= 0 ? 1 : -1; }
   }
   const fx = FORT.x - p.x;
-  const g = 1 - Math.hypot(fx, (FORT.y + 32 - p.y) / ELLIPSE) / 190;
+  const g = 1 - Math.hypot(fx, (FORT.y + 32 - FORT_BACK - p.y) / ELLIPSE) / 190;
   if (g > gain) { gain = g; side = fx >= 0 ? 1 : -1; }
   UNIT_FLAME.gain = gain; UNIT_FLAME.side = side;
 }
@@ -65648,7 +65741,7 @@ function foeMarkFit(x0, x1, y0, y1, n, cap) {
 const fortSeen = { sp: null, x: 0, y: 0, s: 1, at: -1 };
 function foeBehindFort(e) {
   const F = fortSeen;
-  if (F.at !== drawStamp || !(foeSeat(e).y < FORT.y + 38) || unitAirborne(e, enemyPos(e))) return false;
+  if (F.at !== drawStamp || !(foeDepth(e, foeSeat(e)) < FORT.y + 38 - FORT_SORT) || unitAirborne(e, enemyPos(e))) return false;
   const sp = F.sp;
   if (!sp.mask) {
     const w = Math.max(1, Math.ceil(sp.w)), h = Math.max(1, Math.ceil(sp.h)), cv = document.createElement("canvas");
@@ -65671,6 +65764,10 @@ function foeBehindFort(e) {
   else if (now - e.fortT > 160) { e.fortHid = is; e.fortT = now; }
   return e.fortHid;
 }
+// (polish 375) a guard's shield is the end of his bar, one piece with it and centred with it over his head; with no bar it stands
+// over his head itself. It hung a bar's half width and its own to the right of him, over his neighbour or over nobody
+function guardMarkR() { return Math.max(hudBigOn ? 7.8 : 5.2, 6.4 / trickPxPerUnit()) * (1 - 0.14 * FOE_CROWD.now); }
+const guardJoin = r => r * 0.72;   // (how far the shield's middle stands past the bar's end)
 function drawFoeMarks() {
   const L = FOE_MARKS;
   L.length = 0;
@@ -65690,7 +65787,7 @@ function drawFoeMarks() {
   const B = FOE_MARK_BOX, now = performance.now(), ease = photo || !(now - foeMarksAt < 250) ? 1 : Math.min(1, (now - foeMarksAt) / 140);
   foeMarksAt = now;
   foeCrowdBars(L, ease);
-  const ps = foeMarkS(), gw = 2 * Math.max(hudBigOn ? 7.8 : 5.2, 6.4 / trickPxPerUnit()) + 4.5;
+  const ps = foeMarkS(), gr = guardMarkR(), gw = guardJoin(gr) + gr + 1.2;
   const top = foeMarkTop(now), capMax = 2 * (foeBarH() + 6.6) + (ps + 2 - foeBarH() - 5.4) + 0.5, ck = cmdCrownK();
   let n = 0;
   if (hk > 0) {
@@ -65708,7 +65805,8 @@ function drawFoeMarks() {
     const bw = e.markW, by = e.markY - 5, hb = foeBarH(e);
     let x0 = e.markX - bw / 2 - 2.7, x1 = e.markX + bw / 2 + 2.7 + (slow ? ps + 3 : 0) + (e.guard ? gw : 0);
     let y0 = by - 3.9 - (hb - 4.2), y1 = y0 + hb + 5.4;
-    if (!barred) { if (slow && !e.guard) { x0 = e.markX - ps / 2 - 1; x1 = e.markX + ps / 2 + 1; } y0 = by + 1 - ps / 2 - 1; y1 = by + 1 + ps / 2 + 1; }
+    if (barred && e.guard) { x0 -= gw / 2; x1 -= gw / 2; }
+    if (!barred) { if (slow && !e.guard) { x0 = e.markX - ps / 2 - 1; x1 = e.markX + ps / 2 + 1; } else if (e.guard && !slow) { x0 = e.markX - gr - 1.2; x1 = e.markX + gr + 1.2; } y0 = by + 1 - ps / 2 - 1; y1 = by + 1 + ps / 2 + 1; }
     else if (slow || e.guard) { const c = (y0 + y1) / 2; y0 = Math.min(y0, c - ps / 2 - 1); y1 = Math.max(y1, c + ps / 2 + 1); }
     if (e.type === "boss") y0 -= 16 * ck;
     if (e.hid) y0 -= 18;
@@ -65794,7 +65892,9 @@ function drawEnemyMarks(e) {
   if (!(bw > 0)) return;
   const turn = Math.PI * 2;
   const frac = Math.max(0, Math.min(1, e.hp / e.maxHp));
-  const bx = e.markX - bw / 2 + (e.markSlide || 0), by = headY - 5 - (e.markLift || 0);   // (polish 359: markSlide, a bar slid off the commander's head by drawFoeMarks)
+  const gr = e.guard ? guardMarkR() : 0;
+  const joined = e.guard && (e.hp < e.maxHp * 0.999 || e.type === "boss") && !foeUnseen(e);
+  const bx = e.markX - bw / 2 + (e.markSlide || 0) - (joined ? (guardJoin(gr) + gr + 1.2) / 2 : 0), by = headY - 5 - (e.markLift || 0);   // (polish 359: markSlide, a bar slid off the commander's head by drawFoeMarks)
   const barred = (frac < 0.999 || e.type === "boss") && !foeUnseen(e);
   if (barred) {
     // a foe's bar sits on a crimson-rimmed plate, a defender's on a plain one (cycle 4: in the modern battles both
@@ -65818,7 +65918,7 @@ function drawEnemyMarks(e) {
     // read as his speech balloon
     const ms = e.markSlide || 0, tail = Math.min(8, Math.abs(ms) - bw / 2);
     if (tail > 0 && !(e.markLift > 3) && hero && e.seenY > hero.seenY + 1) {
-      const d = ms > 0 ? 1 : -1, ix = e.markX + ms - d * bw / 2, iy = ty + hb;
+      const d = ms > 0 ? 1 : -1, ix = d > 0 ? bx : bx + bw - (joined ? gr * 0.28 + tail * 0.6 + 1 : 0), iy = ty + hb;   // (polish 375: clear of a guard's shield)
       ctx.beginPath();
       ctx.moveTo(ix - d * 1.5, iy); ctx.lineTo(ix - d * tail * 0.6, iy + 3 + tail); ctx.lineTo(ix + d * 6.5, iy); ctx.closePath();
       ctx.lineWidth = 2.8; ctx.strokeStyle = FOE_BAR_INK; ctx.stroke();
@@ -65877,7 +65977,7 @@ function drawEnemyMarks(e) {
     ctx.fillRect(gx - 0.6, gy + gh - fb, gw + 1.2, fb);
   }
   // (polish 340: a guard's shield stands after the glass, where it lay over it on a slowed guard)
-  if (e.hid || e.guard) drawTrickMarks(e, bx, by, markEnd > 0 ? markEnd - bx - 1 : bw + (barred ? 1.2 : 0));
+  if (e.hid || e.guard) drawTrickMarks(e, by, markEnd > 0 ? markEnd + gr + 1 : barred ? bx + bw + guardJoin(gr) : e.markX, barred ? by - 1.2 - (foeBarH(e) - 4.2) + foeBarH(e) / 2 : by + 1);
   if (e.spotAmp > 0) drawSpotMark(e, by);
   if (e.stunT > 0 && !e.iceVis && e.hold !== "barricade" && e.hold !== "smoke") {
     // dazed: three small stars circle the head
@@ -66317,7 +66417,7 @@ function unitSnowSprite(sprite) {
 // (polish 351) how open the ground is at world point x, y for an aircraft's red ring of half width r: 0 on a tower or
 // the citadel as drawn (their boxes stand up from their feet), 1 ten units clear of them
 function airGroundOpen(x, y, r) {
-  let d = Math.max(Math.abs(x - FORT.x) - (100 + r * 0.5), FORT.y - 140 - y, y - (FORT.y + 70 + r * 0.4));
+  let d = Math.max(Math.abs(x - FORT.x) - (100 + r * 0.5), FORT.y - 140 - FORT_BACK - y, y - (FORT.y + 70 - FORT_BACK + r * 0.4));
   if (towers) for (const t of towers) {
     const dt = Math.max(Math.abs(x - t.x) - (26 + r), t.y - 72 - y, y - (t.y + 12 + r * 0.4));
     if (dt < d) d = dt;
@@ -66349,15 +66449,15 @@ function unitBlit(sprite, m, x, y, z) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   // (polish 360: z, a step up or down from the size it was baked at: drawEnemy's second costume)
   if (z && z !== 1) {
-    ctx.drawImage(sprite.c,
-      Math.round(m.a * x + m.c * y + m.e) - sprite.ox * z,
-      Math.round(m.b * x + m.d * y + m.f) - sprite.oy * z, sprite.c.width * z, sprite.c.height * z);
+    const ux = Math.round(m.a * x + m.c * y + m.e) - sprite.ox * z, uy = Math.round(m.b * x + m.d * y + m.f) - sprite.oy * z;
+    ctx.drawImage(sprite.c, ux, uy, sprite.c.width * z, sprite.c.height * z);
+    noteLitCover(sprite.c, ux, uy, sprite.c.width * z, sprite.c.height * z);
     ctx.setTransform(m);
     return;
   }
-  ctx.drawImage(sprite.c,
-    Math.round(m.a * x + m.c * y + m.e) - sprite.ox,
-    Math.round(m.b * x + m.d * y + m.f) - sprite.oy);
+  const ux = Math.round(m.a * x + m.c * y + m.e) - sprite.ox, uy = Math.round(m.b * x + m.d * y + m.f) - sprite.oy;
+  ctx.drawImage(sprite.c, ux, uy);
+  noteLitCover(sprite.c, ux, uy, sprite.c.width, sprite.c.height);
   ctx.setTransform(m);
 }
 
@@ -76307,7 +76407,7 @@ function placePanel(t, form) {
     // (polish 61) and never over the citadel ("the panel hides the one thing the player is defending", round 57):
     // the other edge where the tower's ring leaves it free, else the end of this edge farther from the citadel
     try {
-      const fp = proj(FORT.x, FORT.y), fx = fp.x * scale + offX, fy = (fp.y - 30 * fp.s) * scale + offY, fr = 130 * fp.s * scale;   // (polish 119: 95 let the panel stand over the citadel's flank)
+      const fp = proj(FORT.x, FORT.y - FORT_BACK), fx = fp.x * scale + offX, fy = (fp.y - 30 * fp.s) * scale + offY, fr = 130 * fp.s * scale;   // (polish 119: 95 let the panel stand over the citadel's flank)
       const hits = (l, tp) => fx + fr > l && fx - fr < l + w && fy + fr > tp && fy - fr < tp + h;
       if (hits(left, top)) {
         const l2 = onRight ? lo : hi - w, free2 = onRight ? sx - R - 16 > l2 + w : sx + R + 16 < l2;
@@ -76319,7 +76419,7 @@ function placePanel(t, form) {
     // It then covers the outer part of the ring, toward the field's edge, and stands by what it describes ("opens
     // far from the tower ... hides the thing being defended", both reviewers, rounds 97 and 101)
     try {
-      const fp = proj(FORT.x, FORT.y), fx = fp.x * scale + offX, fy = (fp.y - 30 * fp.s) * scale + offY, fr = 95 * fp.s * scale;
+      const fp = proj(FORT.x, FORT.y - FORT_BACK), fx = fp.x * scale + offX, fy = (fp.y - 30 * fp.s) * scale + offY, fr = 95 * fp.s * scale;
       const hitsFort = (l, tp) => fx + fr > l && fx - fr < l + w && fy + fr > tp && fy - fr < tp + h;
       const tw = 46 * pp.s * scale, hitsTower = (l, tp) => sx + tw > l - 8 && sx - tw < l + w + 8 && sy + tw * 0.8 > tp - 8 && sy - tw * 1.5 < tp + h + 8;
       const near = sx < window.innerWidth / 2 ? lo : hi - w, up = 66, dn = floor - h;
@@ -76545,7 +76645,7 @@ function placePanelSide(t, sx, sy, ins, m, hud, spareFort) {
   // field's foot is tried next ("hides the citadel ... while the wave is still running", both, high, round 103)
   if (spareFort) {
     try {
-      const fp = proj(FORT.x, FORT.y), fx = fp.x * scale + offX, fr = 60 * fp.s * scale;
+      const fp = proj(FORT.x, FORT.y - FORT_BACK), fx = fp.x * scale + offX, fr = 60 * fp.s * scale;
       if (fx + fr > left && fx - fr < left + w * z) { panelEl.classList.remove("side"); panelEl.classList.add("sheet"); return false; }
     } catch (err) {}
   }
@@ -76776,7 +76876,7 @@ function renderTowerPortrait(cv, type, level, spec, maxUnitPx, anchorX, sink, av
     // room, where they stood cut off at the shins ("fragments", A, round 191)
     ctx.setTransform(zoom, 0, 0, zoom, M / 2 - base.x * zoom, M * (slide && type === "post" ? 0.82 : 0.9) - base.y * zoom);
     drawTower(fake, 0);
-    nightFlames.length = nightLit.length = 0;   // a portrait's fires must not be replayed onto the field
+    nightFlames.length = nightLit.length = litCovers.length = 0;   // a portrait's fires must not be replayed onto the field
   } catch (err) {
     painted = false;   // a portrait is decoration: it must never stop the game from starting
   } finally {
@@ -87608,7 +87708,7 @@ const TUT_STEPS = [
   { id: "welcome", freeze: true, next: "Next",
     html: () => "<b>Welcome, commander.</b> This is Erebuni, 782 BC. Foes march down the road to your fortress; " +
       "each one that gets through costs defenders " + icon("shield") + ". Lose them all and the city falls.",
-    world: () => [FORT.x, FORT.y, 80, 30], also: () => [$("lives").parentElement] },
+    world: () => [FORT.x, FORT.y - FORT_BACK, 80, 30], also: () => [$("lives").parentElement] },
   { id: "gold", freeze: true, next: "Next",
     html: () => "This is your <b>gold</b> " + icon("coin") + ". Towers cost gold, and every foe you fell pays more.",
     el: () => $("gold").parentElement },
@@ -108541,7 +108641,7 @@ function photoSheet(kind, era0) {
     photo = { time: PHOTO_TIME, zoom: 1.9, cx: 640, cy: 444, plain: true, labels };
   } else {
     const fw = unproj(790, 430);
-    FORT = { x: fw.x, y: fw.y - 32 };
+    FORT = { x: fw.x, y: fw.y - 32 }; FORT_BACK = FORT_SORT = 0;
     const hw = unproj(600, 410);
     hero.alive = true; hero.x = hw.x; hero.y = hw.y; hero.rally = null; hero.hp = 300;
     const r1 = unproj(470, 330), r2 = unproj(520, 345), v1 = unproj(600, 330), v2 = unproj(660, 335);
@@ -109848,7 +109948,7 @@ function runSelftest(fields) {
       resumeRun();
       if (JSON.stringify(leaks) !== booked || lives !== r.lives) throw new Error("resumed with " + JSON.stringify(leaks));
       // the citadel: whole above half its defenders, smoking below, burning below a quarter
-      const fort = () => { const sp = fortSprite(), fp = proj(FORT.x, FORT.y + 32); return drawFortDamage(sp, fp.x, fp.y, fp.s * FORT_K, PHOTO_TIME); };
+      const fort = () => { const sp = fortSprite(), fp = proj(FORT.x, FORT.y + 32 - FORT_BACK); return drawFortDamage(sp, fp.x, fp.y, fp.s * FORT_K, PHOTO_TIME); };
       draw(PHOTO_TIME);
       lives = 10; let d = fort();
       if (d.smoke || d.fires) throw new Error("half the defenders, and the citadel already smokes");

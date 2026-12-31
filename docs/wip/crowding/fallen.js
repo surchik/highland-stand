@@ -1,0 +1,9 @@
+// foes killed at the gate: how many pixels of the citadel's box each body changes, half way through the fall and after it
+const { chromium } = require("playwright"), path = require("path");
+(async () => { const b = await chromium.launch(), out = process.argv[2]; for (const f of process.argv.slice(3)) for (const lv of ["sis", "mari", "dvin", "gyumri"]) { const p = await b.newPage({ viewport: { width: 1600, height: 900 } }), err = []; p.on("pageerror", e => err.push(e.message));
+  await p.goto("file://" + path.resolve(f) + "?shot=battle&nohud&open&lv=" + lv + "&wave=6"); await p.waitForFunction(() => /^PHOTO_/.test(document.title), null, { timeout: 180000 });
+  const r = await p.evaluate(() => { const t = photo.time, src = enemies.filter(e => !e.fly && e.type !== "boss").slice(0, 3); enemies.length = 0; hero.x = -900; corpses.length = 0; draw(t); const box = [0, 0, canvas.width, canvas.height], base = ctx.getImageData(...box).data, res = [];
+    const seen = () => { draw(t); const d = ctx.getImageData(...box).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - base[i]) + Math.abs(d[i + 1] - base[i + 1]) + Math.abs(d[i + 2] - base[i + 2]) > 40) n++; return n; };
+    for (const k of [70, 40, 10]) { const e = src[0]; e.dist = ROUTES[e.route || 0].len - k; e.off = null; e.hp = e.maxHp; enemies.push(e); draw(t); const alive = seen(); enemies.length = 0; layFallen(e, enemyPos(e)); const c = corpses[0]; c.t = c.life - c.fall * 0.5; const mid = seen(); c.t = c.life - c.fall - 0.05; const lying = seen(); res.push([k, alive, mid, lying].join("/")); if (k !== 40) corpses.length = 0; else { window.keep = c; corpses.length = 0; } }
+    corpses.push(keep); draw(t); return res.join("  "); }).catch(e => String(e).slice(0, 200));
+  console.log(path.basename(f), lv.padEnd(8), "units from the end/alive/falling/lying px:", r, err.slice(0, 1)); await p.close(); } await b.close(); })();

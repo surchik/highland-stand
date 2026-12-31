@@ -1,0 +1,10 @@
+// a guard's bar: how far it moves when a slow starts or ends; and its tail when it is slid off the commander's head
+const { chromium } = require("playwright");
+(async () => { const b = await chromium.launch(); for (const f of process.argv.slice(3)) { const p = await b.newPage({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 2 }), err = []; p.on("pageerror", e => err.push(e.message)); await p.goto("file://" + f + "?shot=battle&nohud&open&lv=tushpa&wave=6"); await p.waitForFunction(() => /^PHOTO_/.test(document.title), null, { timeout: 180000 });
+  console.log(f.split("/").pop(), await p.evaluate(() => { const t = photo.time, out = {}; const e = enemies.find(q => !q.fly); enemies.length = 0; enemies.push(e); e.guard = 1; e.type = e.type === "boss" ? "raider" : e.type; e.hp = e.maxHp * 0.6; hero.x = -900; e.dist = ROUTES[e.route || 0].len * 0.45; e.off = null;
+    const org = unitBarPlate; let first = null; unitBarPlate = function (x, y, w, h) { if (!first) first = [x, w]; return org.apply(this, arguments); };
+    const at = () => { first = null; draw(t); return first && first[0] + first[1] / 2 - e.markX; }; const keep = window.paceOf || paceOf;
+    out.plain = at(); e.slowT = 9; e.slow = 0.5; e.slowUntil = 1e9; const pk = paceOf; paceOf = q => q === e ? 0.5 : pk(q); out.slowed = at(); paceOf = pk; out.after = at(); unitBarPlate = org;
+    for (const k in out) out[k] = +(+out[k]).toFixed(2); return JSON.stringify(out); }), err.slice(0, 2));
+  // slid left of the commander's head
+  await p.evaluate(() => { const t = photo.time, e = enemies[0]; const w = enemyPos(e); hero.x = w.x + 9; hero.y = w.y - 9; hero.alive = true; draw(t); draw(t); }); const q = await p.evaluate(() => { const e = enemies[0], r = canvas.getBoundingClientRect(); return [e.markX, e.markY, e.markSlide, e.markLift]; }); console.log("slide", q.map(v => +(+v).toFixed(1)).join(" ")); await p.screenshot({ path: process.argv[2] + "-" + f.split("/").pop() + ".png" }); await p.close(); } await b.close(); })();

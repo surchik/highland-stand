@@ -5842,3 +5842,21 @@ plots that sink at night) go with batch 1. No deploy. Rule for each batch: into 
 - **Full regression**: green. Unit 439/0, SQL 1072/0, self-tests 46 + 105 + 58, 8 fixtures, iPhone 516 states with 0 fails, p0, 16 of 16 suites in 1956 s. Other browsers ran beside it for part of the time; no suite failed for it. Known and unchanged: the town's start card covers the way back to the map. Page md5 2d68fea329df95fed54992e5c6b6c0d3.
 - On the working branch only, not published.
 - **Next**: shield badges on stalks; bars of the rear rank on the heads of the front rank; tall towers before the road that cover the leading foe; foes cut off at the citadel's foot.
+
+## Cycle 5: the citadel stood on the road (polish 375, 376, 377), 31 December 2026
+
+- **Weakness** (judges, high): the citadel was painted over the foes at its gate, so the last men before a life is lost vanished or were cut in half; the round shield badges floated above their bearers on thin stalks; at night the lit walls and windows were painted a second time over the figures before them, so men at the gate looked half transparent.
+- **Change**:
+  - 375: the shield badge is joined to the end of its bearer's bar, and bar and badge no longer jump when the foe is slowed (7.31 units before, 0 now).
+  - 376: the citadel is drawn up to 35 units further back and laid among the men by its new foot. Fields where something stands close behind it move it less (FORT_BACKS; nothing at Dvin, Ani, Sis and Avarayr). Whoever comes from behind the citadel stays behind it to the end. Who falls before it lies on its rock, not under it. Drawing only: the true gate, the roads and the ranges did not move.
+  - 377: the second painting of night light is cut out round the figures that stand before it, and runs before the bars and marks.
+- **Blind judges**, four rounds of 4 while the page was being repaired; the last round is the exact page committed, against the cycle 4 page: overall **6.88 to 7.38**, 4 of 4 prefer the new one, no picture scored lower. Readability 6.38 to 7.0, figures 7.5 to 7.5, place 6.12 to 7.12, **balance 7.25 to 7.0 (worse)**, finish 7.0 to 7.38. Rounds one to three: 6.88 to 7.38, 6.88 to 7.38, 6.7 to 7.2. In round one Halidzor by day scored lower and was moved back less for it.
+- **Counters**: 96.8% to 97.2% of the foes found, at a glance 70.1% to 73.0%. That is within the spread between rounds: no proven gain in counting.
+- **Price, named by every judge**: the foes at the gate now cover the gate and the lower walls (Gyumri, Shushi, Dvin), so the thing to be defended weighs less. That is the lower balance score.
+- **Three adversarial reads**, sixteen confirmed faults, repaired as they came. The last read: three confirmed (a falling man slipped behind the citadel; bodies vanished under its rock when the fall ended; Avarayr's commander drawn behind the camp beside foes drawn before it), three refuted.
+- **New checks**: docs/wip/crowding/gate.js walks every road and outflanker's line against the citadel's picture: 31 faults before, 4 now, all four at Avarayr. **Avarayr is left as it was**: its second road runs behind the camp, and foes there still pop from behind it to before it. fallen.js measures bodies at the gate (Sis, 40 units from the end: 9 pixels of the body in view before the repair, 766 after). hop.js measures the bar.
+- **Cost** (docs/wip/crowding/live.js, two rounds): desktop median 25.9 and 22.4 before, 24.2 and 23.7 ms after; 95th 37 and 30.4 before, 38.6 and 36 after. Phone median 43.7 and 36.7 before, 37.6 and 36.9 after. Within the noise of this container, desktop's long frames perhaps a little up. Measured before the last repairs to bodies and flames.
+- Rules pin unchanged (a8202e54): drawing only.
+- **Full regression**: green, run alone on the exact page. Unit 439/0, SQL 1072/0, self-tests 46 + 105 + 58, 8 fixtures, iPhone 516 states with 0 fails, p0, 16 of 16 suites in 1898 s. Known and unchanged: the town's start card covers the way back to the map. Page md5 0e6b2ba183c98b170854c15c4df2f0d1.
+- On the working branch only, not published.
+- **Next**: files on upright stretches too tight to count (high, both pages); bars of the rear rank on faces; the gate's weight behind the crowd; tall towers before the road; kinds of foe told apart at night.
