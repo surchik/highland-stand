@@ -1,9 +1,9 @@
 export const meta = {
-  name: 'picture-pack-judge-7',
+  name: 'picture-pack-judge-8',
   description: 'Blind judges compare two picture packs of a game and look for figures in them',
   phases: [{ title: 'Score' }, { title: 'Find' }],
 }
-const R = '/tmp/claude-0/s/522468275694/scratchpad/n72/judge', n = 14
+const R = '/tmp/claude-0/s/522468275694/scratchpad/n73/judge', n = 14
 const keys = ['readability', 'figures', 'place', 'balance', 'finish', 'overall']
 const card = { type: 'object', required: keys, properties: Object.fromEntries(keys.map(k => [k, { type: 'number', minimum: 1, maximum: 10 }])) }
 const schema = { type: 'object', required: ['A', 'B', 'preferred', 'why', 'scenes', 'faults', 'opened', 'leak'], properties: { leak: { type: 'string' }, A: card, B: card, preferred: { type: 'string', enum: ['A', 'B', 'none'] }, why: { type: 'string' },

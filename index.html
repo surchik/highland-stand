@@ -38371,7 +38371,7 @@ let terrainPools = [];
 function fixedFireSignature() {
   let sig = towers.length * 131 + plots.length * 17 + (celebration ? 500000 : 0);
   for (const t of towers) sig = (sig * 31 + (t.pad + 2) * (t.type === "fire" ? 5 : 3)) % 1000003;
-  for (const plot of plots) if (plotSignSpots.get(plot)) sig += 7;
+  for (const plot of plots) if (plotLampLit(plot)) sig += 7;
   return sig;
 }
 function terrainOverlay(tod) {
@@ -38897,7 +38897,7 @@ function gatherLightPools(time, lit) {
   // the lantern on each signpost throws a small pool of its own
   for (const plot of plots) {
     const sign = plotSignSpots.get(plot);
-    if (sign) pools.push({ x: sign.spot[0] + 8, y: sign.spot[1] - 10, gx: sign.spot[0] + 8, gy: sign.spot[1], rx: 44, ry: 32,
+    if (sign && plotLampLit(plot)) pools.push({ x: sign.spot[0] + 8, y: sign.spot[1] - 10, gx: sign.spot[0] + 8, gy: sign.spot[1], rx: 44, ry: 32,
       a: lit * 0.6, seed: sign.spot[0] * 0.01, fixed: true });
   }
   if (hero && hero.alive && !celebration) {
@@ -42627,6 +42627,8 @@ function drawCorpses() {
 function drawPlots() {
   if (!plots.length || !overlayEl.classList.contains("hidden")) return;
   paintGroundWorks(ctx.getTransform(), false, true);
+  // (polish 373) a lot whose board is put away shows its gold piece: flat on the ground, under everyone's feet
+  if (gold >= plotPrice()) for (const plot of plots) if (plotBoardDown(plot)) drawPlotToken(plot, proj(plot[0], plot[1]));
 }
 
 // ---------- victory stage: where the dance is held, its bonfire and the victory cartouche ----------
@@ -45672,6 +45674,7 @@ function drawFort(time) {
   const sp = structSprite("fort" + style + THEME.backdrop + Math.round(glow * 4) + "|" + Math.round(pxu * 256) + (hurt ? "|hurt" + hurt : ""), pxu, FORT_BOX, () => { paintFort(style); if (hurt) fortScars(hurt); }, glow);
   structCastShadow(sp, fx, fp.y, fs, 80 * fs);
   blitStructSprite(ctx, sp, fx, fp.y, fs, m);
+  fortSeen.sp = sp; fortSeen.x = fp.x; fortSeen.y = fp.y; fortSeen.s = fs; fortSeen.at = drawStamp;
   if (gateHit) drawGateFlash(sp, fx, fp.y, fs, m);   // (polish 359: a foe at the gate)
   noteNightLit(sp, fx, fp.y, fs, glow);
 
@@ -63690,6 +63693,37 @@ function paintGroundWorks(m, withPads, withPlots) {
 }
 // The signpost stands on the field like a tower or a stone, so it is drawn in depth order with
 // them; its sprite carries the price numerals, so nothing is typeset per frame.
+// (polish 373) is this lot's board put away on a large screen: a wave runs, and neither the pointer nor a tower in hand asks for it
+// (on a tablet it stays up: there one tap buys, and the price must be seen before it)
+var plotHoverMq = null;   // var: the field may be drawn before this line is reached
+// (the lamp that hangs on the board goes out with it, on a phone as well: its pool lay on the ground with no lamp over it. The
+// pointer does not light it again: the light on the ground is painted once a wave)
+function plotLampLit(plot) {
+  if (!plotSignSpots.get(plot)) return false;
+  if (phase !== "wave") return true;
+  plotHoverMq = plotHoverMq || matchMedia("(hover: hover)");
+  return !(isPhone() || plotHoverMq.matches);
+}
+function plotBoardDown(plot) {
+  if (phase !== "wave" || isPhone()) return false;
+  if (tut && TUT_STEPS[tut.i] && TUT_STEPS[tut.i].id === "plots") return false;   // (the coach is speaking of the signposts)
+  plotHoverMq = plotHoverMq || matchMedia("(hover: hover)");
+  return plotHoverMq.matches && !placing && touchArmedPlot !== plot && plotUnderPointer(pointerClient) !== plots.indexOf(plot);
+}
+// (polish 373) and what lies on the lot instead: a flat gold piece with the plus of an empty foundation, in the middle of the site as
+// it is drawn (plotLayout may set it aside). The coin alone, upright by the ropes, read as "a brass ball" or "loot to pick up"
+// (four judges of four). The price is on the board, which stands up under the pointer
+function drawPlotToken(plot, pp) {
+  const k = pp.s, x = pp.x + plotLayout(plot, pp).shift * k, y = pp.y + 0.5 * k, rx = 9 * k, ry = 5.4 * k, th = 2 * k;
+  const oval = (dy, gx, gy) => { ctx.beginPath(); ctx.ellipse(x, y + dy, rx + gx, ry + gy, 0, 0, Math.PI * 2); };
+  ctx.fillStyle = "rgba(20, 12, 4, .34)"; oval(th + 1.4 * k, 1.8 * k, 1.1 * k); ctx.fill();
+  ctx.fillStyle = "#2c1a08"; oval(th, 1.2 * k, 1.1 * k); ctx.fill(); oval(0, 1.2 * k, 1.1 * k); ctx.fill();
+  const night = dayFactor() > 0.6;   // (the night is laid over it later: a lighter gold keeps it gold)
+  ctx.fillStyle = night ? "#c98f35" : "#9c6a1c"; oval(th, 0, 0); ctx.fill();
+  ctx.fillStyle = night ? "#ffdc7a" : "#e3b23a"; oval(0, 0, 0); ctx.fill();
+  ctx.strokeStyle = night ? "#fff6cf" : "#f8dc86"; ctx.lineWidth = 0.9 * k; oval(0, -1.5 * k, -1 * k); ctx.stroke();
+  ctx.fillStyle = "#4a2d0c"; ctx.fillRect(x - 4.4 * k, y - 0.85 * k, 8.8 * k, 1.7 * k); ctx.fillRect(x - 1.25 * k, y - 2.9 * k, 2.5 * k, 5.8 * k);
+}
 function drawPlotSign(plot) {
   const m = ctx.getTransform(), view = plotSignView(plot, m);
   const price = plotPrice(), affordable = gold >= price;
@@ -63719,7 +63753,9 @@ function drawPlotSign(plot) {
   // stores marks it, and the board comes (whole, gold, "NEW PAD") the moment the gold is there, under the pointer, or
   // with a tower in hand. Six boards no one could buy were faulted large ("cover towers and roads", A), small
   // ("can't be read", B) and wordless ("nothing says what they are", A): rounds 127 to 133
-  const away = (rest && (isPhone() || !affordable)) || (!bright && !affordable);
+  // (polish 373) on a large screen with a pointer the boards are put away while a wave runs, as on a phone: still at .82, a board
+  // stood before the men on the road and hid them and their bars ("a price tag hides the threat", four judges of four, twice)
+  const away = (rest && isPhone()) || (!bright && !affordable) || plotBoardDown(plot);
   // (polish 86) a board the hero stands at goes faint, so neither covers the other ("the sign sits on the hero, its
   // PLOT caption half hidden behind his bar", both reviewers, high, rounds 77 to 79); under the pointer it is whole
   let faint = false;
@@ -63732,7 +63768,7 @@ function drawPlotSign(plot) {
   } catch (err) {}
   if (rest || faint) { ctx.save(); ctx.globalAlpha *= faint ? 0 : 0.82; }   /* (polish 125: gone, not faint: at .3 it was "a ghosted smudge" behind the hero, four rounds running; the plot's disc stays, and the board is whole under the pointer) */
   if (!away) blitStructSprite(ctx, sign, view.spot[0], view.spot[1], kd, m);
-  else if (affordable) {   // (polish 137: a lot the purse cannot pay for leaves NOTHING but its pile of stores during a wave: its dull coin was "small grey circles ... never explained" in seven rounds from 96 to 127)
+  else if (affordable && !plotBoardDown(plot)) {   // (polish 137: a lot the purse cannot pay for leaves NOTHING but its pile of stores during a wave: its dull coin was "small grey circles ... never explained" in seven rounds from 96 to 127)
     // (polish 31) put away, a board leaves its coin on the lot: a gold stud that says "for sale" and covers no one
     const r = 5.2 * kd, cx = view.spot[0], cy = view.spot[1] - 4 * kd;
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
@@ -63757,7 +63793,9 @@ function drawPlotSign(plot) {
   if (rest || faint) ctx.restore();
   // where the board stood this frame, in field-screen units, so a click on it buys its plot
   const B = PLOT_SIGN_BOX, kb = view.ks * 1.25;
-  plotSignRects.set(plot, [view.spot[0] + B[0] * kb, view.spot[1] + B[1] * kb, view.spot[0] + B[2] * kb, view.spot[1] + B[3] * kb]);
+  // (a board that is put away takes no press: it stands over the road, where a press is meant for a foe. The lot itself does)
+  if (plotBoardDown(plot)) plotSignRects.delete(plot);
+  else plotSignRects.set(plot, [view.spot[0] + B[0] * kb, view.spot[1] + B[1] * kb, view.spot[0] + B[2] * kb, view.spot[1] + B[3] * kb]);
   // the lantern lights its own board: the sign is laid back over the night light-map with the fires
   if (glow > 0.02 && !away) nightLit.push(sign, view.spot[0], view.spot[1], kd, glow * 0.85);
 }
@@ -65494,7 +65532,22 @@ function unitBarPlate(x, y, w, h, r) {
 // hardest thing on screen to read" (A, medium, round 190)
 // (polish 341) a smaller window's 5.4 -> 6.4 and its hourglass 10.9 -> 13: "at 1366x768 and 1280x720 ... the frame is as
 // heavy as the fill. The hourglass stays about 7 px" (judge, round 193)
-function foeBarH() { return isPhone() ? 11 : hudBigOn ? 7.2 : 6.4; }
+function foeBarH(e) { return (isPhone() ? 11 : hudBigOn ? 7.2 : 6.4) * (e ? e.type === "boss" ? 1 : 1 - FOE_CROWD.thin * FOE_CROWD.now : 1); }
+// (polish 373) with a crowd on the road the bars are smaller, all of them alike: at full size they made a second crowd over the first and
+// lay on the faces of the men behind; and bars of two lengths over men of one kind said that one was the stronger (four judges).
+// Not on a phone, where they are small already. With few men about, or men well apart, they keep the size that was asked for (polish 202, 236). FOE_CROWD.now eases between
+const FOE_CROWD = { x: 62, y: 46, thin: 0.2, short: 0.26, frame: 0.36, now: 0 };
+function foeCrowdBars(L, ease) {
+  let n = 0, of = 0;
+  for (const e of L) {
+    if (e.type === "boss") continue;
+    of++;
+    for (const o of L) if (o !== e && o.type !== "boss" && Math.abs(o.markX - e.markX) < FOE_CROWD.x * PHONE_UNIT_K && Math.abs(o.markY - e.markY) < FOE_CROWD.y * PHONE_UNIT_K) n++;
+  }
+  const to = of && !isPhone() ? Math.max(0, Math.min(1, (n / of - 1) / 2)) : 0;
+  FOE_CROWD.now = ease >= 1 ? to : FOE_CROWD.now + (to - FOE_CROWD.now) * ease * 0.3;
+  for (const e of L) if (e.type !== "boss") e.markW *= 1 - FOE_CROWD.short * FOE_CROWD.now;
+}
 const FOE_BAR_INK = "rgba(22, 13, 6, .95)";
 function foeMarkS() { return isPhone() ? 22 : hudBigOn ? 16.5 : 13; }
 // (polish 340) the foes' bars and marks, laid out before they are drawn: a bar that would lie on one already placed
@@ -65529,10 +65582,42 @@ function foeMarkFit(x0, x1, y0, y1, n, cap) {
   }
   return -1;
 }
+// is this foe behind the citadel, all but a sliver of him? Read from the sprite the citadel was drawn with this frame (drawFort), at its
+// resting place (a leak shakes it). His feet must be covered too: at Ani the wall ends over the road. The answer has to hold for a
+// moment before the bar goes or comes, and comes later than it goes: the battlements have gaps, and the bar blinked at each
+const fortSeen = { sp: null, x: 0, y: 0, s: 1, at: -1 };
+function foeBehindFort(e) {
+  const F = fortSeen;
+  if (F.at !== drawStamp || !(foeSeat(e).y < FORT.y + 38) || unitAirborne(e, enemyPos(e))) return false;
+  const sp = F.sp;
+  if (!sp.mask) {
+    const w = Math.max(1, Math.ceil(sp.w)), h = Math.max(1, Math.ceil(sp.h)), cv = document.createElement("canvas");
+    cv.width = w; cv.height = h;
+    const c = cv.getContext("2d", { willReadFrequently: true });
+    c.drawImage(sp.cv, 0, 0, w, h);
+    sp.mask = { w, h, d: c.getImageData(0, 0, w, h).data };
+  }
+  const M = sp.mask;
+  const open = (u, v) => {
+    const x = Math.floor((e.markX + u * e.seenHalf - F.x) / F.s - sp.x), y = Math.floor((e.seenY - v * e.seenH - F.y) / F.s - sp.y);
+    return x >= 0 && y >= 0 && x < M.w && y < M.h && M.d[(y * M.w + x) * 4 + 3] > 128 ? 0 : 1;
+  };
+  let bare = 0, feet = 0;
+  for (const u of [-0.8, 0, 0.8]) { feet += open(u, 0.02); for (const v of [0.15, 0.4, 0.65, 0.88]) bare += open(u, v); }
+  const fresh = e.fortAt !== drawStamp - 1, now = performance.now(), was = !fresh && !!e.fortHid;
+  const is = was ? bare <= 4 && feet <= 2 : bare <= 2 && feet <= 1;
+  e.fortAt = drawStamp;
+  if (fresh || photo || is === was) { e.fortHid = is; e.fortT = now; }
+  else if (now - e.fortT > 160) { e.fortHid = is; e.fortT = now; }
+  return e.fortHid;
+}
 function drawFoeMarks() {
   const L = FOE_MARKS;
   L.length = 0;
   for (const e of enemies) if (e.markW > 0) { if (e.markLiftAt !== drawStamp - 1 || !(e.markGoal > 0)) e.markGoal = 0; L.push(e); }
+  // (polish 373) a man wholly behind the citadel shows no bar: it lay on the wall with nobody under it and read as the citadel's own
+  // health (four judges of four). A commander keeps his, he is announced by name
+  for (let i = L.length - 1; i >= 0; i--) if (L[i].type !== "boss" && foeBehindFort(L[i])) { L[i].markW = 0; L.splice(i, 1); }
   if (!L.length) return;
   // (polish 359) the commander's head and his own bar are places a foe's bar may not lie: "the engaged foe's red-cased
   // health bar ... sits on the commander's helmet and face in every picture where he is in a fight" (figures-1, review
@@ -65540,12 +65625,13 @@ function drawFoeMarks() {
   // size he was drawn at this frame, or 0 where he is not on the field
   const hk = hero && hero.alive && !celebration && hero.markAt === drawStamp ? hero.markK : 0;
   // (the lone bar's short way out is not taken while he stands on the field: it is the commonest case of the fault)
-  if (L.length === 1 && !L[0].markGoal && !(hk > 0)) { L[0].markLift = L[0].markSlide = L[0].markSlideTo = L[0].markSide = 0; L[0].markFlip = false; drawEnemyMarks(L[0]); return; }
+  if (L.length === 1 && !L[0].markGoal && !(hk > 0) && FOE_CROWD.now < 0.02) { L[0].markLift = L[0].markSlide = L[0].markSlideTo = L[0].markSide = 0; L[0].markFlip = false; FOE_CROWD.now = 0; drawEnemyMarks(L[0]); return; }
   L.sort(foeMarkOrder);
   const B = FOE_MARK_BOX, now = performance.now(), ease = photo || !(now - foeMarksAt < 250) ? 1 : Math.min(1, (now - foeMarksAt) / 140);
   foeMarksAt = now;
-  const hb = foeBarH(), ps = foeMarkS(), gw = 2 * Math.max(hudBigOn ? 7.8 : 5.2, 6.4 / trickPxPerUnit()) + 4.5;
-  const top = foeMarkTop(now), capMax = 2 * (hb + 6.6) + (ps + 2 - hb - 5.4) + 0.5, ck = cmdCrownK();
+  foeCrowdBars(L, ease);
+  const ps = foeMarkS(), gw = 2 * Math.max(hudBigOn ? 7.8 : 5.2, 6.4 / trickPxPerUnit()) + 4.5;
+  const top = foeMarkTop(now), capMax = 2 * (foeBarH() + 6.6) + (ps + 2 - foeBarH() - 5.4) + 0.5, ck = cmdCrownK();
   let n = 0;
   if (hk > 0) {
     // (polish 359) two boxes laid before any foe's: his head, from the crest to the chin, and his bar over it (his bar
@@ -65559,7 +65645,7 @@ function drawFoeMarks() {
     const e = L[i], seen = !foeUnseen(e), slow = paceOf(e) < 1;
     const barred = (e.hp < e.maxHp * 0.999 || e.type === "boss") && seen;
     if (!barred && !slow && !e.guard && !e.hid) { e.markLift = e.markGoal = e.markSlide = e.markSlideTo = e.markSide = 0; e.markFlip = false; continue; }
-    const bw = e.markW, by = e.markY - 5;
+    const bw = e.markW, by = e.markY - 5, hb = foeBarH(e);
     let x0 = e.markX - bw / 2 - 2.7, x1 = e.markX + bw / 2 + 2.7 + (slow ? ps + 3 : 0) + (e.guard ? gw : 0);
     let y0 = by - 3.9 - (hb - 4.2), y1 = y0 + hb + 5.4;
     if (!barred) { if (slow && !e.guard) { x0 = e.markX - ps / 2 - 1; x1 = e.markX + ps / 2 + 1; } y0 = by + 1 - ps / 2 - 1; y1 = by + 1 + ps / 2 + 1; }
@@ -65626,7 +65712,7 @@ function cmdCrownK() { return isPhone() ? 1.35 : hudBigOn ? 1.15 : 1; }
 function drawCmdCrown(e, by) {
   if (foeUnseen(e) || !(e.markW > 0)) return;
   {
-    const hb = foeBarH(), ck = cmdCrownK(), cx = e.markX + (e.markSlide || 0), cy = by - 5 - (hb - 4.2), w = 11 * ck, h = 13 * ck;   // (polish 359: the crown goes with a slid bar)
+    const hb = foeBarH(e), ck = cmdCrownK(), cx = e.markX + (e.markSlide || 0), cy = by - 5 - (hb - 4.2), w = 11 * ck, h = 13 * ck;   // (polish 359: the crown goes with a slid bar)
     if (waveBannerT > 0) {
       // (a ring, dark rimmed: a gold glow vanished on a dusk sky's orange)
       const t = performance.now() / 1000, r = (17 + Math.sin(t * 6) * 3) * ck;
@@ -65655,7 +65741,7 @@ function drawEnemyMarks(e) {
     // sides wear the same green, and the bars were the same too)
     ctx.fillStyle = "rgba(168, 30, 22, .96)";   // (polish 17: the rim is crimson in fact, as the comment above always said)
     // (polish 96) a phone's bars are half again as thick: at its scale 4.2 units were "hairlines about 2 points high"
-    const hb = foeBarH();   /* (polish 202: 8 -> 11: "health bars about 2 points thick", B, high, round 168) (polish 120: a phone's 6.4 -> 8: "about 3 pt thick", A, high, round 111) */   // (polish 117: and a full desktop window's a third: "tiny 20-pixel slivers", both reviewers, rounds 99 to 108)
+    const hb = foeBarH(e);   /* (polish 202: 8 -> 11: "health bars about 2 points thick", B, high, round 168) (polish 120: a phone's 6.4 -> 8: "about 3 pt thick", A, high, round 111) */   // (polish 117: and a full desktop window's a third: "tiny 20-pixel slivers", both reviewers, rounds 99 to 108)
     const ty = by - 1.2 - (hb - 4.2);
     // (polish 340) a dark keyline about the crimson plate, a lighter empty track and quarter marks: "enemy health bars
     // ... sit on busy, low-contrast terrain (vineyards, rubble, snow) ... you cannot tell how hurt any one of them is"
@@ -65678,10 +65764,12 @@ function drawEnemyMarks(e) {
       ctx.lineWidth = 2.8; ctx.strokeStyle = FOE_BAR_INK; ctx.stroke();
       ctx.fillStyle = "rgba(196, 34, 24, 1)"; ctx.fill();
     }
+    // (polish 373: a bar made small by a crowd has a thinner frame as well, or the frame was wider than the fill)
+    const fk = e.type === "boss" ? 1 : 1 - FOE_CROWD.frame * FOE_CROWD.now, f1 = 2.7 * fk, f2 = 1.5 * fk;
     ctx.fillStyle = FOE_BAR_INK;
-    unitBarPlate(bx - 2.7, ty - 2.7, bw + 5.4, hb + 5.4, 3);
+    unitBarPlate(bx - f1, ty - f1, bw + 2 * f1, hb + 2 * f1, 3 * fk);
     ctx.fillStyle = "rgba(196, 34, 24, 1)";
-    unitBarPlate(bx - 1.5, ty - 1.5, bw + 3, hb + 3, 2);
+    unitBarPlate(bx - f2, ty - f2, bw + 2 * f2, hb + 2 * f2, 2 * fk);
     ctx.fillStyle = "#4b2a24";
     ctx.fillRect(bx, ty, bw, hb);
     // (graphics 10: the bar tells his state again, green to amber to red. Always red, graphics 3, read as "nearly
@@ -65689,9 +65777,9 @@ function drawEnemyMarks(e) {
     ctx.fillStyle = frac > 0.5 ? "#8fd45e" : frac > 0.25 ? "#f0c040" : "#e8553a";
     ctx.fillRect(bx, ty, bw * frac, hb);
     ctx.fillStyle = "rgba(255, 255, 255, .42)";
-    ctx.fillRect(bx, ty, bw * frac, 1.3);
+    ctx.fillRect(bx, ty, bw * frac, 1.3 * fk);
     ctx.fillStyle = "rgba(20, 8, 4, .3)";
-    ctx.fillRect(bx, ty + hb - 1.5, bw * frac, 1.5);
+    ctx.fillRect(bx, ty + hb - 1.5 * fk, bw * frac, 1.5 * fk);
     // (the end of what is left, and the quarters of what is lost: a share is read off the marks, not guessed from a length)
     ctx.fillStyle = FOE_BAR_INK;
     if (frac > 0.02 && frac < 0.98) ctx.fillRect(bx + bw * frac - 0.5, ty, 1, hb);
@@ -65711,7 +65799,7 @@ function drawEnemyMarks(e) {
     // artefact" (B, low, round 174)
     // (polish 340) a full window's glass 14.5 -> 16.5 and a phone's 15.5 -> 22 (8 to 11 points), on a pale-rimmed plate: "the status icons
     // beside them (hourglass, crown) are about 10 px" (B, high, round 192)
-    const hb = foeBarH(), ps = foeMarkS();
+    const hb = foeBarH(e), ps = foeMarkS();
     const midY = barred ? by - 2.7 - (hb - 4.2) + (hb + 3) / 2 : by + 1, px = barred ? (e.markFlip ? bx - 4 - ps : bx + bw + 4) : e.markX - ps / 2, py = midY - ps / 2;   // (polish 359: markFlip, the glass at the left end of a bar gone left of the commander's head)
     markEnd = px + ps;
     ctx.fillStyle = "rgba(255, 226, 170, .85)";
@@ -86425,7 +86513,7 @@ canvas.addEventListener("pointermove", (ev) => {
   foeTipAt = { clientX: ev.clientX, clientY: ev.clientY };
   if (!foeTipQ) foeTipQ = setTimeout(foeTipCheck, Math.max(0, 140 - (performance.now() - foeTipT)));
 });
-canvas.addEventListener("pointerleave", () => { foeTipAt = null; foeTipSet(""); });
+canvas.addEventListener("pointerleave", (ev) => { foeTipAt = null; foeTipSet(""); if (ev.pointerType === "mouse") pointerClient = null; });
 
 canvas.addEventListener("pointerdown", (e) => {
   closeSettings();
@@ -86531,6 +86619,9 @@ canvas.addEventListener("pointerdown", (e) => {
     return;
   }
   const pi = plotUnderPointer(e);
+  // (polish 373: a finger on a screen that has a pointer too: the board is put away and a finger does not hover, so the first tap
+  // puts it up with its price and the second buys, as on a phone)
+  if (pi >= 0 && e.pointerType !== "mouse" && plotBoardDown(plots[pi])) { tapPlotPhone(pi, armedPlot); return; }
   if (pi >= 0) { buyPlot(pi); return; }
   hidePanel();
 });
