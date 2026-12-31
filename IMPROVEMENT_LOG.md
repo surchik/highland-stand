@@ -5784,3 +5784,22 @@ plots that sink at night) go with batch 1. No deploy. Rule for each batch: into 
 - The page before it was 7566fb7a (7c33fb3). To go back, put that index.html on master in a new commit; no force push.
 - unit.js holds ruleset 3's table fast now: the next change of rules takes number 4.
 - Owed by the owner: "Publish ruleset 3" at /?stats (and "3-next" at /next/?stats). Until then no battle is ranked and the boards read "open soon".
+
+## The loop resumed, cycle 1: the foes at night (polish 370), 31 December 2026 (owner's word: "resume the loop, starting with the foes at night")
+
+- Measured first (docs/wip/night-foes/measure.js: every foe of the staged battle on all 17 fields, his own pixels against a ring of ground round him). By day a foe is 18 points of lightness darker than his ground, by night 7; colour distance 33.5 by day, 26.4 by night.
+- Three versions went to four blind judges each (order balanced, 15 pictures a pack) and four searchers of foes on small pictures without health bars. **Two were turned down:**
+  - Colour dodge (lifts the light tones most): 7.5 to 7.0, 4 of 4 prefer the old. Readability +0.9, but night 8.0 to 6.5: whites bleached, gold lemon, faces green, "lit by another lamp".
+  - Middle tones lifted, and the road given more moonlight (ROAD_GLEAM 0.11 to 0.28): 7.5 to 7.3, two judges each way. The road became the brightest shape of the field (4 of 4), worst at Dvin; white turbans sank into it.
+  - Not judged: a soft light, which greyed the ink and left the figure at the ground's own value (colour distance down to 24).
+- **Taken: the pose is screened with itself (`unitLiftSprite`, NIGHT_LIFT 0.4), road as it was. 7.25 to 7.5, 4 of 4 prefer the new, no judge lower on any part;** readability 7.0 to 7.5, figures 7.1 to 7.5, night 7.75 both.
+- **What it does not do:** the searchers found as many foes before as after (115 and 116 of 133, against 116 and 115). Foes are better drawn at night, not easier to find. One judge of four liked the old close-up of Stepanakert 2023 better: big blue hulls look a little milky.
+- Not on the snow fields, nor on the held night of 1992: both pixel for pixel as before. No cost: a frame that bakes twelve foes takes 43 to 44 ms, before 44 to 50. Rules pin unchanged (a8202e54).
+- What the judges now name first, by night as by day: foes fused into one lump, foes behind towers. Measured: other foes cover more than a third of a foe for 13.9% of his time in real waves (docs/wip/crowding/overlap.js); towers and citadel hide half of him on 2.2% of the road, nearly all at the citadel (hidden.js). The crowd comes next.
+
+- After the judges, three readers looked for faults and a second set tried to refute what they found. Four small ones stood; three are mended: the commander's glow no longer stays on the empty road through the victory dance; it is as large as he is drawn on a phone or a large window; and the lift no longer thins what is half transparent (outlines, spear shafts, a propeller's disc). The fourth is left: a wave called early at waves 16 or 18 of 20 bakes the foes on the field once more. **The page therefore differs a little from the one the judges saw:** outlines a pixel wide, as thick now as by day, and the commander's upper half a shade lighter; bodies, colours and ground are the same. It was not judged again.
+
+### The first self-test suite split (polish 371)
+
+- It ran 139 to 151 s of its 150. The checks that walk every battlefield, the nardi board's and the town's are now `?selftest=3` (105 checks, 37 s); the other 46 stay in `?selftest=1` (98 s). Same 151 checks, none changed. regression-all.sh runs 1, 3 and 2.
+- **Full regression of the page with 370 and 371: green.** Unit 439, SQL 1072, self-tests 46 + 105 + 58, fixtures, iPhone (516 states), p0, and 16 of 16 suites. Page md5 93b95f3ce0c72902128c981ca4e09218. On the working branch only: `next` and `master` are untouched.

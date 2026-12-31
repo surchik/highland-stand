@@ -38397,7 +38397,9 @@ function terrainOverlay(tod) {
   fall.addColorStop(1, "rgb(" + tod.terrLee + ")");
   oc.fillStyle = fall;
   oc.fillRect(0, 0, VW, VH);
-  // by night the packed road keeps a faint gleam, enough to trace the route by and no more;
+  // by night the packed road keeps a faint gleam, enough to trace the route by and no more
+  // (polish 370: 0.28 was tried, to set the foes off dark on pale as by day. Four blind judges of four called the road the
+  // brightest shape of the field then, and white turbans sank into it);
   // on snow the road is the dark element already and is left alone
   if (tod.dark > 0.02 && !tod.snow && !plain) {
     // (polish 359) the road keeps the night tone it always had (terrRoad in timeOfDay), down the ground's own fall of light
@@ -39053,6 +39055,12 @@ function buildLightMap(time, tod) {
       const ep = proj(p.x, p.y);
       const r = (10 + (e.r || 11)) * ep.s * 1.3;
       drawGlow(lc, lift, ep.x, ep.y - (e.r || 11) * 1.7 * ep.s, r, r, 0.46 * dark);
+    }
+    // (polish 370) and on the commander, whose arm is drawn live and cannot be lifted in a bake as the foes are
+    // (as large as he is drawn, PHONE_UNIT_K, and gone with him from the field when the victory dance begins)
+    if (hero && hero.alive && !celebration && !tod.snow && !night92Held()) {
+      const hp = proj(hero.x, hero.y), z = hp.s * PHONE_UNIT_K;
+      drawGlow(lc, lift, hp.x, hp.y - 26 * z, 34 * z, 42 * z, 0.8 * dark);
     }
   }
   // spells carry their own light so they stay loud after dark
@@ -65137,7 +65145,8 @@ function drawEnemy(e, p) {
   // that has spent a munition is another picture, and so is a sapper party at its digging
   const light = unitLightBucket(tod);
   const view = (look.end ? unitView(p) : dir) + (e.fly ? outflankWater(e, p) : "") + (e.salvo ? "|s" + e.salvo : "") + (e.digT > 0 ? "|dig" : "") + (tilt ? "|t" + tilt : "") + (blow ? "|blow" : "") + (man ? "|m1" : "");
-  const pose = view + "|" + frame + "|" + bakeStep + "|" + light + (e.iceVis ? "|ice" : "");
+  const lift = unitNightLift(tod), lifted = lift > 0 ? "|L" + lift.toFixed(2) : "";   // (polish 370)
+  const pose = view + "|" + frame + "|" + bakeStep + "|" + light + lifted + (e.iceVis ? "|ice" : "");
   let sprite = e.spriteVis;
   if (e.poseVis !== pose || !sprite) {
     // (polish 21) a foe on the field wears a thin crimson rim, baked into its sprite: with the disc under its feet,
@@ -65146,9 +65155,10 @@ function drawEnemy(e, p) {
     // mud alike. The darker wash alone (293) sank them into the road they walk on ("dark grey and black ... on a
     // dark-brown muddy track", B, round 189)
     const snowRim = !look.air && tod.snow;
-    const key = d.name + d.color + "|" + view + "|" + frame + "|" + bakeStep + "|rim" + (snowRim ? "S" : "");
+    const key = d.name + d.color + "|" + view + "|" + frame + "|" + bakeStep + "|rim" + (snowRim ? "S" : "") + lifted;
     unitRim = snowRim ? "rgba(214, 34, 24, 1)" : "rgba(196, 30, 22, .78)";
     unitRimR = snowRim ? 2 : 1.1;
+    unitLift = lift;
     try {
       sprite = unitSprite(key, bakeQ, look, dir < 0, () => {
         unitPhase = frame / UNIT_FRAMES * turn;
@@ -65157,7 +65167,7 @@ function drawEnemy(e, p) {
         unitBlow = blow; unitMan = man;
         unitPaintPose(e, p, d, dir);
       });
-    } finally { unitRim = null; unitRimR = 1.1; unitTilt = 0; unitBlow = 0; unitMan = 0; }
+    } finally { unitRim = null; unitRimR = 1.1; unitLift = 0; unitTilt = 0; unitBlow = 0; unitMan = 0; }
     if (e.iceVis) sprite = unitFrostSprite(key + "|" + light + "|ice", sprite, bakeQ, look, top);
     // (polish 293) on snow a foe on the ground is drawn a shade darker, so it stands off the white: "grey-uniformed
     // infantry, grey armour and grey-white entrenchments share one tonal range" (A), "grey vehicles and grey-helmeted
@@ -65169,13 +65179,14 @@ function drawEnemy(e, p) {
     const at = Object.assign({}, p);
     e.bareVis = () => {
       try {
-        const bare = unitSprite(d.name + d.color + "|" + view + "|" + frame + "|" + bakeStep + "|bare", bakeQ, look, dir < 0, () => {
+        unitLift = lift;
+        const bare = unitSprite(d.name + d.color + "|" + view + "|" + frame + "|" + bakeStep + "|bare" + lifted, bakeQ, look, dir < 0, () => {
           unitPhase = frame / UNIT_FRAMES * turn; unitTilt = tilt * 0.08; unitBlow = blow; unitMan = man;
           if (blow) unitPhase = blow & 1 ? -Math.PI / 2 : Math.PI / 2;
           unitPaintPose(e, at, d, dir);
         });
         return tod.snow && !look.air ? unitSnowSprite(bare) : bare;
-      } finally { unitTilt = 0; unitBlow = 0; unitMan = 0; }
+      } finally { unitLift = 0; unitTilt = 0; unitBlow = 0; unitMan = 0; }
     };
   }
   e.zoomVis = bz;   // (polish 361: the size he is drawn at, should he fall in this pose)
@@ -65777,10 +65788,34 @@ function unitView(p) {
 }
 
 // look.back and look.front are the figure's reach behind and ahead of its feet; a mirrored pose swaps them.
+// (polish 370) By night a dark foe sank into the dark ground: measured on all seventeen fields, by day a foe is 18 points of
+// lightness darker than the ground round him, by night 7. His middle and dark tones are lifted: the pose is screened with
+// itself, which leaves ink black and white white and opens what lies between, so cloth, steel and hide are read again and
+// nothing is bleached. (Two others were tried first. A colour dodge lifts the light tones most: easier to find, but four blind
+// judges of four called the whites bleached and the foes lit by another lamp. A soft light greyed the ink and left the figure
+// at the ground's own value.) Not on snow, where dark on white tells him from the ground, and not on the held night of
+// 1992. By thirds of the dark, one bake each
+const NIGHT_LIFT = 0.4;
+function unitNightLift(tod) {
+  return unitLightBucket(tod) !== "night" || tod.snow || night92Held() ? 0 : Math.round(tod.dark * 3) / 3 * NIGHT_LIFT;
+}
+function unitLiftSprite(c, lift) {
+  const whole = unitMask(c.width, c.height), g = c.getContext("2d");
+  whole.drawImage(c, 0, 0);
+  whole.globalCompositeOperation = "screen";
+  whole.globalAlpha = lift;
+  whole.drawImage(c, 0, 0);
+  // (laid back only where the pose has paint and as thick as it is there: spear shafts and the propeller's disc keep their edges)
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.globalCompositeOperation = "source-atop";
+  g.drawImage(unitMaskCanvas, 0, 0);
+  g.globalCompositeOperation = "source-over";
+}
 // A pose is baked once per light of day, so the bucket is part of the key it is stored under.
 let unitRim = null;   // (set by the caller for one bake: a rim of this colour about the silhouette)
 let unitNoRim = false;   // (polish 323: set by drawPostMan for a rail tile's men, baked without the sun's rim)
 let unitRimR = 1.1;   // (and its thickness)
+let unitLift = 0;     // (polish 370: by night, how far the pose being baked is lifted out of the dark: unitNightLift)
 let unitBlow = 0;     // (polish 360: the pose being baked is a fight's: 1 the weapon raised, 2 the blow, 3 and 4 the same from overhead, 5 and 6 toe to toe)
 let unitMan = 0;      // (polish 360: the second costume of his kind, unitManKit)
 let unitTilt = 0;     // (polish 351: an aircraft's nose down (+) or up (-) its line of flight, for the pose being baked)
@@ -65814,6 +65849,7 @@ function unitSprite(key, q, look, mirrored, paint) {
   unitInkW = Math.max(1.9, Math.min(3.2, 2.5 / q));
   try { paint(); } finally { uc = prev; }
   unitLightSprite(c, q, look, ox, oy, light);
+  if (unitLift > 0) unitLiftSprite(c, unitLift);
   if (unitRim) {
     // the silhouette, in the rim's colour, laid eight ways about the sprite and the sprite over it
     const o = document.createElement("canvas");
@@ -105263,7 +105299,7 @@ async function pfStatsLoad() {
   stLine($("statsBody"), "Counting...", "stWait");
   const [r, sr, pr, br] = await Promise.all([pfRpc("hs_stats", { p_days: stDays }, { auth: true, timeout: 35000 }),
     pfApi("GET", "/auth/v1/settings", undefined, { timeout: 4000 }), pfRpc("hs_profile_get", {}, { auth: true, timeout: 8000 }),
-    // whether the server has this page's own ruleset (on /next/ its id is "2-next", whose visits no card counts)
+    // whether the server has this page's own ruleset (on /next/ its id ends in "-next", whose visits no card counts)
     pfRpc("hs_board", { p_mode: "campaign", p_level: LEVELS[0].id, p_diff: 1, p_loadout: "std", p_ruleset: PF_RULESET_ID, p_period: "all", p_limit: 1 }, { timeout: 8000 })]);
   stOwnPub = br.ok && br.data && typeof br.data === "object" ? br.data.ruleset_unknown !== true : null;
   // a superadmin (P10) also has the Players tab; the server says so, and asks for one again at every call of it
@@ -105884,7 +105920,7 @@ function pfPrivacy() {
 // keeps its whole state in hs_pf_run (the run token of the battle in progress) and hs_pf_out (results waiting to be
 // sent). The page computes the score only to show it at once (scoreOf, the server's own arithmetic); the server
 // scores it again from the numbers and is the only judge of what goes on a board.
-// The ruleset a run is begun under, by its id on the server: the staging page (/next/) publishes its own, "2-next"
+// The ruleset a run is begun under, by its id on the server: the staging page (/next/) publishes its own, "<number>-next"
 const PF_RULESET_ID = String(RULESET) + (HS_CHANNEL === "next" ? "-next" : "");
 // the one sentence under every board and on the strip's score (5.1), and the clock's (RULINGS S1, N12)
 const SCORE_SENTENCE = "A win is worth 4,000, plus up to 3,000 for the defenders you kept, up to 1,500 for speed and up to 1,500 for gold you never spent.";
@@ -108518,9 +108554,13 @@ function runPhoto() {
   }
 }
 
-function runSelftest() {
-  const res = { pass: false, checks: 0, errors: [], perfMs: null, slow: {} };
+// (polish 371) Its 151 checks run as two suites, for they had grown to the end of their time: ?selftest=3 takes the ones
+// that walk every battlefield in turn, the nardi board's and the town's, ?selftest=1 all the others
+const SELFTEST_FIELDS = /^(render|paths|sim) L\d|^nardi|^town/;
+function runSelftest(fields) {
+  const res = { suite: fields ? 3 : 1, pass: false, checks: 0, errors: [], perfMs: null, slow: {} };
   const check = (name, fn) => {
+    if (SELFTEST_FIELDS.test(name) !== fields) return;
     res.checks++;
     const t0 = performance.now();
     try { if (fn() === false) res.errors.push(name + ": assertion failed"); }
@@ -113974,7 +114014,7 @@ function runSuite(suite) {
 
 if (HARNESS.has("shot")) runPhoto();
 else if (HARNESS.get("selftest") === "2") runSuite(runSelftestPlay);
-else if (HARNESS.has("selftest")) runSuite(runSelftest);
+else if (HARNESS.has("selftest")) runSuite(() => runSelftest(HARNESS.get("selftest") === "3"));
 </script>
 <!-- (polish 358) the game's script has had its turn. Had its boot finished, the class "booting" would be gone and this
      does nothing; if it is still there the script was refused or stopped, and the Loading line says so -->

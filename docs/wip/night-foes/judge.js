@@ -1,0 +1,24 @@
+export const meta = {
+  name: 'picture-pack-judge-5',
+  description: 'Blind judges compare two picture packs of a game and look for figures in them',
+  phases: [{ title: 'Score' }, { title: 'Find' }],
+}
+const R = '/tmp/claude-0/s/522468275694/scratchpad/n70/judge3', n = 15
+const keys = ['readability', 'figures', 'night', 'balance', 'finish', 'overall']
+const card = { type: 'object', required: keys, properties: Object.fromEntries(keys.map(k => [k, { type: 'number', minimum: 1, maximum: 10 }])) }
+const schema = { type: 'object', required: ['A', 'B', 'preferred', 'why', 'scenes', 'faults', 'opened', 'leak'], properties: { leak: { type: 'string' }, A: card, B: card, preferred: { type: 'string', enum: ['A', 'B', 'none'] }, why: { type: 'string' },
+  scenes: { type: 'array', items: { type: 'object', required: ['scene', 'A', 'B', 'better', 'what'], properties: { scene: { type: 'string' }, A: { type: 'number' }, B: { type: 'number' }, better: { type: 'string', enum: ['A', 'B', 'same'] }, what: { type: 'string' } } } },
+  faults: { type: 'array', items: { type: 'object', required: ['in', 'images', 'fault', 'fix', 'severity'], properties: { in: { type: 'string', enum: ['A', 'B', 'both'] }, images: { type: 'array', items: { type: 'string' } }, fault: { type: 'string' }, fix: { type: 'string' }, severity: { type: 'string', enum: ['high', 'medium', 'low'] } } } }, opened: { type: 'integer' } } }
+const plan = [['r1', 's1', 'A'], ['r2', 's2', 'A'], ['r3', 's1', 'B'], ['r4', 's2', 'B']]
+const score = parallel(plan.map(([id, set, first]) => () => agent(`You are an art director. Read ${R}/brief.md first; it sets subject, scale and scores. Two versions of the same game are to be judged: pack A = ${R}/${set}/A and pack B = ${R}/${set}/B, each with the same ${n} picture names.
+You are not told how they differ or which is newer. Equal scores are proper answers.
+Open EVERY picture (${2 * n}) with the Read tool, pair by pair in alphabetical order of the names; the order inside the pairs changes: in the 1st, 3rd, 5th ... pair open pack ${first} first, in the 2nd, 4th, 6th ... pair the other pack first (judges were found to favour what they saw second; do not let the order weigh). Read nothing else on this machine, run no commands.
+Score both on one yardstick; do not round up; a score above 8 must be earned by the absence of visible faults. "scenes": for each of the ${n} pictures an overall score for each pack, which is better and why. Then the faults, most damaging first, 8 to 14, marked A, B or both, with coordinates and a fix. "opened" = how many you really opened. "leak": quote anything outside the pictures and the brief (a reminder, a task list, a file name) that told you or let you guess what was changed or which pack is newer; empty if nothing did.`, { label: `judge:${id}`, phase: 'Score', schema }).then(r => {
+  if (!r) return { id, set, failed: true }
+  const oldK = set === 's1' ? 'A' : 'B', newK = oldK === 'A' ? 'B' : 'A', tr = x => x === oldK ? 'old' : x === newK ? 'new' : x
+  return { id, set, old: r[oldK], new: r[newK], preferred: tr(r.preferred), why: r.why, labels: { old: oldK, new: newK }, opened: r.opened, leak: r.leak, scenes: r.scenes.map(s => ({ scene: s.scene, old: s[oldK], new: s[newK], better: tr(s.better), what: s.what })), faults: r.faults.map(f => ({ ...f, in: tr(f.in) })) }
+})))
+const findS = { type: 'object', required: ['pictures'], properties: { pictures: { type: 'array', items: { type: 'object', required: ['file', 'foes'], properties: { file: { type: 'string' }, foes: { type: 'array', items: { type: 'object', required: ['x', 'y', 'sure', 'kind'], properties: { x: { type: 'number' }, y: { type: 'number' }, sure: { type: 'string', enum: ['at once', 'after looking', 'guess'] }, kind: { type: 'string', enum: ['foot soldier', 'rider', 'commander', 'machine or vehicle', 'aircraft or bird', 'cannot tell'] } } } } } } } } }
+const find = parallel([['f1', 'n1'], ['f2', 'n2'], ['f3', 'n1'], ['f4', 'n2']].map(([id, d]) => () => agent(`You are testing whether players see the foes in a tower defence game at night. Open every picture in ${R}/${d} (10 small night battlefields, 702x398) with the Read tool, one after another; read nothing else, run no commands, no zooming tools.
+In each picture list every foe you see: figures, riders, machines and aircraft on or near the pale road, each on a red ring (NOT the commander of the defenders on a gold ring, NOT towers or the men on them). Where several stand together give each his own entry. Give the centre x, y of the body in picture pixels (702x398), how surely you saw it (at once / after looking / guess) and what kind it is. List only what you really see; do not guess a number.`, { label: `find:${id}`, phase: 'Find', schema: findS }).then(r => ({ id, d, ...(r || { failed: true }) }))))
+return { judged: await score, found: await find }

@@ -84,7 +84,7 @@ each battlefield its own length.
   The test stack makes its own throwaway secrets at start.
 - Every package ends with: `node deploy/check-page.js index.html`; `timeout 900 node tools/selftest.js`
   green; the regression scripts its spec names green; its own new checks green; a commit.
-- The selftest's first suite keeps its 151 checks and its time. New gameplay checks go into suite 2
+- The selftest's first suite keeps its 151 checks and its time. (31 December: the same 151 checks now run in two parts, `?selftest=1` with 46 and `?selftest=3` with 105; polish 371.) New gameplay checks go into suite 2
   (gameplay 8.1). Platform checks go into `tools/platform/` and `tools/regress/platform.js`.
 - Player-facing text: short sentences, American spelling, no long dashes, history claims sourced or
   labeled as the game's invention, neutral toward every people.

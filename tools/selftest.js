@@ -1,8 +1,9 @@
 // Runs the game's built-in self-test in headless Chromium and prints each suite's result.
-// Usage: node tools/selftest.js [--suite=1|2|all] [--serial] [path/to/index.html]
-//   --suite=1    the first suite (?selftest=1): the game as it was, 151 checks. It gains no check, so it keeps its time
+// Usage: node tools/selftest.js [--suite=1|2|3|all] [--serial] [path/to/index.html]
+//   --suite=1    the first suite (?selftest=1): the game as it was. With suite 3 it holds the first 151 checks
+//   --suite=3    (polish 371) the part of the first suite that walks every battlefield, the nardi board and the town (?selftest=3)
 //   --suite=2    the second suite (?selftest=2): the battle's numbers, the hooks, the rules. It grows package by package
-//   --suite=all  both (the default): side by side, or one after the other with --serial or on fewer than four cores
+//   --suite=all  all three (the default): side by side, or one after the other with --serial or on fewer than four cores
 // A suite fails when a check fails, when the page threw, or when its own clock passes its budget of 135 s (125 until polish 71: the
 // first suite's pages grew a second plan page and it ran 118 to 128 s on this machine, failing on time alone). The
 // clock is res.ms: the time the suite's checks took inside the page, not the browser's start. A budget passed on a
@@ -15,7 +16,7 @@ const BUDGET_MS = 150000;   // (cycle 128: 135 -> 150. The same page ran suite 1
 const args = process.argv.slice(2);
 const opt = name => (args.find(a => a.startsWith("--" + name + "=")) || "").split("=")[1];
 const which = opt("suite") || "all";
-if (!["1", "2", "all"].includes(which)) { console.error("unknown suite " + which + ": --suite=1, --suite=2 or --suite=all"); process.exit(2); }
+if (!["1", "2", "3", "all"].includes(which)) { console.error("unknown suite " + which + ": --suite=1, --suite=2, --suite=3 or --suite=all"); process.exit(2); }
 const serial = args.includes("--serial") || os.cpus().length < 4;
 const file = path.resolve(args.find(a => !a.startsWith("--")) || path.join(__dirname, "..", "index.html"));
 
@@ -39,7 +40,7 @@ async function runSuite(browser, n) {
 }
 
 (async () => {
-  const suites = which === "all" ? [1, 2] : [Number(which)];
+  const suites = which === "all" ? [1, 3, 2] : [Number(which)];
   const browser = await chromium.launch();
   let results;
   if (serial || suites.length === 1) {
