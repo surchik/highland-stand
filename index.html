@@ -9297,6 +9297,7 @@ const DIFFS = [
 ];
 
 let curLevel = 0, curDiff = 1, curEra = 0;
+let fieldLoaded = 0;   // (polish 380) the field whose ground is laid (loadLevel); curLevel may already be the next one, in its briefing
 // the difficulty last chosen on the map, remembered between visits; curDiff is the battle's own (a resumed run
 // brings back the difficulty it was begun on)
 let prefDiff = 1;
@@ -9338,6 +9339,7 @@ function levelTheme(L) {
 
 function loadLevel(i) {
   const L = LEVELS[i];
+  fieldLoaded = i;
   FORT = L.fort; PADS = L.pads.slice();
   [FORT_BACK, FORT_SORT] = FORT_BACKS[L.id] || [35, 35];
   syncPhoneUnitK();   // (polish 378: the men's size goes with the field)
@@ -34241,13 +34243,9 @@ function bgRoad(c, rand) {
   }
 }
 
-// irregular flagstones where the road arrives at the gate court
-function bgForecourt(c, rand) {
-  const B = terrScene.biome, tones = terrGroundTones();
-  const stone = terrMix(B.bed, B.snow ? [150, 152, 158] : [186, 168, 142], 0.6), mortar = terrLit(stone, -0.45);
-  // The fort's ramp comes straight down-screen from the gate, while the roads arrive from the side: an apron
-  // is paved over the foot of the ramp (which the fort draws over as far as about FORT.y + 62), and from each
-  // road a paved link sweeps round the rock the fort stands on and into it.
+// where each road reaches the fort, and the paved link from it round the rock to the foot of the ramp (no chance in it:
+// bgForecourt lays the flags by it and terrainOverlay lights them by it)
+function fortApproaches() {
   const gate = [FORT.x, FORT.y + 32], foot = [FORT.x, FORT.y + 64 - FORT_BACK];
   const approaches = ROUTES.map((R, ri) => {
     // where this route passes the gate, and the 130 units of road before that
@@ -34275,6 +34273,32 @@ function bgForecourt(c, rand) {
     }
     return { road, link };
   });
+  return { gate, foot, approaches };
+}
+// (polish 380) the paved court takes the road's night tone with the road: its flags lie well outside the road's own bed, and the
+// edge between the two tones ran through single slabs. Three fills, each a little smaller, so that the rim fades
+function courtTone(oc) {
+  const { foot, approaches } = fortApproaches();
+  const spot = (x, y, rx, ry) => { const p = proj(x, y); oc.moveTo(p.x + rx * p.s, p.y); oc.ellipse(p.x, p.y, rx * p.s, ry * terrVScale(y), 0, 0, Math.PI * 2); };
+  for (const [k, a] of [[1, 0.4], [0.9, 0.55], [0.8, 1]]) {
+    oc.globalAlpha = a;
+    oc.beginPath();
+    spot(FORT.x, FORT.y + 36 - FORT_BACK, 80 * k, 27 * k);
+    spot(foot[0], foot[1], 40 * k, 22 * k);
+    for (const r of approaches) for (const q of r.link) spot(q[0], q[1], 14 * k, 14 * k);
+    oc.fill();
+  }
+  oc.globalAlpha = 1;
+}
+
+// irregular flagstones where the road arrives at the gate court
+function bgForecourt(c, rand) {
+  const B = terrScene.biome, tones = terrGroundTones();
+  const stone = terrMix(B.bed, B.snow ? [150, 152, 158] : [186, 168, 142], 0.6), mortar = terrLit(stone, -0.45);
+  // The fort's ramp comes straight down-screen from the gate, while the roads arrive from the side: an apron
+  // is paved over the foot of the ramp (which the fort draws over as far as about FORT.y + 62), and from each
+  // road a paved link sweeps round the rock the fort stands on and into it.
+  const { gate, foot, approaches } = fortApproaches();
   const along = (x, y, line) => {
     let best = 1e9;
     for (let i = 0; i < line.length - 1; i++) best = Math.min(best, terrSegDist(x, y, line[i], line[i + 1]));
@@ -38195,12 +38219,12 @@ function toneFill(dayTone, duskTone, nightTone, dusk, dark) {
 function timeOfDay() {
   const key = (endless ? 1000 : 0) + (waveIdx || 0);
   const snow = !!(THEME && terrBiome().snow);
-  if (TOD.key === key && TOD.snow === snow) return TOD;
+  if (TOD.key === key && TOD.snow === snow && TOD.field === fieldLoaded) return TOD;   // (polish 380: the road's tone goes with the field)
   const p = dayFactor() || 0;
   const dusk = unit01(1 - Math.abs(p - 0.58) / 0.22);
   const night = unit01((p - 0.66) / 0.34);
   const dark = 1 - (1 - night) * (1 - night);
-  TOD.key = key; TOD.snow = snow; TOD.p = p; TOD.dusk = dusk; TOD.night = night; TOD.dark = dark;
+  TOD.key = key; TOD.snow = snow; TOD.field = fieldLoaded; TOD.p = p; TOD.dusk = dusk; TOD.night = night; TOD.dark = dark;
   TOD.lit = dusk > 0.02 || night > 0.02;
   // day and dusk shadows are equally defined, dusk throws them long and violet; the moon stands high,
   // so its shadows are short and deep blue. On snow a shadow is the sky's blue showing, never grey
@@ -38256,7 +38280,10 @@ function timeOfDay() {
   // (polish 359) the road's tone after dark: the one the whole field had before its ground was cooled. Under the cooler
   // tone a road of pale stone went as blue as water ("could be taken for water at a glance": Dvin, Shushi, Stepanakert
   // 2023), so the road keeps its colour and the ground beside it alone goes to the moon
-  const rSun = under(blend([255, 250, 238], [252, 226, 192], [122, 136, 192])), rLee = under(blend([226, 232, 240], [198, 182, 208], [112, 128, 188]));
+  // (polish 380) by field: men in slate, steel and white stood on a road of their own blue. Where the ground is green or grey
+  // the bed goes to a neutral earth, a step darker; on brown ground (Mari, Van, Ani, Tushpa) that bed sank into the field
+  const earth = EARTH_ROAD[LEVELS[fieldLoaded].id];
+  const rSun = under(blend([255, 250, 238], [252, 226, 192], earth ? [113, 116, 133] : [122, 136, 192])), rLee = under(blend([226, 232, 240], [198, 182, 208], earth ? [104, 108, 129] : [112, 128, 188]));
   TOD.terrRoad = [css(rSun), css(rSun.map((v, i) => mix(v, rLee[i], 0.62))), css(rLee)];
   TOD.flameShade = css(under(lee).map(v => v * 0.62));
   TOD.padShade = toneFill([20, 16, 30, 0], [64, 40, 110, 0.07], [14, 22, 58, 0.12], dusk, dark);
@@ -38381,6 +38408,7 @@ function staticOverlay(tod) {
 // the sky is left to the final pass. It changes so seldom that it is not multiplied over the frame at
 // all: gradedGround() keeps a copy of the baked background with this map already in it.
 const TERRAIN_W = 960, TERRAIN_H = 540, TERRAIN_TOP = HORIZON - 10, TERRAIN_FEATHER = 30;
+const EARTH_ROAD = { dvin: 1, musadagh: 1, sardarapat: 1, shushi: 1, stepanakert23: 1 };   // (polish 380) see timeOfDay
 const ROAD_GLEAM = { half: 15, gain: 0.11, dusk: 0.46 };
 let terrainOverlayCanvas = null, terrainOverlayOf = null, terrainOverlayStamp = 0;
 let terrainPools = [];
@@ -38429,6 +38457,7 @@ function terrainOverlay(tod) {
       oc.ellipse(q.sx, q.sy, q.r * q.s, q.r * q.vs, 0, 0, Math.PI * 2);
     }
     oc.fill();
+    if (EARTH_ROAD[LEVELS[fieldLoaded].id]) courtTone(oc);
     oc.globalCompositeOperation = "lighter";
     oc.fillStyle = rgbaOf(LIGHT_COOL, Math.min(0.12, tod.dark * ROAD_GLEAM.gain));
     oc.beginPath();
