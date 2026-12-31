@@ -21545,7 +21545,7 @@ function update(dt) {
         if (e.hid) revealFoe(e);
         e.lastHit = t;
         if (Math.random() < dt * 8) {
-          particles.push({ x: p.x + (Math.random() - .5) * 12, y: p.y - 10, vx: 0, vy: -26, life: 0.5, color: mote, size: 3 });
+          particles.push({ x: p.x + (e.roomX || 0) + (Math.random() - .5) * 12, y: p.y + (e.roomY || 0) - 10, vx: 0, vy: -26, life: 0.5, color: mote, size: 3 });
         }
       }
     }
@@ -21588,7 +21588,7 @@ function update(dt) {
     if (alight) {
       if (Math.random() < dt * 6) {
         const p = enemyPos(e);
-        particles.push({ x: p.x + (Math.random() - .5) * 10, y: p.y - 12, vx: 0, vy: -24, life: 0.4, color: "#ff7a2c", size: 2.5 });
+        particles.push({ x: p.x + (e.roomX || 0) + (Math.random() - .5) * 10, y: p.y + (e.roomY || 0) - 12, vx: 0, vy: -24, life: 0.4, color: "#ff7a2c", size: 2.5 });
       }
     }
     // era powers ride with the siege engines (eraPower: the age's, or the battlefield's own)
@@ -21690,7 +21690,7 @@ function update(dt) {
       Snd.play("death", { x: p.x, kind: e.type, variant: e.def.variant, mounted: !!e.def.mounted, era: curEra });
       Snd.play("coin", { x: p.x });
       const falls = layFallen(e, p);   // (polish 361)
-      particles.push({ x: p.x, y: p.y - 22, vx: 0, vy: -26, life: 0.9, color: "#ffd27a", size: 0, text: "+" + bounty });
+      particles.push({ x: p.x + (e.roomX || 0), y: p.y + (e.roomY || 0) - 22, vx: 0, vy: -26, life: 0.9, color: "#ffd27a", size: 0, text: "+" + bounty });
       for (let i = 0; i < 8; i++) {
         const a = Math.random() * Math.PI * 2, s = 20 + Math.random() * 55;
         // (polish 361: the body raises its own dust, drawFallDust. The draws above are kept: the saved battles count them)
@@ -59879,13 +59879,27 @@ function queuePostMen(objs, time) {
   }
 }
 // a small strength bar over a man, only when he is hurt (the hero's bar at half size)
+let postBarsAt = 0;
 function drawPostBars() {
+  const now = performance.now(), gone = now - postBarsAt, ease = photo || !(gone >= 0 && gone < 400) ? 1 : 1 - Math.exp(-gone / 90);
+  postBarsAt = now;
   for (const t of towers) {
     if (t.type !== "post" || !t.men) continue;
+    // (polish 383) where two of their bars meet, the man further from the eye carries his a row higher
+    const wide = hudBigOn ? 20 : 17, row = hudBigOn ? 8.6 : 7.4, done = [];
+    for (const m of t.men.slice().sort((a, b) => b.y - a.y || a.i - b.i)) {
+      const shown = !m.down && m.markS > 0 && m.hp < m.max;
+      let up = 0;
+      if (shown) {
+        for (let pass = 0; pass < 3; pass++) for (const o of done) if (Math.abs(o.markX - m.markX) < wide && Math.abs(o.markY - o.barTo - m.markY + up) < row) up = m.markY - o.markY + o.barTo + row;
+        done.push(m);
+      }
+      m.barTo = up; m.barUp = shown && m.barOn ? m.barUp + (up - m.barUp) * ease : up; m.barOn = shown;
+    }
     for (const m of t.men) {
       if (m.down || !(m.markS > 0) || m.hp >= m.max) continue;
       // (polish 311: a full window's a step up with the foes' bars, "the two kinds of bar have different weights", review of 310)
-      const bw = hudBigOn ? 16 : 13, bh = hudBigOn ? 3.2 : 2, frac = Math.max(0, Math.min(1, m.hp / m.max)), bx = m.markX - bw / 2, by = m.markY;
+      const bw = hudBigOn ? 16 : 13, bh = hudBigOn ? 3.2 : 2, frac = Math.max(0, Math.min(1, m.hp / m.max)), bx = m.markX - bw / 2, by = m.markY - m.barUp;
       // (the garrison's own: a steel-blue bar on a pale rim, never a foe's crimson one)
       ctx.fillStyle = "rgba(200, 225, 245, .9)";
       ctx.fillRect(bx - 2, by - 2, bw + 4, bh + 4);
@@ -65564,7 +65578,7 @@ function drawEnemy(e, p, part) {
 // keep the middle. It is drawing and nothing else: the battle, its aim and its numbers read enemyPos, as they always did.
 // (Tried and left out, measured over whole waves with docs/wip/crowding/overlap.js: a push along the road, which an evenly
 // spaced file does not feel; the men of a kind two abreast, which put the kinds nearer to each other than it gained.)
-const FOE_ROOM = { lane: { raider: 1, cavalry: 1, spearman: -1, shield: -1 }, out: 0.62, most: 12, ease: 0.3, turn: 20, step: 12 };
+const FOE_ROOM = { lane: { raider: 1, cavalry: 1, spearman: -1, shield: -1 }, out: 0.62, most: 12, ease: 0.3, turn: 20, step: 12, gap: 8, back: 28, reach: 44 };
 let foeRoomAt = 0;
 const FOE_SIDE = { x: 0, y: 1 };
 // the road's right hand at a point along it. It turns evenly over the last steps before a bend and the first after it, so
@@ -65603,12 +65617,12 @@ function foeRoomTick(time) {
   foeRoomAt = time;
   for (const e of enemies) {
     if (e.dead) continue;
-    if (e.fly || e.pin || e.orbit) { e.roomX = e.roomY = e.roomN = 0; continue; }
+    if (e.fly || e.pin || e.orbit) { e.roomX = e.roomY = e.roomN = e.roomA = 0; continue; }
     // (iced, stunned or digging, he keeps the place he had: his feet do not slide)
     const still = e.stunT > 0 || e.digT > 0, q = e.roomN === undefined || snap ? 1 : still ? 0 : k;
     if (e.off) {
       // off his road he keeps what room he had left as he stepped down, and loses it as he goes
-      e.roomX = (e.roomX || 0) * (1 - q); e.roomY = (e.roomY || 0) * (1 - q); e.roomN = 0;
+      e.roomX = (e.roomX || 0) * (1 - q); e.roomY = (e.roomY || 0) * (1 - q); e.roomN = e.roomA = 0;
       continue;
     }
     const R = ROUTES[e.route || 0] || ROUTES[0];
@@ -65619,10 +65633,39 @@ function foeRoomTick(time) {
       const B = foeBed(e.route || 0), b = B[Math.max(0, Math.min(B.length - 1, Math.round(e.dist / FOE_ROOM.step)))];
       n = (b.mid + side * Math.min(FOE_ROOM.most, b.half * FOE_ROOM.out)) * Math.max(0, Math.min(1, e.dist / 60, F ? (Math.hypot(p.x - F.x, (p.y - F.y) * 1.4) - 105) / 60 : 1));
     }
+    // (polish 383) a foe held by a man of the garrison is drawn across from that man. All who were held went back to the road's middle,
+    // and two of them stood on one spot: one man was hidden by the other, and nobody could say whose bar was whose
+    const by = side && postHolds(e) ? e.heldBy : null, s = foeRoadSide(R, e.dist);
+    let a = 0;
+    // (his place is found in his first second in a man's hands and then it is his: when the post's flag moves the man's step in the line
+    // goes with it, and his foe slid after him, now and then right through him)
+    e.roomHeld = by && e.roomBy === by ? e.roomHeld + (snap || paused ? 0 : Math.max(0, gone) * (speedMult || 1)) : 0;
+    if (by && e.roomHeld > 900) { n = e.roomToN; a = e.roomToA; }
+    else if (by) {
+      const m = postSeat(by), mx = m.x - p.x, my = m.y - p.y, across = mx * s.x + my * s.y, along = mx * s.y - my * s.x, B = foeBed(e.route || 0);
+      const b = B[Math.max(0, Math.min(B.length - 1, Math.round(e.dist / FOE_ROOM.step)))], w = Math.abs(across) > 2 ? Math.sign(across) : side;
+      if (e.roomBy !== by) {
+        // (his place beside others whom the same man holds is his until he is let go: nobody shuffles along when one of them falls)
+        let slot = 0;
+        while (by.foes && by.foes.some(o => o !== e && o.roomBy === by && o.roomSlot === slot)) slot++;
+        e.roomBy = by; e.roomSlot = slot; e.roomFwd = along > 8 ? 1 : -1;
+      }
+      // a little to the road's middle from his man where it climbs, or neither would know which way to turn; and on the road
+      n = across - w * FOE_ROOM.gap * Math.abs(s.x) - w * 6 * e.roomSlot * Math.abs(s.x);
+      n = Math.max(b.mid - b.half - 2, Math.min(b.mid + b.half + 2, n));
+      // and at arm's length: a step back where they stood breast to breast, a step up where his man is further back in the line,
+      // and on past him if that is where he was caught. Where the road climbs the middle man's foe steps up between the two at his sides
+      const d = Math.max(0, along * e.roomFwd), far = d >= FOE_ROOM.reach ? Math.max(FOE_ROOM.reach, d - 14) : Math.max(20, Math.min(FOE_ROOM.reach, d + 8)), up = Math.abs(across) <= 2 && by.i > 0 ? Math.max(0, Math.min(far - 28, 14)) * Math.abs(s.x) : 0;
+      a = Math.max(-FOE_ROOM.back, Math.min(FOE_ROOM.back, along - e.roomFwd * (far - up + 18 * e.roomSlot)));   // (a second foe of one man behind the first)
+      e.roomToN = n; e.roomToA = a;
+    } else e.roomBy = null;
     e.roomN = (e.roomN || 0) + (n - (e.roomN || 0)) * q;
-    if (Math.abs(e.roomN) < 0.05) { e.roomX = e.roomY = 0; continue; }
-    const s = foeRoadSide(R, e.dist);
-    e.roomX = s.x * e.roomN; e.roomY = s.y * e.roomN;
+    // (let go ahead of his place he walks slower till it has caught up with him, never backwards)
+    const fell = (a - (e.roomA || 0)) * q;
+    e.roomA = (e.roomA || 0) + (by || snap || fell > 0 || !(e.roomA > 0) ? fell : Math.max(fell, -0.7 * Math.max(0, e.dist - (e.roomD || 0))));
+    e.roomD = e.dist;
+    if (Math.abs(e.roomN) < 0.05 && Math.abs(e.roomA) < 0.05) { e.roomX = e.roomY = 0; continue; }
+    e.roomX = s.x * e.roomN + s.y * e.roomA; e.roomY = s.y * e.roomN - s.x * e.roomA;
   }
 }
 // where a foe is drawn: his place on the field and his room in the crowd
@@ -74591,7 +74634,9 @@ function drawHero(time) {
   const turn = Math.PI * 2;
   const phase = walking ? hero.walk : time / 900;
   const frame = Math.floor(((phase % turn + turn) % turn) / turn * UNIT_FRAMES) % UNIT_FRAMES;
-  const face = hero.face >= 0 ? 1 : -1;
+  // (polish 383: a foe whom a man of the garrison holds as well is drawn to one side: he turns to him there, unless he is on the march)
+  const held = hero.engaged && hero.engaged[0], turnTo = held && !held.dead && postHolds(held) && !walking ? foeSeat(held).x - hero.x : 0;
+  const face = (Math.abs(turnTo) > 3 ? turnTo : hero.face) >= 0 ? 1 : -1;
   const look = heroLook();
   const key = "hero|" + (look ? look.id : heroClassic() !== HERO_NONE ? "c_" + THEME.id : "") + (walking ? "w" : "i") + face + "|" + frame + "|" + step;
   let sprite = UNIT_SPRITES.get(key);
