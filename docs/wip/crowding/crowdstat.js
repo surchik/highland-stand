@@ -1,0 +1,8 @@
+const { chromium } = require("playwright");
+(async () => { const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1600, height: 900 } }); await p.goto("file://" + process.argv[2] + "?shot=battle&nohud&open&lv=dvin&wave=5"); await p.waitForFunction(() => /^PHOTO_/.test(document.title), null, { timeout: 180000 });
+  const r = await p.evaluate(() => { const out = {}; const jud = {};
+    const crowd = q => { const roads = activeRoutes(waveIdx) || ROUTES.map((_, i) => i); let k = 0; const F = q.filter(x => x.type !== "flyer").map(x => { const d = eraUnit(x.type), road = x.road != null ? x.road : roads[k++ % roads.length]; return { t: x.t, v: foeSpeed(d), road, len: ROUTES[road].len, r: d.r }; });
+      let n = 0, m = 0; for (let t = 2; t < 120; t += 2) { const L = F.map(f => ({ road: f.road, len: f.len, d: (t - f.t) * f.v })).filter(f => f.d > 40 && f.d < f.len - 20); for (const a of L) { m++; for (const o of L) if (o !== a && o.road === a.road && Math.abs(o.d - a.d) < 55) n++; } } return m ? n / m : 0; };
+    for (const id of Object.keys(LEVELS).length ? LEVELS.map((_, i) => i) : []) { curLevel = id; try { resetGame(); } catch (e) {} const N = totalWaves(), a = []; for (let w = 1; w <= N; w++) { waveIdx = w - 1; phase = "idle"; spawnQueue = []; enemies = []; try { startWave(); a.push([spawnQueue.length, +crowd(spawnQueue).toFixed(2)]); } catch (e) { a.push([0, -1]); } } out[LEVELS[id].id || id] = a; }
+    return out; });
+  for (const k in r) { const N = r[k].length, d = Math.max(3, Math.round(N * 0.4)); console.log(k.padEnd(14), "day w" + d, r[k][d - 1].join("/"), " late w" + (N - 1), r[k][N - 2].join("/"), " | ", r[k].map(x => x[1]).join(" ")); } await b.close(); })();

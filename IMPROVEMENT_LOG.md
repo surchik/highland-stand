@@ -5860,3 +5860,23 @@ plots that sink at night) go with batch 1. No deploy. Rule for each batch: into 
 - **Full regression**: green, run alone on the exact page. Unit 439/0, SQL 1072/0, self-tests 46 + 105 + 58, 8 fixtures, iPhone 516 states with 0 fails, p0, 16 of 16 suites in 1898 s. Known and unchanged: the town's start card covers the way back to the map. Page md5 0e6b2ba183c98b170854c15c4df2f0d1.
 - On the working branch only, not published.
 - **Next**: files on upright stretches too tight to count (high, both pages); bars of the rear rank on faces; the gate's weight behind the crowd; tall towers before the road; kinds of foe told apart at night.
+
+## Cycle 6: files that stood too close to count (polish 378), 31 December 2026
+
+- **Weakness** (every judge, high, every round so far): where the road runs up the screen the files overlap so far that number and kind cannot be read.
+- **Three ideas tried and dropped:**
+  1. The men of a file step out left and right by turns on upright road while no other kind is near. Foes over a third covered there: 15.7% to 15.3%. Not worth having. Forced between kinds it tripled the badly covered ones. The road is too narrow for it; not judged.
+  2. Health bars lean out to their own file's side of the road. By my own measure a success (docs/wip/crowding/bars.js: the part of a bar that lies on another's head, upright road, 7.3% to 3.5%), **turned down by the judges: 4 of 4 prefer the old page, readability 7.0 to 6.5.** A bar centred on its man is worth more than a free neighbour. With it went a night lift for foes on snow, which no judge remarked on: unproven, left out.
+  3. All men smaller on every field (1.42 to 1.2 times in a full window): overall 7.0 to 7.25, but Ani, Shushi and Stepanakert 2023 scored lower. The men there stood well apart and only lost weight.
+- **What the third one showed**: crowding belongs to the field. docs/wip/crowding/crowdstat.js, all waves: where the whole host comes by one road a foe has about 2.2 others within 55 units, where the roads fork about 0.35.
+- **Taken**: on the eight fields with one road (Erebuni, Tushpa, Avarayr, Sevan, Sis, Gyumri, Halidzor, Stepanakert 1992) foes, commander and garrison are drawn 0.845 as large as before in a full desktop window, common foes' bars a tenth narrower. By the field, not the wave, so nobody changes size in a battle. The other nine fields, small windows and phones are as they were. Ani's and Mari's first six or seven waves are as dense as the eight and keep the large men.
+- **Foes over a third covered, nine fields** (all smaller, before the choice by field): 12.8% to 9.2%; over two thirds 2.1% to 1.1%.
+- **Blind judges** (4, against the cycle 5 page): overall **7.0 to 7.38**, 4 of 4 prefer the new one, all eight dense pictures better, none lower, the six unchanged ones scored alike. Readability 6.38 to 6.88, figures 7.5 to 7.5, place 6.88 to 7.0, balance 6.75 to 7.25, finish 7.5 to 7.5. One of the four kept the overall mark at 7.
+- **What it did not do**: the counters found no more foes (97.7% and 97.4%). The upright files still overlap by about half; two of the four judges still list it for the new page, as medium; before it was high. In quiet moments on the eight fields the men are smaller for nothing, and in the full view faces are at the limit of what can be read (one judge, low).
+- **The rest of this fault is in the rules, not in the drawing**: how closely the waves are sent. Wider spacing would mean ruleset 4 and new pars.
+- **An adversarial reader found one fault**: the page's self-test expected 1.42 on Erebuni. It now checks a forked field and a one-road field.
+- **Cost** (docs/wip/crowding/live.js): no difference beyond the noise of this container. Three runs each, median ms a frame: desktop 23.4, 22.6, 24.9 before and 21.6, 26.8, 23.0 after; phone 38.0, 39.7, 37.1 before and 47.4, 36.8, 37.8 after (its code is unchanged; the 47.4 did not come back). Stored poses at Erebuni take 20 MB, before 27.
+- Rules pin unchanged (a8202e54): drawing only.
+- **Full regression**: green, run alone on the exact page. Unit 439/0, SQL 1072/0, self-tests 46 + 105 + 58, 8 fixtures, iPhone 516 states with 0 fails, p0, 16 of 16 suites in 1854 s. Page md5 1b58f7de0b8d240a20bbb9e5b148381d.
+- On the working branch only, not published.
+- **Next**: the citadel's gate and walls lost behind the crowd; bars of the front rank on the men behind; plots beside the road covered by foes; modern foes blue-grey on a blue-grey road at night.
