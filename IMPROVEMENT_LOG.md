@@ -5803,3 +5803,16 @@ plots that sink at night) go with batch 1. No deploy. Rule for each batch: into 
 
 - It ran 139 to 151 s of its 150. The checks that walk every battlefield, the nardi board's and the town's are now `?selftest=3` (105 checks, 37 s); the other 46 stay in `?selftest=1` (98 s). Same 151 checks, none changed. regression-all.sh runs 1, 3 and 2.
 - **Full regression of the page with 370 and 371: green.** Unit 439, SQL 1072, self-tests 46 + 105 + 58, fixtures, iPhone (516 states), p0, and 16 of 16 suites. Page md5 93b95f3ce0c72902128c981ca4e09218. On the working branch only: `next` and `master` are untouched.
+
+## Cycle 2: foes who hid one another (polish 372), 31 December 2026
+
+- The fault: every foe walks the road's one middle line, a file of a kind comes on closer (35 to 50 units) than its men are wide (50 to 60), and quick kinds pass through slow ones. Measured over real waves on nine fields: more than a third of a foe was covered by others for 14.0% of his time, more than two thirds for 5.1%.
+- **What was built:** foes are drawn in two files, quick kinds on one side of the road and slow kinds on the other, engines and commanders in the middle (`foeRoomTick`, `foeSeat`). The files are laid on the bed as it is painted, wider where it is wide and closer where it narrows, and close up again at the field's edge and before the citadel. Drawing only: the battle, aim and numbers read `enemyPos` as before; rules pin a8202e54 unchanged. Shots, falling bodies, frost and light follow the drawn man.
+- **Covered over a third: 14.0% to 11.0%. Over two thirds: 5.1% to 1.5%.**
+- **Blind, on the most crowded moments of real waves (docs/wip/crowding/pics.js): 6.75 to 7.25, 4 of 4 prefer the new, no judge and no picture lower overall;** readability 6.0 to 7.0, figures 7.0 to 7.5. Four counters marked 93.8% of the foes, before 86.9%.
+- **What got worse: "place", 7.0 to 6.75, lower with two judges of four.** Some rings touch or cross the road's edge, and bars of the front file lie over faces in the rear one.
+- Tried and dropped: (1) a push along the road: found by a reader to drag slow foes backwards as quick ones pass, and measured to do nothing, since an evenly spaced file has nowhere to go; (2) the men of a kind two abreast: put the kinds nearer to each other than it gained (16.0% on four fields, against 13.1% without); (3) both files at a fixed 12 units: covered less still (10.3%), but "place" fell to 6.6 with all four judges: feet on the verge, and at Shushi a soldier on the citadel's rock.
+- Motion checked without a browser (docs/wip/crowding/motion.js): in 90,000 drawn steps no walking foe goes backwards, none hops more than 1.3 units in a frame, a stunned one does not slide.
+- Not done: Halidzor's rams still stand under one another (a team is 196 units long and the next comes on 50 behind); two foes of one kind from two roads on a shared stretch.
+- **Named by every judge, next in line:** health bars over faces and stacked with no clear owner; bars lying on the citadel with nobody to be seen under them; NEW PAD boards standing over foes; the red of outline, ring and bar running together in the largest night waves.
+- **Full regression green** (unit 439, SQL 1072, self-tests 46 + 105 + 58, fixtures, iPhone 516 states, p0, 16 of 16 suites). Page md5 deca9064d7eae9db35ff2de82057f07a. On the working branch only.
