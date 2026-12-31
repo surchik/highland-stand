@@ -59781,7 +59781,7 @@ function postModern() { return eraAge(curEra) >= 4 && !!heroLook(); }
 // the weapon the men's blows sound with
 function postArm() { const lk = postModern() ? postLook() : null; return lk ? lk.arm : undefined; }
 function drawPostMan(m, time) {
-  const sp = proj(m.x, m.y), s = sp.s, modern = postModern(), look = modern ? UNIT_HERO_LOOK : UNIT_LOOKS.foot;
+  const sp = proj(m.x, m.y), s = sp.s, modern = postModern(), look = modern ? UNIT_POST_LOOK : UNIT_LOOKS.foot;
   const M = ctx.getTransform(), pxScale = Math.hypot(M.a, M.b) || 1;
   // (m.k: a smaller man, an Aid Post's returning defender)
   const size = (modern ? s * 1.85 * 0.78 : s * look.f * 0.9) * (m.k || 1) * PHONE_UNIT_K;
@@ -66154,9 +66154,12 @@ function unitView(p) {
 // judges of four called the whites bleached and the foes lit by another lamp. A soft light greyed the ink and left the figure
 // at the ground's own value.) Not on snow, where dark on white tells him from the ground, and not on the held night of
 // 1992. By thirds of the dark, one bake each
-const NIGHT_LIFT = 0.4;
+const NIGHT_LIFT = 0.4, DAY_LIFT_92 = 0.8;
 function unitNightLift(tod) {
-  return unitLightBucket(tod) !== "night" || tod.snow || night92Held() ? 0 : Math.round(tod.dark * 3) / 3 * NIGHT_LIFT;
+  // (polish 381) Stepanakert 1992 by day and at dusk: snow all round, but the road itself is dark mud, and slate men on it ran
+  // together into "a single dark chain" (four blind judges of four). Its night stays as it is held
+  if (night92Held()) return unitLightBucket(tod) !== "night" ? DAY_LIFT_92 : 0;
+  return unitLightBucket(tod) !== "night" || tod.snow ? 0 : Math.round(tod.dark * 3) / 3 * NIGHT_LIFT;
 }
 function unitLiftSprite(c, lift) {
   const whole = unitMask(c.width, c.height), g = c.getContext("2d");
@@ -66500,9 +66503,12 @@ function unitBlit(sprite, m, x, y, z) {
 // sprite box, visual scale and bar placement per kind, in unit space. barW is the health bar's
 // width on screen, one per class: foot 16, mounted 22, siege 28, commanders 44.
 const UNIT_LOOKS = {
-  foot:        { f: 1.38, back: 15,   front: 27,   up: 50,   down: 3, top: 32, barW: 16, shadow: 8,  feet: 6,  rate: 1, bob: 1.1, foot: true },
-  footEnd:     { f: 1.38, back: 19,   front: 19,   up: 50,   down: 4, top: 32, barW: 16, shadow: 8,  feet: 6,  rate: 1, bob: 1.1, foot: true, end: true },
-  horse:       { f: 1.25, back: 19.5, front: 25.5, up: 39.5, down: 3, top: 36, barW: 22, shadow: 14, feet: 12, rate: 1, bob: 0.7 },
+  // (polish 381) what a frame does not hold is cut off flat. Two blind judges found the muzzles of the levelled rifles cut "as if by the
+  // sprite frame"; docs/wip/crowding/clipped.js bakes every pose on a wider canvas and found some twenty kinds cut on the
+  // seventeen fields, the smoke at the modern vehicles' tails (in the rimless copy laid over a crowd) by up to 5.8 units, the ladder party seen end on by 7.7. The frames below hold what is painted
+  foot:        { f: 1.38, back: 16.5, front: 32.5,  up: 50,   down: 3, top: 32, barW: 16, shadow: 8,  feet: 6,  rate: 1, bob: 1.1, foot: true },
+  footEnd:     { f: 1.38, back: 24.5, front: 24.5,   up: 50,   down: 4, top: 32, barW: 16, shadow: 8,  feet: 6,  rate: 1, bob: 1.1, foot: true, end: true },
+  horse:       { f: 1.25, back: 19.5, front: 25.5, up: 41.5, down: 3, top: 36, barW: 22, shadow: 14, feet: 12, rate: 1, bob: 0.7 },
   horseEnd:    { f: 1.25, back: 18,   front: 18,   up: 56,   down: 3, top: 42, barW: 22, shadow: 11, feet: 8,  rate: 1, bob: 0.7, end: true },
   camel:       { f: 1.25, back: 16,   front: 22.5, up: 46.5, down: 3, top: 44, barW: 22, shadow: 13, feet: 11, rate: 1, bob: 0.7 },
   camelEnd:    { f: 1.25, back: 18,   front: 18,   up: 60,   down: 3, top: 49, barW: 22, shadow: 11, feet: 8,  rate: 1, bob: 0.7, end: true },
@@ -66989,8 +66995,8 @@ function drawOutflanker(e, p, k, d, dir) {
 // The figures are baked as unit sprites, so f is set to bring the men to a foot soldier's height
 // (the ram's hit radius would otherwise scale them up), and up holds the smoke wisp.
 const LADDER_LOOKS = {
-  side: { f: 0.9, back: 38, front: 34, up: 47, down: 3, top: 31, barW: 28, shadow: 22, feet: 19, rate: 1, bob: 0.8 },
-  end:  { f: 0.9, back: 19, front: 19, up: 48, down: 3, top: 38, barW: 28, shadow: 14, feet: 11, rate: 1, bob: 0.8, end: true },
+  side: { f: 0.9, back: 43.5, front: 34, up: 47, down: 3, top: 31, barW: 28, shadow: 22, feet: 19, rate: 1, bob: 0.8 },
+  end:  { f: 0.9, back: 19, front: 28, up: 48, down: 3, top: 38, barW: 28, shadow: 14, feet: 11, rate: 1, bob: 0.8, end: true },
 };
 const LADDER_POT = { body: "#b2643a", lit: "#d98e5c", shade: "#7a3d1f", ember: "#ffb24a" };
 let ladderKits = null;
@@ -69957,6 +69963,9 @@ function unitPaintBossChampion(pal, walk) {
 
 // ---- Vardan ----
 const UNIT_HERO_LOOK = { back: 17, front: 15, up: 38, down: 3, top: 35, shadow: 9, feet: 0 };
+// (polish 381) the garrison's men of a modern Post are baked with the weapon in their hands, which the commander is not: at Van the rifle
+// that strikes reaches 33 units, and more than half of it was cut off
+const UNIT_POST_LOOK = Object.assign({}, UNIT_HERO_LOOK, { front: 34 });
 
 // tint, when given, is laid over the whole cape afterwards (the victory dance uses it for night shade)
 // The commanders of 782 BC to 1375 (the later ones have their own: HF_HEROES); each wears his
@@ -71303,7 +71312,7 @@ UNIT_GUN_ART[5] = e45DrawGun(5);
 
 // ---- the commanders ---------------------------------------------------------------------------
 const E45_BOSS_LOOKS = [
-  { f: 1.12, back: 27, front: 18, up: 42, down: 3, top: 36, barW: 44, shadow: 20, feet: 17, rate: 1 },
+  { f: 1.12, back: 27, front: 20.5, up: 42, down: 3, top: 36, barW: 44, shadow: 20, feet: 17, rate: 1 },
   { f: 1.12, back: 27, front: 19, up: 37, down: 3, top: 33, barW: 44, shadow: 20, feet: 17, rate: 1 },
 ];
 UNIT_BOSS_LOOKS[4] = E45_BOSS_LOOKS[0];
@@ -71418,7 +71427,7 @@ OUTFLANK_KITS[5] = { helm: "headcloth", cap: "#4e4a3a", capShade: "#34301f", ban
   hem: -7.2, hemW: 5.4, slim: 0.86, baggy: true, leg: "#4e4038", boot: "#3a2618", sash: "#8a5a3a" };
 const E45_SKIRMISHER = Object.assign({}, OUTFLANK_KITS[5], { helm: "kabalak", cap: E45.khaki, capShade: E45.khakiShade, beard: "moustache",
   baggy: false, leg: "#7e7252", boot: "#3a2a1c", sash: null, over: e45Webbing });
-OUTFLANK_LOOKS[4] = { f: 1.38, back: 18, front: 25, up: 46, down: 4, top: 29, barW: 16, shadow: 9, feet: 6, rate: 1.3, bob: 1.4, foot: true };
+OUTFLANK_LOOKS[4] = { f: 1.38, back: 18, front: 28.5, up: 46, down: 4, top: 29, barW: 16, shadow: 9, feet: 6, rate: 1.3, bob: 1.4, foot: true };
 OUTFLANK_LOOKS[5] = OUTFLANK_LOOKS[4];
 const E45_SCOUT_LOOK = { f: 1.25, back: 21, front: 26, up: 44, down: 3, top: 36, barW: 22, shadow: 14, feet: 12, rate: 1.25, bob: 1 };
 UNIT_FLANK_LOOK[5] = d => /Mounted|Cavalry/.test(d.name) ? E45_SCOUT_LOOK : null;
@@ -72071,20 +72080,20 @@ const E6_AIR = { su25: 1, tb2: 1, harop: 1, haropWave: 1 };
 // (polish 359) wide enough for all that is painted: the patrol's gunner lost the crown of his helmet and the aerial its
 // tip, the guns of the T-72 their muzzle, the BMP-3 and the howitzer the tip of their aerials
 const E6_LOOKS = {
-  t72:       { f: 1.08,  back: 29,   front: 45,   up: 31, down: 3, top: 28, barW: 28, shadow: 22, feet: 20, rate: 0.6, bob: 0.2, z: 1.15 },
+  t72:       { f: 1.08,  back: 33.5, front: 45,   up: 31, down: 3, top: 28, barW: 28, shadow: 22, feet: 20, rate: 0.6, bob: 0.2, z: 1.15 },
   t72End:    { f: 1.08,  back: 18.5, front: 18.5, up: 31, down: 3, top: 28, barW: 28, shadow: 15, feet: 13, rate: 0.6, bob: 0.2, end: true, z: 1.15 },
-  sph:       { f: 1.08,  back: 27,   front: 41,   up: 33, down: 3, top: 26, barW: 28, shadow: 21, feet: 19, rate: 0.6, bob: 0.2, z: 1.15 },
+  sph:       { f: 1.08,  back: 31.5, front: 41,   up: 33, down: 3, top: 26, barW: 28, shadow: 21, feet: 19, rate: 0.6, bob: 0.2, z: 1.15 },
   sphEnd:    { f: 1.08,  back: 17.5, front: 17.5, up: 29, down: 3, top: 26, barW: 28, shadow: 15, feet: 13, rate: 0.6, bob: 0.2, end: true, z: 1.15 },
-  bmp2:      { f: 1.22, back: 24,   front: 35,   up: 26, down: 3, top: 23, barW: 22, shadow: 19, feet: 17, rate: 0.7, bob: 0.25, z: 1.25 },
+  bmp2:      { f: 1.22, back: 29.5, front: 35,   up: 26, down: 3, top: 23, barW: 22, shadow: 19, feet: 17, rate: 0.7, bob: 0.25, z: 1.25 },
   bmp2End:   { f: 1.22, back: 16.5, front: 16.5, up: 26, down: 3, top: 23, barW: 22, shadow: 13, feet: 11, rate: 0.7, bob: 0.25, end: true, z: 1.25 },
-  bmp3:      { f: 1.22, back: 25,   front: 33,   up: 32, down: 3, top: 24, barW: 22, shadow: 19, feet: 17, rate: 0.7, bob: 0.25, z: 1.25 },
+  bmp3:      { f: 1.22, back: 30.5, front: 33,   up: 32, down: 3, top: 24, barW: 22, shadow: 19, feet: 17, rate: 0.7, bob: 0.25, z: 1.25 },
   bmp3End:   { f: 1.22, back: 17,   front: 17,   up: 26, down: 3, top: 24, barW: 22, shadow: 13, feet: 11, rate: 0.7, bob: 0.25, end: true, z: 1.25 },
-  brdm:      { f: 1.3,  back: 22,   front: 23,   up: 25, down: 3, top: 23, barW: 22, shadow: 17, feet: 14, rate: 0.9, bob: 0.4, z: 1.2 },
-  brdmEnd:   { f: 1.3,  back: 13,   front: 13,   up: 25, down: 3, top: 23, barW: 22, shadow: 11, feet: 9,  rate: 0.9, bob: 0.4, end: true, z: 1.2 },
-  armcar:    { f: 1.28, back: 22,   front: 23,   up: 27, down: 3, top: 25, barW: 22, shadow: 17, feet: 14, rate: 0.9, bob: 0.4, z: 1.2 },
-  armcarEnd: { f: 1.28, back: 13.5, front: 13.5, up: 27, down: 3, top: 25, barW: 22, shadow: 11, feet: 9,  rate: 0.9, bob: 0.4, end: true, z: 1.2 },
-  patrol:    { f: 1.28, back: 22,   front: 23,   up: 40, down: 3, top: 39, barW: 22, shadow: 17, feet: 14, rate: 0.9, bob: 0.4, z: 1.2 },
-  patrolEnd: { f: 1.28, back: 13.5, front: 13.5, up: 40, down: 3, top: 39, barW: 22, shadow: 11, feet: 9,  rate: 0.9, bob: 0.4, end: true, z: 1.2 },
+  brdm:      { f: 1.3,  back: 27.5, front: 23,   up: 25, down: 3, top: 23, barW: 22, shadow: 17, feet: 14, rate: 0.9, bob: 0.4, z: 1.2 },
+  brdmEnd:   { f: 1.3,  back: 15.5, front: 13,   up: 25, down: 3, top: 23, barW: 22, shadow: 11, feet: 9,  rate: 0.9, bob: 0.4, end: true, z: 1.2 },
+  armcar:    { f: 1.28, back: 28.5, front: 23,   up: 27, down: 3, top: 25, barW: 22, shadow: 17, feet: 14, rate: 0.9, bob: 0.4, z: 1.2 },
+  armcarEnd: { f: 1.28, back: 15.5, front: 13.5, up: 27, down: 3, top: 25, barW: 22, shadow: 11, feet: 9,  rate: 0.9, bob: 0.4, end: true, z: 1.2 },
+  patrol:    { f: 1.28, back: 28.5, front: 23,   up: 40, down: 3, top: 39, barW: 22, shadow: 17, feet: 14, rate: 0.9, bob: 0.4, z: 1.2 },
+  patrolEnd: { f: 1.28, back: 15.5, front: 13.5, up: 40, down: 3, top: 39, barW: 22, shadow: 11, feet: 9,  rate: 0.9, bob: 0.4, end: true, z: 1.2 },
   gradBattery: { f: 0.95, back: 44,  front: 34,   up: 34, down: 3, top: 31, barW: 44, shadow: 30, feet: 26, rate: 0.7, bob: 0.25, z: 1.1 },
   blockade:  { f: 0.95,  back: 45,   front: 35,   up: 33, down: 3, top: 30, barW: 44, shadow: 30, feet: 26, rate: 0.7, bob: 0.25, z: 1.1 },
   // air: span is the wingspan that sizes the blot on the ground (drawEnemy), the machine flies about 36 up
@@ -73180,10 +73189,11 @@ function e6HaropWave(n) {
 // (polish 359) the machines' half of the hold on Stepanakert 1992's night (night92Held)
 // (polish 361) the smoke and the tank's side box only: the machines seen from ahead and behind are not held there
 function e6Held() { return night92Held() && unitLightBucket(timeOfDay()) === "night"; }
-const E6_T72_HELD = Object.assign({}, E6_LOOKS.t72, { front: 42 });
+// (polish 381: the held frames stay as they were, for on that night smoke is still painted under the red rim, and a wider frame shows more of it)
+const E6_HELD = { t72: Object.assign({}, E6_LOOKS.t72, { front: 42, back: 29 }), bmp2: Object.assign({}, E6_LOOKS.bmp2, { back: 24 }), brdm: Object.assign({}, E6_LOOKS.brdm, { back: 22 }), brdmEnd: Object.assign({}, E6_LOOKS.brdmEnd, { back: 13 }) };
 function e6Look(e, d, p) {
   const kind = e6Kind(e, d);
-  if (kind === "t72" && unitView(p) === "side" && e6Held()) return E6_T72_HELD;
+  if (e6Held()) { const held = E6_HELD[unitView(p) === "side" ? kind : kind + "End"]; if (held) return held; }
   if (E6_AIR[kind]) return E6_LOOKS[kind];
   if (e.type === "boss") return E6_LOOKS[kind] || E6_LOOKS.gradBattery;
   const end = unitView(p) !== "side";
