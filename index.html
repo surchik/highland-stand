@@ -65844,7 +65844,10 @@ function unitBarPlate(x, y, w, h, r) {
 // hardest thing on screen to read" (A, medium, round 190)
 // (polish 341) a smaller window's 5.4 -> 6.4 and its hourglass 10.9 -> 13: "at 1366x768 and 1280x720 ... the frame is as
 // heavy as the fill. The hourglass stays about 7 px" (judge, round 193)
-function foeBarH(e) { return (isPhone() ? 11 : hudBigOn ? 7.2 : 6.4) * (e ? e.type === "boss" ? 1 : 1 - FOE_CROWD.thin * FOE_CROWD.now : 1); }
+function foeBarH(e) { return (isPhone() ? 11 : hudBigOn ? 7.2 : 6.4) * (e ? e.type === "boss" ? 1 : (1 - FOE_CROWD.thin * FOE_CROWD.now) * (1 - 0.42 * (e.barSlim || 0)) : 1); }
+// (polish 385) a foe who fights a garrison man standing above him on the picture has his bar on that man's chest and face: it is drawn
+// slimmer there, its foot still on its owner's head. (Moved out of the way it was read as somebody else's: two rounds of judges)
+function foeBarSlim(e) { return !isPhone() && e.type !== "boss" && postHolds(e) && e.endBy === e.heldBy && e.endVis < 0 ? 1 : 0; }
 // (polish 373) with a crowd on the road the bars are smaller, all of them alike: at full size they made a second crowd over the first and
 // lay on the faces of the men behind; and bars of two lengths over men of one kind said that one was the stronger (four judges).
 // Not on a phone, where they are small already. With few men about, or men well apart, they keep the size that was asked for (polish 202, 236). FOE_CROWD.now eases between
@@ -65941,11 +65944,12 @@ function drawFoeMarks() {
   // size he was drawn at this frame, or 0 where he is not on the field
   const hk = hero && hero.alive && !celebration && hero.markAt === drawStamp ? hero.markK : 0;
   // (the lone bar's short way out is not taken while he stands on the field: it is the commonest case of the fault)
-  if (L.length === 1 && !L[0].markGoal && !(hk > 0) && FOE_CROWD.now < 0.02) { L[0].markLift = L[0].markSlide = L[0].markSlideTo = L[0].markSide = 0; L[0].markFlip = false; FOE_CROWD.now = 0; drawEnemyMarks(L[0]); return; }
+  if (L.length === 1 && !L[0].markGoal && !(hk > 0) && FOE_CROWD.now < 0.02 && !foeBarSlim(L[0]) && !(L[0].barSlim > 0.02)) { L[0].barSlim = 0; L[0].markLift = L[0].markSlide = L[0].markSlideTo = L[0].markSide = 0; L[0].markFlip = false; FOE_CROWD.now = 0; drawEnemyMarks(L[0]); return; }
   L.sort(foeMarkOrder);
   const B = FOE_MARK_BOX, now = performance.now(), ease = photo || !(now - foeMarksAt < 250) ? 1 : Math.min(1, (now - foeMarksAt) / 140);
   foeMarksAt = now;
   foeCrowdBars(L, ease);
+  for (const e of L) { const to = foeBarSlim(e); e.barSlim = ease >= 1 ? to : (e.barSlim || 0) + (to - (e.barSlim || 0)) * ease; }
   const ps = foeMarkS(), gr = guardMarkR(), gw = guardJoin(gr) + gr + 1.2;
   const top = foeMarkTop(now), capMax = 2 * (foeBarH() + 6.6) + (ps + 2 - foeBarH() - 5.4) + 0.5, ck = cmdCrownK();
   let n = 0;
@@ -66084,7 +66088,7 @@ function drawEnemyMarks(e) {
       ctx.fillStyle = "rgba(196, 34, 24, 1)"; ctx.fill();
     }
     // (polish 373: a bar made small by a crowd has a thinner frame as well, or the frame was wider than the fill)
-    const fk = e.type === "boss" ? 1 : 1 - FOE_CROWD.frame * FOE_CROWD.now, f1 = 2.7 * fk, f2 = 1.5 * fk;
+    const fk = e.type === "boss" ? 1 : (1 - FOE_CROWD.frame * FOE_CROWD.now) * (1 - 0.3 * (e.barSlim || 0)), f1 = 2.7 * fk, f2 = 1.5 * fk;
     ctx.fillStyle = FOE_BAR_INK;
     unitBarPlate(bx - f1, ty - f1, bw + 2 * f1, hb + 2 * f1, 3 * fk);
     ctx.fillStyle = "rgba(196, 34, 24, 1)";

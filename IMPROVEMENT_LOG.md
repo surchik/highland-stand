@@ -5977,3 +5977,18 @@ plots that sink at night) go with batch 1. No deploy. Rule for each batch: into 
 - **Full regression**: green, run alone on the exact page. Unit 439/0, SQL 1072/0, self-tests 46 + 105 + 58, 8 fixtures, iPhone 522 states with 0 fails (516 before: the count follows the date, and the run passed midnight UTC; old and new page give the same count on the same day), p0, 16 of 16 suites in 1665 s. Page md5 8b57313d557143224f236d32e1e1750f.
 - On the working branch only, not published: the live game keeps the crash of cycle 10 until the owner says to publish.
 - **Next**: foes' bars over the faces of the men behind on climbing roads (high for most judges now); a defender who aims away from the fight at Sardarapat by night (3 of 4); dark uniforms without inner drawing at night; foes and bars over the citadel's gate.
+
+## Cycle 13: bars across the defenders' faces (polish 385), 1 January 2027
+
+- **The fault**: where a foe fights a garrison man who stands above him on the picture, his health bar lies on that man's chest and face. Named by all judges of cycle 12 (high for three of them). Two versions that moved the bars were turned down in cycle 11, because a moved bar is read as somebody else's.
+- **How common it is**: less than the judges' pictures suggest, which are steep fights on purpose. Over real late waves on eight fields foes' bars cover 4.2% of the men's faces; more than a third of a face in 5.4% of readings (`faces.js`).
+- **The change**: in that one case, and only there, the foe's bar is drawn slimmer (42% less high, its frame 30% thinner), eased in. Its foot stays on its owner's head. Not for commanders, not on a phone. Drawing only.
+- **After**: more than a third of a face covered in 3.4% of readings; 3.3% of all face area.
+- **Blind judges on the exact page** (4; the same 16 fights; result-27.json): overall **6.75 to 7.0**, readability 6.5 to 7.0, figures 7.0 = 7.0, finish 6.75 to 7.0; 4 of 4 prefer it, no judge lower (two give both pages the same overall), no picture lower. The gain sits in six fights, which all four judges prefer; the other ten are the same.
+- **Cost, accepted**: bars now come in two weights, and the slim one is a little harder to read (4 of 4, low). The fault is made smaller, not removed: at Erebuni and Ani slim bars still cross the men's faces (4 of 4, medium for three).
+- **Motion** (eight fields, `barflick.js`, new): 74 changes of weight on 4,504 foes, none within ten frames of another.
+- The battle's sum is the same on eight fields. `lateshot.js` 24,752 frames and `fuzz.js` 42,500 frames on 17 fields without a throw. Rules pin unchanged (a8202e54). No adversarial reader was run on this one: the change is seven lines and touches one painter.
+- **Full regression**: green, run alone on the exact page. Unit 439/0, SQL 1072/0, self-tests 46 + 105 + 58, 8 fixtures, iPhone 522 states with 0 fails, p0, 16 of 16 suites in 1718 s. Page md5 a978edeaa2cd296b528884fbe8ffe45b.
+- On the working branch only, not published: the live game keeps the crash of cycle 10 until the owner says to publish.
+- **Not touched**: bars over the faces of the foes' own second rank (4 of 4, medium for two).
+- **Next**: dark uniforms without inner drawing at night (4 of 4, medium); the men of a Post from 1915 on are three copies of one stiff man (4 of 4, medium); the pale rim at night read as a doubled edge (4 of 4, low).
