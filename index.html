@@ -59820,16 +59820,19 @@ function postStruck(m) {
   return null;
 }
 function drawPostMan(m, time, seat) {
-  const sp = proj(seat ? seat.x : m.x, seat ? seat.y : m.y), s = sp.s, modern = postModern(), look = modern ? UNIT_POST_LOOK : UNIT_LOOKS.foot;
+  const sp = proj(seat ? seat.x : m.x, seat ? seat.y : m.y), s = sp.s, modern = postModern();
   const M = ctx.getTransform(), pxScale = Math.hypot(M.a, M.b) || 1;
   // (m.k: a smaller man, an Aid Post's returning defender)
-  const size = (modern ? s * 1.85 * 0.78 : s * look.f * 0.9) * (m.k || 1) * PHONE_UNIT_K;
+  const size = (modern ? s * 1.85 * 0.78 : s * UNIT_LOOKS.foot.f * 0.9) * (m.k || 1) * PHONE_UNIT_K;
   const step = Math.round(Math.log(Math.max(0.2, Math.min(16, size * pxScale))) / UNIT_SCALE_STEP);
   const q = Math.exp(step * UNIT_SCALE_STEP), k = q / pxScale, turn = Math.PI * 2;
-  const walking = m.state === "walk";
+  // (polish 384: he who caught his foe on the run stands to fight him; he went on in mid-stride)
+  const held = seat && m.foes && m.foes[0] && !m.foes[0].dead ? m.foes[0] : null, walking = m.state === "walk" && !held;
   const frame = walking ? Math.floor((((m.walk || 0) % turn + turn) % turn) / turn * UNIT_FRAMES) % UNIT_FRAMES : 0;
   const foe = seat && m.foes && (m.foes[0] || (m.swing > 0 && postStruck(m))), turnTo = foe && !foe.dead ? foeSeat(foe).x - seat.x : 0;   // (he turns to his foe as both are drawn)
-  const face = (Math.abs(turnTo) > 3 ? turnTo : m.face) >= 0 ? 1 : -1, sw = m.swing > 0.06 ? 1 : 0;
+  // (polish 384) and up or down the road, where the foe he holds stands above or below him; a blow that kills is seen out as it began
+  const end = m.endVis = held ? -postEnd(held, m) : m.swing > 0 && seat && !(foe && !foe.dead) ? m.endVis || 0 : 0;
+  const face = end && !modern ? 1 : (Math.abs(turnTo) > 3 ? turnTo : m.face) >= 0 ? 1 : -1, sw = m.swing > 0.06 ? 1 : 0;
   shadow(sp.x, sp.y + 1.2 * k, 7 * k, 2.6 * k);
   // the garrison's ground ring, the steel blue of its bars: in every age a man on a blue ring is one of ours,
   // as the commander is the man on the gold one
@@ -59843,7 +59846,8 @@ function drawPostMan(m, time, seat) {
   const plk = modern ? postLook() : null, era = curEra;
   // (polish 323) a rail tile's men are baked without the sun's rim, which at a tile's size read as "stray pale outline
   // strokes on the two riflemen" (review of 322)
-  const key = "post|" + (plk ? plk.id : "e" + era) + (walking ? "w" : "i") + face + "|" + frame + "|" + sw + "|" + step + (m.bare ? "|b" : "|rim" + (timeOfDay().snow ? "S" : ""));
+  const key = "post|" + (plk ? plk.id : "e" + era) + (walking ? "w" : "i") + face + (end ? "e" + end : "") + "|" + frame + "|" + sw + "|" + step + (m.bare ? "|b" : "|rim" + (timeOfDay().snow ? "S" : ""));
+  const look = modern ? UNIT_POST_LOOK : end ? UNIT_LOOKS.footEnd : UNIT_LOOKS.foot;
   unitNoRim = !!m.bare;
   // (polish 382) and the garrison's blue about the man himself, as a foe has his red: in a fight the two stood in one dark knot (Van, Sardarapat,
   // Stepanakert 2023), told apart only by the rings under their feet, which the fight hides
@@ -59858,9 +59862,13 @@ function drawPostMan(m, time, seat) {
       uc.save();
       uc.translate(3.2, -14.6);
       const pose = hfArmPose(plk, sw ? 0.15 : 0);
-      uc.rotate(pose.rot); uc.translate(pose.dx, 0);
+      uc.rotate(end > 0 && sw && (plk.arm === "sabre" || plk.arm === "shashka") ? 0.35 : pose.rot + end * 0.5); uc.translate(pose.dx, 0);
       hfArm(plk, pose.flash);
       uc.restore();
+    } else if (end) {
+      const kit = POST_KITS[era] || POST_KITS[0];
+      unitBlow = sw ? 2 : 1; if (!walking) unitPhase = sw ? Math.PI / 2 : -Math.PI / 2;
+      try { unitPaintInfantryEnd(unitFightKitEnd(kit, end > 0), unitPalette(POST_PAL[0], POST_PAL[1]), walking ? wave : 0, end > 0); } finally { unitBlow = 0; }
     } else {
       const kit = POST_KITS[era] || POST_KITS[0];
       unitPaintInfantry(sw ? Object.assign({}, kit, { tilt: (kit.tilt || 0) + 0.55 }) : kit, unitPalette(POST_PAL[0], POST_PAL[1]), walking ? wave : 0);
@@ -65657,7 +65665,7 @@ function foeRoomTick(time) {
       // and on past him if that is where he was caught. Where the road climbs the middle man's foe steps up between the two at his sides
       const d = Math.max(0, along * e.roomFwd), far = d >= FOE_ROOM.reach ? Math.max(FOE_ROOM.reach, d - 14) : Math.max(20, Math.min(FOE_ROOM.reach, d + 8)), up = Math.abs(across) <= 2 && by.i > 0 ? Math.max(0, Math.min(far - 28, 14)) * Math.abs(s.x) : 0;
       a = Math.max(-FOE_ROOM.back, Math.min(FOE_ROOM.back, along - e.roomFwd * (far - up + 18 * e.roomSlot)));   // (a second foe of one man behind the first)
-      e.roomToN = n; e.roomToA = a;
+      e.roomToN = n; e.roomToA = a; e.goX = s.x * n + s.y * a; e.goY = s.y * n - s.x * a;
     } else e.roomBy = null;
     e.roomN = (e.roomN || 0) + (n - (e.roomN || 0)) * q;
     // (let go ahead of his place he walks slower till it has caught up with him, never backwards)
@@ -65678,6 +65686,16 @@ function foeSeat(e) {
 // who holds this foe in a fight: the commander, or a man of a Garrison Post
 function foeHolder(e) { return postHolds(e) ? e.heldBy : hero && hero.alive && hero.engaged.length && hero.engaged.includes(e) ? hero : null; }
 // the point he is drawn at, turned toward his opponent; one object serves every call, as a pose is drawn at once
+// which way a fighter is seen whose opponent stands dx, dy from him: 1 from the front, -1 from behind, 0 in profile (was: how he is seen now, held on to near the edge)
+function fightEnd(dx, dy, was) {
+  return Math.abs(dy) > Math.abs(dx) * (was ? 1 : 1.35) + (was ? 0 : 2) ? (dy > 0 ? 1 : -1) : 0;
+}
+// the same for a foe and the garrison man who holds him, asked by both, so that the two always agree. Caught, he is seen as he came on
+function postEnd(e, m) {
+  if (e.endBy !== m) { e.endBy = m; e.endVis = unitView(enemyPos(e)) === "side" ? 0 : 1; }
+  const p = enemyPos(e), q = postSeat(m);   // (by the place he is going to: judged from where he slides past, he turned twice in the first second)
+  return e.endVis = fightEnd(q.x - p.x - (e.goX || 0), q.y - p.y - (e.goY || 0), e.endVis);
+}
 const FOE_FIGHT_P = { x: 0, y: 0, ang: 0, tight: false };
 function foeFightFace(e, p, by) {
   // (toe to toe behind the commander he is seen past one side of him only: he is drawn with his weapon arm on that side)
@@ -65686,6 +65704,10 @@ function foeFightFace(e, p, by) {
   // (an opponent straight above or below him leaves him the side he faced)
   if (Math.abs(dx) > 3 || !e.faceVis) e.faceVis = (Math.abs(dx) > 3 ? dx : Math.cos(p.ang)) >= -0.01 ? 1 : -1;
   FOE_FIGHT_P.x = p.x; FOE_FIGHT_P.y = p.y; FOE_FIGHT_P.tight = tight; FOE_FIGHT_P.ang = e.faceVis > 0 ? 0 : Math.PI;
+  // (polish 384) on a road that climbs his man stands above or below him, and in profile he struck past him into the air: he is seen
+  // from behind there, or from the front, and strikes up or down the road
+  const end = by === hero ? 0 : postEnd(e, by);
+  if (end) FOE_FIGHT_P.ang = end * Math.PI / 2;
   return FOE_FIGHT_P;
 }
 // 1 the weapon raised, 2 the blow (3 and 4 the same from overhead, 5 and 6 toe to toe). A held foe's walk clock runs at a fifth of its pace (update), so four turns of the
@@ -68036,6 +68058,7 @@ function unitPaintWeapon(kit) {
   uc.save();
   uc.translate(grip[0], grip[1]);
   uc.rotate(kit.tilt || 0);
+  if (kit.fore) uc.scale(1, kit.fore);
   uc.translate(-at[0], -at[1]);
   if (w === "spear") {
     unitPaintSpear(7.8, kit.butt || 0.4, kit.reach || -29, null, kit.pommel);
@@ -68258,7 +68281,8 @@ function unitPaintInfantry(kit, pal, walk) {
 // helmet, cloak or quiver or belted tunic, the shield's rim past the body, the weapon sloped at
 // the shoulder. The sun is always on the left, so nothing here is mirrored.
 function unitPaintInfantryEnd(kit, pal, walk, front) {
-  const C = UNIT_COLORS;
+  const C = UNIT_COLORS, set = kit.set, drop = set && kit.hold ? kit.hold[1] : 0, over = set && front && !(unitBlow & 1);   // (over: a blow toward the eye comes over his own shield)
+  if (kit.tip) uc.rotate(kit.tip);
   const sway = walk * 0.5;
   const slim = kit.slim || 1, sh = 5.2 * slim, hemW = kit.hemW * slim;
   const skin = kit.skin || C.skin;
@@ -68349,24 +68373,29 @@ function unitPaintInfantryEnd(kit, pal, walk, front) {
 
   // weapon hand: upright from the front, sloped out over the shoulder from behind
   let grip;
+  const arm = () => {
   if (w === "javelin") {
     // held high and level with the road, so it is seen almost point-on
-    grip = [7, -24];
+    uc.save(); uc.translate(0, drop);
+    grip = [7, -24 + drop];
     const dip = front ? 1 : -1;
     uSeg(armSide * 9.4, -24 - dip * 5.2, armSide * 6, -24 + dip * 4, 0.95, C.wood);
     uPoly([armSide * 5.7, -24 + dip * 6.8, armSide * 7.1, -24 + dip * 3.8, armSide * 4.9, -24 + dip * 3.6], C.steelLit);
+    uc.restore();
   } else if (w === "bow") {
     // the stave stands upright in the fist, string toward the body
-    grip = [9.2, -19.6];
+    uc.save(); uc.translate(0, drop);
+    grip = [9.2, -19.6 + drop];
     uc.beginPath();
     uc.moveTo(armSide * 8, -28.4);
     uc.quadraticCurveTo(armSide * 11.6, -19.6, armSide * 8, -10.8);
     uStroke(C.woodLit, 1.1);
     uFlatLine([armSide * 8, -28.4, armSide * 8, -10.8], C.linen, 0.45);
+    uc.restore();
   } else {
     uc.save();
     uc.scale(armSide, 1);
-    const upright = Object.assign({}, kit, { tilt: front ? (kit.tilt || 0) * 0.4 : 0.1 + (kit.tilt || 0) * 0.3 });
+    const upright = kit.set ? kit : Object.assign({}, kit, { tilt: front ? (kit.tilt || 0) * 0.4 : 0.1 + (kit.tilt || 0) * 0.3 });
     grip = unitPaintWeapon(upright);
     uc.restore();
   }
@@ -68374,6 +68403,8 @@ function unitPaintInfantryEnd(kit, pal, walk, front) {
   if (grip[1] < -19) uLine([armSide * (sh - 0.6), -15.2, armSide * (sh + 2.2), -18, handX, grip[1]], front ? pal.lit : pal.base, 2.5);
   else uLine([armSide * (sh - 0.6), -15, armSide * (sh + 1.4), -12.6, handX, grip[1]], front ? pal.lit : pal.base, 2.5);
   uDisc(handX, grip[1], 1.5, skin);
+  };
+  if (!over) arm();
 
   if (front) {
     // the other arm: the shield, or a hand that swings or tends the kit
@@ -68392,6 +68423,7 @@ function unitPaintInfantryEnd(kit, pal, walk, front) {
       uLine([sh - 0.4, -15, sh + 1.3, -11.6, sh + 1, hy], pal.base, 2.5);
       uDisc(sh + 1, hy + 0.2, 1.5, skin);
     }
+    if (over) arm();
   } else if (!kit.shield) {
     const hy = -9 + walk * 1.2;
     uLine([-sh + 0.4, -15, -sh - 1.3, -11.6, -sh - 1, hy], pal.lit, 2.5);
@@ -71994,13 +72026,30 @@ const UNIT_FIGHT = {
              { tilt: -0.6, hold: [-3.4, -4], lean: -0.06 }, { tilt: 0.4, hold: [-1.4, -4], lean: 0.14 }],
   javelin:  [{ tilt: -0.24, hold: [-4.6, -0.6], lean: -0.04 }, { tilt: 0.24, hold: [1.4, 3], lean: 0.28 },
              { tilt: -1, hold: [-3, -4], lean: -0.06 }, { tilt: -0.55, hold: [-1, -4], lean: 0.12 }],
-  musket:   [{ tilt: 0.92, hold: [-8.6, 1.4], lean: -0.06 }, { tilt: 1.26, hold: [-12.2, 1.4], lean: 0.1 },
+  musket:   [{ tilt: 0.92, hold: [-8.6, 1.4], lean: -0.06 }, { tilt: 1.44, hold: [-14.4, 2.4], lean: 0.1, fore: 0.9 },
              { tilt: -0.5, hold: [1.4, -2], lean: -0.04 }, { tilt: 0.14, hold: [0, -3], lean: 0.1 }],
   mg08:     [{ tilt: 0, hold: null, lean: 0 }, { tilt: 0.08, hold: [1.6, 0.6], lean: 0.16 }, { tilt: -0.5, hold: [-1, -3], lean: -0.02 }, { tilt: -0.3, hold: [0, -2.4], lean: 0.1 }],
   e8pot:    [{ tilt: -0.3, hold: [-3.6, -1], lean: -0.06 }, { tilt: 0.3, hold: [2.4, 2.6], lean: 0.24 }, { tilt: -0.35, hold: [-3.4, -5], lean: -0.06 }, { tilt: 0.2, hold: [-0.6, -5], lean: 0.12 }],
 };
 UNIT_FIGHT.lance = UNIT_FIGHT.spear; UNIT_FIGHT.scimitar = UNIT_FIGHT.yatagan = UNIT_FIGHT.sword;
 UNIT_FIGHT.pick = UNIT_FIGHT.axe; UNIT_FIGHT.rifle = UNIT_FIGHT.carbine = UNIT_FIGHT.musket;
+// (polish 384) the same two end-on: from behind (he strikes away from the eye, up the picture) and from the front (toward the eye, down it). tilt is
+// from upright, outward; fore shortens a weapon that points at the eye
+const UNIT_FIGHT_END = {
+  spear:  [{ tilt: 0.36, hold: [1.6, 4], reach: -25, butt: -3 }, { tilt: -0.32, hold: [0.6, -12], reach: -20, butt: 10 }, { tilt: 0.42, hold: [0.6, -7], reach: -21, butt: 3 }, { tilt: -2.62, hold: [0.4, -5.4], reach: -25, butt: 7, fore: 0.72 }],
+  sword:  [{ tilt: 0.62, hold: [0.8, 0] }, { tilt: -0.55, hold: [0.2, -11] }, { tilt: 0.5, hold: [0.2, -10] }, { tilt: -2.45, hold: [0.6, -1.4] }],
+  axe:    [{ tilt: 0.55, hold: [0, 2] }, { tilt: -0.6, hold: [0.2, -10] }, { tilt: 0.4, hold: [-0.4, -8] }, { tilt: -2.45, hold: [0.6, -1.6], fore: 0.9 }],
+  musket: [{ tilt: 0.3, hold: [0, 5], fore: 0.8 }, { tilt: -0.2, hold: [0, -2], fore: 0.8 }, { tilt: 0.42, hold: [-0.6, 0], fore: 0.72 }, { tilt: -2.7, hold: [-0.4, -1.4], fore: 0.56 }],
+  sling:  [{ tilt: 0.5, hold: [1, 3] }, { tilt: -0.45, hold: [-0.6, -4] }, { tilt: 0.4, hold: [0.6, 0] }, { tilt: -0.9, hold: [-1, 5] }],
+  bow:    [{ hold: [1.4, 3] }, { hold: [-1.6, -6] }, { hold: [1.4, -4] }, { hold: [-2, 5] }],
+};
+UNIT_FIGHT_END.lance = UNIT_FIGHT_END.spear; UNIT_FIGHT_END.scimitar = UNIT_FIGHT_END.yatagan = UNIT_FIGHT_END.sword;
+UNIT_FIGHT_END.pick = UNIT_FIGHT_END.axe.map(f => f.tilt > 0 ? Object.assign({}, f, { tilt: 0.3, hold: [-1, f.hold[1]] }) : f); UNIT_FIGHT_END.javelin = UNIT_FIGHT_END.bow; UNIT_FIGHT_END.rifle = UNIT_FIGHT_END.carbine = UNIT_FIGHT_END.musket;
+function unitFightKitEnd(kit, front) {
+  const f = UNIT_FIGHT_END[kit.weapon];
+  // (he leans back with the weapon, then into the blow)
+  return Object.assign({}, kit, f && f[(front ? 2 : 0) + (unitBlow & 1 ? 0 : 1)], { set: !!f, tip: (unitBlow & 1 ? 0.13 : -0.13) * (front ? -1 : 1) });
+}
 function unitFightKit(kit) {
   const f = UNIT_FIGHT[kit.weapon];
   if (!f) return kit;
@@ -72028,7 +72077,7 @@ function drawSoldier(e, k, d, walk, view) {
     const cloth = kit.uniform || d.color;   // (polish 379: a kit may bring its own coat)
     let coat = kit.uniform ? unitPalette(cloth, d.trim) : pal;
     if (unitMan) { kit = unitManKit(kit); coat = unitPalette(toneHex(cloth, kit.tone), d.trim); }   // (polish 360)
-    if (unitBlow) kit = unitFightKit(kit);
+    if (unitBlow) kit = view === "front" || view === "rear" ? unitFightKitEnd(kit, view === "front") : unitFightKit(kit);
     if (view === "front" || view === "rear") unitPaintInfantryEnd(kit, coat, walk, view === "front");
     else unitPaintInfantry(kit, coat, walk);
   }
@@ -72565,6 +72614,18 @@ function e6SoldierEnd(kit, pal, walk, front) {
     e6Hand(sx * 0.7, -16.2, skin);
     uLine([front ? 5 : -5, -15, front ? 6.2 : -6.2, -11.6, front ? 5.6 : -5.6, -9 - walk], pal.base, 2.5);
     e6Hand(front ? 5.6 : -5.6, -8.8 - walk, skin);
+    return;
+  }
+  if (unitBlow) {
+    // (polish 384) from the shoulder at the man above him, or at the one below
+    const shot = !(unitBlow & 1), gx = front ? -5.2 : 6, gy = (front ? -13.8 : -13.4) + (shot ? -1.2 : 1.6), ang = front ? (shot ? 1.36 : 1.72) : shot ? -1.72 : -1.46;
+    uc.rotate((shot ? -0.09 : 0.09) * (front ? -1 : 1));
+    uc.save(); uc.translate(gx, gy); uc.rotate(ang); uc.scale(front ? 0.8 : 1, front ? 1 : -1); e6Rifle(w, kit.optic); uc.restore();
+    const o = front ? -1 : 1, fy = gy + (front ? 5 : -5.4);
+    uLine([-o * 5, -15, -o * 4.2, -11.4, gx - o * 0.6, fy], front ? pal.base : pal.lit, 2.5);
+    e6Hand(gx - o * 0.4, fy, skin);
+    uLine([o * 5, -15, o * 7, -11.6, gx + o * 0.6, gy + 1.4], front ? pal.lit : pal.base, 2.5);
+    e6Hand(gx + o * 0.4, gy + 1.4, skin);
     return;
   }
   if (front) {
