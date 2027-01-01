@@ -1,0 +1,6 @@
+const R = require("../../../tools/regress/lib"), { devices } = require("playwright"), path = require("path");
+const I = { l: 59, r: 59, b: 21 }, S = [["ses",667,320,0,1],["seh",667,375,0,1],["i15s",734,343,0,1],["i15c",852,343,I,1],["i15h",852,393,I,1],["maxh",932,430,I,1],["up-se",375,553,0,1],["up-15",393,659,0,1],["up-max",430,739,0,1],["ipad",1024,768,0,1],["ipad-up",768,1024,0,1],["desk",1600,900,0,0],["desk-s",1280,640,0,0]];
+(async () => { const b = await R.launch(); for (const [k, w, h, insets, touch] of S) { const r = [];
+  for (const f of process.argv.slice(2)) { const g = await R.openGame(b, path.resolve(f), { w, h, touch: !!touch, dpr: 1, name: k, ua: touch ? devices["iPhone 15"].userAgent : undefined, standalone: !!insets, insets: insets || undefined, init: [] });
+    const ids = await g.ev(() => LEVELS.map(l => l.id)), o = []; for (const id of ids) { await g.ev(id => { testUnlockAll = true; const lv = levelIndexOf(id); openCampaignMap(lv); selectMapLevel(lv); showBrief(); }, id); await g.frames(4); o.push(await g.ev(() => leafPages.length)); } r.push(o.join(" ")); await g.close(); }
+  process.stdout.write(k.padEnd(8) + (r[0] === r[1] ? "same  " + r[0] : "DIFF  " + r.join("  ->  ")) + "\n"); } await b.close(); })();

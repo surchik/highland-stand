@@ -377,6 +377,19 @@ const LONG_TOAST = "The field is clear: tap or click Send Wave for wave 7, or sw
       });
       // ---- chronicles: every page, a foe's card from its medallion, a trick's card from its row ----
       await step("chronicle", "chronicle", async () => {
+        // (polish 388: on the smallest phone one and the same chronicle opened now as 4 pages that scrolled, now as 10 that did not, by the
+        // rounding of a pixel: on no field does a page scroll inside its leaf, held sideways, and a second opening gives the same pages or one more or less)
+        if (!C.upright) {
+          const seen = {};
+          for (const turn of [0, 1]) for (const id of await g.ev(t => { const a = LEVELS.map(l => l.id); return t ? a.reverse() : a; }, turn)) {
+            await g.ev(id => { const lv = levelIndexOf(id); testUnlockAll = true; openCampaignMap(lv); selectMapLevel(lv); showBrief(); }, id);
+            await settle(3);
+            const [n, over] = await g.ev(() => { const o = [], e = $("ovSub"); for (let k = 0; k < leafPages.length; k++) { showLeafPage(k); if (e.scrollHeight > e.clientHeight + 2) o.push(k + 1); } showLeafPage(0); return [leafPages.length, o]; });
+            if (over.length) fail("chronicle " + id, "page " + over.join(", ") + " of " + n + " scrolls inside its leaf");
+            if (turn && Math.abs(n - seen[id]) > 1) fail("chronicle " + id, "opens with " + seen[id] + " pages and again with " + n);
+            seen[id] = n;
+          }
+        }
         for (const id of ["tushpa", "stepanakert23"]) {
           const label = "chronicle " + id;
           await g.ev(id => { const lv = levelIndexOf(id); testUnlockAll = true; openCampaignMap(lv); selectMapLevel(lv); showBrief(); }, id);

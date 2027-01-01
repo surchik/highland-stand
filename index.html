@@ -1919,6 +1919,9 @@
     #overlay.brief.noFact #ovPage .briefLeft .briefTricks .tbg { flex: 1 1 42%; }
     /* (polish 101) ... and where even that does not fit, the third stands on a slim line of its own under the pair */
     #overlay.brief.noFact.trk3 #ovPage .briefLeft .briefTricks { row-gap: 3px; }
+    #overlay.brief.noFact.trk1 #ovPage .briefLeft .briefTricks .tbg { min-height: 24px; white-space: nowrap; position: relative; padding-top: 2px; padding-bottom: 2px; }
+    #overlay.brief.noFact.trk1 #ovPage .briefLeft .briefTricks .tbg::after { content: ""; position: absolute; inset: -6px 0; }
+    #overlay.brief.noFact.noKey #ovPage #briefKey#briefKey { display: none; }
     #overlay.brief.noFact.trk3 #ovPage .briefLeft .briefTricks .tbg { min-height: 32px; }
     #overlay.brief.noFact.trk3 #ovPage .briefLeft .briefTricks .tbg:nth-child(3) { flex: 0 1 auto; min-height: 24px; white-space: nowrap; }
   }
@@ -1993,6 +1996,10 @@
   #overlay.brief.leafArtOn #briefArt { display: none !important; }
   .pgDots { display: inline-flex; gap: 8px; }
   .pgDots:has(i:nth-child(9)) { gap: 5px; }
+  /* (polish 388) nine pages and more are told by a number: "thirteen page diamonds touch corner to corner in a chain ... position is hard to
+     count" (four of four judges, medium) */
+  .pgDots:has(i:nth-child(9)) i { display: none; }
+  .pgDots:has(i:nth-child(9))::before { content: attr(data-n); min-width: 62px; text-align: center; font: 700 15px/20px var(--face); font-variant-numeric: tabular-nums lining-nums; color: #7a2a1e; white-space: nowrap; }
   .pgDots i {
     width: 9px; height: 9px; transform: rotate(45deg); background: #dcc48e; box-shadow: 0 0 0 1px #8a6a36; cursor: pointer; display: block;
   }
@@ -2043,6 +2050,9 @@
   #overlay .big .ic { width: 22px; height: 22px; vertical-align: 0; }
   #overlay .big:hover { transform: scale(1.04); filter: brightness(1.1); }
   #overlay .bigRow { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+  /* (polish 389) the chronicle's buttons stand above the page's shadow: the page is a positioned box and painted it over them, a
+     quarter of their light ("'Begin the Stand' and 'Campaign Map' look switched off", both reviewers, medium) */
+  #overlay.brief .ovFoot { position: relative; z-index: 1; }
   #overlay #resumeBtn { background: linear-gradient(180deg, #75a652, var(--green) 50%, #33552a); text-shadow: 0 1px 0 rgba(20,45,10,.9); }
   /* (polish 173) the phone field's zoom: a round button in the field's lower right corner */
   #pzBtn { display: none; }
@@ -3423,6 +3433,21 @@
     #waveInfo#waveInfo.nxT:not(.open):has(.wvCap) { gap: 3px; }
     /* (polish 322) the wing follows the smaller picture: "the .ic.fly overlay ... overlaps the count by 1 pt" */
     #waveInfo:not(.open):has(.wvCap) .chip .ic.fly { left: 7px; }
+    /* (polish 389) a foe's marks stand at the chip's rim, small, and its picture a step beside them: at their full size over a
+       picture of 20 points they hid what they told of ("the grey or red shield hides most of the spearman, shieldman, horse and
+       tank", both reviewers, high). The step is taken from the gap before the count, so a chip is no wider and no kind is lost */
+    #waveInfo#waveInfo:not(.open):has(.wvCap) .chip:has(> .mk.act, > .mk.arm) { gap: 2px; padding-left: 1px; padding-right: 3px; }
+    #waveInfo#waveInfo:not(.open):has(.wvCap) .chip:has(> .mk.act, > .mk.arm) > .ic:first-child { margin: 0 0 0 4px; }
+    #waveInfo#waveInfo.nxT:not(.open):has(.wvCap) .chip:has(> .mk.act, > .mk.arm) { gap: 1px; }
+    #waveInfo#waveInfo.nxT:not(.open):has(.wvCap) .chip:has(> .mk.act, > .mk.arm) > .ic:first-child { margin-left: 3px; }
+    #waveInfo#waveInfo:not(.open) .chip .ic.act { left: 0; top: 0; width: 9px; height: 9px; }
+    #waveInfo#waveInfo:not(.open) .chip .mk.arm { left: 0; bottom: 0; min-width: 8px; width: 8px; height: 10px; }
+    #waveInfo#waveInfo:not(.open):has(.wvCap) .chip .ic.fly { left: 0; top: auto; bottom: 0; width: 9px; height: 9px; }
+    #waveInfo#waveInfo:not(.open):has(.wvCap) .chip:has(> .mk.arm) .ic.fly { left: 15px; top: 0; bottom: auto; }
+    #waveInfo.open .chip:has(> .mk.act, > .mk.arm, > .ic.fly) { padding-left: 13px; }
+    #waveInfo.open .chip .ic.act { left: 2px; top: 2px; }
+    #waveInfo.open .chip .mk.arm { left: 2px; bottom: 2px; }
+    #waveInfo.open .chip .ic.fly { left: 2px; top: auto; bottom: 2px; width: 12px; height: 12px; }
     #waveInfo .wvCap i { font-style: normal; color: #d9c08c; }
     /* (polish 320) the strip gets the room of what squeezed it: "squeezed between 'Wave n/m' and an oversized 'Auto:
        Off' pill" (B, round 191, high). Auto is a 46 point plate, the word over its lamp and state, as the list's door
@@ -4127,9 +4152,16 @@
     #ovSub .versal { width: 41px; height: 41px; font-size: 28px; line-height: 41px; margin: 3px 6px 0 0; }
     .versal svg.vine { display: none; }
     /* (an iPhone SE in Safari: the block a size down, or the Avarayr chronicle cannot be cut into pages and scrolls) */
-    @media (max-height: 330px) { #ovSub .versal { width: 30px; height: 30px; font-size: 21px; line-height: 30px; } }
+    @media (max-height: 330px) {
+      #ovSub .versal { width: 30px; height: 30px; font-size: 21px; line-height: 30px; }
+      /* (polish 388) six lines to a page there, not five: a history of 13 pages has 9 or 10 */
+      #overlay.brief #ovSub { font-size: 14px; line-height: 1.37; }
+    }
     #overlay.brief .ovPager.on { grid-column: 2; grid-row: 5; margin-top: 2px; gap: 10px; }
-    #overlay.brief .pgBtn { width: 44px; height: 44px; font-size: 26px; }
+    /* (polish 389) the disc is 36 points in a reach of 44: at 44 it stood across the page's gilt line ("the thin gold line is drawn
+       across the bottom of each button", both reviewers, low) */
+    #overlay.brief .pgBtn { width: 36px; height: 36px; margin: 4px; font-size: 23px; position: relative; }
+    #overlay.brief .pgBtn::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; }
     #overlay.brief .ovFoot { flex: none; padding: 0 56px 0 0; gap: 8px; }
     #overlay.brief .bigRow { gap: 10px; flex-wrap: nowrap; }
     #overlay.brief .big, #overlay.brief #mapBtn { min-height: 44px; padding: 6px 20px; font-size: 17px; margin: 0; color: #fffaf0; }
@@ -20350,6 +20382,16 @@ function fitHostNames(hostEl) {
   return false;
 }
 function airBriefLeft() {
+  airBriefLeft0(false);
+  // (polish 389) a phone's host whose names stand under 11 points for want of room is fitted again without the key of its signs
+  // (a foe's card, a tap away, says each in words)
+  try {
+    const key = $("briefKey"), nms = isPhone() && phoneWide() && key && key.offsetHeight ? [...document.querySelectorAll("#ovPage .briefHost .nm")] : [];
+    const z = nms.length ? parseFloat(document.querySelector("#ovPage .briefHost").style.zoom) || 1 : 1;
+    if (nms.some(n => parseFloat(getComputedStyle(n).fontSize) * z < 10.9)) airBriefLeft0(true);
+  } catch (err) {}
+}
+function airBriefLeft0(noKey) {
   try {
     // (polish 221) a key of four that wraps stands as two rows of two: "the legend wraps so that 'special power' sits
     // alone on its own line" (B, low, round 174)
@@ -20405,7 +20447,7 @@ function airBriefLeft() {
     // both reviewers, high, round 81, the first round pictured with the insets). The fact gives its line up first,
     // then the host is set smaller, until every foe of it stands whole
     const host = e.querySelector(".briefHost"), ov = overlayEl;
-    ov.classList.remove("noFact", "trk3"); if (host) host.style.zoom = "";
+    ov.classList.remove("noFact", "trk3", "trk1"); ov.classList.toggle("noKey", !!noKey); if (host) host.style.zoom = "";
     const hnm = host && isPhone() ? [...host.querySelectorAll(".nm")] : [];
     for (const n of hnm) n.style.fontSize = "";
     if (host) { host.classList.remove("nmBig"); host.style.rowGap = ""; }
@@ -20419,7 +20461,11 @@ function airBriefLeft() {
       ov.classList.add("noFact");
       // (polish 101) three trick chips that still do not fit are set closer (the third on a slim line of its own)
       // before the host is set smaller: Sevan's host stood at two thirds, and its third chip was still cut at the foot
-      if (over() > 1 && e.querySelectorAll(".briefTricks > *").length === 3) ov.classList.add("trk3");
+      const nTrk = e.querySelectorAll(".briefTricks > *").length;
+      if (over() > 1 && nTrk === 3) ov.classList.add("trk3");
+      // (polish 389) a lone note stands on a slim line before the host's names shrink: a daily's stood at 8 points beside a note's box of 36 ("roughly 8 points on
+      // the phone ... mostly empty", both reviewers, medium)
+      if (over() > 1 && nTrk === 1) ov.classList.add("trk1");
       const zs = [0.94, 0.88, 0.82, 0.76, 0.7, 0.66];
       if (host) for (const z of zs.slice(0, 3)) { if (over() <= 1) break; host.style.zoom = z; }
       if (dailyRun && why && over() > 1) why.style.display = "none";
@@ -20440,7 +20486,7 @@ function airBriefLeft() {
         }
         if (!done) {
           host.style.zoom = z0;
-          for (const px of [10.5, 10, 9.5]) { for (const n of hnm) n.style.fontSize = (px / z0).toFixed(2) + "px"; if (ok()) { done = true; break; } }
+          for (const px of [10.5, 10, 9.5, 9, 8.5, 8]) { for (const n of hnm) n.style.fontSize = (px / z0).toFixed(2) + "px"; if (ok()) { done = true; break; } }
           if (!done) { for (const n of hnm) n.style.fontSize = ""; host.classList.remove("nmBig"); }
         }
         // (polish 351) ...and its rows stand a little apart where the column has the room: "the second row's corner badges
@@ -86342,7 +86388,9 @@ function fitLeafPages(src) {
   overlayEl.classList.toggle("leafHist", hist);
   try {
   const H = sub.clientHeight;
-  if (H < 112) return src;   // (a window of two or three lines keeps its scroll: pages of a sentence each would be no chronicle)
+  // (polish 388: 96, was 112: on a small iPhone in Safari the leaf stands 111 to 120 points high, by how the page before it was laid out, and one and the
+  // same chronicle opened now as 4 pages that scrolled, now as 10 that did not)
+  if (H < 96) return src;   // (a window of two or three lines keeps its scroll: pages of a sentence each would be no chronicle)
   const fits = (text, first) => { sub.innerHTML = leafHtmlOf(text, first); return sub.scrollHeight <= H + 1; };
   const out = [];
   for (const page of src) {
@@ -86362,13 +86410,14 @@ function fitLeafPages(src) {
       if (cur.trim()) got.push(cur.trim());
       return got;
     };
-    const greedy = cut(0), aim = new Number(page.length / greedy.length * 0.94);
-    aim.n = greedy.length;
-    const even = greedy.length > 1 ? cut(aim) : greedy;
+    const greedy = cut(0);
+    // (polish 388: a share that asks for a page too many is tried a little larger, or a last page of one line was kept: Dvin on a small iPhone)
+    let even = greedy;
+    if (greedy.length > 1) for (const q of [0.94, 0.86, 1, 1.06, 0.78]) { const aim = new Number(page.length / greedy.length * q); aim.n = greedy.length; even = cut(aim); if (even.length === greedy.length && Math.min(...even.map(t => t.length)) >= 80) break; }
     for (const t of (even.length === greedy.length ? even : greedy)) out.push(t);
   }
   // (a cut that leaves a page of a line or so, or too many pages, is no gain: the leaf keeps its scroll then)
-  return out.length <= 15 && out.slice(0, -1).every(t => leafIsPlan(t) || t.length >= 96) ? out : src;
+  return out.length <= 15 && out.slice(0, -1).every(t => leafIsPlan(t) || t.length >= 80) ? out : src;
   } finally { overlayEl.classList.toggle("leafHist", was); }
 }
 function setLeafPages(pages, at, refit) {
@@ -86473,6 +86522,7 @@ function showLeafPage(k) {
   } catch (err) {}
   $("ovSub").scrollTop = 0;   // a phone's leaf scrolls its text: a new page opens at its top
   document.querySelectorAll("#pgDots i").forEach((d, j) => d.classList.toggle("on", j === k));
+  $("pgDots").dataset.n = (k + 1) + " of " + leafPages.length;
   $("pgPrev").disabled = k <= 0;
   $("pgNext").disabled = k >= leafPages.length - 1;
   // (polish 340) on a desktop's plan page the next button says where it leads, and the spent arrow leaves the row

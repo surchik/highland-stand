@@ -1,0 +1,10 @@
+const R = require("../../../tools/regress/lib"), { devices } = require("playwright"), path = require("path");
+const SEED = () => { let a = 7; Math.random = () => { a = (a * 1103515245 + 12345) % 2147483648; return a / 2147483648; }; };
+(async () => { const [, , page, out] = process.argv, b = await R.launch(), I = { l: 59, r: 59, b: 21 };
+  let g = await R.openGame(b, path.resolve(page), { w: 667, h: 320, touch: true, dpr: 3, name: "ses", ua: devices["iPhone 15"].userAgent, standalone: false, init: [[SEED]] });
+  await g.ev(async () => { testUnlockAll = true; for (const id of ["erebuni", "tushpa", "avarayr"]) { const lv = levelIndexOf(id); openCampaignMap(lv); selectMapLevel(lv); showBrief(); await new Promise(r => setTimeout(r, 300)); } const t = document.getElementById("toast"); if (t) t.style.display = "none"; }); await g.page.waitForTimeout(4500);
+  const n = await g.ev(() => leafPages.length); console.log(path.basename(page), "small phone pages", n);
+  for (const k of [0, 1]) { await g.ev(k => showLeafPage(k), k); await g.frames(4); await g.page.screenshot({ path: out + "/21-chronicle-small-phone-page" + (k + 1) + ".png" }); } await g.close();
+  g = await R.openGame(b, path.resolve(page), { w: 852, h: 393, touch: true, dpr: 3, name: "i15h", ua: devices["iPhone 15"].userAgent, standalone: true, insets: I, init: [[SEED]] });
+  await g.ev(() => { testUnlockAll = true; const lv = levelIndexOf("stepanakert92"); curLevel = lv; curEra = LEVELS[lv].era; curDiff = 1; resetGame(); overlayEl.classList.add("hidden"); document.body.classList.remove("onMenu"); for (const k of ["hidden","guards","ambush","hunters","adapt"]) markTrickSeen(k); waveIdx = 8; gold = 1250; hudCache.chips = null; syncHud(); });
+  await g.page.waitForTimeout(3500); await g.ev(() => waveInfoEl.querySelector(".moreChip").click()); await g.frames(5); await g.page.screenshot({ path: out + "/22-wave-list-phone.png" }); await b.close(); })().catch(e => { console.log("ERR", e.message); process.exit(1); });
