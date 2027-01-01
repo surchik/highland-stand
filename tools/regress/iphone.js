@@ -1118,6 +1118,15 @@ const LONG_TOAST = "The field is clear: tap or click Send Wave for wave 7, or sw
             for (const k of Object.keys(was.keep)) localStorage.setItem(k, was.keep[k]);
           }, was);
         }
+        // (polish 390: every field's page, for its ways on alone: the three above missed two fields out of three that failed in Palatino)
+        if (!C.upright) for (const id of (await g.ev(() => LEVELS.map(l => l.id))).filter(id => !["avarayr", "ani", "sis"].includes(id))) {
+          await g.ev(id => { const lv = levelIndexOf(id); localStorage.setItem("hs_unlocked_seen", JSON.stringify(LEVELS.slice(0, lv + 1).map(L => L.id))); if (lv > 0) localStorage.setItem(bestKey(lv - 1, LEVELS[lv - 1].era), "21");
+            photoStageBattle(lv, 20, {}); enemies = []; projectiles = []; lives = 17; victory(); endCelebration(); }, id);
+          await settle(3); await waitSettled();
+          await g.ev(() => { const b = $("ecBtn"); if (b && b.offsetParent) b.click(); }); await settle(4);
+          const v = await g.ev(() => ({ vic: overlayEl.classList.contains("victory"), out: [...document.querySelectorAll("#overlay .bigRow .big")].filter(b => b.offsetParent && b.getBoundingClientRect().bottom > __hsAudit.safe().b + 0.5).map(b => b.id) }));
+          if (!v.vic) fail("victory " + id, "no victory page"); else if (v.out.length) fail("victory " + id, "buttons below the screen's edge until the page is scrolled: " + v.out.join(", "));
+        }
       });
       // ---- the defeat page with its debrief, and the end of an endless stand ----
       await step("defeat", "defeat", async () => {

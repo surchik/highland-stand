@@ -10,6 +10,7 @@
 // busy machine is run again alone (--suite=N) before it is believed.
 const path = require("path");
 const os = require("os");
+require("./fonts/use");   // (Palatino's widths, as a phone draws the page)
 const { chromium } = require(process.env.PW_PATH || "playwright");
 const BUDGET_MS = 150000;   // (cycle 128: 135 -> 150. The same page ran suite 1 in 87 to 130 s across this session as the machine was loaded)
 

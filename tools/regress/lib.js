@@ -11,6 +11,7 @@
 "use strict";
 const path = require("path");
 const fs = require("fs");
+require("../fonts/use");   // (Palatino's widths, as a phone draws the page)
 const { chromium } = require(process.env.PW_PATH || "playwright");
 
 const ROOT = path.resolve(__dirname, "..", "..");

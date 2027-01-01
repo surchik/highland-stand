@@ -2,6 +2,7 @@
 // e.g. node tools/shot.js "shot=towers&lv=3" /tmp/t.png (lv also takes a battlefield's id: lv=ani)
 // An out file named .jpg is a JPEG at quality 88 (the share picture, og.jpg)
 const path = require("path");
+require("./fonts/use");   // (Palatino's widths, as a phone draws the page)
 const { chromium } = require(process.env.PW_PATH || "playwright");
 (async () => {
   const [query, out, w, h] = process.argv.slice(2);

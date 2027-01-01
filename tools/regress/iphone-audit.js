@@ -238,7 +238,7 @@ function install() {
     if (spec.primaryRequired && !prim.some(e => A.visible(e))) fails.push("no way forward is shown (" + [].concat(spec.primary).join(", ") + ")");
     // the text: at least 11 px, not cut off, not under a control or anything else, out of the safe area
     const textRoots = spec.text === undefined ? [root] : qsa(spec.text);
-    const small = new Map(), cut = new Set(), under = new Set(), banded = new Set();
+    const small = new Map(), cut = new Set(), under = new Set(), banded = new Set(), torn = new Set();
     for (const tr of textRoots) {
       const walker = document.createTreeWalker(tr, NodeFilter.SHOW_TEXT);
       for (let n = walker.nextNode(); n; n = walker.nextNode()) {
@@ -251,6 +251,12 @@ function install() {
         if (fs < 10.95) { const k = fs.toFixed(1); if (!small.has(k)) small.set(k, []); if (small.get(k).length < 3) small.get(k).push(snip); }
         const range = document.createRange();
         range.selectNodeContents(n);
+        // (polish 390) a word torn between two lines without a hyphen ("spee / d"): its first and last letters stand on different lines
+        if (/\n/.test(n.nodeValue) === false || cs.whiteSpace.indexOf("pre") < 0) for (const m of n.nodeValue.matchAll(/[\p{L}\p{N}]{2,}/gu)) {
+          const w = document.createRange(); w.setStart(n, m.index); w.setEnd(n, m.index + m[0].length);
+          const q = [...w.getClientRects()].filter(q => q.width > 0.5);
+          if (q.length > 1 && q[q.length - 1].top > q[0].top + q[0].height * 0.6) torn.add(m[0] + ' in "' + snip + '"');
+        }
         const passes = cs.pointerEvents === "none";
         for (const lr of range.getClientRects()) {
           if (lr.width < 2 || lr.height < 2) continue;
@@ -279,6 +285,7 @@ function install() {
     }
     for (const [fs, list] of small) fails.push("text at " + fs + " px (needs 11): " + list.map(s => '"' + s + '"').join(", "));
     if (cut.size) fails.push("text cut off: " + [...cut].slice(0, 4).join("; ") + (cut.size > 4 ? "; and " + (cut.size - 4) + " more" : ""));
+    if (torn.size) fails.push("words torn between two lines: " + [...torn].slice(0, 4).join("; ") + (torn.size > 4 ? "; and " + (torn.size - 4) + " more" : ""));
     if (under.size) fails.push("text covered: " + [...under].slice(0, 3).join("; ") + (under.size > 3 ? "; and " + (under.size - 3) + " more" : ""));
     if (banded.size) fails.push("text runs off the screen or into the safe area: " + [...banded].slice(0, 3).map(s => '"' + s + '"').join(", "));
     // a layer over the field that takes no taps must not hide a control either
