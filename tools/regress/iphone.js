@@ -92,7 +92,7 @@ const LONG_TOAST = "The field is clear: tap or click Send Wave for wave 7, or sw
     const shotName = (label) => C.key + " " + label;
     // a failure of a state; the same failure on the pages of one leaf or the steps of the coach is told once, with
     // the pages or steps it was seen on
-    const raw = [];
+    const raw = [], walked = [];   // (walked: the states by name, one line a size: the same page gave 516 or 522 of them and nothing said which)
     const fail = (label, m) => { raw.push({ label, m }); };
     const groupOf = (label) => { const p = /^(.*?) page (\d+)$/.exec(label); if (p) return [p[1], "page " + p[2]]; const c = /^coach (\d+ \S+)$/.exec(label); return c ? ["coach", c[1]] : [label, ""]; };
     const flush = () => {
@@ -103,6 +103,7 @@ const LONG_TOAST = "The field is clear: tap or click Send Wave for wave 7, or sw
         if (sub) by.get(k).subs.push(sub);
       }
       counts[C.key] = by.size;
+      console.log("STATES " + C.key + " " + walked.length + ": " + walked.join("; "));
       for (const { gr, m, subs } of by.values()) fails.push(tag + " " + gr + (subs.length ? " (" + (subs[0].startsWith("page") ? "pages " + subs.map(x => x.slice(5)).join(", ") : subs.join(", ")) + ")" : "") + ": " + m);
     };
     const open = async () => {
@@ -118,7 +119,7 @@ const LONG_TOAST = "The field is clear: tap or click Send Wave for wave 7, or sw
     const shown = async (sel) => !(await hidden(sel));
     // one state held to the bar; a photo of it under --shots when it fails, and under --photos always
     const check = async (label, spec) => {
-      states++;
+      states++; walked.push(label);
       let res;
       try { res = await g.ev(spec => __hsAudit.check(spec), spec); } catch (e) { res = { fails: ["the check failed: " + e.message.split("\n")[0]], notes: [] }; }
       for (const f of res.fails) fail(label, f);

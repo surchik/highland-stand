@@ -66402,7 +66402,7 @@ function unitGapSprite(c, r) {
 }
 function unitSprite(key, q, look, mirrored, paint) {
   const light = unitLightBucket(timeOfDay());
-  key += "|" + light;
+  key += "|" + light + (unitSoftRim(light) ? "~" : "");
   let sprite = UNIT_SPRITES.get(key);
   if (sprite) {
     // a pose still in use moves to the young end of the map, so the cap only ever drops idle ones
@@ -66496,6 +66496,8 @@ function unitLightBucket(tod) {
 // edge that faces the sun (the silhouette minus itself shifted down-right). The rim is warm white
 // by day, orange at dusk and pale blue under the moon; hard highlights are left to the metal
 // the painters put them on.
+const UNIT_RIM_HARD = [[1, 1]], UNIT_RIM_SOFT = [[0.5, 0.3], [1.05, 0.26], [1.8, 0.5, 1], [3, 0.5, 1]];   // [how far in, how strong, blended with the cloth]
+function unitSoftRim(light) { return light !== "day" && !night92Held(); }
 function unitLightSprite(c, q, look, ox, oy, light) {
   const w = c.width, h = c.height;
   const g = c.getContext("2d");
@@ -66529,15 +66531,23 @@ function unitLightSprite(c, q, look, ox, oy, light) {
   // moonlight has to survive the night's blue wash, so its rim is cut a little broader
   if (unitNoRim) { g.globalCompositeOperation = "source-over"; return; }
   const inner = unitInkW * q * 0.5 + 0.4, outer = inner + Math.max(1.2, q * 0.95) * (tone.wide || 1);
-  const rim = unitMask(w, h);
-  rim.drawImage(c, inner, inner);
-  rim.globalCompositeOperation = "destination-out";
-  rim.drawImage(c, outer, outer);
-  rim.globalCompositeOperation = "source-in";
-  rim.fillStyle = tone.rim;
-  rim.fillRect(0, 0, w, h);
-  g.globalAlpha = tone.rimA;
-  g.drawImage(unitMaskCanvas, 0, 0);
+  // (polish 387) by night and at dusk the band was a second pale line beside a foe's edge (unitEdgeSprite), the ink between the two: "a doubled, slightly
+  // misregistered edge" (four judges of four, round 41). There it is laid in steps now, brightest at the ink and fading over the form: light, and no line
+  const steps = unitSoftRim(light) ? UNIT_RIM_SOFT : UNIT_RIM_HARD;
+  for (const [far, a, own] of steps) {
+    const rim = unitMask(w, h), to = inner + (outer - inner) * far;
+    rim.drawImage(c, inner, inner);
+    rim.globalCompositeOperation = "destination-out";
+    rim.drawImage(c, to, to);
+    rim.globalCompositeOperation = "source-in";
+    rim.fillStyle = tone.rim;
+    rim.fillRect(0, 0, w, h);
+    // (the wide steps brighten the cloth's own colour: laid on as paint they were a grey haze over black hats and dark coats)
+    if (own) { rim.globalCompositeOperation = "destination-in"; rim.drawImage(c, 0, 0); g.globalCompositeOperation = "overlay"; }
+    g.globalAlpha = tone.rimA * a;
+    g.drawImage(unitMaskCanvas, 0, 0);
+    if (own) g.globalCompositeOperation = "source-atop";
+  }
   g.globalAlpha = 1;
   g.globalCompositeOperation = "source-over";
 }
