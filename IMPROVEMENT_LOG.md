@@ -6093,3 +6093,58 @@ Two batches, landed as one: the cure first written for 388 was green in a full r
 - On the working branch only, not published.
 - **The phone's tower panel is left where it is**: head, foot, side column and sheet have all been tried (polish 17 to 355), each faulted by both readers of its time. It is a trade, not an oversight. Spacing on the road is a rule (RULESET 4, the owner's word).
 - **Next**: the whole game judged fresh on this page.
+
+## Cycle 21 (polish 393): pictures and names that agree, 1 January 2027
+
+- **The whole game judged fresh after cycles 19 and 20** (2 reviewers, 30 pictures): **8.1 and 7.8** overall, against 8.2 and 8.0 before them. Flat within the noise: the faults mended did not come up again, others took their place. The goal of 9 is not reached. This cycle takes what both reviewers named and drawing or wording can mend.
+- **What changed**:
+  - Four new foe pictures: the Itu'aean Archers carry a bow (they wore the sabre man), the Emir's Mamluk Guard is a mailed man with a mace, the Mamluk Sappers carry a pick and the Smoke-and-Ladder Party is a ladder on a wall (all three wore the siege cart). The siege cannon and siege gun before 1900 show a gun.
+  - "×2 Emir Qalawun": the last wave of every field has two commanders, and one man cannot come twice. The forecast and the defeat report say "Qalawun and deputy" (for a king, "and general"); from 1988 the "commander" is a battery or a column, and stays as it was. The count itself is a rule and is unchanged.
+  - The black hourglass beside a slowed foe, explained nowhere, is a snowflake where the age has the Frost and two blue arrows down where it has none. A tap names it.
+  - The last stand's rim is a dark red and no longer turns 1992's snow pink.
+  - On phones: the walnut side panels reach the top of the screen (two black blocks stood there); the zoom button is 40 points to the eye and still 44 to the finger; "Howitzer" stays on its rail; the wave's notice takes the place of the note under the counter (Mari, Sis) for the seconds it is up, over the sky, where it hid three towers and the commander's head.
+  - The chronicle's Council button has the bevel and rim of its neighbours.
+- **Blind judges, twice** (docs/wip/screens/result-5.json and result-6.json). First round: overall 7.4 to 7.9, 4 of 4 prefer it, 25 of 28 pairs, and four faults of mine: the snowflake on fields without the Frost (4 of 4), the zoom button at 36 points (3 of 4), "Strike" for the Howitzer (3 of 4), a cramped commander's label (3 of 4). All mended and judged again on the exact page: overall **6.9 to 7.75**, clarity 6.9 to 7.75, layout 6.75 to 7.5, finish 7.25 to 8.0; 4 of 4 prefer it, **28 of 28 pairs**.
+- **What they still find in both**: units, bars and towers piled up (4 of 4, medium; spacing is a rule); the phone's crammed header and the ambush chip without a word (medium); small print on a desktop (medium). The notice still clips the heads of two price boards on Mari when it has two lines, which a player sees once (2 of 4).
+- **Fight checks** (on the page before the four mends): 17 fields of random play, 42,500 frames, no throw; late shots 24,752 frames, pass; the battle sum is the old page's to the last digit (1596163960). Ruleset 3 unchanged.
+- **Guard**: self-test 3 now fails when a foe wears another's picture (guard, sapper, ladder party, cannon, archer), when a picture is missing, or when two commanders go by one man's name.
+- On the working branch only, not published.
+
+## Cycle 22 (polish 394): the phone's header and a desktop's small print, 1 January 2027
+
+- **What the judges of cycles 19 to 21 kept naming in both versions**, and drawing could mend:
+  - The ambush warning on a phone's strip was a road with no word: "its meaning has to be guessed". It says "Ambush" on phones 800 points wide and more. On the smaller ones the word cost a foe its chip on 36 of 40 such waves, so they keep the road.
+  - "+2 more" filled its button from edge to edge: "+2" stands over "more" now, in larger letters. "Auto" is clear of its button's rim.
+  - On a desktop the "NEW PAD" tab is as wide as its board and its words a step larger; "Stone Breastwork" stays on its rail; the wave's notice stands beside the note under the counter where there is room for both, and below it where there is not, so it no longer cuts off the far price board on Mari.
+- **Blind judges, twice** (docs/wip/screens/result-7.json and result-8.json). First round: overall 7.25 to 7.75, 4 of 4 prefer it, 21 of 24 pairs. They faulted "+2" beside the list mark with "more" under both (3 of 4, low) and "Ambush" tight in its chip (2 of 4, low): mended. Second round: overall **7.1 to 7.6**, clarity 7.1 to 7.6, layout 7.0 to 7.5, finish 7.5 to 8.0; 4 of 4 prefer it, 20 of 24 pairs, the other 4 (an early wave on a desktop) show no difference.
+- **After the second round** the word's chip closes up with its row where that shows one more foe: on 40 warned waves no phone of 852 or 932 points shows fewer foes than before (it was 4 and 2 waves).
+- **What they still find in both**: units, bars and towers piled up (4 of 4, medium; spacing is a rule); the small phone's ambush chip without a word (4 of 4); the two-line notice over two price boards on Mari's phone screen (4 of 4, medium; a player sees its second line once).
+- **A fault of mine the regression caught**: the notice was first placed beside the note on every window from 1440 points, whatever its length, and self-test 1 stopped it. The page measures the two now; 18 cases (6 windows, 3 lengths) show no overlap, and the self-test checks a short notice and the longest.
+- The judged pictures are the committed page's to the pixel, but for the closed-up strip on Mari's phone screen (above), which no judge has seen.
+- On the working branch only, not published.
+
+## Cycle 23 (polish 395): the title page on a desktop, 1 January 2027
+
+- **Why**: the fresh reviews named the title page's loose composition (the map lower than the column beside it, an empty band over and under it), dim names on the map, and the daily's rules broken as "The / same for everyone".
+- **What changed**:
+  - On a wide window the map's top lies on the chapters' first line, and under it stands a row of the chapter's battlefields (name, date, stars or lock, best wave), ending on the march button's line. A press on one chooses it, as on the phone. The side column no longer lists them again; on a laptop that gives the chapter's words their place back.
+  - The map keeps 62 points from the left edge as from the right, clear of the corner pieces. On windows 1,000 points tall the chapter rows and words are larger and the words stand under their own button.
+  - Locked battlefields and regions are written in a full brown, "Aragats" stands clear of its mountain on a phone, a taller phone's three cards are set larger, and the daily's rules break between their parts.
+- **Blind judges, twice** (docs/wip/screens/result-9.json and result-10.json; five screens). First round 7.25 to 8.1, 20 of 20 pairs, three faults of mine: a card on the corner piece (3 of 4), the same stars twice (4 of 4), a hole in a large window's column (4 of 4, in both pages). Mended and judged again on the exact page: overall **7.25 to 8.0**, clarity 7.5 to 8.0, layout **6.75 to 8.1**, finish 7.4 to 8.4; 4 of 4 prefer it, **20 of 20 pairs**.
+- **Guard**: the map suite fails when the map leaves the chapters' line, the row leaves the march button's, or a battlefield's name or date is cut (the page before fails three of these checks).
+- **Fight checks on the joint page of cycles 21 to 23**: 17 fields of random play, 42,500 frames, no throw; late shots 24,752 frames, pass; the battle sum unchanged (1596163960). Ruleset 3 unchanged.
+- **Regression** (one run for cycles 21 to 24, on the committed page): PASS. Unit 439, SQL 1072, self-tests 46, 58 and 105, 8 saved battles, iPhone 534 and 538 states, the platform flow, 16 of 16 suites. A first run on cycles 21 to 23 failed on self-test 1 (the notice over the note, cycle 22) and was stopped for the mend.
+- On the working branch only, not published.
+- **Next**: choices that can be made and look switched off (Easy, Hard, a finished chapter), two lit cards for one battlefield.
+- **Correction, found in cycle 26**: on a computer the title layout judged here did not show on a plain load of the page, only on coming back to the map from a battle. The judges' pictures came from the photo mode, which opens the map another way. Mended in cycle 26.
+
+## Cycle 24 (polish 396): what can be pressed looks it, 1 January 2027
+
+- **Why**: cycle 23's judges found, in both pages, that Easy, Hard and a finished chapter share the dim brown of locked rows (3 of 4, medium), and that the chosen battlefield has two lit cards on a desktop (4 of 4).
+- **What changed**: difficulties and open chapters have lighter wood, a bronze rim and pale letters, and locked rows lie flat and dark. The side panel that tells of the chosen battlefield is a plain plate, not a lit card; on a laptop it names the hero instead of the battlefield a fourth time. Battlefields won in earlier chapters are written in a dark red on the map (a phone's were a pale pink-brown). On windows 1,000 points tall the battlefields' cards have larger letters and stars.
+- **Blind judges** (4; four screens; docs/wip/screens/result-11.json): overall **7.5 to 8.4**, clarity **7.1 to 8.4**, layout 8.0 to 8.0, finish 8.0 to 8.5; 4 of 4 prefer it, **16 of 16 pairs**.
+- **What they still find**: small secondary print on desktops (4 of 4, medium); a laptop's side panel has no heading (3 of 4, low, new); the phone's map is crowded around Aragats (2 of 4).
+- No rule changed: ruleset 3, pin a8202e54.
+- **Regression** (one run for cycles 21 to 24, on the committed page): PASS. Unit 439, SQL 1072, self-tests 46, 58 and 105, 8 saved battles, iPhone 534 and 538 states, the platform flow, 16 of 16 suites. A first run on cycles 21 to 23 failed on self-test 1 (the notice over the note, cycle 22) and was stopped for the mend.
+- On the working branch only, not published.
+- **Correction, found in cycle 26**: on a computer the title layout judged here did not show on a plain load of the page, only on coming back to the map from a battle. The judges' pictures came from the photo mode, which opens the map another way. Mended in cycle 26.

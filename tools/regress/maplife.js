@@ -136,6 +136,18 @@ const SIZES = [
         for (let a = 0; a < names.length; a++) for (let b = a + 1; b < names.length; b++) ok(!over(boxes[names[a]], boxes[names[b]]), names[a] + " and " + names[b] + " lie apart");
         const inside = await g.ev(() => { const r = $("worldMap").getBoundingClientRect(); return r.left >= 20 && r.top >= 20 && r.right <= innerWidth - 20 && r.bottom <= innerHeight - 20; });
         ok(inside, "the map lies inside the page's frame");
+        // (polish 395) the map and its row of battlefields share the column's top and foot
+        const row = await g.ev(() => {
+          const R = e => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; };
+          const tabs = [...document.querySelectorAll("#mapLegend .mlTab")];
+          return { map: R($("worldMap")), leg: R($("mapLegend")), first: R(document.querySelector("#chapterTabs .chTab")), go: R($("startBtn")),
+            n: tabs.length, cut: tabs.filter(t => t.scrollHeight > t.clientHeight + 1 || [...t.children].some(c => c.scrollWidth > c.clientWidth + 1 && getComputedStyle(c).overflow === "hidden")).map(t => t.textContent) };
+        });
+        ok(row.n >= 3, "the chapter's battlefields stand in a row under the map (" + row.n + ")");
+        ok(Math.abs(row.map.t - row.first.t) <= 12, "the map's top lies on the chapters' first line (" + (row.map.t - row.first.t).toFixed(1) + " px off)");
+        ok(Math.abs(row.leg.b - row.go.b) <= 4, "the row's foot lies on the march button's (" + (row.leg.b - row.go.b).toFixed(1) + " px off)");
+        ok(row.leg.t >= row.map.b + 4, "the row lies under the map");
+        ok(!row.cut.length, "no battlefield's words are cut in the row: " + row.cut.join(", "));
       }
 
       // ---- it stops under Settings, while the page is hidden, and on a chronicle ----
