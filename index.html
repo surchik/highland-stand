@@ -59727,7 +59727,7 @@ function paintPost(kind, lvl, spec) {
 // in a portrait (the tile, the panel) two of the age's men stand before the post
 function postLive(t, cx) {
   if (t.pad >= 0) return;
-  const men = [{ x: t.x - 24, y: t.y + 14, face: 1 }, { x: t.x + 10, y: t.y + 18, face: -1 }];
+  const men = [{ i: 0, x: t.x - 24, y: t.y + 14, face: 1 }, { i: 1, x: t.x + 10, y: t.y + 18, face: -1 }];
   // (polish 321) "their saturated blue rally rings ... read like selection rings" on a phone's rail (review of 320): bare there
   for (const m of men) drawPostMan(Object.assign({ state: "stand", swing: 0, walk: 0, hp: 1, max: 1, bare: t.bare }, m), cx.time);
 }
@@ -59764,14 +59764,75 @@ const POST_PAL = ["#8e2b22", "#e8c15a"];
 // Artsakh)
 const POST_ARM = { halidzor: "sabre", van: "bayonet", musadagh: "fire", sardarapat: "bayonet", stepanakert92: "ak", shushi: "ak", stepanakert23: "ak" };
 let postLookCache = null;
-function postLook() {
+// (polish 386) the three men of a modern Post were one drawing three times over: "near copies in the same pose ... stiff blocks" (four judges of four, round 40). Each has
+// his own cloth, cap and face now, as the few who stood there had; the coats are shorter and a step lighter than the commander's, so that there are legs under them and
+// drawing in them by night. Still his men: the arm is the field's, and none wears the foe's colours
+const POST_MEN = {
+  halidzor: [{ coat: "#4c5d8c", trou: "#5a483a", hem: -5.6 }, { coat: "#85613f", sash: "#3f5f86", trou: "#4c4a4c", hem: -6, head: { beard: "none", tache: true, fur: "#6b4e36", crown: "#3f5f86" } },
+    { coat: "#5f7057", sash: "#c08a3a", trou: "#55442f", hem: -5.4, head: { beard: "hero", fur: "#5a4434", crown: "#b5793a" } }],
+  van: [{ coat: "#5a5350", trou: "#57504a", boot: "#43342a", hem: -6.8, head: { cap: "#6b645e" } }, { coat: "#7a5c40", trou: "#4f4b4c", boot: "#43342a", hem: -6.2, bando: 1, head: { cap: "#6a5444", beard: "hero", tache: false } },
+    { coat: "#4f6070", trou: "#5c5142", boot: "#43342a", hem: -7, bando: 1, head: { cap: "#85694a", tache: false } }],
+  musadagh: [{ coat: "#8a7052", trou: "#5c5046", hem: -5.8 }, { coat: "#6b6a58", sash: "#8e3f30", trou: "#6a5843", hem: -6.4, head: { beard: "none", tache: true, fur: "#5c4836" } },
+    { coat: "#9a8a6a", sash: "#4a5c70", trou: "#4f4a44", hem: -6, head: { helm: "hfCap", cap: "#6e6456", beard: "hero" } }],
+  sardarapat: [{ coat: "#827b6c", trou: "#5a584a", boot: "#3c312a", hem: -5, scabbard: null }, { coat: "#66727c", trou: "#56503f", boot: "#3c312a", hem: -6.4, scabbard: null, bando: 1, head: { helm: "papakha", fur: "#7a6a58", beard: "hero", tache: false, crown: null } },
+    { coat: "#8d6f50", trou: "#565a5c", boot: "#3c312a", hem: -6, scabbard: null, bando: 1, head: { helm: "hfCap", cap: "#6d6656", tache: false } }],
+  stepanakert92: [{ boot: "#40372e" }, { coat: "#6d5844", boot: "#40372e", trou: "#5c6064", hem: -7, rig: "#6a6248", head: { helm: "hfCap", cap: "#5c5a54", beard: "hero", tache: false } }, { coat: "#87845f", boot: "#40372e", head: { helm: "hfHelmet", shell: "#5f6844", tache: false } }],
+  shushi: [{ coat: "#727849" }, { coat: "#6a7150", vest: "#6f6848", head: { shell: "#5f6a46" } }, { coat: "#7b7f56", vest: "#46503a", head: { shell: "#4c573c", tache: true } }],
+  stepanakert23: [{ coat: "#7d5d42", trou: "#5c564a" }, { coat: "#5d6a58", trou: "#5a4c3e", head: { shell: "#66704a", tache: false, beard: "hero" } }, { coat: "#8a4f3c", trou: "#4f535a", head: { helm: "hfCap", cap: "#5a5a58", tache: false } }],
+};
+function postLook(v) {
   const lk = heroLook();
   if (!lk) return null;
-  if (postLookCache && postLookCache.of === lk) return postLookCache.look;
-  const look = Object.assign({}, lk, { id: lk.id + "-man", glasses: false, boards: null, pistol: false, strap: false,
-    arm: POST_ARM[THEME && THEME.id] || lk.arm, coat: toneHex(lk.coat, -6), coatShade: toneHex(lk.coatShade, -6) });
-  postLookCache = { of: lk, look };
-  return look;
+  if (!postLookCache || postLookCache.of !== lk) {
+    const own = POST_MEN[THEME && THEME.id] || [{}];
+    postLookCache = { of: lk, men: own.map((o, n) => {
+      const look = Object.assign({}, lk, { glasses: false, boards: null, pistol: false, strap: false }, o,
+        { id: lk.id + "-man" + n, arm: POST_ARM[THEME && THEME.id] || lk.arm, head: Object.assign({}, lk.head, o.head) });
+      if (!o.coat) look.coat = toneHex(lk.coat, -6);
+      look.coatShade = shade(look.coat, -34);
+      return look;
+    }) };
+  }
+  return postLookCache.men[(v || 0) % postLookCache.men.length];
+}
+// how he stands: w the spread of his feet (the near one before the other, or behind), lean his weight on the blow, rot and dx where the weapon is held.
+// In the line at ease, weapon drawn back against a foe, and the blow
+const POST_STANCE = [
+  [{ w: 0, lean: 0, rot: 0, dx: 0 }, { w: 0.06, lean: -0.02, rot: -0.34, dx: 0 }, { w: -0.05, lean: 0.02, rot: 0.24, dx: 0 }],
+  [{ w: 0.9, lean: 0.1, rot: 0.14, dx: -0.8 }, { w: 0.78, lean: 0.04, rot: -0.14, dx: -1.2 }, { w: -0.62, lean: 0.14, rot: 0.32, dx: -0.4 }],
+  [{ w: 0.95, lean: 0.2, rot: 0, dx: 0.6 }, { w: 0.85, lean: 0.16, rot: 0.06, dx: 0.4 }, { w: -0.9, lean: 0.24, rot: -0.07, dx: 0.8 }]];
+let hfLegsOf = null;   // (whose trousers the legs are painted in, where it is not the commander's)
+function postPaintModern(lk, v, walking, wave, lift, fight, blow, end) {
+  const P = POST_STANCE[walking || !fight ? 0 : blow ? 2 : 1][v], blade = lk.arm === "sabre" || lk.arm === "shashka";
+  const lean = walking ? UNIT_HERO_LEAN : P.lean, sway = walking ? wave : fight ? -P.lean * 3 : 0;
+  const tip = () => { uc.translate(0, -9); uc.rotate(lean); uc.translate(0, 9); };
+  hfLegsOf = lk;
+  try {
+    uc.save(); tip(); hfBack(lk, sway); uc.restore();
+    unitPaintHeroLegs(walking ? wave : P.w, walking ? lift : 0, walking ? 4.4 : P.w > 0.2 ? 6.6 : 4.9);
+    uc.save(); tip();
+    hfTorso(lk, sway);
+    const pose = hfArmPose(lk, blow ? 0.15 : 0);
+    // (a sabre is raised before the cut and low after it: it hung before and rose on the blow. A rifle against a foe above stops short of the man's own face)
+    const at = blade && fight ? (blow ? -0.12 : -1.3) + (blow && end > 0 ? 0.47 : end * 0.35) + P.rot * 0.6 : pose.rot + end * 0.5 + P.rot;
+    const rot = (blade ? at : Math.max(-1, at)) - lean, dx = pose.dx + P.dx;
+    if (blade) {
+      // the free hand on the sash, or thrown out behind him as he strikes
+      if (fight) { uLine([-3.4, -15.4, -7.2, -13.6, blow ? -9.6 : -8.4, blow ? -15.4 : -10.6], hfArmHex(lk, true), 2.6); uDisc(blow ? -9.9 : -8.5, blow ? -15.9 : -10.1, 1.4, UNIT_COLORS.skin); }
+      else hfFarArm(lk);
+    }
+    uc.save();
+    uc.translate(3.2, -14.6); uc.rotate(rot); uc.translate(dx, 0);
+    hfArm(lk, pose.flash);
+    uc.restore();
+    if (!blade) {
+      // both hands on the rifle: this one at the small of the stock (it lay on the belt while he thrust with the other)
+      const c = Math.cos(rot), n = Math.sin(rot), u = dx - 1.2, w = 1.5, hx = 3.2 + u * c - w * n, hy = -14.6 + u * n + w * c;
+      uLine([-3.3, -15.3, (hx - 3.3) / 2 - 1.5, Math.max(-11.6, (hy - 15.3) / 2 + 3), hx - 0.6, hy + 0.3], hfArmHex(lk, true), 2.6);
+      uDisc(hx, hy, 1.45, UNIT_COLORS.skin);
+    }
+    uc.restore();
+  } finally { hfLegsOf = null; }
 }
 function postModern() { return eraAge(curEra) >= 4 && !!heroLook(); }
 // the weapon the men's blows sound with
@@ -59843,10 +59904,10 @@ function drawPostMan(m, time, seat) {
     ctx.lineWidth = Math.max(1.4, 1.5 * k);
     ctx.stroke();
   }
-  const plk = modern ? postLook() : null, era = curEra;
+  const v = modern ? ((m.i | 0) % 3 + 3) % 3 : 0, plk = modern ? postLook(v) : null, era = curEra, fight = modern && !walking && (!!held || (m.swing > 0 && !!seat));
   // (polish 323) a rail tile's men are baked without the sun's rim, which at a tile's size read as "stray pale outline
   // strokes on the two riflemen" (review of 322)
-  const key = "post|" + (plk ? plk.id : "e" + era) + (walking ? "w" : "i") + face + (end ? "e" + end : "") + "|" + frame + "|" + sw + "|" + step + (m.bare ? "|b" : "|rim" + (timeOfDay().snow ? "S" : ""));
+  const key = "post|" + (plk ? plk.id : "e" + era) + (walking ? "w" : fight ? "f" : "i") + face + (end ? "e" + end : "") + "|" + frame + "|" + sw + "|" + step + (m.bare ? "|b" : "|rim" + (timeOfDay().snow ? "S" : ""));
   const look = modern ? UNIT_POST_LOOK : end ? UNIT_LOOKS.footEnd : UNIT_LOOKS.foot;
   unitNoRim = !!m.bare;
   // (polish 382) and the garrison's blue about the man himself, as a foe has his red: in a fight the two stood in one dark knot (Van, Sardarapat,
@@ -59858,13 +59919,7 @@ function drawPostMan(m, time, seat) {
     const wave = Math.sin(unitPhase);
     unitFace(face);
     if (plk) {
-      hfBody(plk, walking ? wave : 0, walking ? wave : 0, walking ? Math.cos(unitPhase) : 0);
-      uc.save();
-      uc.translate(3.2, -14.6);
-      const pose = hfArmPose(plk, sw ? 0.15 : 0);
-      uc.rotate(end > 0 && sw && (plk.arm === "sabre" || plk.arm === "shashka") ? 0.35 : pose.rot + end * 0.5); uc.translate(pose.dx, 0);
-      hfArm(plk, pose.flash);
-      uc.restore();
+      postPaintModern(plk, v, walking, wave, Math.cos(unitPhase), fight, sw, end);
     } else if (end) {
       const kit = POST_KITS[era] || POST_KITS[0];
       unitBlow = sw ? 2 : 1; if (!walking) unitPhase = sw ? Math.PI / 2 : -Math.PI / 2;
@@ -70165,7 +70220,7 @@ function unitPaintHeroCape(sway, tint) {
 
 // one armoured leg through hip, knee and ankle; the boot points the way he faces
 function unitPaintHeroLeg(hipX, hipY, kneeX, kneeY, footX, footY, far) {
-  const hl = heroLook();
+  const hl = hfLegsOf || heroLook();
   if (hl) { hfLeg(hl, hipX, hipY, kneeX, kneeY, footX, footY, far); return; }
   if (heroClassic().trou) { hfLeg(heroClassic(), hipX, hipY, kneeX, kneeY, footX, footY, far); return; }   // (polish 360) cloth, mail or bare under a long hem
   const C = heroColors();
