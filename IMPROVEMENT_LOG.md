@@ -6058,3 +6058,38 @@ Two batches, landed as one: the cure first written for 388 was green in a full r
 - **Full regression on this exact page: PASS.** Unit 439/0, SQL 1072/0, self-tests 46, 105 and 58, 8 fixtures, iPhone 534 states in Palatino and 538 in Noto with 0 fails, p0, 16 of 16 suites in 1775 s. Ruleset 3 unchanged.
 - On the working branch only, not published: the live game keeps the crash of cycle 10, the changing page count, and these low buttons, until the owner says to publish.
 - **Next**: the whole game was judged fresh in the right font on this page, 8.2 and 8.0 overall (next entry); then the small phone's half-empty pages and whatever that review puts first.
+
+## Cycle 19 (polish 391): what two fresh reviewers saw in the right font, 1 January 2027
+
+- **The whole game, judged for the first time in the font its players see** (30 pictures, 2 reviewers who know nothing of its making): overall **8.2 and 8.0** (visual 8.5 and 8.2, layout 7.9 and 7.8, clarity 7.9 and 7.8, mobile 8.0 and 7.8, polish 7.9 and 7.7, story 9.0 and 8.9). The round before gave 7.5 and 8 to pictures in the wrong font, so the step is partly the camera's. **The goal of 9 is not reached**, and story alone stands near it. These scores were given before the changes below.
+- **Mended, each named by both reviewers**:
+  - The card that explains a new enemy tactic scrolled on a phone and hid its history line. Measured over all 27 cards on seven phones: up to 13 of 27 scrolled on a phone before, none now, in Palatino and in Noto. Its three heads stand beside their words.
+  - The phone's War Council named none of its 25 medals. Each has a word now where the Council's box is 341 points high or more; lower ones (Safari on an iPhone 15, the smallest phone) have no room and stay without.
+  - "Self-Defense" stood in a style of its own on the tower rail: a point too wide for its plate in Palatino. It is "Defenders".
+  - The desktop's forecast: names 14 px where they were 15, set less tight, the bow's disc clear of them.
+- **Mended, named by one**: text riding high in its boxes in the Council (the page measures the player's own font and moves it down by that much); "Wave 11 of 11" under three empty stars says "Best: wave 11 of 11"; "Theodoros" closes up inside the rail. And one that the judges found, older than this cycle: on a low screen the hero's name ran into the count of foes left.
+- **Blind judges on the exact page** (4; 7 pairs, phones; docs/wip/screens/result-3.json): overall **6.5 to 8.0**, clarity 6.9 to 8.1, layout 6.4 to 7.9, finish 6.5 to 7.9; 4 of 4 prefer it, 28 of 28 pairs. A first round (6.9 to 7.75) found two faults of mine, 4 of 4, medium: prices over the emblems and words on the rings. Both mended. In that round all four called the desktop's forecast "the same": that change is too small to see, and is no gain.
+- **Tried and withdrawn**: "1 Hard" beside "6/51" on the phone, to explain the seventh star to spend: it pushed the plaque over the Story button.
+- **Left as it is, with the reason**: the phone's tower panel over the skyline (both, high and medium). Its place is already weighed for each tower between head and foot by the roads, foes, bars and towers it would hide; another place covers something else.
+- **The judges' remaining faults**: the medals are 36 points and the grid is dense; three are called "Masteries"; no numerals on them to match the list (one judge, medium); the card cuts across the top bar on a low screen (4 of 4, medium, as before).
+- **A hole in my own gate, closed**: the regression script ended with the suites' "16/16 passed" and exit code 0 while a self-test above them had failed. It has one verdict now, and was proved both ways. It cost nothing this time only because the log was read from the top.
+- **The repaired script paid for itself at once**: the first regression of this page stopped at self-test 2 with three failures. Two had one cause: the words went by the window's height, not the Council's own box (they go by the box now, as the branches' names do, and an Android phone of 800 by 360 gained them). The third is the test's own rule that a short name be a word of the long one: "Defenders" for the Self-Defense Squad is let through by name, the one exception. On the two phones of the judged pairs nothing else moved; the low boxes (341 to 349 points) were looked at, not judged.
+- **The regression** ran on this cycle and the next together; its figures stand there.
+- On the working branch only, not published.
+- **Next**: units, bars and towers piling up (both reviewers, high, and every judge): what drawing alone can do about it; the notices between waves; the smoke that hides the men inside it.
+
+## Cycle 20 (polish 392): signs, smoke and a stray pole, 1 January 2027
+
+- **From the same whole-game review**, what both reviewers or one of them named and drawing alone could mend:
+  - The sign on the flankers' way across ("Assyrian Flankers cross here · wave 6") lay under the field's rim and light, so its left end faded; on a phone it covered 680 picture pixels of road. It is laid last now, on a solid plate, in two lines on a phone: 354 picture pixels. The commander stands before it (it thins where he is).
+  - "After upgrade" under a tower had a pole down to its ring, "looking like a drawing error". Gone where the name stands beside its tower; its dashed swatch is the ring's own. A name on or near its ring keeps its short leader.
+  - The ladder party's smoke was darkened twice after dark, once by itself and once by the night. It is thinner and paler at night; by day as before. Smoke still blinds towers by the same rule.
+  - "Sevan" and "Lake Van" stand inside their lakes on the map. The Council says "each age's own tower costs 10% less" and "All three kinds" on the phone too.
+- **Blind judges** (4; 7 pairs; docs/wip/screens/result-4.json): overall **7.5 to 8.0**, clarity 7.4 to 8.0, layout 7.25 to 7.75, finish 7.6 to 8.25; 4 of 4 prefer it, 24 of 28 pairs, the other 4 (the phone's tower panel) show no difference. The Council's words are not in the pairs.
+- **What they still find in both**: units, bars and towers piled up (4 of 4, medium); the phone's tower panel over two towers (4 of 4, medium). New: the sign still hides the road's first stretch (2 of 4, low).
+- **Fight checks**: 17 fields of random play, 42,500 frames, no throw; late shots 24,752 frames, pass; the battle sum is the old page's to the last digit (1596163960). Ruleset 3 unchanged.
+- **Full regression on the exact page of cycles 19 and 20 together: PASS.** The script parses; unit tests 439 of 439; SQL 1,072 of 1,072; self-tests 46, 58 and 105 checks; 8 fixtures; iPhone suite 534 states in Palatino's widths and 538 in Noto's, no fault; p0; all 16 suites. Ruleset 3 unchanged.
+- **The whole game judged fresh on this page** (2 reviewers, 30 pictures each): **8.1 and 7.8**, against 8.2 and 8.0 before. Flat within the noise, and not the 9 asked for.
+- On the working branch only, not published.
+- **The phone's tower panel is left where it is**: head, foot, side column and sheet have all been tried (polish 17 to 355), each faulted by both readers of its time. It is a trade, not an oversight. Spacing on the road is a rule (RULESET 4, the owner's word).
+- **Next**: the whole game judged fresh on this page.

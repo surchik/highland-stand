@@ -982,6 +982,15 @@ const LONG_TOAST = "The field is clear: tap or click Send Wave for wave 7, or sw
           await tap(label, "#tcBtn", "cannot tap To the walls");
           if (await g.ev(() => !!trickCardOn)) { fail(label, "To the walls did not put it away"); await g.ev(() => closeTrickCard()); }
         }
+        // (polish 391: every card of every field shows all its words at once: up to 13 of 27 scrolled, their history line hidden)
+        if (!C.upright) for (const id of await g.ev(() => LEVELS.map(l => l.id))) {
+          await stage(id, 3, {});
+          for (const k of await g.ev(() => { const T = levelTricks() || {}; return Object.keys(TRICK_ICON).filter(k => T[k]); })) {
+            await g.ev(k => { showTrickCard(k, { read: true }); }, k); await settle(1);
+            const over = await g.ev(() => { const t = trickCardEl.querySelector(".tcText"), v = t ? t.scrollHeight - t.clientHeight : 999; closeTrickCard(); return v; });
+            if (over > 1) fail("trick card " + id + " " + k, "its words scroll by " + over + " points");
+          }
+        }
       });
       // ---- a battlefield's own line under the wave counter (Mari's relief, Sis's days) ----
       await step("note", "wave counter's note", async () => {
